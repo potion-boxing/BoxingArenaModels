@@ -1,4 +1,4 @@
-# Skyline Boxing · XP5 · Standalone 1.0.4
+# Skyline Boxing · XP5 · Standalone 1.0.5
 
 | Background | File in `arcs/` | Menu ID |
 |---|---|---|
@@ -8,48 +8,54 @@
 
 ## English
 
-| Reported issue | Change in 1.0.4 |
+| Reported issue | Change in 1.0.5 |
 |---|---|
-| The ring appeared black. | All three backgrounds now use full colour and shading intensity (10/10) with outlines and shadows turned off. |
+| Arena seats and aisles were hard to see. | Brightened the stands and ringside area while keeping the night lighting. |
+| The training room looked too dark. | Lifted the shadows on the walls, wooden floor and ring mats. |
 
 Close XP5. In `arcs/`, remove the old Skyline Boxing files listed above and `SkylineDiagnostic_Snow.tah` and `SkylineCheck_*.tah` if present. Unzip the download and copy the three new `.tah` files directly into `arcs/` next to `base.tah`. Leave the game archives alone. Restart XP5 and choose a background. To uninstall, remove only the three Skyline files.
 
 ## 한국어
 
-| 제보된 문제 | 1.0.4 변경 사항 |
+| 제보된 문제 | 1.0.5 변경 사항 |
 |---|---|
-| 링이 검게 표시됨 | 세 배경 모두 색상과 음영 강도를 각각 1에서 10으로 올리고 외곽선과 그림자를 껐습니다. |
+| 아레나 관중석과 계단이 어두워 구분하기 어려움 | 야간 분위기를 유지하면서 관중석과 링 주변을 밝게 조정했습니다. |
+| 훈련실이 전반적으로 어두움 | 벽과 나무 바닥, 링 매트의 그림자를 옅게 조정했습니다. |
 
 XP5를 종료하고 `arcs/`에서 표에 있는 이전 버전 파일 세 개를 삭제합니다. 진단용 `SkylineDiagnostic_Snow.tah` 및 `SkylineCheck_*.tah`가 있다면 함께 삭제합니다. ZIP을 풀고 새 `.tah` 파일 세 개를 `base.tah`가 있는 `arcs/`에 복사합니다. XP5를 다시 실행한 뒤 배경 메뉴에서 원하는 맵을 선택합니다. 삭제할 때는 Skyline 파일 세 개만 제거합니다.
 
 ## 日本語
 
-| 報告された不具合 | 1.0.4 の変更点 |
+| 報告された不具合 | 1.0.5 の変更点 |
 |---|---|
-| リングが真っ黒になる | 3つの背景で色と陰影の強度をそれぞれ1から10に変更し、輪郭線と影をオフにしました。 |
+| アリーナの客席や階段が見えにくい | 夜の雰囲気を残しながら、客席とリング周辺を明るくしました。 |
+| トレーニングルーム全体が暗い | 壁や木の床、リングマットの影を薄くしました。 |
 
 XP5 を終了し、`arcs/` から表にある旧版の 3 ファイルを削除します。診断用の `SkylineDiagnostic_Snow.tah` と `SkylineCheck_*.tah` があれば、そちらも削除します。ZIP を展開し、新しい `.tah` ファイル 3 個を `base.tah` と同じ `arcs/` にコピーします。XP5 を起動して背景を選びます。アンインストール時は Skyline の 3 ファイルだけを削除してください。
 
 ## 简体中文
 
-| 反馈的问题 | 1.0.4 更新内容 |
+| 反馈的问题 | 1.0.5 更新内容 |
 |---|---|
-| 拳台显示为黑色 | 三个背景的颜色和明暗强度均从 1 调至 10，并关闭了描边和投影。 |
+| 主赛场的看台和台阶看不清 | 调亮了看台和拳台周围的区域，保留了夜场氛围。 |
+| 训练室整体偏暗 | 减淡了墙面、木地板和拳台垫上的阴影。 |
 
 退出 XP5，从 `arcs/` 删除上表中的三个旧版文件。如有诊断文件 `SkylineDiagnostic_Snow.tah` 和 `SkylineCheck_*.tah`，请一并删除。解压 ZIP，将三个新 `.tah` 文件复制到 `base.tah` 所在的 `arcs/` 目录。重新启动 XP5 并选择背景。卸载时只删除这三个 Skyline 文件。
 
 ## 繁體中文
 
-| 回報的問題 | 1.0.4 更新內容 |
+| 回報的問題 | 1.0.5 更新內容 |
 |---|---|
-| 拳台顯示為黑色 | 三個背景的色彩和明暗強度均從 1 調至 10，並關閉了描邊和投影。 |
+| 主賽場的看台和階梯看不清楚 | 調亮了看台和拳台周圍的區域，保留夜間比賽的氣氛。 |
+| 訓練室整體偏暗 | 調淡了牆面、木地板和拳台墊上的陰影。 |
 
 結束 XP5，從 `arcs/` 移除上表中的三個舊版檔案。若有診斷檔案 `SkylineDiagnostic_Snow.tah` 和 `SkylineCheck_*.tah`，請一併移除。解壓縮 ZIP，將三個新的 `.tah` 檔案複製到 `base.tah` 所在的 `arcs/` 資料夾。重新啟動 XP5 並選取背景。解除安裝時只移除這三個 Skyline 檔案。
 
 ## Deutsch
 
-| Gemeldetes Problem | Änderung in 1.0.4 |
+| Gemeldetes Problem | Änderung in 1.0.5 |
 |---|---|
-| Der Ring erschien schwarz. | In allen drei Kulissen wurde die Stärke von Farbe und Schattierung von 1 auf 10 erhöht. Umrisse und Schlagschatten sind deaktiviert. |
+| Die Ränge und Treppen in der Arena waren schwer zu erkennen. | Die Tribünen und der Bereich um den Ring sind jetzt heller. Die nächtliche Stimmung bleibt erhalten. |
+| Der Trainingsraum war insgesamt zu dunkel. | Die Schatten auf Wänden, Holzboden und Ringmatten sind jetzt weicher und heller. |
 
 Beende XP5 und entferne die drei alten Dateien aus der Tabelle sowie gegebenenfalls `SkylineDiagnostic_Snow.tah` und `SkylineCheck_*.tah` aus `arcs/`. Entpacke die ZIP-Datei und kopiere die drei neuen `.tah`-Dateien direkt neben `base.tah` in `arcs/`. Starte XP5 neu und wähle einen Hintergrund. Entferne zur Deinstallation nur die drei Skyline-Dateien.
