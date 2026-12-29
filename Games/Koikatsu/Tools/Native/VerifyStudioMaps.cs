@@ -361,6 +361,7 @@ public class VerifyStudioMaps : MonoBehaviour
             Check(parts.OfType<SkinnedMeshRenderer>().Count()==new[]{20,40,0}[index],"skinned count");
             if (title == "Arena")
             {
+                VerifyProduction.Run(cam,room);
                 var rig = TestRig(cam,room,"Main");
                 var near = new Vector3(-.18f,4.28f,0);
                 var target = new Vector3(3.075f,1.03f,0);

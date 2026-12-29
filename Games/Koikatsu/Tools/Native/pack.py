@@ -11,14 +11,14 @@ import xml.etree.ElementTree as ET
 GAME = Path(__file__).resolve().parents[2]
 ROOT = GAME.parents[1]
 BUNDLES = ROOT / '.work/kk/Bundles562'
-OUTPUT = GAME / 'Builds/SkylineBoxing-KK-Studio-1.3.3.zipmod'
+OUTPUT = GAME / 'Builds/SkylineBoxing-KK-Studio-1.4.0.zipmod'
 STAGE = ROOT / '.work/kk/RigStage'
 LIST = 'abdata/studio/info/potion_boxing_skyline/Skyline/Map_Skyline.csv'
 MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
 <manifest schema-ver="1">
   <guid>potion.boxing.skyline</guid>
   <name>Skyline Boxing Studio Maps</name>
-  <version>1.3.3</version>
+  <version>1.4.0</version>
   <author>potion-boxing</author>
   <description>Arena, training room and weigh-in stage for Studio.</description>
   <website>https://github.com/potion-boxing/BoxingArenaModels</website>
@@ -78,7 +78,8 @@ def controls():
     temp = target.with_suffix('.zip.partial')
     files = {
         'mods/' + OUTPUT.name: OUTPUT,
-        'BepInEx/plugins/SkylineRopes/SkylineRopes.dll': BUNDLES.parent / 'SkylineRopes.dll',
+        **{f'BepInEx/plugins/SkylineBoxing/Skyline{name}.dll': BUNDLES.parent / f'Skyline{name}.dll'
+           for name in ('Core','Ropes','Lighting','Broadcast')},
         'SkylineRopes-LICENSE.txt': ROOT / 'LICENSE',
     }
     # Replace repository-only links with the license bundled beside the guide.

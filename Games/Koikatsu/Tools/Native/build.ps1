@@ -50,8 +50,16 @@ if ($BepInEx) {
     $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
     $references = @("-r:$net\mscorlib.dll","-r:$net\System.dll","-r:$net\System.Core.dll","-r:$editor\Data\Managed\UnityEngine.dll","-r:$bep")
     $sources = @("$game\Plugins\RopeRig.cs","$game\Plugins\RopePanel.cs","$game\Plugins\RopePlugin.cs","$game\Plugins\RopeDrag.cs","$game\Plugins\RopePhysics\RopeContact.cs","$game\Plugins\RopePhysics\StudioBodies.cs")
-    & $compiler -nologo -noconfig -nostdlib -langversion:3 -target:library -optimize+ @references "-out:$kk\SkylineRopes.dll" @sources
-    if ($LASTEXITCODE) {throw 'Rope controls compilation failed'}
+    function Build-SkylineModule([string]$Name, [string[]]$Files) {
+        $refs = $references
+        if ($Name -ne 'Core') { $refs += "-r:$kk\SkylineCore.dll" }
+        & $compiler -nologo -noconfig -nostdlib -langversion:3 -define:SKYLINE_KK -target:library -optimize+ @refs "-out:$kk\Skyline$Name.dll" @Files
+        if ($LASTEXITCODE) {throw "Skyline$Name compilation failed"}
+    }
+    Build-SkylineModule Core (Get-ChildItem "$game/Plugins/Core/*.cs").FullName
+    Build-SkylineModule Ropes $sources
+    Build-SkylineModule Lighting (Get-ChildItem "$game/Plugins/Lighting/*.cs").FullName
+    Build-SkylineModule Broadcast (Get-ChildItem "$game/Plugins/Broadcast/*.cs").FullName
     & $Python "$PSScriptRoot/pack.py" --controls
 } else {
     & $Python "$PSScriptRoot/pack.py"
@@ -63,10 +71,11 @@ if ($Verify) {
     $env:SKYLINE_CAPTURES = Join-Path $kk 'Shots562'
     $test = Join-Path $kk ('QA-' + [guid]::NewGuid().ToString('N'))
     $env:SKYLINE_TEST_ROOT = Join-Path $test 'abdata'
-    [IO.Compression.ZipFile]::ExtractToDirectory("$game/Builds/SkylineBoxing-KK-Studio-1.3.3.zipmod",$test)
+    [IO.Compression.ZipFile]::ExtractToDirectory("$game/Builds/SkylineBoxing-KK-Studio-1.4.0.zipmod",$test)
     New-Item -ItemType Directory -Force -Path $env:SKYLINE_CAPTURES | Out-Null
     Copy-Item -LiteralPath "$PSScriptRoot/BuildStudioTest.cs" -Destination "$project/Assets/Editor" -Force
     Copy-Item -LiteralPath "$PSScriptRoot/VerifyStudioMaps.cs","$PSScriptRoot/VerifyContact.cs" -Destination "$project/Assets" -Force
+    Copy-Item -LiteralPath "$game/Plugins/Core/StudioCore.cs","$game/Plugins/Core/StudioWindow.cs","$game/Plugins/Lighting/EntranceLights.cs","$game/Plugins/Broadcast/ArenaFeed.cs","$game/Plugins/Broadcast/ShotDirector.cs","$PSScriptRoot/VerifyProduction.cs" -Destination "$project/Assets" -Force
     Invoke-SkylineEditor 'player562' 'BuildStudioTest.Run'
     if (!(Select-String -Path "$kk/player562.log" -Pattern 'SKYLINE PLAYER PASS')) {throw 'Player build failed'}
     $env:SKYLINE_EMPTY_CHECK = '0'

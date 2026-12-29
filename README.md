@@ -6,9 +6,9 @@ I built an arena, a training room and a weigh-in stage for boxing screenshots an
 
 ## Downloads
 
-**[Download Skyline Boxing 1.3.3 for Koikatsu Studio (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.3.3/SkylineBoxing-KK-Studio-1.3.3.zip)** · [Installation and shortcuts](Games/Koikatsu/README.md#english)
+**[Download Skyline Boxing 1.4.0 for Koikatsu Studio (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.4.0/SkylineBoxing-KK-Studio-1.4.0.zip)** · [Installation and shortcuts](Games/Koikatsu/README.md#english)
 
-**[Download Skyline Boxing 1.0.3 for Honey Select 2 StudioNEOV2 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.0.3/SkylineBoxing-HS2-Studio-1.0.3.zip)** · [Installation and shortcuts](Games/HoneySelect2/README.md#english)
+**[Download Skyline Boxing 1.2.0 for Honey Select 2 StudioNEOV2 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.2.0/SkylineBoxing-HS2-Studio-1.2.0.zip)** · [Installation and shortcuts](Games/HoneySelect2/README.md#english)
 
 **[Download Skyline Boxing 1.1.0 for COM3D2 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.1.0/SkylineBoxing-COM3D2-1.1.0.zip)** · [Installation and shortcuts](Games/COM3D2/README.md#english)
 

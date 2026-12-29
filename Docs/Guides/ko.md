@@ -6,9 +6,9 @@
 
 ## 다운로드
 
-**[코이카츠 스튜디오용 Skyline Boxing 1.3.3 다운로드 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.3.3/SkylineBoxing-KK-Studio-1.3.3.zip)** · [설치 방법과 단축키](../../Games/Koikatsu/README.md#한국어)
+**[코이카츠 스튜디오용 Skyline Boxing 1.4.0 다운로드 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.4.0/SkylineBoxing-KK-Studio-1.4.0.zip)** · [설치 방법과 단축키](../../Games/Koikatsu/README.md#한국어)
 
-**[허니셀렉트 2 StudioNEOV2용 Skyline Boxing 1.0.3 다운로드 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.0.3/SkylineBoxing-HS2-Studio-1.0.3.zip)** · [설치 방법과 단축키](../../Games/HoneySelect2/README.md#한국어)
+**[허니셀렉트 2 StudioNEOV2용 Skyline Boxing 1.2.0 다운로드 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.2.0/SkylineBoxing-HS2-Studio-1.2.0.zip)** · [설치 방법과 단축키](../../Games/HoneySelect2/README.md#한국어)
 
 **[COM3D2용 Skyline Boxing 1.1.0 다운로드 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.1.0/SkylineBoxing-COM3D2-1.1.0.zip)** · [설치 방법과 단축키](../../Games/COM3D2/README.md#한국어)
 

@@ -6,39 +6,68 @@ using UnityEngine;
 namespace Potion.Boxing
 {
 #if COM3D2
-    [BepInPlugin("potion.boxing.skyline.com3d2", "Skyline Boxing for COM3D2", "1.0.0")]
+    [BepInPlugin(StudioCore.Id, "Skyline Core for COM3D2", StudioCore.Version)]
     [BepInProcess("COM3D2x64.exe")]
     [BepInProcess("COM3D2OHx64.exe")]
     public sealed class PhotoStudio : BaseUnityPlugin
 #else
-    [BepInPlugin("potion.boxing.skyline.hs2", "Skyline Boxing for HS2", "1.0.3")]
+    [BepInPlugin(StudioCore.Id, "Skyline Core for HS2", StudioCore.Version)]
     [BepInProcess("StudioNEOV2.exe")]
     public sealed class HoneyStudio : BaseUnityPlugin
 #endif
     {
         SkylineSet active;
-        RopePanel panel;
-        float scale = 1f;
+#if COM3D2
+        const float DefaultScale=1f;
+        PhotoSets sets;
+        void Awake()
+        {
+            sets=new PhotoSets(Path.GetDirectoryName(Info.Location));
+            PhotoHooks.Install(delegate(string name) { Show(name); return active==null ? null : active.Root; },Clear);
+        }
+#else
+        const float DefaultScale=10f;
+        StudioMaps maps;
+        void Awake() { maps=new StudioMaps(Show,Clear); }
+        void LateUpdate() { maps.Sync(); }
+#endif
+        float scale = DefaultScale;
         bool focus = true;
 
         void Clear()
         {
-            if (panel) { panel.enabled=false; Destroy(panel); }
-            panel = null;
+#if COM3D2
+            if (sets!=null) sets.Background(null,null);
+#else
+            StudioCore.SetRoom(null,null);
+#endif
             if (active != null) active.Dispose();
             active=null;
+#if !COM3D2
+            if (maps!=null) maps.Detach();
+#endif
         }
 
-        void OnDestroy() { Clear(); }
+        void OnDestroy()
+        {
+            Clear();
+#if !COM3D2
+            if (maps!=null) maps.Dispose();
+#else
+            PhotoHooks.Uninstall();
+#endif
+        }
 #if COM3D2
         void OnEnable() { UnityEngine.SceneManagement.SceneManager.activeSceneChanged += SceneChanged; }
         void OnDisable()
         {
             UnityEngine.SceneManagement.SceneManager.activeSceneChanged -= SceneChanged;
+            if (sets!=null) sets.Clear();
             Clear();
         }
         void SceneChanged(UnityEngine.SceneManagement.Scene oldScene, UnityEngine.SceneManagement.Scene newScene)
         {
+            sets.Clear();
             Clear();
         }
 #endif
@@ -51,17 +80,25 @@ namespace Potion.Boxing
                 int layer = LayerMask.NameToLayer("Map");
                 if (layer < 0 || (Camera.main && (Camera.main.cullingMask & (1 << layer)) == 0))
                     layer = 0;
+#if COM3D2
+                if (name=="Venue" || name=="Arena")
+                    next=PhotoSets.Load(Path.GetDirectoryName(Info.Location),name,layer);
+                else
+#endif
                 next = StudioSet.Load(Path.GetDirectoryName(Info.Location), name, layer);
                 next.Place(focus, scale);
                 Clear();
                 active = next;
+#if COM3D2
                 active.Root.transform.SetParent(transform, true);
-                if (name != "WeighIn")
-                {
-                    panel = gameObject.AddComponent<RopePanel>();
-                    panel.SceneryLayer = layer;
-                    panel.Refresh();
-                }
+#else
+                maps.Attach(name,active.Root.transform);
+#endif
+#if COM3D2
+                sets.Background(active.Root.transform,name);
+#else
+                StudioCore.SetRoom(active.Root.transform,name);
+#endif
                 Logger.LogInfo("Skyline Boxing loaded " + name);
             }
             catch (Exception e)
@@ -73,6 +110,12 @@ namespace Potion.Boxing
 
         void Update()
         {
+#if COM3D2
+            sets.Poll();
+#else
+            if (active!=null) StudioCore.Poll();
+            maps.Poll();
+#endif
             if (!(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) ||
                 !(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))) return;
             if (Input.GetKeyDown(KeyCode.Alpha0)) Clear();
@@ -88,7 +131,7 @@ namespace Potion.Boxing
                 else if (Input.GetKeyDown(KeyCode.Minus)) scale = Mathf.Max(.1f, scale/1.1f);
                 else if (Input.GetKeyDown(KeyCode.Equals)) scale = Mathf.Min(20f, scale*1.1f);
                 else if (Input.GetKeyDown(KeyCode.Alpha8)) scale = scale > 5f ? 1f : 10f;
-                else if (Input.GetKeyDown(KeyCode.Alpha9)) { scale=1f; focus=true; }
+                else if (Input.GetKeyDown(KeyCode.Alpha9)) { scale=DefaultScale; focus=true; }
                 else return;
                 active.Place(focus, scale);
             }

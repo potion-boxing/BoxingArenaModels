@@ -1,5 +1,5 @@
-"""Isolated Unity 5.6.2 player regression. No game or BepInEx installation is modified."""
-from build import game, kk, stage, root, sources
+"""Isolated Unity 5.6 player regression. No game or BepInEx installation is modified."""
+from build import game, kk, stage, root, test_sources
 import os
 import subprocess
 import shutil
@@ -7,13 +7,14 @@ import sys
 import zipfile
 
 com='--com3d2' in sys.argv
+sources=test_sources()
 plugin='SkylineBoxingHS2'
-filename='SkylineBoxing-HS2-Studio-1.0.3.zip'
+filename='SkylineBoxing-HS2-Studio-1.2.0.zip'
 if com:
     subprocess.run([sys.executable,game.parent/'COM3D2/Tools/verify.py',sys.argv[1]],check=True)
     sys.exit(0)
 work=stage.parent
-project=work/'QA'
+project=work/('QA564' if com else 'QA')
 assets=project/'Assets'
 player=work/'Player'
 shots=work/'Captures'
@@ -34,24 +35,27 @@ if __name__=='__main__':
     unity=sys.argv[1]
     if not project.exists():
         launch(unity,['-batchmode','-quit','-createProject',project],'create')
-    assert '5.6.2f1' in (project/'ProjectSettings/ProjectVersion.txt').read_text()
+    assert ('5.6.4f1' if com else '5.6.2f1') in (project/'ProjectSettings/ProjectVersion.txt').read_text(encoding='utf8')
     shots.mkdir(exist_ok=True)
     with zipfile.ZipFile(game/'Builds'/filename) as z:
         for name in ('Arena','Training','WeighIn'):
             z.extract('BepInEx/plugins/'+plugin+'/'+name+'.skymap',work/'Extracted')
-    (assets/'Editor').mkdir(exist_ok=True)
-    for source in sources:
         if com:
-            (assets/source.name).write_text('#define COM3D2\n'+source.read_text())
-        else:
-            shutil.copyfile(source,assets/source.name)
-    loader=assets/'SkylineSet.cs'
-    if not com: loader.write_text('using InvalidDataException = System.IO.IOException;\n'+loader.read_text())
-    editor=(native/'BuildStudioTest.cs').read_text().replace('/.work/kk/Native562/', '/.work/'+work.name+'/QA/')
-    editor=editor.replace('const string path =', 'GameObject.CreatePrimitive(PrimitiveType.Cube).SetActive(false); const string path =')
-    (assets/'Editor/BuildStudioTest.cs').write_text(editor)
+            for key in z.namelist():
+                if key.startswith('Mod/SkylineBoxing/'): z.extract(key,work/'Extracted')
+    (assets/'Editor').mkdir(exist_ok=True)
+    define='#define COM3D2\n' if com else '#define HS2\n'
+    for source in sources+[native/'VerifyProduction.cs']:
+        (assets/source.name).write_text(define+source.read_text(encoding='utf8'),encoding='utf8')
+    if not com:
+        shutil.copyfile(game/'Tools/VerifyMapList.cs',assets/'VerifyMapList.cs')
+        loader=assets/'SkylineSet.cs'
+        loader.write_text(loader.read_text(encoding='utf8').replace('using System;', 'using System;\nusing InvalidDataException = System.IO.IOException;',1),encoding='utf8')
+    editor=(native/'BuildStudioTest.cs').read_text(encoding='utf8').replace('/.work/kk/Native562/', '/.work/'+work.name+'/'+project.name+'/')
+    editor=editor.replace('const string path =', 'PlayerSettings.productName="Skyline'+plugin+'Test"; GameObject.CreatePrimitive(PrimitiveType.Cube).SetActive(false); const string path =')
+    (assets/'Editor/BuildStudioTest.cs').write_text(editor,encoding='utf8')
     if com:
-        contact=(native/'VerifyContact.cs').read_text()
+        contact=(native/'VerifyContact.cs').read_text(encoding='utf8')
         contact=contact.replace('public sealed class ChaControl : MonoBehaviour {}',
             'public sealed class Maid : MonoBehaviour { public bool Visible {get;set;} void Awake(){ Visible=true; } }')
         contact=contact.replace('<ChaControl>', '<Maid>').replace('mock ChaControl','mock Maid')
@@ -72,7 +76,7 @@ if __name__=='__main__':
         actor.GetComponent<Maid>().Visible=true;
         second.gameObject.SetActive(false);""")
     else:
-        contact=(native/'VerifyContact.cs').read_text().replace('public sealed class ChaControl : MonoBehaviour {}',
+        contact=(native/'VerifyContact.cs').read_text(encoding='utf8').replace('public sealed class ChaControl : MonoBehaviour {}',
             'namespace AIChara { public sealed class ChaControl : MonoBehaviour {} }').replace('<ChaControl>', '<AIChara.ChaControl>')
         # Exercise both HS2 bone prefixes and the arm / leg aliases.
         for old,new in [('cf_j_forearm01','cf_J_ArmLow01'),('cf_j_thigh00','cf_J_LegUp00'),
@@ -83,8 +87,10 @@ if __name__=='__main__':
                 parent.GetComponentInParent<AIChara.ChaControl>().transform.parent.name.EndsWith("East"))
                 name="cm_J_"+name.Substring(5);
             var t = new GameObject(name)''')
-    (assets/'VerifyContact.cs').write_text(contact)
-    qa=(native/'VerifyStudioMaps.cs').read_text()
+    if not com:
+        contact=contact.replace('class CameraControl : MonoBehaviour {}','class CameraControl : MonoBehaviour { public delegate bool NoCtrlFunc(); public NoCtrlFunc noCtrlCondition=delegate { return false; }; public int stops; void OnDisable() { ++stops; } }')
+    (assets/'VerifyContact.cs').write_text(contact,encoding='utf8')
+    qa=(native/'VerifyStudioMaps.cs').read_text(encoding='utf8')
     start=qa.index('        var csv =')
     stop=qa.index('    public static void Capture')
     qa=qa[:start]+'''        var keyLight=new GameObject("Key").AddComponent<Light>();
@@ -98,6 +104,24 @@ if __name__=='__main__':
             using (var set=StudioSet.Load(Root,name,11))
             {
                 var room=set.Root.transform;
+                StudioCore.SetRoom(room,name);
+                Check(!room.Find("SkylineRopes_Main"),"static set without rope module");
+                if (name=="Arena")
+                {
+                    Check(StudioCore.Arena==room,"arena independent of ropes");
+                    set.Place(true,1);
+                    VerifyProduction.Run(cam,room);
+                    yield return null;
+                    set.Place(true,10);
+                    VerifyProduction.Run(cam,room);
+                    set.Place(true,1);
+                    yield return null;
+                }
+                else Check(!StudioCore.Arena,"arena-only effects");
+                var ropes=new RoomRopes();
+                ropes.Start(gameObject);
+                ropes.Stop();
+                ropes.Start(gameObject);
                 Check(set.Batches==new[]{102,75,28}[i++] && set.Credits.Contains("potion-boxing"),"metadata");
                 Check(room.Find("Skyline Boxing | potion-boxing | "+name),"embedded credit");
                 Check(Mathf.Abs(room.position.y+(name=="WeighIn" ? 0.16f : 1f))<.001f,"floor");
@@ -144,6 +168,9 @@ if __name__=='__main__':
                     Capture(cam,new Vector3(11.3f,4,-.001f),Vector3.right*11.3f,"LogoEast");
                 }
                 if (name=="Training") { TestTrainingPanel(cam,room,TestRig(cam,room,"West"),TestRig(cam,room,"East")); }
+                StudioCore.SetRoom(null,null);
+                ropes.Stop();
+                Check(!StudioCore.Arena,"clear stage");
                 Check(set.Toggle("Walls") && set.Toggle("Walls"),"hide walls");
             }
             yield return null;
@@ -166,7 +193,15 @@ if __name__=='__main__':
             Debug.Log("SKYLINE LOGO PASS "+title+" edges "+transitions);
         }''')
     if com:
+        (assets/'PhotoHooks.cs').write_text('#define SKYLINE_TEST\n'+(game/'Plugins/PhotoHooks.cs').read_text(encoding='utf8'),encoding='utf8')
+        shutil.copyfile(game/'Tools/VerifyPhotoItems.cs',assets/'VerifyPhotoItems.cs')
+        qa=qa.replace("102,75,28","104,75,28").replace("int i=0;\n        foreach (string name",
+            "VerifyPhotoItems.Run(Root,gameObject); yield return null; int i=0;\n        foreach (string name")
         qa=qa.replace('Studio.CameraControl','UltimateOrbitCamera').replace('HS2 CAMERA','COM3D2 CAMERA')
-    (assets/'VerifyStudioMaps.cs').write_text(qa)
+    else:
+        qa=qa.replace('!controller.enabled,"pause camera"', 'controller.enabled && controller.noCtrlCondition(),"block mouse input"')
+        qa=qa.replace('controller.enabled && Vector3.Distance(grip', 'controller.enabled && !controller.noCtrlCondition() && controller.stops==0 && Vector3.Distance(grip')
+        qa=qa.replace('var controller=cam.gameObject', 'VerifyMapList.Run(); var controller=cam.gameObject')
+    (assets/'VerifyStudioMaps.cs').write_text(qa,encoding='utf8')
     launch(unity,['-batchmode','-quit','-projectPath',project,'-executeMethod','BuildStudioTest.Run'],'build','SKYLINE PLAYER PASS')
     launch(player/'SkylineCheck.exe',['-screen-width','1280','-screen-height','720','-screen-fullscreen','0','-force-d3d11','-force-d3d11-singlethreaded'],'check','SKYLINE QA COMPLETE')

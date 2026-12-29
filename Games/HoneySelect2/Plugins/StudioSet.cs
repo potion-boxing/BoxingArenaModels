@@ -12,7 +12,6 @@ namespace Potion.Boxing
             try
             {
                 var room = scene.Root.transform;
-                StudioRopes.Build(room, name);
                 var credit = new GameObject("Skyline Boxing | potion-boxing | " + name);
                 credit.SetActive(false);
                 credit.transform.SetParent(room, false);

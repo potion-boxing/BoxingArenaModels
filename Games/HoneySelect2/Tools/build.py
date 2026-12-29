@@ -13,31 +13,54 @@ game = Path(__file__).resolve().parents[1]
 root = game.parents[1]
 kk = game.parent / 'Koikatsu'
 stage = root / '.work/hs2/stage'
-shared = ['SkylineSet.cs','RopeRig.cs','RopeDrag.cs','RopePanel.cs',
-          'RopePhysics/RopeContact.cs','RopePhysics/StudioBodies.cs']
-sources = [kk/'Plugins'/f for f in shared] + [kk/'Tools/Native/StudioRopes.cs', game/'Plugins/StudioSet.cs']
+def module_sources():
+    shared = kk/'Plugins'
+    local = game/'Plugins'
+    core = [shared/'SkylineSet.cs', shared/'Core/StudioCore.cs', shared/'Core/StudioWindow.cs',
+            local/'StudioSet.cs', local/'HoneyStudio.cs']
+    ropes = [shared/name for name in ('RopePlugin.cs','RopeRig.cs','RopePanel.cs','RopeDrag.cs',
+                                     'RopePhysics/RopeContact.cs','RopePhysics/StudioBodies.cs')]
+    ropes.extend([kk/'Tools/Native/StudioRopes.cs',local/'RoomRopes.cs'])
+    core.append(local/'StudioMaps.cs')
+    ropes.append(local/'CameraInput.cs')
+    return {'Core':core, 'Ropes':ropes, 'Lighting':sorted((shared/'Lighting').glob('*.cs')),
+            'Broadcast':sorted((shared/'Broadcast').glob('*.cs'))}
+
+
+def test_sources():
+    return [p for group in module_sources().values() for p in group
+            if p.name!='HoneyStudio.cs' and not p.name.endswith('Plugin.cs')]
+
+
+def compile_modules(output,refs):
+    output.mkdir(parents=True,exist_ok=True)
+    compiler=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+    flags=['-define:HS2']
+    dlls=[]
+    for name,inputs in module_sources().items():
+        dll=output/('Skyline'+name+'.dll')
+        libraries=refs+([output/'SkylineCore.dll'] if name!='Core' else [])
+        subprocess.run([compiler,'-nologo',*flags,'-target:library','-optimize+','-out:'+str(dll),
+                        *['-r:'+str(f) for f in libraries],*inputs],check=True)
+        dlls.append(dll)
+    return dlls
 
 
 def build(refs, bep):
-    stage.mkdir(parents=True, exist_ok=True)
-    compiler = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-    dll = stage/'SkylineBoxingHS2.dll'
     modules = ['','CoreModule','ImageConversionModule','AnimationModule','IMGUIModule',
-               'InputModule','JSONSerializeModule','TextRenderingModule']
+               'InputModule','JSONSerializeModule','TextRenderingModule','PhysicsModule']
     libs = [refs / ('UnityEngine'+('.'+m if m else '')+'.dll') for m in modules]
-    subprocess.run([compiler, '-nologo','-target:library','-optimize+','-out:'+str(dll),
-                    *['-r:'+str(f) for f in libs+[bep] if f.is_file()], *sources,
-                    game/'Plugins/HoneyStudio.cs'], check=True)
-    package(game, stage, dll, "SkylineBoxingHS2", "SkylineBoxing-HS2-Studio-1.0.3.zip")
+    dlls = compile_modules(stage,[f for f in libs if f.is_file()]+[bep])
+    package(game,stage,dlls,'SkylineBoxingHS2','SkylineBoxing-HS2-Studio-1.2.0.zip')
 
 
-def package(game, stage, dll, plugin, filename, extras=None):
+def package(game, stage, dlls, plugin, filename, extras=None):
     converter = runpy.run_path(str(kk/'Tools/convert.py'))
     pack = converter['pack_map']
     pack.__globals__['OUT'] = stage
-    files = list(dll) if isinstance(dll,list) else [dll]
+    files = list(dlls)
     for name in converter['SETS']:
-        info = pack(name, True, split_arena=game.name=="COM3D2")
+        info = pack(name, True, split_arena=game.name=='COM3D2')
         path = stage/(name+'.skymap')
         with path.open('rb') as stream:
             assert stream.read(8)==b'SKYKK002'

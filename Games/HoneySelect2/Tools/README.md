@@ -8,6 +8,6 @@ python Games/HoneySelect2/Tools/build.py --refs .work/hs2/refs/lib/net45 --bep .
 python Games/HoneySelect2/Tools/verify.py .work/kk/unity562/Editor/Unity.exe
 ```
 
-The converter shares the mesh format and rope implementation with the Koikatsu port. The HS2 DLL builds the rigs in memory. The ZIP contains no Unity or game assemblies.
+The converter shares the mesh format and rope implementation with the Koikatsu port. Core loads the maps and registers them in Studio. Ropes, Lighting and Broadcast are optional modules. The ZIP contains no Unity or game assemblies.
 
-The optional isolated Unity 5.6.2f1 player exercises the loader, rig and contact code against a mock character. It cannot verify StudioNEOV2 input, lighting or actual character detection. A nonzero player exit fails verification even after the checks complete.
+The optional isolated Unity 5.6.2f1 player exercises the map list, camera input, rope contact, lighting and broadcast code against a mock character. It cannot verify StudioNEOV2 input, lighting or actual character detection. A nonzero player exit fails verification even after the checks complete.

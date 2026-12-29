@@ -47,6 +47,18 @@ namespace Potion.Boxing
             return null;
         }
 
+#if HS2
+        readonly CameraInput input=new CameraInput(Controller);
+        void PauseCamera()
+        {
+            if (Controller==null) return;
+            var cam=View();
+            var control=cam ? cam.GetComponent(Controller) as Behaviour : null;
+            if (!control) control=UnityEngine.Object.FindObjectOfType(Controller) as Behaviour;
+            if (control && control.enabled) input.Capture(control);
+        }
+        void ResumeCamera() { input.Release(); }
+#else
         Behaviour paused;
         void PauseCamera()
         {
@@ -64,7 +76,7 @@ namespace Potion.Boxing
             if (paused) paused.enabled=true;
             paused=null;
         }
-
+#endif
 
         // Hover, camera capture and mouse-down use the same ring selection.
         bool PickRing(Camera cam, Vector2 mouse, out int target, out RopeDrag.Hit hit)
@@ -109,7 +121,7 @@ namespace Potion.Boxing
                 float scale=Mathf.Min(1,Screen.width/352f,Screen.height/562f);
                 RopeDrag.Hit hit;
                 int target;
-#if COM3D2
+#if SKYLINE_KK || HS2 || COM3D2
                 if (StudioWindow.Blocks(new Vector2(mouse.x,Screen.height-mouse.y))) return;
 #endif
                 if (!window.Contains(new Vector2(mouse.x,Screen.height-mouse.y)/scale) &&
@@ -149,7 +161,9 @@ namespace Potion.Boxing
             refresh = Time.unscaledTime + 1;
             for (int i = 0; i < rigs.Length; ++i)
             {
-#if COM3D2
+#if SKYLINE_KK
+                var go = StudioCore.Ring(i);
+#elif COM3D2
                 var marker=StudioCore.Room ? StudioCore.Room.Find("SkylineRopes_"+RopeRig.Rings[i]) : null;
                 var go=marker ? marker.gameObject : null;
 #else
@@ -258,7 +272,7 @@ namespace Potion.Boxing
             Camera cam = View();
             Vector2 mouse = new Vector2(e.mousePosition.x,Screen.height-e.mousePosition.y);
             bool blocked = window.Contains(e.mousePosition/scale) || GUIUtility.hotControl != 0;
-#if COM3D2
+#if SKYLINE_KK || HS2 || COM3D2
             blocked |= StudioWindow.Blocks(e.mousePosition);
 #endif
             if (e.isMouse && e.button == 0 && Pointer(cam,e.type,mouse,e.shift,blocked))
