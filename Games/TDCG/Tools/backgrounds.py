@@ -15,9 +15,22 @@ from build import CREDIT, GAME, ROOT, OUT, FOCUS, STAGE
 def icon(png):
     with Image.open(png) as image:
         rgb=ImageOps.fit(image.convert('RGB'),(128,128),Image.Resampling.LANCZOS)
-    # PSD v1, three planar channels, raw composite, no layers.
-    header=pack('>4sH6xHIIHHIIIH',b'8BPS',1,3,128,128,8,3,0,0,0,0)
-    data=header+b''.join(channel.tobytes() for channel in rgb.split())
+    # PSD v1. The menu expects one named layer and an opaque alpha plane.
+    def section(payload):
+        return pack('>I',len(payload))+payload
+
+    planes=[ch.tobytes() for ch in rgb.split()]+[bytes([255])*(128*128)]
+    header=pack('>4sH6xHIIHHII',b'8BPS',1,4,128,128,8,3,0,0)
+    bounds=pack('>4iH',0,0,128,128,4)
+    channels=b''.join(pack('>hI',i,len(plane)+2)
+                      for i,plane in zip((0,1,2,-1),planes))
+    blend=pack('>4s4s4B',b'8BIM',b'norm',255,0,0,0)
+    extra=section(pack('>II',0,0)+b'\x0abackground\0')
+    raw=pack('>H',0)
+    # A negative layer count identifies the merged transparency channel.
+    layer=pack('>h',-1)+bounds+channels+blend+extra+b''.join(raw+x for x in planes)
+    masks=section(section(layer)+section(b''))
+    data=header+masks+raw+b''.join(planes)
     with Image.open(BytesIO(data)) as check_image:
         assert check_image.format=='PSD' and check_image.convert('RGB').tobytes()==rgb.tobytes()
     return data
@@ -32,7 +45,7 @@ def main():
     folder=STAGE/'preview'
     records={name:check(name,OUT/('Skyline_'+name+'.tso'),folder) for name in FOCUS}
     if len({m['scale'] for m in records.values()})!=1: raise ValueError('Mixed scales')
-    target=OUT.parent/'SkylineBoxing-XP5-Standalone-1.0.1.zip'
+    target=OUT.parent/'SkylineBoxing-XP5-Standalone-1.0.2-icon-test.zip'
     with TemporaryDirectory(dir=OUT.parent) as tmp:
         files={'SkylineBoxing-XP5-README.md':GAME/'Standalone.md',
                'SkylineBoxing-XP5-LICENSE.txt':ROOT/'LICENSE'}

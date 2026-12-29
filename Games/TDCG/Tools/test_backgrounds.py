@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 from subprocess import run
 import json,sys
 from backgrounds import icon
+from PIL import Image
 from build import FOCUS, OUT, STAGE
 from gate import check
 
@@ -25,6 +26,9 @@ def test(packer):
             else:
                 raise AssertionError('Accepted failing QA')
             psd.write_bytes(icon(folder/(title+'.png')))
+            with Image.open(psd) as im:
+                assert im.size==(128,128) and len(im.layers)==1
+                assert im.layers[0][0]=='background'
             target=root/(title+'.tah')
             run([packer,model,target,psd],check=True)
             assert target.stat().st_size>0

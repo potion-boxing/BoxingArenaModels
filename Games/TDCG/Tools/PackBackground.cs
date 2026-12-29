@@ -29,8 +29,17 @@ class PackBackground
         string slot=slots[key];
         var data=new Dictionary<string,byte[]>(StringComparer.OrdinalIgnoreCase);
         var icon=File.ReadAllBytes(args[2]);
-        if (icon.Length!=49192 || Encoding.ASCII.GetString(icon,0,4)!="8BPS")
-            throw new InvalidDataException("Expected 128x128 RGB PSD");
+        // Validate the exact raw, single-layer layout emitted by backgrounds.py.
+        const int plane = 128*128;
+        const int layerStart = 122;
+        const int composite = layerStart+4*(plane+2)+6;
+        if (icon.Length!=composite+4*plane ||
+            Encoding.ASCII.GetString(icon,0,4)!="8BPS" ||
+            BitConverter.ToString(icon,12,14)!="00-04-00-00-00-80-00-00-00-80-00-08-00-03" ||
+            icon[42]!=255 || icon[43]!=255 ||
+            Encoding.ASCII.GetString(icon,111,10)!="background" ||
+            icon.Skip(composite+3*plane).Any(b=>b!=255))
+            throw new InvalidDataException("Expected 128x128 RGBA PSD with a background layer");
         string model="data/bgmodel/"+key+".tso";
         data.Add("script/backgrounds/"+slot+".tbn",SkylineScript.Compile(model));
         data.Add("data/icon/backgrounds/"+slot+".psd",icon);
