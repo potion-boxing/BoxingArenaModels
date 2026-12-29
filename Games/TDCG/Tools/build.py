@@ -104,8 +104,18 @@ def compatible_texture(pixels,flat=False):
     return scaled
 
 
-def shade():
-    ramp=np.linspace(155,255,256).round().astype('u1')
+def training_colors(pixels):
+    # Lift dark walls and midtones without clipping white ropes or changing masks.
+    x=np.arange(256,dtype=np.float64)/255
+    curve=np.rint(255*x**0.76).astype('u1')
+    result=pixels.copy()
+    result[:,:,:3]=curve[pixels[:,:,:3]]
+    return result
+
+
+def shade(meta):
+    floor=220 if meta.get('source')=='Training' else 155
+    ramp=np.linspace(floor,255,256).round().astype('u1')
     pixels=np.full((4,256,4),255,'u1')
     pixels[:,:,:3]=ramp[None,:,None]
     return pixels
@@ -132,6 +142,8 @@ def batches(title,scale):
     geometry=[]
     def add(pixels,flat=False):
         pixels=compatible_texture(pixels,flat)
+        if title=='Training':
+            pixels=training_colors(pixels)
         key='S'+sha256(pack('<II',*pixels.shape[:2])+pixels.tobytes()).hexdigest()[:12]
         if key in textures and not np.array_equal(textures[key],pixels):
             raise ValueError('Texture identifier collision')
@@ -262,7 +274,7 @@ def export(path,textures,strips,meta,effect_path=EFFECT,techniques=None):
         put=f.write
         put(b'TSO1'+integer(1)+cstring('|W_Hips')+integer(1)+MATRIX)
         put(integer(len(textures)+1))
-        for name,pixels in [('SkyShade',shade()),*textures.items()]:
+        for name,pixels in [('SkyShade',shade(meta)),*textures.items()]:
             h,w,d=pixels.shape
             put(cstring(name)+cstring('"'+name+'.bmp"')+pack('<3i',w,h,d)+pixels.tobytes())
         effect=effect_lines(effect_path)
@@ -294,7 +306,7 @@ def verify(path,textures,strips,meta,effect_path=EFFECT,techniques=None):
             w,h,d=read(f,'3i')
             assert d==4 and all(0<x<=512 and not x&(x-1) for x in (w,h))
             pixels=f.read(w*h*d)
-            assert pixels==(textures[key].tobytes() if i else shade().tobytes())
+            assert pixels==(textures[key].tobytes() if i else shade(meta).tobytes())
         assert read(f,'i')==(1,) and string(f)==effect_path.name
         embedded=[string(f) for _ in range(read(f,'i')[0])]
         assert embedded==effect_lines(effect_path)
