@@ -57,3 +57,27 @@ def coverage(title,path,scale):
 if __name__=='__main__':
     for name in BOUNDS:
         coverage(name,OUT/f'Skyline_{name}.tso',10)
+
+
+def check_standing(title,path,scale):
+    # Intersect the finished TSO strips, including the print above the canvas.
+    for cx in ((0,11.3) if title=='Training' else (0,)):
+        x,z=np.meshgrid(cx+np.array([-.25,-.12,0,.12,.25]),[-.15,0,.15])
+        if title=='WeighIn':
+            # Include the four coloured markers in front of the photo wall.
+            x=np.r_[x.ravel(),-.55,-.55,.55,.55]
+            z=np.r_[z.ravel(),.10,.40,.10,.40]
+        base=np.zeros(x.shape,bool)
+        top=np.full(x.shape,-np.inf)
+        for tri in surfaces(path):
+            u,y,v=tri.T/scale
+            if abs(y[0])>.3 or max(u)<cx-.6 or min(u)>cx+.6 or max(v)<-.15 or min(v)>.45:
+                continue
+            sides=np.array([(x-u[k])*(v[k-1]-v[k])-(z-v[k])*(u[k-1]-u[k]) for k in range(3)])
+            hit=(sides.min(0)>=-1e-5)|(sides.max(0)<=1e-5)
+            if abs(y[0])<1e-5:
+                base |= hit
+            top[hit]=np.maximum(top[hit],y[0])
+        if not base.all() or (np.abs(top)>.001).any():
+            raise ValueError(f'{title} at {cx}: missing ground or raised surface {top}')
+        print(title,cx,'standing probes',top.size,'max relief (m)',top.max())

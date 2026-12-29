@@ -14,13 +14,14 @@ ROOT=GAME.parents[1]
 OUT=GAME/'Builds/XP5'
 STAGE=ROOT/'.work/tdcg'
 CREDIT='potion-boxing/BoxingArenaModels'
-FOCUS={'Arena':(0,1,0),'Training':(-5.65,1,14.15),'WeighIn':(0,.16,2.50)}
+placement=runpy.run_path(str(ROOT/'Common/Tools/photo_placement.py'))
+FOCUS=placement['FOCUS']
 MATRIX=np.eye(4,dtype='<f4').tobytes()
 RECORD=np.dtype([('data','<f4',8),('count','<i4'),('index','<i4'),('weight','<f4')])
 
 
-# In metres, from the 1.0.5 posing origin to 3 mm above the editor grid.
-MAP_LIFT={'Arena':1.013,'Training':1.003,'WeighIn':.163}
+# In metres, from the standing origin to 3 mm above the editor grid.
+MAP_LIFT={'Arena':1.013,'Training':1.003,'WeighIn':.203}
 
 
 def read(stream,fmt):
@@ -200,7 +201,11 @@ def batches(title,scale):
             faces=np.frombuffer(f.read(ni*2),'<u2').reshape(-1,3)
             assert np.isfinite(v).all() and faces.max()<nv
             # Undo the Unity adapter's handedness change. Blender TSO uses X,Z,-Y.
-            v[:,:3]-=FOCUS[title]
+            v[:,:3]=placement['place'](title,v[:,:3])
+            if title=='WeighIn' and group=='Walls':
+                # The four coloured foot markers stood 5-11 mm above the platform.
+                marks=(np.abs(v[:,0])<.8)&(np.abs(v[:,2])<.65)&(v[:,1]>.004)&(v[:,1]<.012)
+                v[marks,1]*=.06
             v[:,:3]*=scale
             v[:,[2,5]]*=-1
             faces=faces[:,::-1]
