@@ -10,6 +10,8 @@ I built an arena, a training room and a weigh-in stage for boxing screenshots an
 
 **[Download Skyline Boxing 1.0.3 for Honey Select 2 StudioNEOV2 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.0.3/SkylineBoxing-HS2-Studio-1.0.3.zip)** · [Installation and shortcuts](Games/HoneySelect2/README.md#english)
 
+**[Download Skyline Boxing 1.0.0 for COM3D2 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.0.0/SkylineBoxing-COM3D2-1.0.0.zip)** · [Installation and shortcuts](Games/COM3D2/README.md#english)
+
 The ZIP includes all three maps and a rope plug-in. You can pull the ropes with the mouse, and they bend automatically when a character leans on them.
 
 **Blender and other 3D apps** · Open the `.blend` file in Blender. Each of the three full scenes has a camera and lights set up. If your app imports glTF, use the `.glb` file and set up your own camera and lighting.
