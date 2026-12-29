@@ -5,7 +5,7 @@ The [Koikatsu Studio zipmod](Koikatsu/README.md) contains all three sets for Sid
 - [Koikatsu](Koikatsu/README.md)
 - [Honey Select 2](HoneySelect2/README.md)
 - [COM3D2](COM3D2/README.md)
-- [3D Custom Girl](TDCG/README.md)
+- [3D Custom Girl XP5](TDCG/README.md) · [Standalone backgrounds · beta](TDCG/Standalone.md) · Static TSO and HSAV previews · [Build guide](TDCG/Tools/README.md)
 - [MikuMikuDance](MMD/README.md)
 - [Final Fantasy XIV](FFXIV/README.md)
 

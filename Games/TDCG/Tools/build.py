@@ -1,0 +1,294 @@
+"""Static TSO1 backgrounds. Python 3 + NumPy + Pillow, no game installation."""
+from hashlib import sha256
+from io import BytesIO
+import argparse, subprocess, os, tempfile
+import json
+from pathlib import Path
+import runpy
+from struct import pack, unpack, calcsize
+import numpy as np
+from PIL import Image
+
+GAME=Path(__file__).resolve().parents[1]
+ROOT=GAME.parents[1]
+OUT=GAME/'Builds/XP5'
+STAGE=ROOT/'.work/tdcg'
+CREDIT='potion-boxing/BoxingArenaModels'
+FOCUS={'Arena':(0,1,0),'Training':(-5.65,1,14.15),'WeighIn':(0,.16,2.50)}
+MATRIX=np.eye(4,dtype='<f4').tobytes()
+RECORD=np.dtype([('data','<f4',8),('count','<i4'),('index','<i4'),('weight','<f4')])
+
+
+def read(stream,fmt):
+    return unpack('<'+fmt,stream.read(calcsize('<'+fmt)))
+
+
+def block(stream):
+    return stream.read(read(stream,'I')[0])
+
+
+def integer(value):
+    return pack('<I',value)
+
+
+def cstring(value):
+    return value.encode('cp932')+b'\0'
+
+
+def string(stream):
+    data=bytearray()
+    while len(data)<4096:
+        ch=stream.read(1)
+        if not ch: raise EOFError()
+        if ch==b'\0': return data.decode('cp932')
+        data.extend(ch)
+    raise ValueError('Invalid TSO string')
+
+
+def stripify(faces):
+    """Walk directed edges. Connect runs with zero-area faces and restore winding."""
+    edges={}
+    for i,(a,b,c) in enumerate(faces.tolist()):
+        for x,y,z in ((a,b,c),(b,c,a),(c,a,b)):
+            edges[(x,y)]=(i,z)
+    used=bytearray(len(faces))
+    output=[]
+    for i,(a,b,c) in enumerate(faces.tolist()):
+        if used[i]: continue
+        used[i]=1
+        for x,y,z in ((a,b,c),(b,c,a),(c,a,b)):
+            pair=edges.get((z,y))
+            if pair and not used[pair[0]]: break
+        if output:
+            output.extend([output[-1],x])
+            if len(output)%2: output.append(x)
+        output.extend([x,y,z])
+        while True:
+            pair=edges.get((output[-1],output[-2]) if len(output)%2 else (output[-2],output[-1]))
+            if not pair or used[pair[0]]: break
+            used[pair[0]]=1
+            output.append(pair[1])
+    idx=np.asarray(output,dtype='<u2')
+    # Reconstruct and compare all oriented triangles, including repeated instances.
+    triangles=np.lib.stride_tricks.sliding_window_view(idx,3).copy()
+    triangles[1::2]=triangles[1::2,::-1]
+    def keys(t):
+        x,y,z=t.astype(np.uint64).T
+        a=(x<<32)+(y<<16)+z
+        b=(y<<32)+(z<<16)+x
+        c=(z<<32)+(x<<16)+y
+        return np.sort(np.minimum(np.minimum(a,b),c)[(x!=y)&(x!=z)&(y!=z)])
+    assert np.array_equal(keys(faces),keys(triangles))
+    assert len(idx)<65536
+    return idx
+
+
+def shade():
+    ramp=np.linspace(155,255,256).round().astype('u1')
+    pixels=np.full((4,256,4),255,'u1')
+    pixels[:,:,:3]=ramp[None,:,None]
+    return pixels
+
+
+def cutoff(src):
+    with src.open('rb') as f:
+        assert f.read(4)==b'glTF'
+        f.seek(12)
+        size,kind=read(f,'I4s')
+        assert kind==b'JSON'
+        doc=json.loads(f.read(size))
+    values={m.get('alphaCutoff',.5) for m in doc['materials'] if m.get('alphaMode')=='MASK'}
+    if len(values)>1: raise ValueError('Mixed mask thresholds need separate material batches')
+    for sampler in doc['samplers']:
+        if sampler.get('wrapS',10497)!=sampler.get('wrapT',10497):
+            raise ValueError('Mixed wrap modes')
+    return next(iter(values),.5)
+
+
+def batches(title,scale):
+    textures={}
+    strips=[]
+    geometry=[]
+    def add(pixels):
+        key='Sky_'+sha256(pack('<II',*pixels.shape[:2])+pixels.tobytes()).hexdigest()[:20]
+        textures.setdefault(key,pixels)
+        return key
+    with (STAGE/(title+'.skymap')).open('rb') as f:
+        assert f.read(8)==b'SKYKK002'
+        meta=json.loads(block(f))
+        src=ROOT/'Common/Models/GLB'/('Skyline_'+title+'.glb')
+        assert meta['project']==CREDIT and meta['sha256']==sha256(src.read_bytes()).hexdigest()
+        threshold=cutoff(src)
+        meta.update(alphaCutoff=threshold,maskedParts=0,clampedParts=0)
+        raw=[]
+        for _ in range(read(f,'I')[0]):
+            normal,=read(f,'?')
+            raw.append((normal,block(f)))
+        meta['images']=[sha256(data).hexdigest() for _,data in raw]
+        cache={}
+        for part in range(read(f,'I')[0]):
+            group=block(f).decode()
+            image,clamp,cut,*params=read(f,'i??8f')
+            tint=np.array(params[:3],np.float32)
+            if image<0:
+                width,height=read(f,'ii')
+                palette=np.frombuffer(f.read(width*height*4),np.uint8).reshape(height,width,4)
+                # Give each flat colour a gutter against bilinear filtering.
+                tex=add(palette.repeat(8,axis=0).repeat(8,axis=1))
+            else:
+                meta['maskedParts']+=int(cut)
+                meta['clampedParts']+=int(clamp)
+                key=(image,tuple(tint),cut,clamp)
+                if key not in cache:
+                    normal,data=raw[image]
+                    if normal:
+                        pixels=np.full((4,4,4),255,np.uint8)
+                    else:
+                        pixels=np.array(Image.open(BytesIO(data)).convert('RGBA'))[::-1].copy()
+                    pixels[:,:,:3]=np.rint(pixels[:,:,:3]*tint).clip(0,255).astype('u1')
+                    pixels[:,:,3]=np.where(pixels[:,:,3]>=threshold*255,255,0) if cut else 255
+                    if clamp:
+                        pixels=np.pad(pixels,((pixels.shape[0]//2,)*2,(pixels.shape[1]//2,)*2,(0,0)),mode='edge')
+                    cache[key]=add(pixels)
+                tex=cache[key]
+            nv,ni=read(f,'ii')
+            v=np.frombuffer(f.read(nv*32),'<f4').reshape(nv,8).copy()
+            faces=np.frombuffer(f.read(ni*2),'<u2').reshape(-1,3)
+            assert np.isfinite(v).all() and faces.max()<nv
+            # Undo the Unity adapter's handedness change. Blender TSO uses X,Z,-Y.
+            v[:,:3]-=FOCUS[title]
+            v[:,:3]*=scale
+            v[:,[2,5]]*=-1
+            faces=faces[:,::-1]
+            if image<0:
+                # Keep UV triangles inside their flat-colour cells, including seams.
+                offsets=np.random.default_rng(part).uniform(-.24,.24,(nv,2))
+                v[:,6:8]+=offsets/[width,height]
+            if clamp:
+                size=np.array(textures[tex].shape[1::-1])//2
+                uv=v[:,6:8]
+                if uv.min() < -.49 or uv.max()>1.49:
+                    raise ValueError('Out-of-range clamped UV requires subdivision')
+                v[:,6:8]=(uv*size+size//2)/(size*2)
+            geometry.append((group,tex,v,faces,cut))
+        assert f.read()==b'END!'
+    # Preserve source indices for connected surface analysis across strip boundaries.
+    index=[]
+    base=0
+    for _,_,v,faces,_ in geometry:
+        index.append(faces.astype('i4')+base)
+        base+=len(v)
+    indices=np.concatenate(index)
+    xyz=np.concatenate([g[2][:,:3] for g in geometry])[indices]/scale
+    with tempfile.TemporaryDirectory(dir=STAGE) as tmp:
+        path=Path(tmp)/'surface.npz'
+        np.savez(path,xyz=xyz,indices=indices)
+        subprocess.run([os.environ.get('BLENDER','C:/Program Files/Blender Foundation/Blender 5.1/blender.exe'),
+                        '-b','--factory-startup','--python-exit-code','1','--python',
+                        Path(__file__).with_name('surfaces.py'),'--',path],check=True)
+        deltas=np.load(str(path)+'.offsets.npy')
+    meta['layeredFaces']=int(np.any(deltas,axis=1).sum())
+    meta['removedSlivers']=0
+    cursor=0
+    for part,(group,tex,v,faces,cut) in enumerate(geometry):
+        for start in range(0,len(faces),10000):
+            tri=faces[start:start+10000]
+            delta=deltas[cursor:cursor+len(tri)]
+            cursor+=len(tri)
+            corners=v[tri].copy()
+            corners[:,:,:3]+=delta[:,None,:]*scale
+            edges=corners[:,:,:3]-np.roll(corners[:,:,:3],1,axis=1)
+            valid=np.min(np.linalg.norm(edges,axis=2),axis=1)>scale*3e-6
+            meta['removedSlivers']+=int((~valid).sum())
+            if not valid.any(): continue
+            attrs,remap=np.unique(corners[valid].reshape(-1,8),axis=0,return_inverse=True)
+            idx=stripify(remap.reshape(-1,3))
+            label='Sky_%s_%03d_%02d'%(group,part,start//10000)
+            strips.append((label,tex,attrs,idx,cut))
+    assert cursor==len(deltas)
+    return textures,strips,meta
+
+
+def export(path,textures,strips,meta):
+    with path.open('wb') as f:
+        put=f.write
+        put(b'TSO1'+integer(1)+cstring('|W_Hips')+integer(1)+MATRIX)
+        put(integer(len(textures)+1))
+        for name,pixels in [('SkyShade',shade()),*textures.items()]:
+            h,w,d=pixels.shape
+            put(cstring(name)+cstring('"'+name+'.bmp"')+pack('<3i',w,h,d)+pixels.tobytes())
+        put(integer(0))  # Host shader, no third-party effect code in the file.
+        put(integer(len(strips)))
+        for name,tex,_,_,_ in strips:
+            lines=['string description = "'+CREDIT+' '+meta['sha256']+'"',
+                   'string shader = "TAToonshade_050.cgfx"','string technique = "ShadowOn"',
+                   'texture ShadeTex = SkyShade','texture ColorTex = '+tex,
+                   'float Ambient = [38]','float Thickness = [0]']
+            put(cstring(name)+cstring(name+'.txt')+integer(len(lines))+b''.join(map(cstring,lines)))
+        put(integer(len(strips)))
+        for i,(name,tex,v,idx,cut) in enumerate(strips):
+            put(cstring(name)+MATRIX+pack('<6i',1,1,i,1,0,len(idx)))
+            rows=np.zeros(len(v),RECORD)
+            rows['data']=v
+            rows['count']=rows['weight']=1
+            put(rows[idx].tobytes())
+
+
+def verify(path,textures,strips,meta):
+    total=0
+    with path.open('rb') as f:
+        assert f.read(4)==b'TSO1' and read(f,'i')==(1,) and string(f)=='|W_Hips'
+        assert read(f,'i')==(1,) and f.read(64)==MATRIX
+        assert read(f,'i')==(len(textures)+1,)
+        for i in range(len(textures)+1):
+            key=string(f)
+            assert string(f)=='"'+key+'.bmp"'
+            w,h,d=read(f,'3i')
+            pixels=f.read(w*h*d)
+            assert pixels==(textures[key].tobytes() if i else shade().tobytes())
+        assert read(f,'ii')==(0,len(strips))
+        for name,tex,*_ in strips:
+            assert string(f)==name and string(f)==name+'.txt'
+            lines=[string(f) for _ in range(read(f,'i')[0])]
+            assert CREDIT in lines[0] and meta['sha256'] in lines[0] and 'texture ColorTex = '+tex in lines
+        assert read(f,'i')==(len(strips),)
+        for i,(name,tex,v,idx,_) in enumerate(strips):
+            assert string(f)==name and f.read(64)==MATRIX
+            assert read(f,'6i')==(1,1,i,1,0,len(idx)) and len(idx)<65536
+            rows=np.frombuffer(f.read(len(idx)*44),RECORD)
+            assert (rows['count']==1).all() and (rows['weight']==1).all() and not rows['index'].any()
+            assert np.array_equal(rows['data'],v[idx])
+            p=rows['data'][:,:3]
+            unique=(p[2:]!=p[1:-1]).any(1)&(p[2:]!=p[:-2]).any(1)&(p[1:-1]!=p[:-2]).any(1)
+            total+=int(unique.sum())
+        assert not f.read(1)
+    return total
+
+
+def main():
+    if not __debug__: raise RuntimeError('Assertions required')
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--scale',type=float,default=10)
+    parser.add_argument('maps',nargs='*')
+    args=parser.parse_args()
+    assert 0<args.scale<=100
+    STAGE.mkdir(exist_ok=True,parents=True)
+    OUT.mkdir(exist_ok=True,parents=True)
+    converter=runpy.run_path(str(GAME.parent/'Koikatsu/Tools/convert.py'))
+    converter['pack_map'].__globals__['OUT']=STAGE
+    for title in args.maps or FOCUS:
+        assert title in FOCUS
+        info=converter['pack_map'](title,False)
+        textures,strips,meta=batches(title,args.scale)
+        path=OUT/('Skyline_'+title+'.tso')
+        export(path,textures,strips,meta)
+        count=verify(path,textures,strips,meta)
+        assert count+meta['removedSlivers']==info['triangles']
+        meta.update(scale=args.scale,focus=FOCUS[title],triangles=count,strips=len(strips),
+                    textures=len(textures)+1,tsoSHA256=sha256(path.read_bytes()).hexdigest())
+        path.with_suffix('.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf8')
+        print('PASS',title,count,len(strips),len(textures)+1,path.stat().st_size,flush=True)
+        del textures,strips
+
+if __name__=='__main__':
+    main()
