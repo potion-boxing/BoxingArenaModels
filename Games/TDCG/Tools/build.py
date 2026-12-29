@@ -104,17 +104,21 @@ def compatible_texture(pixels,flat=False):
     return scaled
 
 
-def training_colors(pixels):
+# RGB exponent and darkest shade. Keep more contrast in the night arena.
+LIGHTING = {'Training': (0.76, 220), 'Arena': (0.80, 205)}
+
+
+def lift_colors(pixels, exponent):
     # Lift dark walls and midtones without clipping white ropes or changing masks.
     x=np.arange(256,dtype=np.float64)/255
-    curve=np.rint(255*x**0.76).astype('u1')
+    curve=np.rint(255*x**exponent).astype('u1')
     result=pixels.copy()
     result[:,:,:3]=curve[pixels[:,:,:3]]
     return result
 
 
 def shade(meta):
-    floor=220 if meta.get('source')=='Training' else 155
+    floor=LIGHTING.get(meta.get('source'), (1, 155))[1]
     ramp=np.linspace(floor,255,256).round().astype('u1')
     pixels=np.full((4,256,4),255,'u1')
     pixels[:,:,:3]=ramp[None,:,None]
@@ -142,8 +146,8 @@ def batches(title,scale):
     geometry=[]
     def add(pixels,flat=False):
         pixels=compatible_texture(pixels,flat)
-        if title=='Training':
-            pixels=training_colors(pixels)
+        if title in LIGHTING:
+            pixels=lift_colors(pixels, LIGHTING[title][0])
         key='S'+sha256(pack('<II',*pixels.shape[:2])+pixels.tobytes()).hexdigest()[:12]
         if key in textures and not np.array_equal(textures[key],pixels):
             raise ValueError('Texture identifier collision')
