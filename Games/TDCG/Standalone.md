@@ -1,4 +1,4 @@
-# Skyline Boxing · XP5 · Standalone 1.0.4 (shader test)
+# Skyline Boxing · XP5 · Standalone 1.0.4
 
 | Background | File in `arcs/` | Menu ID |
 |---|---|---|
