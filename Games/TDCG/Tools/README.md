@@ -12,7 +12,7 @@ python Games/TDCG/Tools/kit.py
 
 The converter stages the existing three GLBs using the shared geometry reader, normalizes the floor at the selected shooting position and writes one static TSO1 per set. It compares oriented triangle indices before and after strip construction, then checks positions, UVs, normals, weights, texture bytes and the embedded credit by reading each file back. Each strip stays below 65,536 vertices. Keep the JSON files with the models. They record source metadata, texture hashes and the scale used.
 
-The starting scale of 10 units per metre is provisional. To recalibrate all maps, run the first command with `--scale 8` or another measured value and repeat the remaining commands. Preserve the same scale across maps. TSO previews use diffuse colour and alpha. PVC normal maps, dynamic lighting, camera feeds and rope physics are outside this export. The host must supply its own effect. Blender uses a fixed camera reference of ten units per metre and samples the embedded shading ramp with a fixed direction. The renderer approximates XP5. Verify actual scale, backfaces, lighting and transparency in the game.
+The starting scale of 10 units per metre is provisional. To recalibrate all maps, run the first command with `--scale 8` or another measured value and repeat the remaining commands. Preserve the same scale across maps. TSO previews use diffuse colour and alpha. PVC normal maps, dynamic lighting, camera feeds and rope physics are outside this export. Each TSO embeds the original Skyline.cgfx effect. The Windows builder compiles the embedded source with d3dx9_43.dll (DirectX June 2010 runtime). Textures use power-of-two dimensions up to 2048 pixels per side. Blender uses a fixed camera reference of ten units per metre and samples the embedded shading ramp with a fixed direction. The renderer approximates XP5. Verify actual scale, backfaces, lighting and transparency in the game.
 
 The build removes edges at or below three micrometres by omitting their sliver triangles. It separates sampled coplanar overlaps in steps of 0.25 mm, with a 2 mm safety limit. Edge texels extend outside clamped UVs and masks use the GLB cutoff. The converter stops for unsupported mixed thresholds.
 
@@ -32,7 +32,7 @@ $td = (Resolve-Path .work/TDCGExplorer).Path
 python Games/TDCG/Tools/backgrounds.py .work/PackBackground.exe
 ```
 
-The build generates one [standalone](../Standalone.md) TBN per set. The emitter encodes an original, straight-line program with a relocated string pointer, one model load, a static pose, visibility settings and a return. It uses the XP5 VM instruction layout inferred from the public reader and observed file conventions. Host call numbers and the stage handle are hypotheses pending an XP5 run. The TBN reader checks file structure and resolves the model string. It cannot test game behavior.
+The build generates one [standalone](../Standalone.md) TBN per set. The emitter encodes an original, straight-line program with a relocated string pointer, one model load, a static pose, visibility settings and a return. It uses the XP5 VM instruction layout inferred from the public reader and observed file conventions. The snow control has loaded in XP5. Verify custom models separately in the game. The TBN reader checks file structure and resolves the model string. It cannot test game behavior.
 
 Use `kit.py` to prepare the [standalone build kit](BuildKit.md).
 

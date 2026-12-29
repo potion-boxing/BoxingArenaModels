@@ -83,6 +83,27 @@ def stripify(faces):
     return idx
 
 
+EFFECT=Path(__file__).with_name('Skyline.cgfx')
+
+
+def effect_lines():
+    lines=EFFECT.read_text(encoding='ascii').splitlines()
+    if not any(line.startswith('technique ShadowOn ') for line in lines):
+        raise ValueError('Missing Skyline render technique')
+    return lines
+
+
+def compatible_texture(pixels,flat=False):
+    # Preserve normalized UVs, including the centre of every palette swatch.
+    h,w=pixels.shape[:2]
+    size=tuple(min(2048,1<<(x-1).bit_length()) for x in (w,h))
+    if size==(w,h): return pixels
+    mode=Image.Resampling.NEAREST if flat else Image.Resampling.LANCZOS
+    scaled=np.array(Image.fromarray(pixels).resize(size,mode))
+    scaled[:,:,3]=np.where(scaled[:,:,3]>=128,255,0)
+    return scaled
+
+
 def shade():
     ramp=np.linspace(155,255,256).round().astype('u1')
     pixels=np.full((4,256,4),255,'u1')
@@ -109,7 +130,8 @@ def batches(title,scale):
     textures={}
     strips=[]
     geometry=[]
-    def add(pixels):
+    def add(pixels,flat=False):
+        pixels=compatible_texture(pixels,flat)
         key='Sky_'+sha256(pack('<II',*pixels.shape[:2])+pixels.tobytes()).hexdigest()[:20]
         textures.setdefault(key,pixels)
         return key
@@ -134,7 +156,7 @@ def batches(title,scale):
                 width,height=read(f,'ii')
                 palette=np.frombuffer(f.read(width*height*4),np.uint8).reshape(height,width,4)
                 # Give each flat colour a gutter against bilinear filtering.
-                tex=add(palette.repeat(8,axis=0).repeat(8,axis=1))
+                tex=add(palette.repeat(8,axis=0).repeat(8,axis=1),flat=True)
             else:
                 meta['maskedParts']+=int(cut)
                 meta['clampedParts']+=int(clamp)
@@ -217,11 +239,14 @@ def export(path,textures,strips,meta):
         for name,pixels in [('SkyShade',shade()),*textures.items()]:
             h,w,d=pixels.shape
             put(cstring(name)+cstring('"'+name+'.bmp"')+pack('<3i',w,h,d)+pixels.tobytes())
-        put(integer(0))  # Host shader, no third-party effect code in the file.
+        effect=effect_lines()
+        put(integer(1)+cstring(EFFECT.name)+integer(len(effect))+b''.join(map(cstring,effect)))
+        meta['effect']=EFFECT.name
+        meta['effectSHA256']=sha256('\n'.join(effect).encode('ascii')).hexdigest()
         put(integer(len(strips)))
         for name,tex,_,_,_ in strips:
             lines=['string description = "'+CREDIT+' '+meta['sha256']+'"',
-                   'string shader = "TAToonshade_050.cgfx"','string technique = "ShadowOn"',
+                   'string shader = "Skyline.cgfx"','string technique = "ShadowOn"',
                    'texture ShadeTex = SkyShade','texture ColorTex = '+tex,
                    'float Ambient = [38]','float Thickness = [0]']
             put(cstring(name)+cstring(name+'.txt')+integer(len(lines))+b''.join(map(cstring,lines)))
@@ -244,12 +269,19 @@ def verify(path,textures,strips,meta):
             key=string(f)
             assert string(f)=='"'+key+'.bmp"'
             w,h,d=read(f,'3i')
+            assert d==4 and all(0<x<=2048 and not x&(x-1) for x in (w,h))
             pixels=f.read(w*h*d)
             assert pixels==(textures[key].tobytes() if i else shade().tobytes())
-        assert read(f,'ii')==(0,len(strips))
+        assert read(f,'i')==(1,) and string(f)==EFFECT.name
+        embedded=[string(f) for _ in range(read(f,'i')[0])]
+        assert embedded==effect_lines()
+        from verify_effect import compile_effect
+        compile_effect('\n'.join(embedded).encode('ascii'))
+        assert read(f,'i')==(len(strips),)
         for name,tex,*_ in strips:
             assert string(f)==name and string(f)==name+'.txt'
             lines=[string(f) for _ in range(read(f,'i')[0])]
+            assert lines[1:3]==['string shader = "'+EFFECT.name+'"','string technique = "ShadowOn"']
             assert CREDIT in lines[0] and meta['sha256'] in lines[0] and 'texture ColorTex = '+tex in lines
         assert read(f,'i')==(len(strips),)
         for i,(name,tex,v,idx,_) in enumerate(strips):

@@ -18,4 +18,8 @@ def check(title,model,folder):
         raise ValueError('Stale scene QA: '+title)
     if meta['source']!=title or not report['objects'] or len(report['objects'])!=meta['strips']:
         raise ValueError('Incomplete scene QA: '+title)
+    effect=Path(__file__).with_name('Skyline.cgfx')
+    source='\n'.join(effect.read_text(encoding='ascii').splitlines()).encode('ascii')
+    if meta.get('effect')!=effect.name or meta.get('effectSHA256')!=sha256(source).hexdigest():
+        raise ValueError('Missing or stale embedded effect: '+title)
     return meta

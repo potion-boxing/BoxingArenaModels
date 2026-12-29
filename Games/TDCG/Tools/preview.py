@@ -79,12 +79,17 @@ def load(path):
         tree.links.new(sample.outputs[0],mix.inputs[2])
         tree.links.new(mix.outputs[0],bsdf.inputs['Emission Color'])
         bsdf.inputs['Emission Strength'].default_value=1
-    assert ints()==(0,)
+    assert ints()==(1,) and text()==meta['effect']=='Skyline.cgfx'
+    effect='\n'.join(text() for _ in range(ints()[0]))
+    from hashlib import sha256
+    assert sha256(effect.encode('ascii')).hexdigest()==meta['effectSHA256']
+    assert 'technique ShadowOn {' in effect
     slots=[]
     for _ in range(ints()[0]):
         text(); text()
         lines=[text() for _ in range(ints()[0])]
         assert meta['project'] in lines[0]
+        assert lines[1:3]==['string shader = "Skyline.cgfx"','string technique = "ShadowOn"']
         slots.append(materials[next(line.split()[-1] for line in lines if line.startswith('texture ColorTex'))])
     n=0
     triangles={}
