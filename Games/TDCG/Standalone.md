@@ -1,10 +1,10 @@
-# Skyline Boxing · XP5 · Standalone 1.0.0
+# Skyline Boxing · XP5 · Standalone 1.0.1 menu test
 
 | Background | File in `arcs/` | Menu ID |
 |---|---|---|
-| Arena | SkylineBoxing_Arena.tah | SKYBOXA1_Z00 |
-| Training Room | SkylineBoxing_Training.tah | SKYBOXT1_Z00 |
-| Weigh-In | SkylineBoxing_WeighIn.tah | SKYBOXW1_Z00 |
+| Arena | SkylineBoxing_Arena.tah | N861SKYA_Z00 |
+| Training Room | SkylineBoxing_Training.tah | N862SKYT_Z00 |
+| Weigh-In | SkylineBoxing_WeighIn.tah | N863SKYW_Z00 |
 
 ## English
 

@@ -22,7 +22,11 @@ class PackBackground
             throw new ArgumentException("PackBackground Skyline_Arena.tso new-output.tah icon.psd");
         var ids=new Dictionary<string,string> {{"Skyline_Arena","SKYBOXA1"},{"Skyline_Training","SKYBOXT1"},{"Skyline_WeighIn","SKYBOXW1"}};
         string key=ids[Path.GetFileNameWithoutExtension(args[0])];
-        string slot=key+"_Z00";
+        // Follow the NnnnXXXX_Z00 menu convention without changing model paths.
+        var slots=new Dictionary<string,string> {
+            {"SKYBOXA1","N861SKYA_Z00"}, {"SKYBOXT1","N862SKYT_Z00"}, {"SKYBOXW1","N863SKYW_Z00"}
+        };
+        string slot=slots[key];
         var data=new Dictionary<string,byte[]>(StringComparer.OrdinalIgnoreCase);
         var icon=File.ReadAllBytes(args[2]);
         if (icon.Length!=49192 || Encoding.ASCII.GetString(icon,0,4)!="8BPS")
