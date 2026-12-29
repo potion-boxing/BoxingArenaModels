@@ -70,7 +70,7 @@ def main(packer):
         # Draw the depth-tested enclosure first, and the strip last without depth testing.
         parts=walls+strips+[('Bar',tex,v,idx,mask)]
         techniques={'Room':'CheckRoom','Bar':'CheckBar'}
-        band=BAND.replace('ShadowOn','CheckBar').replace('360.0+0.52','2400.0+0.78')
+        band=BAND.replace('ShadowOff_InkOff','CheckBar').replace('360.0+0.52','2400.0+0.78')
         fx=folder/'SkyCheck.cgfx'
         fx.write_text(build.EFFECT.read_text(encoding='ascii')+'\n'+WORLD+band,encoding='ascii')
         model=folder/'Skyline_Probe.tso'
@@ -78,7 +78,7 @@ def main(packer):
         triangles=build.verify(model,textures,parts,meta,fx,techniques)
         assert 1000 < triangles < 150000
         raw=model.read_bytes()
-        for name,count in [('ShadowOn',len(strips)),('CheckBar',1),('CheckRoom',1)]:
+        for name,count in [('ShadowOff_InkOff',len(strips)),('CheckBar',1),('CheckRoom',1)]:
             assert raw.count(('string technique = "'+name+'"').encode())==count
             assert raw.count(('technique '+name+' {').encode())==1
         tah=folder/'SkylineCheck_One.tah'

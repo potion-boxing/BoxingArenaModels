@@ -88,7 +88,7 @@ EFFECT=Path(__file__).with_name('Skyline.cgfx')
 
 def effect_lines(path=EFFECT):
     lines=path.read_text(encoding='ascii').splitlines()
-    if not any(line.startswith('technique ShadowOn ') for line in lines):
+    if not any(line.startswith('technique ShadowOff_InkOff ') for line in lines):
         raise ValueError('Missing Skyline render technique')
     return lines
 
@@ -246,13 +246,13 @@ def material_lines(meta,tex,effect,technique):
         'float4 ShadowColor = [0.1, 0.12, 0.18, 1]',
         'texture ShadeTex = SkyShade',
         'float HighLight = [0]',
-        'float ColorBlend = [1]',
+        'float ColorBlend = [10]',
         'float HighLightBlend = [0]',
         'float4 PenColor = [0, 0, 0, 1]',
         'float Ambient = [38]',
         'texture ColorTex = '+tex,
         'float Thickness = [0]',
-        'float ShadeBlend = [1]',
+        'float ShadeBlend = [10]',
         'float HighLightPower = [8]',
     ]
 
@@ -271,7 +271,7 @@ def export(path,textures,strips,meta,effect_path=EFFECT,techniques=None):
         meta['effectSHA256']=sha256('\n'.join(effect).encode('ascii')).hexdigest()
         put(integer(len(strips)))
         for name,tex,_,_,_ in strips:
-            lines=material_lines(meta,tex,effect_path,(techniques or {}).get(name,'ShadowOn'))
+            lines=material_lines(meta,tex,effect_path,(techniques or {}).get(name,'ShadowOff_InkOff'))
             put(cstring(name)+cstring('cgfxShader')+integer(len(lines))+b''.join(map(cstring,lines)))
         put(integer(len(strips)))
         for i,(name,tex,v,idx,cut) in enumerate(strips):
@@ -304,8 +304,8 @@ def verify(path,textures,strips,meta,effect_path=EFFECT,techniques=None):
         for name,tex,*_ in strips:
             assert string(f)==name and string(f)=='cgfxShader'
             lines=[string(f) for _ in range(read(f,'i')[0])]
-            assert len(lines)==18 and lines==material_lines(meta,tex,effect_path,(techniques or {}).get(name,'ShadowOn'))
-            assert lines[1:3]==['string shader = "'+effect_path.name+'"','string technique = "'+(techniques or {}).get(name,'ShadowOn')+'"']
+            assert len(lines)==18 and lines==material_lines(meta,tex,effect_path,(techniques or {}).get(name,'ShadowOff_InkOff'))
+            assert lines[1:3]==['string shader = "'+effect_path.name+'"','string technique = "'+(techniques or {}).get(name,'ShadowOff_InkOff')+'"']
             assert CREDIT in lines[0] and meta['sha256'] in lines[0] and 'texture ColorTex = '+tex in lines
         assert read(f,'i')==(len(strips),)
         for i,(name,tex,v,idx,_) in enumerate(strips):

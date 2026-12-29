@@ -6,15 +6,16 @@ float LightDirW = 0.0;
 float4 ShadowColor = float4(0.1,0.12,0.18,1);
 float4 PenColor = float4(0,0,0,1);
 float HighLight = 0;
-float ColorBlend = 1;
+// XP5 uses 10 for full intensity on each texture.
+float ColorBlend = 10;
 float HighLightBlend = 0;
-float ShadeBlend = 1;
+float ShadeBlend = 10;
 float HighLightPower = 8;
 float Ambient = 38.0;
 float Thickness = 0.0;
 uniform float4x4 wvp : WorldViewProjection;
-texture ColorTex_texture;
-texture ShadeTex_texture;
+texture ColorTex_texture : Diffuse;
+texture ShadeTex_texture : Diffuse;
 sampler2D ColorTex = sampler_state {
     Texture = <ColorTex_texture>;
     AddressU = WRAP;
@@ -47,9 +48,9 @@ float4 SkylinePS(Surface i) : COLOR {
     float4 paint = tex2D(ColorTex,i.uv);
     clip(paint.a - 0.5);
     float3 shade = tex2D(ShadeTex,float2(i.light,0.5)).rgb;
-    return float4(lerp(1.0,shade,ShadeBlend) * paint.rgb * ColorBlend,1.0);
+    return float4(paint.rgb * (ColorBlend * 0.1) * shade * (ShadeBlend * 0.1),1.0);
 }
-technique ShadowOn {
+technique ShadowOff_InkOff {
     pass Main {
         ZEnable = true;
         ZWriteEnable = true;

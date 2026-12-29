@@ -21,7 +21,7 @@ float4 BandVS(float3 p : POSITION) : POSITION {
 float4 BandPS() : COLOR {
     return float4(1.0,0.0,0.8,1.0);
 }
-technique ShadowOn {
+technique ShadowOff_InkOff {
     pass Main {
         ZEnable = false;
         ZWriteEnable = false;

@@ -83,7 +83,7 @@ def load(path):
     effect='\n'.join(text() for _ in range(ints()[0]))
     from hashlib import sha256
     assert sha256(effect.encode('ascii')).hexdigest()==meta['effectSHA256']
-    assert 'technique ShadowOn {' in effect
+    assert 'technique ShadowOff_InkOff {' in effect
     slots=[]
     for _ in range(ints()[0]):
         text()
@@ -92,7 +92,8 @@ def load(path):
         assert len(lines)==18 and meta['project'] in lines[0]
         assert lines[8]=='texture ShadeTex = SkyShade'
         assert lines[14].startswith('texture ColorTex = ')
-        assert lines[1:3]==['string shader = "Skyline.cgfx"','string technique = "ShadowOn"']
+        assert 'float ColorBlend = [10]' in lines and 'float ShadeBlend = [10]' in lines
+        assert lines[1:3]==['string shader = "Skyline.cgfx"','string technique = "ShadowOff_InkOff"']
         slots.append(materials[next(line.split()[-1] for line in lines if line.startswith('texture ColorTex'))])
     n=0
     triangles={}

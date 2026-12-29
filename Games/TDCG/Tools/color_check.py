@@ -19,13 +19,13 @@ def diagnostic_shader():
     # aligned across different depths and across all the material batches.
     return code[:code.index('    clip(paint.a')] + """    float x = i.screen.x / i.screen.y;
     float3 shade = tex2D(ShadeTex,float2(i.light,0.5)).rgb;
-    float3 lit = lerp(1.0,shade,ShadeBlend) * paint.rgb * ColorBlend;
+    float3 lit = paint.rgb * (ColorBlend * 0.1) * shade * (ShadeBlend * 0.1);
     float3 right = x > 0.333333 ? lit : paint.rgb;
     float3 rgb = x < -0.333333 ? float3(0.0,1.0,1.0) : right;
     // Keep all three regions opaque, including samples with invalid alpha.
     return float4(rgb,1.0);
 }
-""" + code[code.index('technique ShadowOn'):]
+""" + code[code.index('technique ShadowOff_InkOff'):]
 
 
 def main(packer):
