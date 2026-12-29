@@ -37,7 +37,7 @@ def check(portable):
         assert ob.modifiers[0].object == rig
         assert all(0<len(v.groups)<=4 and abs(sum(g.weight for g in v.groups)-1)<1e-5
                    for v in ob.data.vertices)
-    assert sum(len(o.data.polygons) for o in objs if o.type=='MESH') == 55652
+    assert sum(len(p.vertices)-2 for o in objs if o.type=='MESH' for p in o.data.polygons) == 59972
     rest, ties = evaluated(ropes), evaluated(straps)
     for obj, xyz in [(ropes,rest),(straps,ties)]:
         assert np.max(abs(xyz - np.array([v.co[:] for v in obj.data.vertices]))) < 3e-6

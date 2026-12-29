@@ -73,6 +73,8 @@ def skin(rig, portable):
                 sign = -1 if v.co.dot(axes(side)[1]) < 0 else 1
                 # The spacer is centered on a dedicated rope section at +/-1.025m.
                 z = min(3, max(0, round((v.co.z - 1.4) / .3, 4)))
+                low = min(2, int(z))
+                z = low + min(1, max(0, ((z-low)*.3-.052)/.196))
                 mix = {}
                 for level in range(4):
                     amount = max(0, 1-abs(level-z))
