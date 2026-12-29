@@ -6,9 +6,9 @@
 
 ## ダウンロード
 
-**[コイカツ！スタジオ用 Skyline Boxing 1.3.2 をダウンロード（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.3.2/SkylineBoxing-KK-Studio-1.3.2.zip)** · [導入方法とショートカット](../../Games/Koikatsu/README.md#日本語)
+**[コイカツ！スタジオ用 Skyline Boxing 1.3.3 をダウンロード（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.3.3/SkylineBoxing-KK-Studio-1.3.3.zip)** · [導入方法とショートカット](../../Games/Koikatsu/README.md#日本語)
 
-**[ハニーセレクト2 StudioNEOV2 用 Skyline Boxing 1.0.2 をダウンロード（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.0.2/SkylineBoxing-HS2-Studio-1.0.2.zip)** · [導入方法とショートカット](../../Games/HoneySelect2/README.md#日本語)
+**[ハニーセレクト2 StudioNEOV2 用 Skyline Boxing 1.0.3 をダウンロード（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.0.3/SkylineBoxing-HS2-Studio-1.0.3.zip)** · [導入方法とショートカット](../../Games/HoneySelect2/README.md#日本語)
 
 ZIP にはマップ3点とロープ用プラグインが入っています。マウスでロープを引っ張れるほか、キャラクターがもたれるとロープが自然にたわみます。
 

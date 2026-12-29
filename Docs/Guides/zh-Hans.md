@@ -6,9 +6,9 @@
 
 ## 下载
 
-**[下载恋活！工作室（CharaStudio）版 Skyline Boxing 1.3.2（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.3.2/SkylineBoxing-KK-Studio-1.3.2.zip)** · [安装方法和快捷键](../../Games/Koikatsu/README.md#简体中文)
+**[下载恋活！工作室（CharaStudio）版 Skyline Boxing 1.3.3（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.3.3/SkylineBoxing-KK-Studio-1.3.3.zip)** · [安装方法和快捷键](../../Games/Koikatsu/README.md#简体中文)
 
-**[下载 Honey Select 2（StudioNEOV2）版 Skyline Boxing 1.0.2（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.0.2/SkylineBoxing-HS2-Studio-1.0.2.zip)** · [安装方法和快捷键](../../Games/HoneySelect2/README.md#简体中文)
+**[下载 Honey Select 2（StudioNEOV2）版 Skyline Boxing 1.0.3（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.0.3/SkylineBoxing-HS2-Studio-1.0.3.zip)** · [安装方法和快捷键](../../Games/HoneySelect2/README.md#简体中文)
 
 ZIP 里有三张地图和一个围绳插件。你可以用鼠标直接拉动围绳，角色靠上去时，围绳也会自动弯曲。
 
