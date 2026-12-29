@@ -165,7 +165,8 @@ def render(title):
             raise RuntimeError('Incomplete scene inspection')
         # The original stage has separate wall signs, rigging and lettering.
         # Match only known islands by object, vertex count and source location.
-        known=json.loads(Path(__file__).with_name('scene-parts.json').read_text())[title]
+        parts='grid-parts.json' if 'gridCover' in meta else 'scene-parts.json'
+        known=json.loads(Path(__file__).with_name(parts).read_text())[title]
         for r in result['floating']:
             key=[r['object'],r['island_verts'],*r['center']]
             if key not in known: continue

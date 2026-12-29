@@ -19,6 +19,23 @@ MATRIX=np.eye(4,dtype='<f4').tobytes()
 RECORD=np.dtype([('data','<f4',8),('count','<i4'),('index','<i4'),('weight','<f4')])
 
 
+# The XP5 editor grid crosses the actor origin. Bring the surrounding room
+# up as one unit so its furniture stays on the floor. Keep ring/stage tops
+# just above the new floor, and recess the now unused stairs.
+ROOM_LIFT={'Arena':1.013, 'Training':1.003, 'WeighIn':.163}
+PLATFORM_LIFT=.010
+RING_PARTS={'Platform','Trim','Logos','Posts','RedPad','BluePad','NeutralPads',
+            'Turnbuckles','RopeBends','Ropes','Spacers'}
+
+
+def grid_offset(title,name):
+    if name=='RedStairs' or name.endswith(('_StairsBlue_01','_StairsRed_01','_StairsWhite_01')):
+        return -.030
+    if name in RING_PARTS or name.endswith(('_CompetitionRing','_RopeRig','_SkylinePhotoStage')):
+        return PLATFORM_LIFT
+    return ROOM_LIFT[title]
+
+
 def read(stream,fmt):
     return unpack('<'+fmt,stream.read(calcsize('<'+fmt)))
 
@@ -340,6 +357,8 @@ def verify(path,textures,strips,meta,effect_path=EFFECT,techniques=None):
 def main():
     if not __debug__: raise RuntimeError('Assertions required')
     parser=argparse.ArgumentParser()
+    parser.add_argument('--grid-cover', action='store_true',
+                        help='Raise surrounding floors over the XP5 grid for floor-level sets')
     parser.add_argument('--scale',type=float,default=10)
     parser.add_argument('maps',nargs='*')
     args=parser.parse_args()
@@ -350,8 +369,11 @@ def main():
     converter['pack_map'].__globals__['OUT']=STAGE
     for title in args.maps or FOCUS:
         assert title in FOCUS
-        info=converter['pack_map'](title,False)
+        lift=(lambda name: grid_offset(title,name)) if args.grid_cover else None
+        info=converter['pack_map'](title,False,height_offset=lift)
         textures,strips,meta=batches(title,args.scale)
+        if args.grid_cover:
+            meta['gridCover']={'room':ROOM_LIFT[title],'platform':PLATFORM_LIFT,'stairs':-.030}
         path=OUT/('Skyline_'+title+'.tso')
         export(path,textures,strips,meta)
         count=verify(path,textures,strips,meta)
