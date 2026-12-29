@@ -86,8 +86,8 @@ def stripify(faces):
 EFFECT=Path(__file__).with_name('Skyline.cgfx')
 
 
-def effect_lines():
-    lines=EFFECT.read_text(encoding='ascii').splitlines()
+def effect_lines(path=EFFECT):
+    lines=path.read_text(encoding='ascii').splitlines()
     if not any(line.startswith('technique ShadowOn ') for line in lines):
         raise ValueError('Missing Skyline render technique')
     return lines
@@ -231,7 +231,7 @@ def batches(title,scale):
     return textures,strips,meta
 
 
-def export(path,textures,strips,meta):
+def export(path,textures,strips,meta,effect_path=EFFECT):
     with path.open('wb') as f:
         put=f.write
         put(b'TSO1'+integer(1)+cstring('|W_Hips')+integer(1)+MATRIX)
@@ -239,14 +239,14 @@ def export(path,textures,strips,meta):
         for name,pixels in [('SkyShade',shade()),*textures.items()]:
             h,w,d=pixels.shape
             put(cstring(name)+cstring('"'+name+'.bmp"')+pack('<3i',w,h,d)+pixels.tobytes())
-        effect=effect_lines()
-        put(integer(1)+cstring(EFFECT.name)+integer(len(effect))+b''.join(map(cstring,effect)))
-        meta['effect']=EFFECT.name
+        effect=effect_lines(effect_path)
+        put(integer(1)+cstring(effect_path.name)+integer(len(effect))+b''.join(map(cstring,effect)))
+        meta['effect']=effect_path.name
         meta['effectSHA256']=sha256('\n'.join(effect).encode('ascii')).hexdigest()
         put(integer(len(strips)))
         for name,tex,_,_,_ in strips:
             lines=['string description = "'+CREDIT+' '+meta['sha256']+'"',
-                   'string shader = "Skyline.cgfx"','string technique = "ShadowOn"',
+                   'string shader = "'+effect_path.name+'"','string technique = "ShadowOn"',
                    'texture ShadeTex = SkyShade','texture ColorTex = '+tex,
                    'float Ambient = [38]','float Thickness = [0]']
             put(cstring(name)+cstring(name+'.txt')+integer(len(lines))+b''.join(map(cstring,lines)))
@@ -259,7 +259,7 @@ def export(path,textures,strips,meta):
             put(rows[idx].tobytes())
 
 
-def verify(path,textures,strips,meta):
+def verify(path,textures,strips,meta,effect_path=EFFECT):
     total=0
     with path.open('rb') as f:
         assert f.read(4)==b'TSO1' and read(f,'i')==(1,) and string(f)=='|W_Hips'
@@ -272,16 +272,16 @@ def verify(path,textures,strips,meta):
             assert d==4 and all(0<x<=2048 and not x&(x-1) for x in (w,h))
             pixels=f.read(w*h*d)
             assert pixels==(textures[key].tobytes() if i else shade().tobytes())
-        assert read(f,'i')==(1,) and string(f)==EFFECT.name
+        assert read(f,'i')==(1,) and string(f)==effect_path.name
         embedded=[string(f) for _ in range(read(f,'i')[0])]
-        assert embedded==effect_lines()
+        assert embedded==effect_lines(effect_path)
         from verify_effect import compile_effect
         compile_effect('\n'.join(embedded).encode('ascii'))
         assert read(f,'i')==(len(strips),)
         for name,tex,*_ in strips:
             assert string(f)==name and string(f)==name+'.txt'
             lines=[string(f) for _ in range(read(f,'i')[0])]
-            assert lines[1:3]==['string shader = "'+EFFECT.name+'"','string technique = "ShadowOn"']
+            assert lines[1:3]==['string shader = "'+effect_path.name+'"','string technique = "ShadowOn"']
             assert CREDIT in lines[0] and meta['sha256'] in lines[0] and 'texture ColorTex = '+tex in lines
         assert read(f,'i')==(len(strips),)
         for i,(name,tex,v,idx,_) in enumerate(strips):
