@@ -36,7 +36,7 @@ public static class TestSkyline
             using (var map = SkylineSet.Load(path))
             {
                 Check(map.Credits.Contains("potion-boxing/BoxingArenaModels"), "credit");
-                Check(map.Triangles == (name == "Arena" ? 619574 : name == "Training" ? 289725 : 34618), "triangle count");
+                Check(map.Triangles == (name == "Arena" ? 619574 : name == "Training" ? 289723 : 34616), "triangle count");
                 var renderers = map.Root.GetComponentsInChildren<MeshRenderer>();
                 Check(renderers.Length == map.Batches, "batches");
                 int total = 0;

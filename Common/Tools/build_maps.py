@@ -180,6 +180,10 @@ def mesh_data(item):
     return d['a'].copy(),d['rgba'].copy(),sub
 
 
+# Only the two navigation decals. Keep the door panels and team signs.
+LOBBY_DECALS = {'TrainingRoom/Door58W300Sky_01': 58, 'WeighIn/Door6W250Sky_01': 6}
+
+
 def build_mesh(item, part=''):
     key = part,item['id'],tuple(m['name'] for m in item['materials'])
     if key in CACHE:
@@ -199,6 +203,15 @@ def build_mesh(item, part=''):
     code = col[:,3].copy()
     faces, slots, indices = [], [], []
     for m, tris in zip(item['materials'],sub):
+        cell = LOBBY_DECALS.get(item['path'])
+        if cell is not None and m.get('texture','').endswith('/Type.png'):
+            # Source UVs start at the bottom of the 4 x 16 lettering atlas.
+            u,v = uv[tris].mean(axis=1).T
+            tile = np.floor(u*4) + 4*np.floor((1-v)*16)
+            decal = (code[tris[:,0]] == 0) & (tile == cell)
+            if decal.sum() != 2:
+                raise ValueError('Unexpected doorway lettering: '+item['path'])
+            tris = tris[~decal]
         ids = np.unique(tris)
         paint = np.rint(np.clip(m['color'][:3],0,1)*255).astype('u1')
         shader = m['shader']

@@ -5,8 +5,8 @@
 | File | Set | Origin | Triangles |
 |---|---|---|---:|
 | `Skyline_Arena` | Arena | Main ring canvas | 619,562 |
-| `Skyline_Training` | Training Room | West ring canvas | 289,725 |
-| `Skyline_WeighIn` | Weigh-In | Podium | 34,618 |
+| `Skyline_Training` | Training Room | West ring canvas | 289,723 |
+| `Skyline_WeighIn` | Weigh-In | Podium | 34,616 |
 
 ## English
 

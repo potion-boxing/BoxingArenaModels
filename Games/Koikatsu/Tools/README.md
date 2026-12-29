@@ -57,8 +57,8 @@ Blender 5.1.1 reopened the editable files and imported the GLBs. All bounds matc
 | Set | Source objects | Front triangles | PNGs | Mesh batches | Focus point in metres |
 |---|---:|---:|---:|---:|---|
 | Arena | 1,118 | 619,574 | 9 | 83 | (0, 1, 0) |
-| Training | 71 | 289,725 | 5 | 39 | (-5.65, 1, 14.15) |
-| WeighIn | 25 | 34,618 | 4 | 28 | (0, 0.16, 2.5) |
+| Training | 71 | 289,723 | 5 | 39 | (-5.65, 1, 14.15) |
+| WeighIn | 25 | 34,616 | 4 | 28 | (0, 0.16, 2.5) |
 
 Unity Standard uses a palette for vertex colors, with a single averaged color on triangles with gradients. Lighting, reflections and tinted surfaces can differ from Blender. The loader doubles the faces for two-sided visibility and keeps each batch below 65,535 vertices. Each file carries the project credit, source hash, node and mesh names, extras and original image bytes. The table lists static batches. With adjustable ropes, the arena uses 102 batches and the training room uses 75.
 

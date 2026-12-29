@@ -12,7 +12,7 @@ import numpy as np
 GAME = Path(__file__).resolve().parents[1]
 ROOT = GAME.parents[1]
 OUT = GAME / 'Builds/stage/BepInEx/plugins/SkylineBoxing'
-SETS = {'Arena': (1118, 619574), 'Training': (71, 289725), 'WeighIn': (25, 34618)}
+SETS = {'Arena': (1118, 619574), 'Training': (71, 289723), 'WeighIn': (25, 34616)}
 MAX_VERTS = 32000  # Leave room for back faces in Unity 5's 16-bit mesh.
 REFLECT = np.diag([1., 1., -1., 1.])
 

@@ -41,6 +41,14 @@ def test(title, phases):
     for sources in (bpy.data.meshes,bpy.data.objects,bpy.data.collections,bpy.data.images):
         assert not any(word in item.name.lower() for word in blocked for item in sources)
     expected = snapshot()
+    # Navigation decals are absent in photo sets. Team door labels stay intact.
+    for row in manifest:
+        path = row['source']
+        if path in ('TrainingRoom/Door58W300Sky_01','WeighIn/Door6W250Sky_01',
+                    'WeighIn/Door3W165Red_01','WeighIn/Door4W165Blue_01'):
+            mesh = bpy.data.objects[row['name']].data
+            ink = sum(mesh.materials[f.material_index].name=='M_Ink' for f in mesh.polygons)
+            assert ink == (2 if 'W165' in path else 0), path
     for row in manifest:
         ob=bpy.data.objects[row['name']]
         assert ob['unityPath']==row['source']
