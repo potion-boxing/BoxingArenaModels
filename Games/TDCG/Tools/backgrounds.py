@@ -46,13 +46,15 @@ def main():
     records={name:check(name,OUT/('Skyline_'+name+'.tso'),folder) for name in FOCUS}
     if len({m['scale'] for m in records.values()})!=1: raise ValueError('Mixed scales')
     target=OUT.parent/'SkylineBoxing-XP5-Standalone-1.0.5.zip'
-    layouts={'gridCover' in m for m in records.values()}
+    if any('gridCover' in m for m in records.values()):
+        raise ValueError('Obsolete floor-only export. Rebuild all sets with --grid-cover.')
+    layouts={'mapLiftXP5' in m for m in records.values()}
     if len(layouts)!=1: raise ValueError('Mixed floor layouts')
     if True in layouts:
         from grid_coverage import coverage
         for name,m in records.items():
             coverage(name,OUT/('Skyline_'+name+'.tso'),m['scale'])
-        target=OUT.parent/'SkylineBoxing-XP5-GridCover-test.zip'
+        target=OUT.parent/'SkylineBoxing-XP5-WholeMapLift-test.zip'
     with TemporaryDirectory(dir=OUT.parent) as tmp:
         files={'SkylineBoxing-XP5-README.md':GAME/'Standalone.md',
                'SkylineBoxing-XP5-LICENSE.txt':ROOT/'LICENSE'}

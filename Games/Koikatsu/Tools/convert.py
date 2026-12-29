@@ -91,7 +91,7 @@ def rope_sections(name, world, xyz, faces, ties):
         yield f'Rope_{ring}_{direction}_{tier}', part
 
 
-def pack_map(title, rigged=False, split_arena=False, *, height_offset=None):
+def pack_map(title, rigged=False, split_arena=False):
     raw = (ROOT / 'Common/Models/GLB' / ('Skyline_' + title + '.glb')).read_bytes()
     magic, version, size, n, kind = struct.unpack_from('<4sIII4s', raw)
     assert (magic, version, size, kind) == (b'glTF', 2, len(raw), b'JSON')
@@ -158,8 +158,6 @@ def pack_map(title, rigged=False, split_arena=False, *, height_offset=None):
             assert prim.get('mode', 4) == 4
             attrs = prim['attributes']
             xyz = values(attrs['POSITION']) @ basis.T + world[:3, 3]
-            if height_offset is not None:
-                xyz[:, 1] += height_offset(name)
             norm = values(attrs['NORMAL']) @ np.linalg.inv(basis)
             norm /= np.maximum(np.linalg.norm(norm, axis=1, keepdims=True), 1.e-8)
             assert np.isfinite(xyz).all() and np.isfinite(norm).all()

@@ -114,6 +114,8 @@ def load(path):
         pos=attrs[:,[0,2,1]].copy()
         pos[:,1]*=-1
         pos/=10.0  # Fixed camera reference in XP5 units, independent of export scale.
+        # Inspect in the same local frame as the original scene-island baseline.
+        pos[:,2]-=meta.get('mapLiftXP5',0)/10
         # Keep intentional back-to-back faces distinct in Blender's polygon table.
         faces=inv.reshape(-1,3)
         _,first=np.unique(np.sort(faces,axis=1),axis=0,return_index=True)
@@ -165,8 +167,7 @@ def render(title):
             raise RuntimeError('Incomplete scene inspection')
         # The original stage has separate wall signs, rigging and lettering.
         # Match only known islands by object, vertex count and source location.
-        parts='grid-parts.json' if 'gridCover' in meta else 'scene-parts.json'
-        known=json.loads(Path(__file__).with_name(parts).read_text())[title]
+        known=json.loads(Path(__file__).with_name('scene-parts.json').read_text())[title]
         for r in result['floating']:
             key=[r['object'],r['island_verts'],*r['center']]
             if key not in known: continue
