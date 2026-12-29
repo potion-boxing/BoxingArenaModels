@@ -1,0 +1,41 @@
+# Skyline Boxing
+
+[English](../../README.md) · [한국어](ko.md) · [日本語](ja.md) · [简体中文](zh-Hans.md) · **繁體中文** · [Deutsch](de.md)
+
+我做了三個拍攝拳擊場面的 3D 場景，分別是主場館、訓練館和過磅區。只需要拳台的話，也可以單獨下載附紅角階梯的拳台模型。想在 Blender 裡擺出選手靠著圍繩的姿勢，請選「拳台（圍繩可調）」。
+
+## 下載
+
+**[下載戀活！工作室（CharaStudio）版 Skyline Boxing 1.3.2（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.3.2/SkylineBoxing-KK-Studio-1.3.2.zip)** · [安裝方式與快速鍵](../../Games/Koikatsu/README.md#繁體中文)
+
+**[下載 Honey Select 2（StudioNEOV2）版 Skyline Boxing 1.0.2（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.0.2/SkylineBoxing-HS2-Studio-1.0.2.zip)** · [安裝方式與快速鍵](../../Games/HoneySelect2/README.md#繁體中文)
+
+ZIP 裡有三張地圖和圍繩外掛。你可以用滑鼠直接拉動圍繩，角色靠上去時，圍繩也會自動彎曲。
+
+使用 **Blender** 時，直接開啟 `.blend` 檔即可。三個場景都已架好攝影機和燈光。其他支援 glTF 的軟體可匯入 `.glb` 檔，再自行設定攝影機和燈光。
+
+| 模型 | 內容 | 檔案 |
+|---|---|---|
+| 主場館 | 主拳台、觀眾席、兩側的入場通道、城市夜景 | [Blender](../../Common/Blender/Maps/Arena/Skyline_Arena.blend) · [GLB](../../Common/Models/GLB/Skyline_Arena.glb) |
+| 訓練館 | 兩座練習用拳台、沙包、健身器材 | [Blender](../../Common/Blender/Maps/Training/Skyline_Training.blend) · [GLB](../../Common/Models/GLB/Skyline_Training.glb) |
+| 過磅區 | 拍照背板、舞台、體重計、冠軍腰帶 | [Blender](../../Common/Blender/Maps/WeighIn/Skyline_WeighIn.blend) · [GLB](../../Common/Models/GLB/Skyline_WeighIn.glb) |
+| 拳台（圍繩固定） | 主拳台和紅角階梯 | [Blender](../../Common/Blender/Rings/Skyline_MainRing_RedStairs.blend) · [GLB](../../Common/Models/GLB/Skyline_MainRing_RedStairs.glb) |
+| 拳台（圍繩可調） | 主拳台、紅角階梯、48 個圍繩控制點 | [Blender](../../Common/Blender/Rigs/Skyline_MainRing_RedStairs_Rigged.blend) · [GLB](../../Common/Models/GLB/Skyline_MainRing_RedStairs_Rigged.glb) |
+
+## 用 Blender 拍攝
+
+在 Blender 5.1 開啟場景後，按數字鍵盤的 `0` 就能切換到攝影機視角。主場館的拳台台面位於 `Z = 1 m`，把角色的腳底對齊這個高度即可。想拍空場時，請在 3D 視窗和算繪設定中都隱藏 `03 Grandstands → Crowd`。
+
+使用圍繩可調的拳台時，先選取 `RopeRig` 並進入姿勢模式。按 `G` 移動中央的控制點，再用兩側的控制點微調弧度。按 `Alt+G` 可讓選取的控制點回到原位。
+
+## 使用條款
+
+- 完成的截圖、算繪圖和影片可以公開發表、營利、販售，也可以用來接委託。即使是商用，也不必署名或標註作者帳號。
+- 自己使用的模型可以修改或轉換格式。請完整保留檔案中的作者資訊，包括隱藏的標記。拍攝時不必讓這些標記出現在畫面中。
+- **原始檔和修改過的檔案都不得轉傳或散布。** 免費分享、拆出部分素材分享，或包進場景和模組一起發布也不行。交件時，請只將完成的圖片或影片交給委託人。
+
+第三方素材適用各自的使用條款。[授權條款全文](../../LICENSE)
+
+---
+
+[其他軟體](../../Games/)

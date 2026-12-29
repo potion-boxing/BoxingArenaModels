@@ -1,0 +1,41 @@
+# Skyline Boxing
+
+[English](../../README.md) · **한국어** · [日本語](ja.md) · [简体中文](zh-Hans.md) · [繁體中文](zh-Hant.md) · [Deutsch](de.md)
+
+복싱 장면을 촬영하려고 메인 아레나와 훈련실, 계체장을 만들었습니다. 링만 쓰고 싶은 분들을 위해 레드 코너 계단과 함께 따로 묶어 뒀습니다. Blender에서 캐릭터가 로프에 기대는 장면을 찍으려면 **로프 조절 링**을 고르세요.
+
+## 다운로드
+
+**[코이카츠 스튜디오용 Skyline Boxing 1.3.2 다운로드 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.3.2/SkylineBoxing-KK-Studio-1.3.2.zip)** · [설치 방법과 단축키](../../Games/Koikatsu/README.md#한국어)
+
+**[허니셀렉트 2 StudioNEOV2용 Skyline Boxing 1.0.2 다운로드 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.0.2/SkylineBoxing-HS2-Studio-1.0.2.zip)** · [설치 방법과 단축키](../../Games/HoneySelect2/README.md#한국어)
+
+설치 파일에는 맵 세 개와 로프 플러그인이 들어 있습니다. 로프를 마우스로 직접 당길 수도 있고, 캐릭터가 기대면 자동으로 휘어집니다.
+
+**Blender**에서는 `.blend` 파일을 열면 됩니다. 세 맵에는 카메라와 조명을 미리 배치해 뒀습니다. glTF를 지원하는 다른 프로그램에서는 `.glb` 파일을 불러온 뒤 카메라와 조명을 직접 배치하세요.
+
+| 모델 | 구성 | 파일 |
+|---|---|---|
+| 메인 아레나 | 메인 링, 관중석, 양쪽 입장로, 도시 야경 | [Blender](../../Common/Blender/Maps/Arena/Skyline_Arena.blend) · [GLB](../../Common/Models/GLB/Skyline_Arena.glb) |
+| 훈련실 | 연습 링 두 개, 샌드백, 운동 기구 | [Blender](../../Common/Blender/Maps/Training/Skyline_Training.blend) · [GLB](../../Common/Models/GLB/Skyline_Training.glb) |
+| 계체장 | 포토월, 단상, 체중계, 챔피언 벨트 | [Blender](../../Common/Blender/Maps/WeighIn/Skyline_WeighIn.blend) · [GLB](../../Common/Models/GLB/Skyline_WeighIn.glb) |
+| 고정 로프 링 | 메인 링과 레드 코너 계단 | [Blender](../../Common/Blender/Rings/Skyline_MainRing_RedStairs.blend) · [GLB](../../Common/Models/GLB/Skyline_MainRing_RedStairs.glb) |
+| 로프 조절 링 | 메인 링과 레드 코너 계단, 로프 조절용 손잡이 48개 | [Blender](../../Common/Blender/Rigs/Skyline_MainRing_RedStairs_Rigged.blend) · [GLB](../../Common/Models/GLB/Skyline_MainRing_RedStairs_Rigged.glb) |
+
+## Blender에서 촬영할 때
+
+Blender 5.1에서 맵을 열고 숫자패드의 `0`을 누르면 카메라 구도를 확인할 수 있습니다. 메인 아레나의 링 바닥은 `Z = 1 m` 높이에 있습니다. 캐릭터의 발바닥을 여기에 맞추세요. 관중석을 비우려면 `03 Grandstands → Crowd`를 뷰포트와 렌더에서 모두 꺼 주세요.
+
+로프 조절 링에서는 `RopeRig`를 선택하고 포즈 모드로 들어갑니다. `G`로 가운데 손잡이를 먼저 움직이고 양옆 손잡이로 휘는 모양을 다듬으면 됩니다. `Alt+G`를 누르면 선택한 손잡이가 제자리로 돌아옵니다.
+
+## 이용 조건
+
+- 완성한 스크린샷, 렌더 이미지, 영상은 자유롭게 공개하거나 판매할 수 있습니다. 수익화와 유료 의뢰도 가능합니다. 수익이 생겨도 출처를 밝히거나 제작자 계정을 태그할 필요는 없습니다.
+- 직접 쓸 모델은 수정하거나 다른 형식으로 변환해도 됩니다. 파일에 숨겨 둔 표기를 포함해 제작자 정보는 그대로 남겨 주세요. 촬영 화면에 보일 필요는 없습니다.
+- **원본과 수정본 모두 재배포를 금지합니다.** 무료로 나눠 주거나 일부만 떼어 공유하는 경우, 씬이나 모드에 넣어 배포하는 경우도 마찬가지입니다. 의뢰인에게는 완성한 이미지나 영상만 전달해 주세요.
+
+외부 자료에는 원작자의 이용 조건이 적용됩니다. [이용 조건 전문](../../LICENSE)
+
+---
+
+[다른 프로그램](../../Games/)

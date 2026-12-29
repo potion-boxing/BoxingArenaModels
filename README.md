@@ -1,0 +1,41 @@
+# Skyline Boxing
+
+**English** · [한국어](Docs/Guides/ko.md) · [日本語](Docs/Guides/ja.md) · [简体中文](Docs/Guides/zh-Hans.md) · [繁體中文](Docs/Guides/zh-Hant.md) · [Deutsch](Docs/Guides/de.md)
+
+I built an arena, a training room and a weigh-in stage for boxing screenshots and videos. You can also download the ring on its own, complete with the red corner steps. For a shot of a boxer leaning against the ropes in Blender, choose **Ring with adjustable ropes**.
+
+## Downloads
+
+**[Download Skyline Boxing 1.3.2 for Koikatsu Studio (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.3.2/SkylineBoxing-KK-Studio-1.3.2.zip)** · [Installation and shortcuts](Games/Koikatsu/README.md#english)
+
+**[Download Skyline Boxing 1.0.2 for Honey Select 2 StudioNEOV2 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.0.2/SkylineBoxing-HS2-Studio-1.0.2.zip)** · [Installation and shortcuts](Games/HoneySelect2/README.md#english)
+
+The ZIP includes all three maps and a rope plug-in. You can pull the ropes with the mouse, and they bend automatically when a character leans on them.
+
+**Blender and other 3D apps** · Open the `.blend` file in Blender. Each of the three full scenes has a camera and lights set up. If your app imports glTF, use the `.glb` file and set up your own camera and lighting.
+
+| Model | What’s included | Files |
+|---|---|---|
+| Arena | Main ring, stands, two entrance ramps and the city skyline at night | [Blender](Common/Blender/Maps/Arena/Skyline_Arena.blend) · [GLB](Common/Models/GLB/Skyline_Arena.glb) |
+| Training room | Two practice rings, heavy bags and gym equipment | [Blender](Common/Blender/Maps/Training/Skyline_Training.blend) · [GLB](Common/Models/GLB/Skyline_Training.glb) |
+| Weigh-in | Backdrop, podium, scale and championship belts | [Blender](Common/Blender/Maps/WeighIn/Skyline_WeighIn.blend) · [GLB](Common/Models/GLB/Skyline_WeighIn.glb) |
+| Ring with fixed ropes | Main ring and red corner steps | [Blender](Common/Blender/Rings/Skyline_MainRing_RedStairs.blend) · [GLB](Common/Models/GLB/Skyline_MainRing_RedStairs.glb) |
+| Ring with adjustable ropes | Main ring, red corner steps and 48 rope controls | [Blender](Common/Blender/Rigs/Skyline_MainRing_RedStairs_Rigged.blend) · [GLB](Common/Models/GLB/Skyline_MainRing_RedStairs_Rigged.glb) |
+
+## Blender tips
+
+In Blender 5.1, press `Numpad 0` to look through the camera in any of the three scenes. The canvas in the arena sits at `Z = 1 m`. Line up the soles of your character’s feet with that height. For empty stands, hide `03 Grandstands → Crowd` in both the viewport and the render.
+
+On the standalone rigged ring, select `RopeRig` and switch to Pose Mode. Use `G` to move the middle control, then fine-tune the bend with the two side controls. `Alt+G` resets the selected controls.
+
+## Usage
+
+- You can post, monetize and sell finished screenshots, renders and videos, including commissioned work. Credit and tags are optional, even for paid work.
+- You can edit the models and convert them for your own use. Keep the creator information and hidden marks intact. They don’t need to appear in your shot.
+- **Please don’t redistribute the files**, including edits, conversions or individual parts, even for free or bundled with a scene or mod. Send clients only the finished images or videos.
+
+Third-party assets have their own terms. [Full license](LICENSE)
+
+---
+
+[Other apps](Games/)

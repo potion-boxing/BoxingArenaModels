@@ -1,0 +1,41 @@
+# Skyline Boxing
+
+[English](../../README.md) · [한국어](ko.md) · [日本語](ja.md) · **简体中文** · [繁體中文](zh-Hant.md) · [Deutsch](de.md)
+
+为了给角色拍拳击题材的截图和视频，我做了主赛场、训练馆和称重区这三个场景。只想用拳台的话，也可以单独下载带红角台阶的拳台模型。要在 Blender 里摆出选手靠在围绳上的姿势，选「拳台（围绳可调）」就行。
+
+## 下载
+
+**[下载恋活！工作室（CharaStudio）版 Skyline Boxing 1.3.2（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.3.2/SkylineBoxing-KK-Studio-1.3.2.zip)** · [安装方法和快捷键](../../Games/Koikatsu/README.md#简体中文)
+
+**[下载 Honey Select 2（StudioNEOV2）版 Skyline Boxing 1.0.2（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.0.2/SkylineBoxing-HS2-Studio-1.0.2.zip)** · [安装方法和快捷键](../../Games/HoneySelect2/README.md#简体中文)
+
+ZIP 里有三张地图和一个围绳插件。你可以用鼠标直接拉动围绳，角色靠上去时，围绳也会自动弯曲。
+
+用 **Blender** 的话，直接打开 `.blend` 文件即可。三个场景都已布置好相机和灯光。如果用的是其他支持 glTF 的软件，请导入 `.glb` 文件，再自行设置相机和灯光。
+
+| 模型 | 内容 | 文件 |
+|---|---|---|
+| 主赛场 | 主拳台、观众席、两侧的入场通道、城市夜景 | [Blender](../../Common/Blender/Maps/Arena/Skyline_Arena.blend) · [GLB](../../Common/Models/GLB/Skyline_Arena.glb) |
+| 训练馆 | 两个训练拳台、沙袋、健身器材 | [Blender](../../Common/Blender/Maps/Training/Skyline_Training.blend) · [GLB](../../Common/Models/GLB/Skyline_Training.glb) |
+| 称重区 | 拍照背景板、舞台、体重秤、冠军金腰带 | [Blender](../../Common/Blender/Maps/WeighIn/Skyline_WeighIn.blend) · [GLB](../../Common/Models/GLB/Skyline_WeighIn.glb) |
+| 拳台（围绳固定） | 主拳台和红角台阶 | [Blender](../../Common/Blender/Rings/Skyline_MainRing_RedStairs.blend) · [GLB](../../Common/Models/GLB/Skyline_MainRing_RedStairs.glb) |
+| 拳台（围绳可调） | 主拳台、红角台阶、48 个围绳控制点 | [Blender](../../Common/Blender/Rigs/Skyline_MainRing_RedStairs_Rigged.blend) · [GLB](../../Common/Models/GLB/Skyline_MainRing_RedStairs_Rigged.glb) |
+
+## 用 Blender 拍摄
+
+在 Blender 5.1 里打开场景，按小键盘上的 `0` 切换到相机视角。主赛场的拳台台面高度是 `Z = 1 m`，将角色的脚底对齐到这个高度即可。要拍空场，把 `03 Grandstands → Crowd` 在视口和渲染中都隐藏起来。
+
+使用围绳可调的拳台时，选中 `RopeRig`，进入姿态模式。先按 `G` 移动中间的控制点，再用两边的控制点微调弧度。按 `Alt+G` 可以把选中的控制点移回原位。
+
+## 使用条款
+
+- 截图、渲染图和视频等成品可以公开发布、出售或用于付费委托。作品可以变现，商用也不必署名或 @ 作者。
+- 自己用的模型可以修改或转换格式。请保留文件里的所有作者信息，包括隐藏的标记。拍摄时无需让这些标记出现在画面里。
+- **请勿转发原文件或修改后的文件。** 免费分享、拆出一部分单独分享，或打包进场景和模组分发都不允许。给委托人交付成品时，请只发送图片或视频。
+
+第三方素材按各自的使用条款执行。[完整许可协议](../../LICENSE)
+
+---
+
+[其他软件](../../Games/)

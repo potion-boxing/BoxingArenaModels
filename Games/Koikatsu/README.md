@@ -1,0 +1,233 @@
+# Skyline Boxing for Koikatsu Studio
+
+[English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
+
+**Ctrl + Shift + R** · Skyline Ropes · v1.3.2
+
+### ZIP contents
+
+```text
+SkylineBoxing-KK-Studio-1.3.2.zip
+├── mods/
+│   └── SkylineBoxing-KK-Studio-1.3.2.zipmod
+├── BepInEx/
+│   └── plugins/
+│       └── SkylineRopes/
+│           └── SkylineRopes.dll
+├── SkylineRopes-README.md
+└── SkylineRopes-LICENSE.txt
+```
+
+### Installed files
+
+```text
+Koikatsu/
+├── CharaStudio.exe
+├── mods/
+│   └── SkylineBoxing-KK-Studio-1.3.2.zipmod
+├── BepInEx/
+│   └── plugins/
+│       └── SkylineRopes/
+│           └── SkylineRopes.dll
+├── SkylineRopes-README.md
+└── SkylineRopes-LICENSE.txt
+```
+
+## English
+
+| Control | Action |
+|---|---|
+| `Ctrl + Shift + R` | Show or hide the panel. Hiding it keeps the pose. |
+| Left drag · **Drag rope** | Grab a rope at the turquoise marker and release to keep the shape. |
+| `Shift` + Left drag | You can press or release Shift mid-drag. Drag up to pull outward or down to pull inward. |
+| `Esc` | Cancel the current drag. |
+
+`Koikatsu/` stands for the folder that already contains `CharaStudio.exe`. Merge `mods` and `BepInEx` into the existing folders of the same names. Skip any extra wrapper folder.
+
+Close CharaStudio. If Skyline Boxing is already installed, remove its old `.zipmod` files from `mods/` and delete only `BepInEx/plugins/SkylineRopes/`. Keep your other mods. Make sure BepInEx 5 and KK Sideloader are installed. Extract the full ZIP beside `CharaStudio.exe`. Leave the `.zipmod` packed. Pick **Skyline Boxing** in the Studio map list.
+
+| Map | Character at the origin | Adjustable rings |
+|---|---|---|
+| Arena | Main ring | Main |
+| Training Room | Western practice ring | West and East |
+| Weigh-In | Podium | None |
+
+### Lean against a rope
+
+**Auto contact** starts on. Move a character from inside the ring until the back or waist touches the ropes. A forearm or hand placed on top of a rope pushes it down. Move the character away and the ropes settle back to your hand-posed shape. This also works with the panel hidden.
+
+Press **Ctrl + Shift + R** to see the number of detected rigs and the number of loaded ropes on the selected ring. **Auto contact** switches the response on or off for all rings. If the panel shows **No rig detected**, wait a second for the character to load and check that the body is visible. The plug-in estimates contact from bone positions. Loose clothing, unusual proportions and custom skeletons may need a manual adjustment. Only the manual pose is stored in the preset.
+
+The contact tests used a stand-in skeleton in a Unity 5.6.2 player.
+
+### Pose a rope
+
+Press **Ctrl + Shift + R** to show the panel. In Training Room, choose West or East first.
+
+1. In **Drag rope**, hover over any straight span of the chosen ring. A turquoise marker shows the grip, side and height. If ropes overlap on screen, change the camera angle.
+2. Hold the left mouse button and drag. Release to keep the pose. Hold **Shift** at any point during the drag to pull outward by dragging up or inward by dragging down. When you face the rope straight on, drag right to push it out or left to bring it in. The pull runs to both corners. A fresh drag is limited to 30 cm in or out and 12 cm up or down. You can pull less near a post.
+3. **Contact width** adjusts the bend around your grip. Try the default 0.85 m for the arena feel. **Esc** cancels an active drag. **Undo pull** reverses the last drag on this ring. **Clear pulls on rope** removes all pulls from the selected span while keeping its FK settings.
+4. Older presets keep their original curves. To reshape one, grab the rope, use **Clear pulls on rope** and drag again. Click **Hide** before shooting. The pose stays in place. To use the same pose after changing maps, save it first.
+
+### FK and presets
+
+Switch to **FK bones**. Choose a side and height. Select a bone in the panel or click its label if the main camera shows one. Height 1 is the bottom rope and 4 is the top. East faces +X and North faces +Z in the map's local coordinates. Looking in from outside the ring, A is on your left and B is on your right.
+
+- Start on **Center**. Try **FK Inward / Outward** at +5 degrees. The next joint follows the rotation. A drives Center and B, Center drives B, and B adjusts the last section. Both corners stay fixed.
+- Use **Offset** to move just one control. The vertical straps follow the ropes. Strong combined adjustments can make adjacent ropes cross.
+- **Reset bone** clears the selected joint and offset. **Reset side** clears all four ropes on that side.
+- **Save ring pose** replaces the one local preset for this ring. Press **Load ring pose** after reopening the map. Studio scene files do not store the preset.
+- **Hide** or the same shortcut hides the panel and leaves the pose in place for shooting.
+
+The plug-in provides its own FK controls. It does not register Studio item FK handles. To uninstall, close Studio and remove the two files from step 2.
+
+## 한국어
+
+| 조작 | 기능 |
+|---|---|
+| `Ctrl + Shift + R` | 조작창 표시 또는 숨기기. 창을 숨겨도 로프 모양은 유지됩니다. |
+| 마우스 왼쪽 드래그 · **Drag rope** | 로프 위의 민트색 표시를 끌어 원하는 위치에 놓습니다. |
+| `Shift` + 왼쪽 드래그 | 드래그 중에도 Shift를 누르거나 뗄 수 있습니다. 누른 채 위로 끌면 링 바깥쪽으로, 아래로 끌면 안쪽으로 당깁니다. |
+| `Esc` | 진행 중인 드래그를 취소합니다. |
+
+### 설치
+
+스튜디오를 종료합니다. 이전 버전이 있다면 `mods/`에서 Skyline Boxing의 `.zipmod` 파일을 삭제하고 `BepInEx/plugins/SkylineRopes/` 폴더도 삭제합니다. 다른 모드는 그대로 둡니다. BepInEx 5와 KK Sideloader가 설치되어 있는지 확인한 뒤 `CharaStudio.exe`가 있는 폴더에 전체 ZIP을 풉니다. `.zipmod`는 압축을 풀지 않습니다. 스튜디오 맵 목록에서 **Skyline Boxing**을 선택합니다.
+
+### 캐릭터가 로프에 기댈 때
+
+기본 설정에서는 **Auto contact**가 켜져 있습니다. 링 안에서 캐릭터의 등이나 허리가 로프에 닿으면 해당 로프가 바깥쪽으로 밀립니다. 팔이나 손을 올리면 아래로 눌립니다. 캐릭터가 로프에서 떨어지면 수동으로 잡아 둔 모양으로 돌아갑니다. 조작창을 숨겨도 접촉은 감지됩니다.
+
+**Ctrl + Shift + R**로 조작창을 열면 감지된 캐릭터 수와 선택한 링에서 눌린 로프 수를 확인할 수 있습니다. **Auto contact**를 끄면 모든 링에 수동 조절 결과만 남습니다.
+
+**No rig detected**가 계속 표시되면 캐릭터 로딩이 끝났는지, 몸이 화면에 보이는 상태인지 확인합니다. 접촉 지점은 본 위치를 기준으로 계산하므로 옷이 두껍거나 체형이 특이한 경우에는 직접 조정해야 할 수 있습니다.
+
+Unity 5.6.2에서 테스트용 골격으로 로프의 접촉 반응을 확인했습니다.
+
+### 마우스로 로프 조절하기
+
+아레나나 훈련실을 열고 **Ctrl + Shift + R**을 누릅니다. 훈련실에서는 먼저 **West** 또는 **East**로 조절할 링을 선택합니다.
+
+1. **Drag rope**에서 로프에 마우스를 올리면 잡을 위치에 민트색 표시가 나타납니다. 여러 줄이 겹쳐 보이면 카메라 각도를 바꿉니다.
+2. 마우스 왼쪽 버튼으로 로프를 끌었다 놓으면 양쪽 코너까지 이어진 줄 전체가 휩니다. 로프를 정면에서 볼 때는 오른쪽으로 끌면 바깥쪽으로, 왼쪽으로 끌면 안쪽으로 움직입니다. 처음 당길 때는 안팎으로 최대 30cm, 위아래로 최대 12cm까지 움직입니다. 기둥에 가까울수록 움직이는 폭이 작아집니다.
+3. **Contact width**로 잡은 지점 주변이 얼마나 넓게 휘는지 조절합니다. 기본값은 0.85m입니다.
+
+**Undo pull**은 마지막으로 당긴 동작을 되돌립니다. **Clear pulls on rope**는 선택한 줄에서 마우스로 조정한 부분만 모두 지우고 FK 설정은 유지합니다. 이전 버전에서 저장한 포즈에 새 장력을 적용하려면 해당 줄을 선택한 뒤 **Clear pulls on rope**를 누르고 다시 당깁니다.
+
+### FK와 프리셋
+
+**FK bones**에서 링의 방향과 로프 높이를 선택합니다. 1번이 맨 아래, 4번이 맨 위입니다. 링 바깥에서 보면 왼쪽부터 **A**, **Center**, **B** 순서입니다. 화면에 표시된 본 이름을 클릭해도 선택할 수 있습니다.
+
+**Center**의 FK 각도를 먼저 5도 정도 조절하면 뒤쪽 본이 함께 움직이는 모습을 확인할 수 있습니다. **Offset**은 선택한 지점만 안팎이나 위아래로 옮깁니다. 여러 값을 크게 조절하면 로프끼리 교차할 수 있습니다.
+
+- **Reset bone**은 선택한 본만, **Reset side**는 선택한 면의 로프 네 줄을 초기화합니다.
+- **Hide**를 누르면 로프 모양을 유지한 채 조작창만 숨깁니다.
+- **Save ring pose**는 FK와 마우스로 잡은 모양을 링별로 한 개씩 저장합니다. 다시 저장하면 이전 프리셋을 덮어씁니다. 캐릭터 접촉으로 휜 부분은 저장되지 않습니다.
+- 프리셋은 스튜디오 씬과 별도로 저장됩니다. 맵을 다시 열었을 때는 **Load ring pose**로 불러옵니다.
+
+## 日本語
+
+| 操作 | 動作 |
+|---|---|
+| `Ctrl + Shift + R` | パネルの表示を切り替えます。非表示にしてもポーズは維持されます。 |
+| 左ドラッグ · **Drag rope** | 水色の印をドラッグし、離して確定します。正面では右に引くと外側、左に引くと内側に動きます。 |
+| `Shift` + 左ドラッグ | ドラッグ中でも Shift を切り替えられます。押したまま上に引くとリングの外側、下に引くと内側に動きます。 |
+| `Esc` | ドラッグ中の操作を取り消します。 |
+
+`Koikatsu/` は `CharaStudio.exe` がすでにあるフォルダーを指します。新しいフォルダーを挟まず、`mods` と `BepInEx` をそれぞれ既存の同名フォルダーに統合してください。
+
+スタジオを終了します。旧版がある場合は、`mods/` 内の Skyline Boxing の `.zipmod` と `BepInEx/plugins/SkylineRopes/` フォルダーだけを削除します。BepInEx 5 と KK Sideloader が入っていることを確認し、`CharaStudio.exe` と同じフォルダーに ZIP を展開します。`.zipmod` は展開しません。
+
+Skyline BoxingのArenaかTraining Roomを開きます。練習場ではWestかEastを選びます。
+
+**Auto contact**は初期状態でONです。背中や腕を離すと手動のポーズに戻ります。
+
+パネルを隠しても動作します。**Undo pull**で直前の操作を戻せます。
+
+**Clear pulls on rope**は選択中のロープのFK設定を残してドラッグ分を解除します。
+
+**Contact width**で曲がる幅を調整します。**FK bones**で方向、段（下から1〜4）、A、Center、Bを選びます。
+
+**Reset bone**は選択したボーン、**Reset side**はその面の4本すべてをリセットします。
+
+**Save ring pose**でリングごとに手動ポーズを1件上書き保存し、**Load ring pose**で呼び出します。
+
+自動接触は保存されません。プリセットはStudioのシーンとは別に保存されます。
+
+## 简体中文
+
+| 操作 | 效果 |
+|---|---|
+| `Ctrl + Shift + R` | 显示或隐藏面板。隐藏面板后仍会保留姿势。 |
+| 左键拖动 · **Drag rope** | 拖动浅绿色标记，松开即可固定。正对围绳时，向右拖可推向台外，向左拖可拉向台内。 |
+| `Shift` + 左键拖动 | 拖动时可随时按下或松开 Shift。按住时，向上拖到拳台外侧，向下拖到内侧。 |
+| `Esc` | 取消正在进行的拖动。 |
+
+`Koikatsu/` 指已有 `CharaStudio.exe` 的游戏目录。将 `mods` 和 `BepInEx` 分别合并到已有的同名文件夹中，不要多套一层文件夹。
+
+关闭工作室。如果安装过旧版，只删除 `mods/` 中 Skyline Boxing 的 `.zipmod` 文件和 `BepInEx/plugins/SkylineRopes/` 文件夹。确认已安装 BepInEx 5 和 KK Sideloader，再将完整 ZIP 解压到 `CharaStudio.exe` 所在的文件夹。请勿解压 `.zipmod`。
+
+打开 Skyline Boxing 的 Arena 或 Training Room。在训练室中，先选择 West 或 East。
+
+**Auto contact** 默认开启。角色用背部或手臂接触围绳时，围绳会弯曲，离开后恢复手动姿势。
+
+隐藏面板后仍然生效。**Undo pull** 撤销上一次拖动。**Clear pulls on rope** 清除选中围绳的拖动效果，保留 FK。
+
+**Contact width** 调整弯曲范围。进入 **FK bones**，选择方向、高度（从下到上为 1 至 4）和 A、Center 或 B。
+
+**Reset bone** 重置选中的骨骼。**Reset side** 重置该侧的四根围绳。
+
+**Save ring pose** 为每个拳台覆盖保存一组手动姿势。用 **Load ring pose** 载入。
+
+预设与 Studio 场景分开保存，不包含自动接触效果。
+
+## 繁體中文
+
+| 操作 | 效果 |
+|---|---|
+| `Ctrl + Shift + R` | 顯示或隱藏面板。隱藏面板後仍會保留姿勢。 |
+| 滑鼠左鍵拖曳 · **Drag rope** | 拖曳淺綠色標記，放開即可固定。面對圍繩時，往右拖可推向台外，往左拖可拉向台內。 |
+| `Shift` + 滑鼠左鍵拖曳 | 拖曳時可隨時按下或放開 Shift。按住時，向上拖到拳台外側，向下拖到內側。 |
+| `Esc` | 取消正在進行的拖曳。 |
+
+`Koikatsu/` 指原本就有 `CharaStudio.exe` 的遊戲資料夾。請將 `mods` 和 `BepInEx` 分別合併到現有的同名資料夾，避免多包一層資料夾。
+
+關閉工作室。若裝過舊版，只刪除 `mods/` 中 Skyline Boxing 的 `.zipmod` 檔案和 `BepInEx/plugins/SkylineRopes/` 資料夾。確認已安裝 BepInEx 5 和 KK Sideloader，再將完整 ZIP 解壓縮至 `CharaStudio.exe` 所在的資料夾。請勿解壓縮 `.zipmod`。
+
+開啟 Skyline Boxing 的 Arena 或 Training Room。在訓練室中，先選擇 West 或 East。
+
+**Auto contact** 預設開啟。角色用背部或手臂碰到圍繩時，圍繩會彎曲，離開後恢復手動姿勢。
+
+隱藏面板後仍然有效。**Undo pull** 復原上次拖曳。**Clear pulls on rope** 清除所選圍繩的拖曳效果，保留 FK。
+
+**Contact width** 調整彎曲範圍。進入 **FK bones**，選擇方向、高度（由下往上為 1 至 4）和 A、Center 或 B。
+
+**Reset bone** 重設選取的骨骼。**Reset side** 重設該側的四條圍繩。
+
+**Save ring pose** 為每個拳台覆寫儲存一組手動姿勢。用 **Load ring pose** 載入。
+
+預設姿勢與 Studio 場景分開儲存，不包含自動接觸效果。
+
+## Deutsch
+
+| Steuerung | Funktion |
+|---|---|
+| `Ctrl + Shift + R` | Blendet das Bedienfeld ein oder aus. Die Pose bleibt erhalten. Auf deutscher Tastatur Strg + Umschalt + R. |
+| Mit links ziehen · **Drag rope** | Ziehe die türkisfarbene Markierung und lass los, um die Pose zu halten. Von vorn ziehst du das Seil mit einer Bewegung nach rechts aus dem Ring und nach links in den Ring. |
+| `Shift` + Mit links ziehen | Du kannst die Umschalttaste auch beim Ziehen drücken und loslassen. Halte sie gedrückt und ziehe nach oben, um das Seil nach außen zu bewegen, oder nach unten, um es in den Ring zu ziehen. |
+| `Esc` | Bricht das Ziehen ab. |
+
+`Koikatsu/` steht für den Ordner, in dem `CharaStudio.exe` bereits liegt. Führe `mods` und `BepInEx` mit den vorhandenen Ordnern zusammen. Lege keinen zusätzlichen Unterordner an.
+
+Schließe CharaStudio. Entferne bei einer früheren Installation nur die `.zipmod`-Dateien von Skyline Boxing aus `mods/` und den Ordner `BepInEx/plugins/SkylineRopes/`. Prüfe, ob BepInEx 5 und KK Sideloader installiert sind. Entpacke das vollständige ZIP im Ordner mit `CharaStudio.exe`. Lass die `.zipmod` gepackt. Öffne unter Skyline Boxing die Arena oder den Training Room. Wähle im Trainingsraum für manuelle Änderungen zuerst West oder East.
+
+**Auto contact** ist standardmäßig aktiv, auch bei ausgeblendetem Bedienfeld. Lehne die Figur an die Seile oder lege einen Arm darauf. Sobald die Figur die Seile nicht mehr berührt, kehren sie zur manuellen Pose zurück.
+
+**Undo pull** macht den letzten Zug rückgängig. **Clear pulls on rope** entfernt die Züge am gewählten Seil und erhält die FK-Einstellungen. **Contact width** passt die Breite der Biegung an. Wähle in **FK bones** die Seite, die Höhe (1 unten, 4 oben) und A, Center oder B. **Reset bone** setzt den gewählten Knochen zurück, **Reset side** alle vier Seile auf dieser Seite.
+
+**Save ring pose** überschreibt eine lokale Pose pro Ring. **Load ring pose** lädt sie. Die Pose wird getrennt von der Studio-Szene und ohne Kontaktbewegungen gespeichert.
+
+---
+
+<!-- repository links -->
+[이용 조건](../../LICENSE) · [빌드와 테스트 범위](Tools/README.md) · [이전 단축키 플러그인](LegacyPlugin.md)

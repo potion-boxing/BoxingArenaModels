@@ -1,0 +1,41 @@
+# Skyline Boxing
+
+[English](../../README.md) · [한국어](ko.md) · [日本語](ja.md) · [简体中文](zh-Hans.md) · [繁體中文](zh-Hant.md) · **Deutsch**
+
+Für Screenshots und Videos habe ich drei Boxszenen gebaut. Zur Auswahl stehen die Arena, der Trainingsraum und die Bühne fürs Wiegen. Den Ring mit der Treppe zur roten Ecke gibt es auch einzeln. Wenn sich deine Figur in Blender in die Seile lehnen soll, nimm den **Ring mit beweglichen Seilen**.
+
+## Downloads
+
+**[Skyline Boxing 1.3.2 für Koikatsu Studio herunterladen (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.3.2/SkylineBoxing-KK-Studio-1.3.2.zip)** · [Installation und Tastenkürzel](../../Games/Koikatsu/README.md#deutsch)
+
+**[Skyline Boxing 1.0.2 für Honey Select 2 StudioNEOV2 herunterladen (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.0.2/SkylineBoxing-HS2-Studio-1.0.2.zip)** · [Installation und Tastenkürzel](../../Games/HoneySelect2/README.md#deutsch)
+
+Das ZIP-Archiv enthält alle drei Schauplätze und ein Plug-in für die Ringseile. Damit kannst du die Seile mit der Maus ziehen. Lehnt sich eine Figur dagegen, geben sie von selbst nach.
+
+In **Blender** öffnest du die `.blend`-Datei. Kamera und Licht sind in allen drei Szenen eingerichtet. Für andere Programme mit glTF-Import gibt es die `.glb`-Dateien. Dort richtest du Kamera und Licht selbst ein.
+
+| Modell | Ausstattung | Dateien |
+|---|---|---|
+| Arena | Hauptring, Tribünen, zwei Einmarschwege und die Skyline bei Nacht | [Blender](../../Common/Blender/Maps/Arena/Skyline_Arena.blend) · [GLB](../../Common/Models/GLB/Skyline_Arena.glb) |
+| Trainingsraum | Zwei Trainingsringe, Sandsäcke und Fitnessgeräte | [Blender](../../Common/Blender/Maps/Training/Skyline_Training.blend) · [GLB](../../Common/Models/GLB/Skyline_Training.glb) |
+| Bühne fürs Wiegen | Fotowand, Podest, Waage und Meisterschaftsgürtel | [Blender](../../Common/Blender/Maps/WeighIn/Skyline_WeighIn.blend) · [GLB](../../Common/Models/GLB/Skyline_WeighIn.glb) |
+| Ring mit festen Seilen | Hauptring und Treppe zur roten Ecke | [Blender](../../Common/Blender/Rings/Skyline_MainRing_RedStairs.blend) · [GLB](../../Common/Models/GLB/Skyline_MainRing_RedStairs.glb) |
+| Ring mit beweglichen Seilen | Hauptring, Treppe zur roten Ecke und 48 Griffe für die Seile | [Blender](../../Common/Blender/Rigs/Skyline_MainRing_RedStairs_Rigged.blend) · [GLB](../../Common/Models/GLB/Skyline_MainRing_RedStairs_Rigged.glb) |
+
+## Tipps für Blender
+
+Mit `0` auf dem Ziffernblock wechselst du in Blender 5.1 zur Kameraansicht. In der Arena liegt der Ringboden bei `Z = 1 m`. Setze die Fußsohlen deiner Figur auf diese Höhe. Für leere Tribünen blendest du `03 Grandstands → Crowd` in der 3D-Ansicht und beim Rendern aus.
+
+Wähle beim Ring mit beweglichen Seilen `RopeRig` aus und wechsle in den Posenmodus. Verschiebe mit `G` zuerst den mittleren Griff. Mit den seitlichen Griffen bestimmst du, wie stark sich das Seil auf jeder Seite biegt. `Alt+G` setzt die ausgewählten Griffe zurück.
+
+## Nutzungsbedingungen
+
+- Du darfst fertige Screenshots, gerenderte Bilder und Videos veröffentlichen, verkaufen und für bezahlte Aufträge nutzen. Auch wenn du damit Geld verdienst, musst du mich weder nennen noch verlinken.
+- Für den eigenen Gebrauch kannst du die Modelle bearbeiten und in andere Formate umwandeln. Lass alle Urheberangaben in den Dateien unverändert, auch die versteckten Markierungen. Sie müssen im Bild nicht zu sehen sein.
+- **Gib weder die Originaldateien noch bearbeitete Fassungen weiter.** Das gilt auch für einzelne Teile, kostenlose Downloads und Dateien, die in einer Szene oder Mod stecken. Gib deinen Auftraggebern nur die fertigen Bilder oder Videos.
+
+Für Inhalte Dritter gelten die jeweiligen Nutzungsbedingungen. [Vollständige Lizenz](../../LICENSE)
+
+---
+
+[Weitere Programme](../../Games/)

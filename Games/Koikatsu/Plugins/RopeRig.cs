@@ -1,0 +1,217 @@
+using System;
+using UnityEngine;
+
+namespace Potion.Boxing
+{
+    // Ring space is in metres. A and B run from left to right when looking
+    // in towards the centre from outside the selected side.
+    public sealed class RopeRig
+    {
+        public static readonly string[] Rings = { "Main", "West", "East" };
+        public static readonly string[] Sides = { "East", "North", "West", "South" };
+        public static readonly string[] Handles = { "A", "Center", "B" };
+        public static readonly Vector3[] Normal = { Vector3.right, Vector3.forward, Vector3.left, Vector3.back };
+        public const float Step = 1.47f;
+        public const int Spans = 24;
+        public const float Pitch = 4*Step/Spans;
+        internal const float LegacyPullLimit = .85f;
+        const int Count = Spans + 1;
+        readonly Transform[] nodes = new Transform[16*Count];
+        // Only manual poses are saved. Contact is an independent, transient layer.
+        readonly Vector3[] baseline = new Vector3[16*Count];
+        readonly Vector3[] automatic = new Vector3[16*Count];
+        readonly Vector3[] pulls = new Vector3[16*Count];
+
+        public static float Index(float x)
+        {
+            return Mathf.Clamp(x/Pitch + Spans/2,0,Spans);
+        }
+
+        public static Vector3 NodeRest(int side, int tier, int j)
+        {
+            return Rest(side,tier,1) + (j-Spans/2)*Pitch*Vector3.Cross(Normal[side],Vector3.up);
+        }
+
+        public const float MaxYaw = 8, MaxPitch = 2.5f;
+        public const float MaxOut = .65f, MaxUp = .12f;
+        public readonly Transform Root;
+        readonly Transform[] bones = new Transform[48];
+        readonly Transform[] pivots = new Transform[48];
+        readonly Vector4[] pose = new Vector4[48];
+
+        public static string Section(int side, int level)
+        {
+            return Sides[side] + "_" + (level + 1);
+        }
+
+        public static string PivotPath(int i)
+        {
+            return i == 0 ? "FK_A" : i == 1 ? "FK_A/FK_Center" : "FK_A/FK_Center/FK_B";
+        }
+
+        public static Vector3 Rest(int side, int level, int handle)
+        {
+            Vector3 n = Normal[side];
+            return 3.075f*n + (1.4f+.3f*level)*Vector3.up +
+                   (handle-1)*Step*Vector3.Cross(n, Vector3.up);
+        }
+
+        public RopeRig(Transform root)
+        {
+            Root = root;
+            for (int i = 0; i < bones.Length; ++i)
+            {
+                pivots[i] = root.Find(Section(i/12, i/3%4) + "/" + PivotPath(i%3));
+                if (pivots[i]) bones[i] = pivots[i].Find(Handles[i%3]);
+                if (!bones[i]) throw new InvalidOperationException("Missing rope control " + i);
+                // A panel can reattach to a posed map after it was disabled.
+                Vector3 n = Normal[i/12], tangent = Vector3.Cross(n,Vector3.up);
+                Vector3 dir = pivots[i].localRotation * tangent;
+                Vector3 delta = bones[i].localPosition - Step*tangent;
+                float yaw = Mathf.Atan2(Vector3.Dot(dir,n),Vector3.Dot(dir,tangent))*Mathf.Rad2Deg;
+                float pitch = Mathf.Asin(Mathf.Clamp(dir.y,-1,1))*Mathf.Rad2Deg;
+                pose[i] = new Vector4(Vector3.Dot(delta,n),delta.y,
+                    Mathf.Clamp(yaw,-MaxYaw,MaxYaw),Mathf.Clamp(pitch,-MaxPitch,MaxPitch));
+            }
+            for (int line = 0; line < 16; ++line)
+            {
+                Transform section = root.Find(Section(line/4,line%4));
+                for (int j = 0; j <= Spans; ++j)
+                {
+                    int id = line*Count+j;
+                    nodes[id] = section.Find("Bend_"+j);
+                    if (!nodes[id]) throw new InvalidOperationException("Install Skyline maps 1.2.0 for dragging.");
+                    baseline[id] = nodes[id].localPosition;
+                    if (j > 0 && j < Spans)
+                        pulls[id] = nodes[id].localPosition - FkPoint(line,j);
+                }
+            }
+        }
+
+        // Sample the original three FK controls at each new skin joint.
+        // Positions are in section space, independent of Studio map transforms.
+        Vector3 FkPoint(int line, int j)
+        {
+            int s = line/4, tier = line%4;
+            Vector3 rest = NodeRest(s,tier,j);
+            if (j == 0 || j == Spans) return rest;
+            int a = (j-1)/(Spans/4), b = a+1;
+            float blend = Mathf.SmoothStep(0,1,(float)j/(Spans/4)-a);
+            return Vector3.Lerp(Link(line,rest,a),Link(line,rest,b),blend);
+        }
+
+        Vector3 Link(int line, Vector3 rest, int link)
+        {
+            if (link == 0 || link == 4) return rest;
+            Transform bone = bones[line*3+link-1];
+            Vector3 local = rest - Rest(line/4,line%4,link-1);
+            return Root.InverseTransformPoint(bone.TransformPoint(local));
+        }
+
+        void ApplyLine(int line)
+        {
+            for (int j = 1; j < Spans; ++j)
+            {
+                int id = line*Count+j;
+                baseline[id] = FkPoint(line,j)+pulls[id];
+                nodes[id].localPosition = baseline[id]+automatic[id];
+            }
+        }
+
+        internal Vector3 BasePoint(int line, int j) { return baseline[line*Count+j]; }
+
+        internal void Contact(int line, int j, Vector2 offset)
+        {
+            int id = line*Count+j;
+            automatic[id] = Normal[line/4]*offset.x + Vector3.up*offset.y;
+            nodes[id].localPosition = baseline[id]+automatic[id];
+        }
+
+        public Vector3 Node(int line, int j) { return nodes[line*Count+j].position; }
+
+        public Vector3[] Snapshot(int line)
+        {
+            var result = new Vector3[Count];
+            Array.Copy(pulls,line*Count,result,0,Count);
+            return result;
+        }
+
+        public void Restore(int line, Vector3[] prior)
+        {
+            Array.Copy(prior,0,pulls,line*Count,Count);
+            ApplyLine(line);
+        }
+
+        public void ResetPull(int line) { Restore(line,new Vector3[Count]); }
+
+        public Vector3 Point(int side, int level, int handle)
+        {
+            return Node(side*4+level,(handle+1)*(Spans/4));
+        }
+
+        public Vector4 Get(int side, int level, int handle)
+        {
+            return pose[side*12 + level*3 + handle];
+        }
+
+        public void Set(int side, int level, int handle, Vector4 offset)
+        {
+            int id = side*12 + level*3 + handle;
+            offset.x = Mathf.Clamp(offset.x, -MaxOut, MaxOut);
+            offset.y = Mathf.Clamp(offset.y, -MaxUp, MaxUp);
+            offset.z = Mathf.Clamp(offset.z, -MaxYaw, MaxYaw);
+            offset.w = Mathf.Clamp(offset.w, -MaxPitch, MaxPitch);
+            pose[id] = offset;
+            // Rotate the actual parent joint. Each downstream link inherits
+            // its orientation. Fine adjustments affect only the selected tip.
+            var n = Normal[side];
+            pivots[id].localRotation = Quaternion.AngleAxis(offset.z, Vector3.up) *
+                                       Quaternion.AngleAxis(-offset.w, n);
+            bones[id].localPosition = Step*Vector3.Cross(n,Vector3.up) +
+                                      offset.x*n + offset.y*Vector3.up;
+            ApplyLine(id/3);
+        }
+
+        public void Reset(int side)
+        {
+            Array.Clear(pulls,side < 0 ? 0 : side*4*Count,side < 0 ? pulls.Length : 4*Count);
+            for (int i = 0; i < bones.Length; ++i)
+                if (side == -1 || side == i/12) Set(i/12, i/3%4, i%3, Vector4.zero);
+        }
+
+        [Serializable]
+        class SavedPose { public Vector4[] offsets; public Vector3[] pulls; }
+
+        string Key { get { return "potion.boxing.ropes.v1." + Root.name; } }
+        public bool HasPose { get { return PlayerPrefs.HasKey(Key); } }
+
+        public void Save()
+        {
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(new SavedPose { offsets = pose, pulls = pulls }));
+            PlayerPrefs.Save();
+        }
+
+        public void Load()
+        {
+            var saved = JsonUtility.FromJson<SavedPose>(PlayerPrefs.GetString(Key));
+            if (saved == null || saved.offsets == null || saved.offsets.Length != pose.Length)
+                throw new FormatException("Invalid pose length");
+            foreach (Vector4 v in saved.offsets)
+                if (!(Mathf.Abs(v.x) <= MaxOut && Mathf.Abs(v.y) <= MaxUp &&
+                      Mathf.Abs(v.z) <= MaxYaw && Mathf.Abs(v.w) <= MaxPitch))
+                    throw new FormatException("Invalid control value");
+            // A 1.1 preset only contains the FK offsets.
+            var restored = saved.pulls;
+            if (restored == null || restored.Length == 0) restored = new Vector3[pulls.Length];
+            if (restored.Length != pulls.Length) throw new FormatException("Invalid pull count");
+            for (int i = 0; i < restored.Length; ++i)
+            {
+                float limit = i%Count == 0 || i%Count == Spans ? 0 : LegacyPullLimit+.0001f;
+                if (!(restored[i].magnitude <= limit)) throw new FormatException("Invalid pull");
+            }
+            Array.Copy(restored,pulls,pulls.Length);
+            for (int i = 0; i < pose.Length; ++i)
+                Set(i/12, i/3%4, i%3, saved.offsets[i]);
+        }
+    }
+}

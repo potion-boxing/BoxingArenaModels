@@ -1,0 +1,30 @@
+/.work/
+/Previews/
+*.blend[0-9]*
+__pycache__/
+
+# Local planning and agent instructions
+/[Qq][Uu][Ee][Uu][Ee].[Mm][Dd]
+[Aa][Gg][Ee][Nn][Tt].[Mm][Dd]
+[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]
+
+# Generated files in game projects
+/Games/*/Builds/*
+!/Games/*/Builds/.gitkeep
+/Games/*/Project/[Ll]ibrary/
+/Games/*/Project/[Tt]emp/
+/Games/*/Project/[Oo]bj/
+/Games/*/Project/[Ll]ogs/
+/Games/*/Project/[Uu]serSettings/
+
+# Publish installable packages as GitHub Release assets.
+/Releases/
+*.zip
+*.zipmod
+*.7z
+*.rar
+*.tar.gz
+*.unitypackage
+*.unity3d
+*.dll
+*.exe
