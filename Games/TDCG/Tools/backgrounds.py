@@ -45,7 +45,7 @@ def main():
     folder=STAGE/'preview'
     records={name:check(name,OUT/('Skyline_'+name+'.tso'),folder) for name in FOCUS}
     if len({m['scale'] for m in records.values()})!=1: raise ValueError('Mixed scales')
-    target=OUT.parent/'SkylineBoxing-XP5-Standalone-1.0.2.zip'
+    target=OUT.parent/'SkylineBoxing-XP5-Standalone-1.0.3-material-test.zip'
     with TemporaryDirectory(dir=OUT.parent) as tmp:
         files={'SkylineBoxing-XP5-README.md':GAME/'Standalone.md',
                'SkylineBoxing-XP5-LICENSE.txt':ROOT/'LICENSE'}

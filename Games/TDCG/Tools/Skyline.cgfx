@@ -1,4 +1,15 @@
 // Skyline Boxing static scenery | potion-boxing/BoxingArenaModels
+float LightDirX = 0.36;
+float LightDirY = 0.8;
+float LightDirZ = 0.48;
+float LightDirW = 0.0;
+float4 ShadowColor = float4(0.1,0.12,0.18,1);
+float4 PenColor = float4(0,0,0,1);
+float HighLight = 0;
+float ColorBlend = 1;
+float HighLightBlend = 0;
+float ShadeBlend = 1;
+float HighLightPower = 8;
 float Ambient = 38.0;
 float Thickness = 0.0;
 uniform float4x4 wvp : WorldViewProjection;
@@ -29,14 +40,14 @@ Surface SkylineVS(float3 p : POSITION, float3 n : NORMAL, float2 uv : TEXCOORD0)
     Surface o;
     o.clipPosition = mul(float4(p + n*Thickness,1.0),wvp);
     o.uv = uv;
-    o.light = saturate(0.12 + Ambient*0.01 + dot(n,float3(0.18,0.40,0.24)));
+    o.light = saturate(0.12 + Ambient*0.01 + 0.5 * dot(n,float3(LightDirX,LightDirY,LightDirZ)));
     return o;
 }
 float4 SkylinePS(Surface i) : COLOR {
     float4 paint = tex2D(ColorTex,i.uv);
     clip(paint.a - 0.5);
     float3 shade = tex2D(ShadeTex,float2(i.light,0.5)).rgb;
-    return float4(shade * paint.rgb,1.0);
+    return float4(lerp(1.0,shade,ShadeBlend) * paint.rgb * ColorBlend,1.0);
 }
 technique ShadowOn {
     pass Main {

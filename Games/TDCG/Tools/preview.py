@@ -86,9 +86,12 @@ def load(path):
     assert 'technique ShadowOn {' in effect
     slots=[]
     for _ in range(ints()[0]):
-        text(); text()
+        text()
+        assert text()=='cgfxShader'
         lines=[text() for _ in range(ints()[0])]
-        assert meta['project'] in lines[0]
+        assert len(lines)==18 and meta['project'] in lines[0]
+        assert lines[8]=='texture ShadeTex = SkyShade'
+        assert lines[14].startswith('texture ColorTex = ')
         assert lines[1:3]==['string shader = "Skyline.cgfx"','string technique = "ShadowOn"']
         slots.append(materials[next(line.split()[-1] for line in lines if line.startswith('texture ColorTex'))])
     n=0

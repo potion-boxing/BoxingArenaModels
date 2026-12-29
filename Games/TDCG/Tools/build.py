@@ -96,7 +96,7 @@ def effect_lines(path=EFFECT):
 def compatible_texture(pixels,flat=False):
     # Preserve normalized UVs, including the centre of every palette swatch.
     h,w=pixels.shape[:2]
-    size=tuple(min(2048,1<<(x-1).bit_length()) for x in (w,h))
+    size=tuple(min(512,1<<(x-1).bit_length()) for x in (w,h))
     if size==(w,h): return pixels
     mode=Image.Resampling.NEAREST if flat else Image.Resampling.LANCZOS
     scaled=np.array(Image.fromarray(pixels).resize(size,mode))
@@ -132,7 +132,9 @@ def batches(title,scale):
     geometry=[]
     def add(pixels,flat=False):
         pixels=compatible_texture(pixels,flat)
-        key='Sky_'+sha256(pack('<II',*pixels.shape[:2])+pixels.tobytes()).hexdigest()[:20]
+        key='S'+sha256(pack('<II',*pixels.shape[:2])+pixels.tobytes()).hexdigest()[:12]
+        if key in textures and not np.array_equal(textures[key],pixels):
+            raise ValueError('Texture identifier collision')
         textures.setdefault(key,pixels)
         return key
     with (STAGE/(title+'.skymap')).open('rb') as f:
@@ -231,6 +233,30 @@ def batches(title,scale):
     return textures,strips,meta
 
 
+def material_lines(meta,tex,effect,technique):
+    # XP5 material descriptor. Keep the creator and full source digest in-band.
+    return [
+        'string description = "'+CREDIT+' '+meta['sha256']+'"',
+        'string shader = "'+effect.name+'"',
+        'string technique = "'+technique+'"',
+        'float LightDirX = [0.36]',
+        'float LightDirY = [0.8]',
+        'float LightDirZ = [0.48]',
+        'float LightDirW = [0]',
+        'float4 ShadowColor = [0.1, 0.12, 0.18, 1]',
+        'texture ShadeTex = SkyShade',
+        'float HighLight = [0]',
+        'float ColorBlend = [1]',
+        'float HighLightBlend = [0]',
+        'float4 PenColor = [0, 0, 0, 1]',
+        'float Ambient = [38]',
+        'texture ColorTex = '+tex,
+        'float Thickness = [0]',
+        'float ShadeBlend = [1]',
+        'float HighLightPower = [8]',
+    ]
+
+
 def export(path,textures,strips,meta,effect_path=EFFECT,techniques=None):
     with path.open('wb') as f:
         put=f.write
@@ -245,11 +271,8 @@ def export(path,textures,strips,meta,effect_path=EFFECT,techniques=None):
         meta['effectSHA256']=sha256('\n'.join(effect).encode('ascii')).hexdigest()
         put(integer(len(strips)))
         for name,tex,_,_,_ in strips:
-            lines=['string description = "'+CREDIT+' '+meta['sha256']+'"',
-                   'string shader = "'+effect_path.name+'"','string technique = "'+(techniques or {}).get(name,'ShadowOn')+'"',
-                   'texture ShadeTex = SkyShade','texture ColorTex = '+tex,
-                   'float Ambient = [38]','float Thickness = [0]']
-            put(cstring(name)+cstring(name+'.txt')+integer(len(lines))+b''.join(map(cstring,lines)))
+            lines=material_lines(meta,tex,effect_path,(techniques or {}).get(name,'ShadowOn'))
+            put(cstring(name)+cstring('cgfxShader')+integer(len(lines))+b''.join(map(cstring,lines)))
         put(integer(len(strips)))
         for i,(name,tex,v,idx,cut) in enumerate(strips):
             put(cstring(name)+MATRIX+pack('<6i',1,1,i,1,0,len(idx)))
@@ -269,7 +292,7 @@ def verify(path,textures,strips,meta,effect_path=EFFECT,techniques=None):
             key=string(f)
             assert string(f)=='"'+key+'.bmp"'
             w,h,d=read(f,'3i')
-            assert d==4 and all(0<x<=2048 and not x&(x-1) for x in (w,h))
+            assert d==4 and all(0<x<=512 and not x&(x-1) for x in (w,h))
             pixels=f.read(w*h*d)
             assert pixels==(textures[key].tobytes() if i else shade().tobytes())
         assert read(f,'i')==(1,) and string(f)==effect_path.name
@@ -279,8 +302,9 @@ def verify(path,textures,strips,meta,effect_path=EFFECT,techniques=None):
         compile_effect('\n'.join(embedded).encode('ascii'))
         assert read(f,'i')==(len(strips),)
         for name,tex,*_ in strips:
-            assert string(f)==name and string(f)==name+'.txt'
+            assert string(f)==name and string(f)=='cgfxShader'
             lines=[string(f) for _ in range(read(f,'i')[0])]
+            assert len(lines)==18 and lines==material_lines(meta,tex,effect_path,(techniques or {}).get(name,'ShadowOn'))
             assert lines[1:3]==['string shader = "'+effect_path.name+'"','string technique = "'+(techniques or {}).get(name,'ShadowOn')+'"']
             assert CREDIT in lines[0] and meta['sha256'] in lines[0] and 'texture ColorTex = '+tex in lines
         assert read(f,'i')==(len(strips),)
