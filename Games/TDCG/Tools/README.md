@@ -4,13 +4,13 @@ Run from the repository root on Windows with Python 3, NumPy, Pillow and Blender
 
 ```powershell
 $env:SKYLINE_QA = 'C:/Local/blender-asset-qa/scripts'
-python Games/TDCG/Tools/build.py
+python Games/TDCG/Tools/build.py --grid-cover
 & "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup --python-exit-code 1 --python Games/TDCG/Tools/preview.py
 python Games/TDCG/Tools/package.py
 python Games/TDCG/Tools/kit.py
 ```
 
-For the optional XP5 grid cover layout, run `python Games/TDCG/Tools/build.py --grid-cover` for all three maps, then rerun the preview and background packer. The packer checks the interior floor at 25 cm intervals and writes a separate WholeMapLift ZIP. The lift translates every vertex equally after mesh processing, preserving the stairs and apron. Character positions stay under the control of XP5. See [height offsets](../GridCover.md). Rebuild without the flag to restore the original levels.
+For the 1.0.6 release, use `--grid-cover` at the default scale. The packer checks the floor at 25 cm intervals. See [height offsets](../GridCover.md) for the change to character placement.
 
 The converter stages the existing three GLBs using the shared geometry reader, normalizes the floor at the selected shooting position and writes one static TSO1 per set. It compares oriented triangle indices before and after strip construction, then checks positions, UVs, normals, weights, texture bytes and the embedded credit by reading each file back. Each strip stays below 65,536 vertices. Keep the JSON files with the models. They record source metadata, texture hashes and the scale used.
 

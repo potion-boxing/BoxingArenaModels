@@ -9,7 +9,7 @@ from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_STORED
-from build import CREDIT, GAME, ROOT, OUT, FOCUS, STAGE
+from build import MAP_LIFT, CREDIT, GAME, ROOT, OUT, FOCUS, STAGE
 
 
 def icon(png):
@@ -45,21 +45,15 @@ def main():
     folder=STAGE/'preview'
     records={name:check(name,OUT/('Skyline_'+name+'.tso'),folder) for name in FOCUS}
     if len({m['scale'] for m in records.values()})!=1: raise ValueError('Mixed scales')
-    target=OUT.parent/'SkylineBoxing-XP5-Standalone-1.0.5.zip'
-    if any('gridCover' in m for m in records.values()):
-        raise ValueError('Obsolete floor-only export. Rebuild all sets with --grid-cover.')
-    layouts={'mapLiftXP5' in m for m in records.values()}
-    if len(layouts)!=1: raise ValueError('Mixed floor layouts')
-    if True in layouts:
-        from grid_coverage import coverage
-        for name,m in records.items():
-            coverage(name,OUT/('Skyline_'+name+'.tso'),m['scale'])
-        target=OUT.parent/'SkylineBoxing-XP5-WholeMapLift-test.zip'
+    from grid_coverage import coverage
+    for name,m in records.items():
+        if m['scale']!=10 or m.get('mapLiftXP5')!=MAP_LIFT[name]*10:
+            raise ValueError('Rebuild all sets with --grid-cover at the default scale.')
+        coverage(name,OUT/('Skyline_'+name+'.tso'),m['scale'])
+    target=OUT.parent/'SkylineBoxing-XP5-Standalone-1.0.6.zip'
     with TemporaryDirectory(dir=OUT.parent) as tmp:
         files={'SkylineBoxing-XP5-README.md':GAME/'Standalone.md',
                'SkylineBoxing-XP5-LICENSE.txt':ROOT/'LICENSE'}
-        if True in layouts:
-            files['SkylineBoxing-XP5-README.md']=GAME/'GridCover.md'
         for name in FOCUS:
             model=OUT/('Skyline_'+name+'.tso')
             sidecar=model.with_suffix('.json')
