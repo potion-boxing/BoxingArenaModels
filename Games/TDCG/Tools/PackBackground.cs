@@ -20,11 +20,12 @@ class PackBackground
     {
         if (args.Length!=3)
             throw new ArgumentException("PackBackground Skyline_Arena.tso new-output.tah icon.psd");
-        var ids=new Dictionary<string,string> {{"Skyline_Arena","SKYBOXA1"},{"Skyline_Training","SKYBOXT1"},{"Skyline_WeighIn","SKYBOXW1"}};
+        var ids=new Dictionary<string,string> {{"Skyline_Arena","SKYBOXA1"},{"Skyline_Training","SKYBOXT1"},{"Skyline_WeighIn","SKYBOXW1"},{"Skyline_Probe","SKYBOXP1"}};
         string key=ids[Path.GetFileNameWithoutExtension(args[0])];
         // Follow the NnnnXXXX_Z00 menu convention without changing model paths.
         var slots=new Dictionary<string,string> {
-            {"SKYBOXA1","N861SKYA_Z00"}, {"SKYBOXT1","N862SKYT_Z00"}, {"SKYBOXW1","N863SKYW_Z00"}
+            {"SKYBOXA1","N861SKYA_Z00"}, {"SKYBOXT1","N862SKYT_Z00"}, {"SKYBOXW1","N863SKYW_Z00"},
+            {"SKYBOXP1","N865SKYP_Z00"}
         };
         string slot=slots[key];
         var data=new Dictionary<string,byte[]>(StringComparer.OrdinalIgnoreCase);
@@ -118,7 +119,7 @@ static class SkylineScript
 
     public static byte[] Compile(string model)
     {
-        if (!BitConverter.IsLittleEndian || !Regex.IsMatch(model,@"^data/bgmodel/SKYBOX[ATW]1\.tso$"))
+        if (!BitConverter.IsLittleEndian || !Regex.IsMatch(model,@"^data/bgmodel/SKYBOX[ATWP]1\.tso$"))
             throw new InvalidDataException("Invalid model for Skyline TBN");
         var p=new Program();
         p.Emit(0x42424242,0x3f800000,0,1,8,0,0,0,9);

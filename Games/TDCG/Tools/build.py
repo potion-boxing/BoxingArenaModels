@@ -231,7 +231,7 @@ def batches(title,scale):
     return textures,strips,meta
 
 
-def export(path,textures,strips,meta,effect_path=EFFECT):
+def export(path,textures,strips,meta,effect_path=EFFECT,techniques=None):
     with path.open('wb') as f:
         put=f.write
         put(b'TSO1'+integer(1)+cstring('|W_Hips')+integer(1)+MATRIX)
@@ -246,7 +246,7 @@ def export(path,textures,strips,meta,effect_path=EFFECT):
         put(integer(len(strips)))
         for name,tex,_,_,_ in strips:
             lines=['string description = "'+CREDIT+' '+meta['sha256']+'"',
-                   'string shader = "'+effect_path.name+'"','string technique = "ShadowOn"',
+                   'string shader = "'+effect_path.name+'"','string technique = "'+(techniques or {}).get(name,'ShadowOn')+'"',
                    'texture ShadeTex = SkyShade','texture ColorTex = '+tex,
                    'float Ambient = [38]','float Thickness = [0]']
             put(cstring(name)+cstring(name+'.txt')+integer(len(lines))+b''.join(map(cstring,lines)))
@@ -259,7 +259,7 @@ def export(path,textures,strips,meta,effect_path=EFFECT):
             put(rows[idx].tobytes())
 
 
-def verify(path,textures,strips,meta,effect_path=EFFECT):
+def verify(path,textures,strips,meta,effect_path=EFFECT,techniques=None):
     total=0
     with path.open('rb') as f:
         assert f.read(4)==b'TSO1' and read(f,'i')==(1,) and string(f)=='|W_Hips'
@@ -281,7 +281,7 @@ def verify(path,textures,strips,meta,effect_path=EFFECT):
         for name,tex,*_ in strips:
             assert string(f)==name and string(f)==name+'.txt'
             lines=[string(f) for _ in range(read(f,'i')[0])]
-            assert lines[1:3]==['string shader = "'+effect_path.name+'"','string technique = "ShadowOn"']
+            assert lines[1:3]==['string shader = "'+effect_path.name+'"','string technique = "'+(techniques or {}).get(name,'ShadowOn')+'"']
             assert CREDIT in lines[0] and meta['sha256'] in lines[0] and 'texture ColorTex = '+tex in lines
         assert read(f,'i')==(len(strips),)
         for i,(name,tex,v,idx,_) in enumerate(strips):
