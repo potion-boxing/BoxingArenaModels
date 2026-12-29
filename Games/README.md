@@ -5,7 +5,7 @@ The [Koikatsu Studio zipmod](Koikatsu/README.md) contains all three sets for Sid
 - [Koikatsu](Koikatsu/README.md)
 - [Honey Select 2](HoneySelect2/README.md)
 - [COM3D2](COM3D2/README.md)
-- [3D Custom Girl XP5](TDCG/README.md) · [Standalone backgrounds](TDCG/Standalone.md) · [Download 1.0.0](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.0.0/SkylineBoxing-XP5-Standalone-1.0.0.zip) · Static TSO and HSAV previews · [Build guide](TDCG/Tools/README.md)
+- [3D Custom Girl XP5](TDCG/README.md) · [Standalone backgrounds](TDCG/Standalone.md) · [Download 1.0.1](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.0.1/SkylineBoxing-XP5-Standalone-1.0.1.zip) · Static TSO and HSAV previews · [Build guide](TDCG/Tools/README.md)
 - [MikuMikuDance](MMD/README.md)
 - [Final Fantasy XIV](FFXIV/README.md)
 
