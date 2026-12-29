@@ -65,6 +65,7 @@ namespace Potion.Boxing
             paused=null;
         }
 
+
         // Hover, camera capture and mouse-down use the same ring selection.
         bool PickRing(Camera cam, Vector2 mouse, out int target, out RopeDrag.Hit hit)
         {
@@ -108,6 +109,9 @@ namespace Potion.Boxing
                 float scale=Mathf.Min(1,Screen.width/352f,Screen.height/562f);
                 RopeDrag.Hit hit;
                 int target;
+#if COM3D2
+                if (StudioWindow.Blocks(new Vector2(mouse.x,Screen.height-mouse.y))) return;
+#endif
                 if (!window.Contains(new Vector2(mouse.x,Screen.height-mouse.y)/scale) &&
                     PickRing(View(),mouse,out target,out hit)) PauseCamera();
             }
@@ -120,7 +124,13 @@ namespace Potion.Boxing
             else foreach (var c in contacts) if (c!=null) c.Clear();
         }
 
-        void LateUpdate() { Simulate(Time.unscaledDeltaTime); }
+        void LateUpdate()
+        {
+#if COM3D2
+            foreach (var rig in rigs) if (rig!=null && rig.Root) rig.SyncTargets();
+#endif
+            Simulate(Time.unscaledDeltaTime);
+        }
 
         public void Simulate(float dt)
         {
@@ -139,7 +149,12 @@ namespace Potion.Boxing
             refresh = Time.unscaledTime + 1;
             for (int i = 0; i < rigs.Length; ++i)
             {
+#if COM3D2
+                var marker=StudioCore.Room ? StudioCore.Room.Find("SkylineRopes_"+RopeRig.Rings[i]) : null;
+                var go=marker ? marker.gameObject : null;
+#else
                 var go = GameObject.Find("SkylineRopes_" + RopeRig.Rings[i]);
+#endif
                 if (rigs[i] != null && rigs[i].Root && rigs[i].Root.gameObject == go) continue;
                 if (rigs[i] == null && !go) continue;
                 if (i == ring) Finish(false);
@@ -243,6 +258,9 @@ namespace Potion.Boxing
             Camera cam = View();
             Vector2 mouse = new Vector2(e.mousePosition.x,Screen.height-e.mousePosition.y);
             bool blocked = window.Contains(e.mousePosition/scale) || GUIUtility.hotControl != 0;
+#if COM3D2
+            blocked |= StudioWindow.Blocks(e.mousePosition);
+#endif
             if (e.isMouse && e.button == 0 && Pointer(cam,e.type,mouse,e.shift,blocked))
             {
                 if (Current.Active) { captured = control; GUIUtility.hotControl = control; }

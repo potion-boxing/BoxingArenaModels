@@ -56,11 +56,54 @@ namespace Potion.Boxing
                    (handle-1)*Step*Vector3.Cross(n, Vector3.up);
         }
 
+#if COM3D2
+        readonly Transform[] targets=new Transform[48];
+        readonly Vector3[] synced=new Vector3[48];
+
+        // Solve across and above the strand. Along-strand motion is constrained by its anchors.
+        public void SyncTargets()
+        {
+            for (int line=0;line<16;++line)
+            {
+                bool changed=false;
+                for (int i=line*3;i<line*3+3;++i)
+                {
+                    var target=targets[i];
+                    if (!target) continue;
+                    var n=Normal[line/4];
+                    var tangent=Vector3.Cross(n,Vector3.up);
+                    if (target.localPosition!=synced[i])
+                    {
+                        var local=pivots[i].InverseTransformPoint(target.position);
+                        bones[i].localPosition=Step*tangent+Mathf.Clamp(Vector3.Dot(local,n),-MaxOut,MaxOut)*n+
+                            Mathf.Clamp(local.y,-MaxUp,MaxUp)*Vector3.up;
+                        changed=true;
+                    }
+                    var dir=pivots[i].localRotation*tangent;
+                    var point=bones[i].localPosition;
+                    if (target.localPosition!=Root.InverseTransformPoint(bones[i].position) ||
+                        Mathf.Abs(pose[i].z-Mathf.Atan2(Vector3.Dot(dir,n),Vector3.Dot(dir,tangent))*Mathf.Rad2Deg)>.001f ||
+                        Mathf.Abs(pose[i].w-Mathf.Asin(Mathf.Clamp(dir.y,-1,1))*Mathf.Rad2Deg)>.001f)
+                        changed=true;
+                    if (changed)
+                        pose[i]=new Vector4(Vector3.Dot(point,n),point.y,
+                            Mathf.Atan2(Vector3.Dot(dir,n),Vector3.Dot(dir,tangent))*Mathf.Rad2Deg,
+                            Mathf.Asin(Mathf.Clamp(dir.y,-1,1))*Mathf.Rad2Deg);
+                }
+                if (changed) ApplyLine(line);
+            }
+        }
+#endif
+
         public RopeRig(Transform root)
         {
             Root = root;
             for (int i = 0; i < bones.Length; ++i)
             {
+#if COM3D2
+                targets[i]=root.Find(Section(i/12,i/3%4)+"/IK_"+Handles[i%3]);
+                if (targets[i]) synced[i]=targets[i].localPosition;
+#endif
                 pivots[i] = root.Find(Section(i/12, i/3%4) + "/" + PivotPath(i%3));
                 if (pivots[i]) bones[i] = pivots[i].Find(Handles[i%3]);
                 if (!bones[i]) throw new InvalidOperationException("Missing rope control " + i);
@@ -110,6 +153,10 @@ namespace Potion.Boxing
 
         void ApplyLine(int line)
         {
+#if COM3D2
+            for (int i=line*3;i<line*3+3;++i)
+                if (targets[i]) synced[i]=targets[i].localPosition=Root.InverseTransformPoint(bones[i].position);
+#endif
             for (int j = 1; j < Spans; ++j)
             {
                 int id = line*Count+j;

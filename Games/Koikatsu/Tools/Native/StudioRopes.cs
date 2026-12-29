@@ -9,7 +9,7 @@ static class StudioRopes
     static Transform Child(Transform parent, string name, Vector3 position)
     {
         var go = new GameObject(name);
-        go.layer = 11;
+        go.layer = parent.gameObject.layer;
         go.transform.SetParent(parent, false);
         go.transform.localPosition = position;
         return go.transform;
@@ -42,6 +42,9 @@ static class StudioRopes
                     pivot = Child(pivot, "FK_" + RopeRig.Handles[i],
                         i == 0 ? RopeRig.Rest(side,tier,0)-link : link);
                     Child(pivot, RopeRig.Handles[i], link);
+#if COM3D2
+                    Child(section, "IK_"+RopeRig.Handles[i], RopeRig.Rest(side,tier,i));
+#endif
                 }
                 for (int j = 0; j <= RopeRig.Spans; ++j)
                     bones[j] = Child(section, "Bend_" + j, RopeRig.NodeRest(side,tier,j));
@@ -108,7 +111,12 @@ static class StudioRopes
         skin.bones = bones;
         skin.rootBone = room;
         skin.quality = SkinQuality.Bone4;
+#if COM3D2
+        skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+        skin.receiveShadows = true;
+#else
         skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+#endif
         var bounds = mesh.bounds;
         bounds.Expand(7f);
         skin.localBounds = bounds;

@@ -91,7 +91,7 @@ def rope_sections(name, world, xyz, faces, ties):
         yield f'Rope_{ring}_{direction}_{tier}', part
 
 
-def pack_map(title, rigged=False):
+def pack_map(title, rigged=False, split_arena=False):
     raw = (ROOT / 'Common/Models/GLB' / ('Skyline_' + title + '.glb')).read_bytes()
     magic, version, size, n, kind = struct.unpack_from('<4sIII4s', raw)
     assert (magic, version, size, kind) == (b'glTF', 2, len(raw), b'JSON')
@@ -147,6 +147,10 @@ def pack_map(title, rigged=False):
             continue
         name = node['name']
         group = next((g for g in ('Crowd', 'Ceiling', 'Walls') if name.endswith(g)), 'Set')
+        if split_arena and title == 'Arena' and name in {
+                'Platform','Trim','Logos','Posts','RedPad','BluePad','NeutralPads','Turnbuckles',
+                'RopeBends','RedStairs','0000_StairsBlue_01','0001_StairsWhite_01'}:
+            group = 'Ring'
         kinds[group] += 1
         counts[0] += 1
         basis = world[:3, :3]
@@ -225,6 +229,7 @@ def pack_map(title, rigged=False):
     assert kinds['Ceiling'] == kinds['Walls'] == 1
     if title == 'Arena':
         assert kinds['Crowd'] == 6
+        if split_arena: assert kinds['Ring'] == 12
     return save(title, provenance, images, normal_images, batches, counts, kinds, bounds)
 
 

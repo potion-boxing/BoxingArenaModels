@@ -10,7 +10,7 @@
 
 **[ハニーセレクト2 StudioNEOV2 用 Skyline Boxing 1.0.3 をダウンロード（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.0.3/SkylineBoxing-HS2-Studio-1.0.3.zip)** · [導入方法とショートカット](../../Games/HoneySelect2/README.md#日本語)
 
-**[COM3D2 用 Skyline Boxing 1.0.0 をダウンロード（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.0.0/SkylineBoxing-COM3D2-1.0.0.zip)** · [導入方法とショートカット](../../Games/COM3D2/README.md#日本語)
+**[COM3D2 用 Skyline Boxing 1.1.0 をダウンロード（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.1.0/SkylineBoxing-COM3D2-1.1.0.zip)** · [導入方法とショートカット](../../Games/COM3D2/README.md#日本語)
 
 ZIP にはマップ3点とロープ用プラグインが入っています。マウスでロープを引っ張れるほか、キャラクターがもたれるとロープが自然にたわみます。
 

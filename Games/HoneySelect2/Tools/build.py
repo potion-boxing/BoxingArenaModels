@@ -31,13 +31,13 @@ def build(refs, bep):
     package(game, stage, dll, "SkylineBoxingHS2", "SkylineBoxing-HS2-Studio-1.0.3.zip")
 
 
-def package(game, stage, dll, plugin, filename):
+def package(game, stage, dll, plugin, filename, extras=None):
     converter = runpy.run_path(str(kk/'Tools/convert.py'))
     pack = converter['pack_map']
     pack.__globals__['OUT'] = stage
-    files = [dll]
+    files = list(dll) if isinstance(dll,list) else [dll]
     for name in converter['SETS']:
-        info = pack(name, True)
+        info = pack(name, True, split_arena=game.name=="COM3D2")
         path = stage/(name+'.skymap')
         with path.open('rb') as stream:
             assert stream.read(8)==b'SKYKK002'
@@ -49,6 +49,7 @@ def package(game, stage, dll, plugin, filename):
         files.append(path)
     items = {'BepInEx/plugins/'+plugin+'/'+f.name:f for f in files}
     items.update({plugin+'-README.md':game/'README.md',plugin+'-LICENSE.txt':root/'LICENSE'})
+    if extras: items.update(extras)
     output=game/'Builds'/filename
     output.parent.mkdir(exist_ok=True)
     temp=stage/'package.partial'

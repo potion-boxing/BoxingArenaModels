@@ -1,14 +1,21 @@
-# Skyline Boxing for Custom Order Maid 3D 2 · 1.0.0
+# Skyline Boxing for Custom Order Maid 3D 2 · 1.1.0
 
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
 ```text
-SkylineBoxing-COM3D2-1.0.0.zip
+SkylineBoxing-COM3D2-1.1.0.zip
 ├── BepInEx/plugins/SkylineBoxingCOM3D2/
-│   ├── SkylineBoxingCOM3D2.dll
+│   ├── SkylineCore.dll
+│   ├── SkylineRopes.dll
+│   ├── SkylineLighting.dll
+│   ├── SkylineBroadcast.dll
 │   ├── Arena.skymap
 │   ├── Training.skymap
 │   └── WeighIn.skymap
+├── Mod/SkylineBoxing/
+│   ├── skyline_boxing_ring.menu + .model + _i.tex
+│   ├── skyline_boxing_venue.menu + .model + _i.tex
+│   └── skyline_boxing_arena.menu + .model + _i.tex
 ├── SkylineBoxingCOM3D2-README.md
 └── SkylineBoxingCOM3D2-LICENSE.txt
 ```
@@ -19,10 +26,17 @@ COM3D2/
 ├── BepInEx/
 │   └── plugins/
 │       └── SkylineBoxingCOM3D2/
-│           ├── SkylineBoxingCOM3D2.dll
+│           ├── SkylineCore.dll
+│           ├── SkylineRopes.dll
+│           ├── SkylineLighting.dll
+│           ├── SkylineBroadcast.dll
 │           ├── Arena.skymap
 │           ├── Training.skymap
 │           └── WeighIn.skymap
+├── Mod/SkylineBoxing/
+│   ├── skyline_boxing_ring.menu + .model + _i.tex
+│   ├── skyline_boxing_venue.menu + .model + _i.tex
+│   └── skyline_boxing_arena.menu + .model + _i.tex
 ├── SkylineBoxingCOM3D2-README.md
 └── SkylineBoxingCOM3D2-LICENSE.txt
 ```
@@ -34,6 +48,8 @@ COM3D2/
 | 3 | Weigh-In | 계체장 | 計量会場 | 称重区 | 過磅區 | Wiegen |
 | 0 | Remove set | 배경 제거 | 背景を外す | 移除背景 | 移除背景 | Kulisse entfernen |
 | R | Rope controls | 로프 조작창 | ロープ操作 | 围绳面板 | 圍繩面板 | Ringseile |
+| L | Entrance lights | 입장 조명 | 入場照明 | 入场灯光 | 入場燈光 | Einzugslicht |
+| B | Broadcast | 중계 화면 | 中継画面 | 转播画面 | 轉播畫面 | Übertragung |
 | 4 | Crowd | 관중 | 観客 | 观众 | 觀眾 | Publikum |
 | 5 | Ceiling | 천장 | 天井 | 天花板 | 天花板 | Decke |
 | 6 | Walls | 벽 | 壁 | 墙壁 | 牆面 | Wände |
@@ -44,13 +60,29 @@ COM3D2/
 
 ## English
 
-Close the game. Install BepInEx 5 if needed. If you have an older copy, remove only `BepInEx/plugins/SkylineBoxingCOM3D2/`. Extract the full ZIP into the game folder. In photo mode, choose an empty background and press **Ctrl + Shift + 1** on the number row. The set loads by hotkey and is cleared on scene changes. Reload it after opening a photo scene.
+Close COM3D2 2.0 (Unity 5.6.4). Install BepInEx 5. Remove the old `BepInEx/plugins/SkylineBoxingCOM3D2/` and `Mod/SkylineBoxing/` folders if present. Unzip the full package into the game folder.
+
+In Photo Mode or MeidoPhotoStudio (MPS), choose **Skyline Boxing - Arena** for the full set or **Skyline Boxing - Venue** for the empty venue. Back Accessories offers three Core-powered items — Ring, Arena without ring and Arena with ring. Choose one source for each part to avoid duplicates. Use a shadow-casting light and enable shadows in the game. The rope rig provides FK pivots and IK targets (A, Center, B).
+
+Keep **SkylineCore.dll** and the three map files. You can remove **SkylineRopes.dll**, **SkylineLighting.dll** or **SkylineBroadcast.dll** if you do not use that feature. Use only DLLs from this game’s ZIP.
+
+In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose an entrance, then cycle through characters with **Next target**. Auto follows the first character detected on that walkway. RGB is per entrance. Intensity, radius and range affect both.
+
+**Ctrl + Shift + B** opens Broadcast. Turn on **Live feed** to show the same picture on eight screens. Auto follows an entrance, then cycles through three ring views. **Use current Studio view** saves the current perspective as Custom for this session. Hide closes the panel. Turn off Live feed to stop rendering.
 
 **Ctrl + Shift + R** opens the panel in Arena and Training Room. Drag a rope in either practice ring. Use **West / East** to select a ring for FK edits. **Auto contact** reacts to characters on both rings. In **Drag rope**, left-drag the turquoise marker. From straight ahead, drag right to push out or left to pull in. You can press or release Shift mid-drag. With Shift held, drag up to push out or down to pull in. Esc cancels. Use **FK bones** for individual joints. **Save ring pose** stores one manual preset per ring. **Load ring pose** recalls it.
 
 ## 한국어
 
-게임을 종료합니다. BepInEx 5가 없다면 먼저 설치합니다. 이전 버전이 있다면 `BepInEx/plugins/SkylineBoxingCOM3D2/` 폴더만 삭제한 뒤 게임 폴더에 전체 ZIP을 풉니다. 포토 모드에서 배경을 비우고 키보드 윗줄의 숫자 키로 **Ctrl + Shift + 1**을 누르면 아레나가 열립니다. 배경은 단축키로 불러오며 씬이 바뀌면 해제됩니다. 저장한 씬을 열 때 배경도 다시 불러옵니다.
+커오메 2.0(Unity 5.6.4)을 종료하고 BepInEx 5를 설치합니다. 이전 버전이 있다면 `BepInEx/plugins/SkylineBoxingCOM3D2/`와 `Mod/SkylineBoxing/` 폴더를 삭제한 뒤 게임 폴더에 ZIP을 풉니다.
+
+기본 포토 모드와 MeidoPhotoStudio(MPS)의 배경 목록에서 **Skyline Boxing - Arena**를 선택하면 링이 포함됩니다. 링을 빼려면 **Skyline Boxing - Venue**를 선택합니다. 등 액세서리에는 링, 경기장, 합본 세 가지가 있습니다. 같은 부품을 배경과 액세서리로 동시에 불러오면 겹칩니다. 그림자는 게임 설정과 광원에서 모두 켜야 합니다. 각 로프에는 FK 본과 IK 타깃(A, Center, B)이 있습니다.
+
+**SkylineCore.dll**과 맵 파일 세 개는 필수입니다. 로프·조명·중계 중 쓰지 않는 기능은 해당 DLL만 삭제할 수 있습니다. 파일명이 같아도 다른 게임용 DLL과 섞지 마십시오.
+
+아레나에서 **Ctrl + Shift + L**로 조명 창을 엽니다. 입장로를 고른 뒤 **Next target**으로 캐릭터를 지정합니다. Auto는 해당 입장로에서 감지한 첫 캐릭터를 따라갑니다. 색상은 입장로별로, 밝기·반경·거리는 양쪽에 함께 적용됩니다.
+
+**Ctrl + Shift + B**를 누른 뒤 **Live feed**를 켜면 전광판 8면에 같은 영상이 나옵니다. Auto는 입장 장면을 따라가다가 링 구도 세 개를 번갈아 보여줍니다. **Use current Studio view**는 현재 원근 카메라 구도를 Custom에 임시로 복사합니다. Hide는 창만 닫습니다. 중계를 멈추려면 Live feed를 끕니다.
 
 아레나와 훈련실에서 **Ctrl + Shift + R**로 로프 조작창을 엽니다. 훈련실에서는 양쪽 링의 로프를 바로 드래그할 수 있습니다. FK를 조절할 때는 **West / East**로 링을 선택합니다. **Auto contact**는 두 링 모두에서 작동합니다.
 
@@ -58,24 +90,56 @@ Close the game. Install BepInEx 5 if needed. If you have an older copy, remove o
 
 ## 日本語
 
-ゲームを終了し、BepInEx 5 が入っていることを確認します。旧版がある場合は `BepInEx/plugins/SkylineBoxingCOM3D2/` だけを削除して、ゲームフォルダーに ZIP を展開します。スタジオモードで背景を外し、キーボード上段の数字で **Ctrl + Shift + 1** を押すとアリーナが開きます。シーンが切り替わると背景は消えるので、読み込み後にもう一度呼び出してください。
+COM3D2 2.0（Unity 5.6.4）を終了し、BepInEx 5 を導入します。旧版の `BepInEx/plugins/SkylineBoxingCOM3D2/` と `Mod/SkylineBoxing/` があれば削除し、ゲームフォルダーに ZIP を展開します。
+
+公式撮影モードと MeidoPhotoStudio（MPS）では、背景の **Skyline Boxing - Arena** がリング付き、**Skyline Boxing - Venue** が会場のみです。背中アクセサリーはリング、会場、両方の3種類です。背景と同じものを重ねずに使ってください。影はゲーム設定と光源の両方で有効にします。各ロープに FK ボーンと IK ターゲット（A、Center、B）があります。
+
+**SkylineCore.dll** と3つのマップは必須です。ロープ・照明・中継は不要な機能の DLL を外せます。同名でも他のゲーム用の DLL は使えません。
+
+アリーナで **Ctrl + Shift + L** を押し、入場口を選びます。**Next target** で追尾する人物を指定できます。Auto では入場路で最初に検出した人物を追います。色は入場口ごとに、明るさ・半径・距離は両側まとめて調整します。
+
+**Ctrl + Shift + B** で **Live feed** をオンにすると、8面に同じ映像が映ります。Auto は入場を追い、通常はリングの3つの画角を切り替えます。**Use current Studio view** で現在の透視カメラの構図を一時的に Custom に取り込めます。Hide はパネルだけを閉じます。停止は Live feed をオフにします。
 
 **Ctrl + Shift + R** でロープを操作します。練習場ではどちらのリングでもロープを直接ドラッグできます。FKの調整は **West / East** でリングを選びます。**Auto contact** は両方のリングで有効です。**Drag rope** で水色の印を左ドラッグします。正面では右に引くと外側、左に引くと内側に動きます。ドラッグ中でも Shift を切り替えられます。押したまま上に引くと外側、下に引くと内側に動きます。Esc で取り消します。**FK bones** で個別に調整し、**Save ring pose / Load ring pose** で各リングに手動ポーズを1つ保存・復元できます。
 
 ## 简体中文
 
-退出游戏，确认已安装 BepInEx 5。如果装过旧版，只删除 `BepInEx/plugins/SkylineBoxingCOM3D2/` 文件夹，再将完整 ZIP 解压到游戏目录。在摄影模式下清空背景，用键盘上方的数字键按 **Ctrl + Shift + 1** 加载主赛场。切换场景后背景会清除，请用快捷键重新加载。
+退出 COM3D2 2.0（Unity 5.6.4）并安装 BepInEx 5。删除旧版的 `BepInEx/plugins/SkylineBoxingCOM3D2/` 和 `Mod/SkylineBoxing/` 文件夹，然后将整个 ZIP 解压到游戏目录。
+
+在官方摄影模式或 MeidoPhotoStudio（MPS）的背景列表中，**Skyline Boxing - Arena** 包含拳台，**Skyline Boxing - Venue** 只保留场馆。背部饰品提供拳台、场馆和组合版。避免重复加载相同部件。请在游戏和光源设置中开启阴影。每条围绳都有 FK 骨骼和 IK 目标（A、Center、B）。
+
+请保留 **SkylineCore.dll** 和三个地图文件。围绳、灯光、转播功能可按需删除对应的 DLL。请勿混用其他游戏的同名 DLL。
+
+在主赛场按 **Ctrl + Shift + L** 选择入场通道。用 **Next target** 指定角色。Auto 会跟随通道上最先检测到的角色。两侧颜色可分别设置，亮度、半径和距离共用。
+
+按 **Ctrl + Shift + B** 并开启 **Live feed**，八块屏幕会同步显示画面。Auto 跟拍入场过程，平时轮换三个拳台机位。**Use current Studio view** 将当前透视视角临时复制到 Custom。Hide 只隐藏面板，关闭 Live feed 才会停止转播。
 
 按 **Ctrl + Shift + R** 打开围绳面板。两个训练拳台的围绳都可以直接拖动。调整 FK 时，用 **West / East** 选择拳台。**Auto contact** 对两个拳台都有效。选择 **Drag rope**，用鼠标左键拖动浅绿色标记。正对围绳时，向右拖可推向台外，向左拖可拉向台内。拖动时可随时按下或松开 Shift。按住时，向上拖到拳台外侧，向下拖到内侧，按 Esc 取消。**FK bones** 可调整单个骨骼。使用 **Save ring pose / Load ring pose** 可为每座拳台保存或读取一套手动姿势。
 
 ## 繁體中文
 
-退出遊戲，確認已安裝 BepInEx 5。若裝過舊版，只刪除 `BepInEx/plugins/SkylineBoxingCOM3D2/` 資料夾，再將完整 ZIP 解壓縮至遊戲資料夾。在攝影模式下清空背景，用鍵盤上排的數字鍵按 **Ctrl + Shift + 1** 載入主場館。切換場景後背景會清除，請用快速鍵重新載入。
+結束 COM3D2 2.0（Unity 5.6.4）並安裝 BepInEx 5。刪除舊版的 `BepInEx/plugins/SkylineBoxingCOM3D2/` 和 `Mod/SkylineBoxing/` 資料夾，再將完整 ZIP 解壓縮至遊戲目錄。
+
+在官方攝影模式或 MeidoPhotoStudio（MPS）的背景清單中，**Skyline Boxing - Arena** 包含拳台，**Skyline Boxing - Venue** 只保留場館。背部飾品提供拳台、場館與組合版。避免重複載入相同部件。請在遊戲和光源設定中開啟陰影。每條圍繩都有 FK 骨骼與 IK 目標（A、Center、B）。
+
+請保留 **SkylineCore.dll** 和三個地圖檔。圍繩、燈光、轉播功能可依需求刪除對應的 DLL。請勿混用其他遊戲的同名 DLL。
+
+在主場館按 **Ctrl + Shift + L** 選擇入場通道。用 **Next target** 指定角色。Auto 會跟隨通道上最先偵測到的角色。兩側顏色可分別設定，亮度、半徑和距離共用。
+
+按 **Ctrl + Shift + B** 並開啟 **Live feed**，八面螢幕會同步顯示畫面。Auto 跟拍入場過程，平時輪替三個拳台鏡位。**Use current Studio view** 會將目前的透視視角暫存到 Custom。Hide 只會隱藏面板，關閉 Live feed 才會停止轉播。
 
 按 **Ctrl + Shift + R** 開啟圍繩面板。兩座訓練拳台的圍繩都能直接拖曳。調整 FK 時，用 **West / East** 選擇拳台。**Auto contact** 對兩座拳台都有效。選擇 **Drag rope**，用滑鼠左鍵拖曳淺綠色標記。正對圍繩時，往右拖可推向台外，往左拖可拉向台內。拖曳時可隨時按下或放開 Shift。按住時，往上拖到拳台外側，往下拖到內側，按 Esc 取消。**FK bones** 可調整個別骨骼。使用 **Save ring pose / Load ring pose** 可為每座拳台儲存或讀取一組手動姿勢。
 
 ## Deutsch
 
-Schließe das Spiel und installiere bei Bedarf BepInEx 5. Entferne bei einer älteren Installation nur `BepInEx/plugins/SkylineBoxingCOM3D2/`. Entpacke das gesamte ZIP im Spielordner. Wähle im Fotomodus einen leeren Hintergrund und drücke **Strg + Umschalt + 1** mit der oberen Zahlenreihe. Bei einem Szenenwechsel wird die Kulisse entfernt. Lade sie danach per Tastenkürzel erneut.
+Beende COM3D2 2.0 (Unity 5.6.4) und installiere BepInEx 5. Entferne die alten Ordner `BepInEx/plugins/SkylineBoxingCOM3D2/` und `Mod/SkylineBoxing/`, falls vorhanden. Entpacke das ZIP im Spielordner.
+
+Im Fotomodus und in MeidoPhotoStudio (MPS) enthält **Skyline Boxing - Arena** den Ring. **Skyline Boxing - Venue** zeigt nur die Halle. Als Rückenzubehör gibt es Ring, Halle und beides zusammen. Lade dieselben Teile nur einmal. Aktiviere Schatten im Spiel und an der Lichtquelle. Jedes Seil hat FK-Gelenke und IK-Ziele (A, Center, B).
+
+**SkylineCore.dll** und die drei Kartendateien sind erforderlich. Die DLLs für Seile, Licht und Übertragung sind optional. Verwende nur die DLLs aus dem ZIP für dieses Spiel.
+
+Öffne in der Arena mit **Strg + Umschalt + L** die Beleuchtung. Wähle einen Eingang und mit **Next target** eine Figur. Auto folgt der ersten erkannten Figur auf dem jeweiligen Weg. Die Farbe gilt pro Eingang, Helligkeit, Radius und Reichweite für beide.
+
+Aktiviere unter **Strg + Umschalt + B** den **Live feed** für alle acht Bildschirme. Auto folgt dem Einzug und wechselt sonst zwischen drei Ringansichten. **Use current Studio view** übernimmt die aktuelle Perspektive für diese Sitzung als Custom. Hide schließt nur das Fenster. Schalte zum Beenden den Live feed aus.
 
 Mit **Strg + Umschalt + R** öffnest du das Bedienfeld. In beiden Trainingsringen kannst du die Seile direkt ziehen. Für FK wählst du den Ring mit **West / East** aus. **Auto contact** wirkt auf beide Ringe. Ziehe unter **Drag rope** die türkise Markierung mit der linken Maustaste. Von vorn ziehst du das Seil nach rechts aus dem Ring und nach links in den Ring. Du kannst die Umschalttaste auch beim Ziehen drücken und loslassen. Halte sie gedrückt und ziehe nach oben für außen oder nach unten für innen. Esc bricht den Vorgang ab. **FK bones** steuert einzelne Gelenke. Mit **Save ring pose / Load ring pose** speicherst und lädst du pro Ring eine manuelle Pose.

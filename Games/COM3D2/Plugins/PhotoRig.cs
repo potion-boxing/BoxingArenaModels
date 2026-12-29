@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Potion.Boxing
 {
-    internal static class PhotoRig
+    public static class PhotoRig
     {
         public static readonly Type ActorType = Resolve();
         static readonly System.Reflection.PropertyInfo visibility =

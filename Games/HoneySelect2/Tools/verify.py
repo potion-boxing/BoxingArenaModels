@@ -10,9 +10,8 @@ com='--com3d2' in sys.argv
 plugin='SkylineBoxingHS2'
 filename='SkylineBoxing-HS2-Studio-1.0.3.zip'
 if com:
-    import runpy
-    port=runpy.run_path(str(game.parent/'COM3D2/Tools/build.py'))
-    game,stage,sources,plugin,filename=(port[k] for k in ('game','stage','sources','plugin','filename'))
+    subprocess.run([sys.executable,game.parent/'COM3D2/Tools/verify.py',sys.argv[1]],check=True)
+    sys.exit(0)
 work=stage.parent
 project=work/'QA'
 assets=project/'Assets'

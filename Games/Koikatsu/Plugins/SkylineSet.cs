@@ -216,7 +216,11 @@ namespace Potion.Boxing
                 part.AddComponent<MeshFilter>().sharedMesh = mesh;
                 MeshRenderer renderer = part.AddComponent<MeshRenderer>();
                 renderer.sharedMaterial = mat;
+#if COM3D2
+                renderer.shadowCastingMode = blend ? ShadowCastingMode.Off : ShadowCastingMode.On;
+#else
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
+#endif
                 renderer.receiveShadows = true;
             }
             if (Encoding.ASCII.GetString(Bytes(r, 4)) != "END!" || r.BaseStream.Position != r.BaseStream.Length)
