@@ -8,7 +8,7 @@ import zipfile
 
 com='--com3d2' in sys.argv
 plugin='SkylineBoxingHS2'
-filename='SkylineBoxing-HS2-Studio-1.0.2.zip'
+filename='SkylineBoxing-HS2-Studio-1.0.3.zip'
 if com:
     import runpy
     port=runpy.run_path(str(game.parent/'COM3D2/Tools/build.py'))
@@ -144,7 +144,7 @@ if __name__=='__main__':
                     Capture(cam,new Vector3(0,4,-.001f),Vector3.zero,"LogoWest");
                     Capture(cam,new Vector3(11.3f,4,-.001f),Vector3.right*11.3f,"LogoEast");
                 }
-                if (name=="Training") { TestRig(cam,room,"West"); TestRig(cam,room,"East"); }
+                if (name=="Training") { TestTrainingPanel(cam,room,TestRig(cam,room,"West"),TestRig(cam,room,"East")); }
                 Check(set.Toggle("Walls") && set.Toggle("Walls"),"hide walls");
             }
             yield return null;
