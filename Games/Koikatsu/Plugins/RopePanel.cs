@@ -65,6 +65,30 @@ namespace Potion.Boxing
             paused=null;
         }
 
+        // Hover, camera capture and mouse-down use the same ring selection.
+        bool PickRing(Camera cam, Vector2 mouse, out int target, out RopeDrag.Hit hit)
+        {
+            target = -1;
+            hit = new RopeDrag.Hit();
+            if (ring == 0)
+            {
+                target = 0;
+                return RopeDrag.Pick(cam,rigs[0],mouse,out hit);
+            }
+            for (int i=1; i<rigs.Length; ++i)
+            {
+                var rig = rigs[i];
+                RopeDrag.Hit candidate;
+                if (rig == null || !rig.Root || !rig.Root.gameObject.activeInHierarchy ||
+                    !RopeDrag.Pick(cam,rig,mouse,out candidate)) continue;
+                if (target >= 0 && (candidate.distance > hit.distance+.01f ||
+                    (Mathf.Abs(candidate.distance-hit.distance)<.01f && candidate.depth >= hit.depth))) continue;
+                target = i;
+                hit = candidate;
+            }
+            return target >= 0;
+        }
+
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.R) &&
@@ -83,8 +107,9 @@ namespace Potion.Boxing
                 Vector2 mouse=Input.mousePosition;
                 float scale=Mathf.Min(1,Screen.width/352f,Screen.height/562f);
                 RopeDrag.Hit hit;
+                int target;
                 if (!window.Contains(new Vector2(mouse.x,Screen.height-mouse.y)/scale) &&
-                    RopeDrag.Pick(View(),rigs[ring],mouse,out hit)) PauseCamera();
+                    PickRing(View(),mouse,out target,out hit)) PauseCamera();
             }
         }
 
@@ -185,7 +210,10 @@ namespace Potion.Boxing
             }
             if (type != EventType.MouseDown || blocked) return false;
             RopeDrag.Hit hit;
-            if (!RopeDrag.Pick(cam,rig,mouse,out hit)) return false;
+            int target;
+            if (!PickRing(cam,mouse,out target,out hit)) return false;
+            ring = target;
+            drag = Current;
             side = hit.line/4;
             level = hit.line%4;
             message = "";
@@ -217,14 +245,15 @@ namespace Potion.Boxing
             bool blocked = window.Contains(e.mousePosition/scale) || GUIUtility.hotControl != 0;
             if (e.isMouse && e.button == 0 && Pointer(cam,e.type,mouse,e.shift,blocked))
             {
-                if (drag.Active) { captured = control; GUIUtility.hotControl = control; }
+                if (Current.Active) { captured = control; GUIUtility.hotControl = control; }
                 e.Use();
                 return;
             }
             if (!cam || e.type != EventType.Repaint) return;
             RopeDrag.Hit hit = drag.Grab;
-            if (!drag.Active && (blocked || !RopeDrag.Pick(cam,rigs[ring],mouse,out hit))) return;
-            var p = cam.WorldToScreenPoint(hit.Point(rigs[ring]));
+            int target = ring;
+            if (!drag.Active && (blocked || !PickRing(cam,mouse,out target,out hit))) return;
+            var p = cam.WorldToScreenPoint(hit.Point(rigs[target]));
             float x = p.x, y = Screen.height-p.y;
             Color old = GUI.color;
             GUI.color = Color.black;

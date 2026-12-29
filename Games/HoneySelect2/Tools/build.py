@@ -28,7 +28,7 @@ def build(refs, bep):
     subprocess.run([compiler, '-nologo','-target:library','-optimize+','-out:'+str(dll),
                     *['-r:'+str(f) for f in libs+[bep] if f.is_file()], *sources,
                     game/'Plugins/HoneyStudio.cs'], check=True)
-    package(game, stage, dll, "SkylineBoxingHS2", "SkylineBoxing-HS2-Studio-1.0.2.zip")
+    package(game, stage, dll, "SkylineBoxingHS2", "SkylineBoxing-HS2-Studio-1.0.3.zip")
 
 
 def package(game, stage, dll, plugin, filename):

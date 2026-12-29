@@ -8,11 +8,11 @@ Run PowerShell 7 from the repository root with Python 3, NumPy, an activated Uni
 ./Games/Koikatsu/Tools/Native/build.ps1 -UnityExe 'D:\Unity562\Editor\Unity.exe' -ModdingTools 'D:\KoikatsuModdingTools' -Python 'C:\Python313\python.exe'
 ```
 
-The build imports the Map layer and Sun tag from TagManager and uses the SunLightInfo and BackGroundParam serialization definitions from the [MIT-licensed tools](https://github.com/IllusionMods/KoikatsuModdingTools/blob/master/LICENSE). It writes the scene bundles, a masking list with no active triggers, matching Studio CSV entries, embedded attribution and a copy of the license into `Builds/SkylineBoxing-KK-Studio-1.3.2.zipmod`. Only the standard game component contract is referenced by the scenes. No test player scripts or DLLs are included. The generated files stay local.
+The build imports the Map layer and Sun tag from TagManager and uses the SunLightInfo and BackGroundParam serialization definitions from the [MIT-licensed tools](https://github.com/IllusionMods/KoikatsuModdingTools/blob/master/LICENSE). It writes the scene bundles, a masking list with no active triggers, matching Studio CSV entries, embedded attribution and a copy of the license into `Builds/SkylineBoxing-KK-Studio-1.3.3.zipmod`. Only the standard game component contract is referenced by the scenes. No test player scripts or DLLs are included. The generated files stay local.
 
 ### Optional rope controls
 
-Add `-BepInEx 'D:\BepInEx\core\BepInEx.dll'` to compile the CharaStudio DLL with the Windows .NET Framework 4 C# compiler and BepInEx 5.4.23.2. The resulting `SkylineBoxing-KK-Studio-1.3.2.zip` includes the zipmod, DLL, detailed guide and license. Open `SkylineRopes-README.md` at the top of the ZIP for hotkeys and controls in English, Korean, Japanese, Simplified Chinese, Traditional Chinese and German. It contains no BepInEx runtime.
+Add `-BepInEx 'D:\BepInEx\core\BepInEx.dll'` to compile the CharaStudio DLL with the Windows .NET Framework 4 C# compiler and BepInEx 5.4.23.2. The resulting `SkylineBoxing-KK-Studio-1.3.3.zip` includes the zipmod, DLL, detailed guide and license. Open `SkylineRopes-README.md` at the top of the ZIP for hotkeys and controls in English, Korean, Japanese, Simplified Chinese, Traditional Chinese and German. It contains no BepInEx runtime.
 
 The native converter uses `--rigged` and stages its inputs separately in `.work/kk/RigStage`. Each ring has 16 skinned strands and four skinned groups of vertical straps. Each strand retains the three FK controls. It has 23 movable skin joints at 24.5 cm intervals and two fixed endpoints. The plug-in projects the posed segments into the active camera, finds the closest point on screen and distributes each pull across the span. The grip stays on the selected span while the mouse moves. The driver combines FK and pull offsets before updating the skin. The straps interpolate between adjacent heights. The maps contain standard Unity transforms and skinned meshes, so the user can load them without the controls installed.
 
@@ -22,7 +22,7 @@ The drag tool uses the held shape from SkylineRopes and ElasticRingRopes. The li
 
 The player checks centred, quarter-span and off-grid pulls against the two worlds' nine reference positions to within 0.1 mm on all 48 spans. It also checks repeated pulls, vertical and horizontal limits, axial movement, post behaviour and cursor tracking below the limit. The 1.2.0 map bundles are unchanged and the new DLL works with that version.
 
-### Character contact in 1.3.2
+### Character contact in 1.3.3
 
 The plug-in looks for active ChaControl components and samples joints in LateUpdate. The expected paths follow the [Koikatsu skeleton reference](https://github.com/IllusionMods/KKManager/blob/71d7c85178e427d59343e83579c28bdc2e6d6aab/src/libs/SB3UGS/p_cf_body_00-Constraints.txt). The character remains under Studio control. Small spheres along the body and limbs press against the manually posed ropes. Each joint takes the strongest outward and downward loads and uses the arena spring and damping values (190 and 15). Automatic offsets stay separate from manual presets.
 

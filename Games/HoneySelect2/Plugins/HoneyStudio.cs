@@ -11,7 +11,7 @@ namespace Potion.Boxing
     [BepInProcess("COM3D2OHx64.exe")]
     public sealed class PhotoStudio : BaseUnityPlugin
 #else
-    [BepInPlugin("potion.boxing.skyline.hs2", "Skyline Boxing for HS2", "1.0.2")]
+    [BepInPlugin("potion.boxing.skyline.hs2", "Skyline Boxing for HS2", "1.0.3")]
     [BepInProcess("StudioNEOV2.exe")]
     public sealed class HoneyStudio : BaseUnityPlugin
 #endif

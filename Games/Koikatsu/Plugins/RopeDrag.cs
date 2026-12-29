@@ -9,6 +9,7 @@ namespace Potion.Boxing
         {
             public int line;
             public float index;
+            internal float distance, depth;
             public Vector3 Point(RopeRig rig)
             {
                 int j = Mathf.Min(RopeRig.Spans-1,Mathf.FloorToInt(index));
@@ -41,6 +42,8 @@ namespace Potion.Boxing
                     if (dist > tolerance || dist > best+.01f || (Mathf.Abs(dist-best)<.01f && z >= depth)) continue;
                     best = dist;
                     depth = z;
+                    hit.distance = dist;
+                    hit.depth = z;
                     hit.line = line;
                     hit.index = j-1+f;
                 }

@@ -2,14 +2,14 @@
 
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
-**Ctrl + Shift + R** · Skyline Ropes · v1.3.2
+**Ctrl + Shift + R** · Skyline Ropes · v1.3.3
 
 ### ZIP contents
 
 ```text
-SkylineBoxing-KK-Studio-1.3.2.zip
+SkylineBoxing-KK-Studio-1.3.3.zip
 ├── mods/
-│   └── SkylineBoxing-KK-Studio-1.3.2.zipmod
+│   └── SkylineBoxing-KK-Studio-1.3.3.zipmod
 ├── BepInEx/
 │   └── plugins/
 │       └── SkylineRopes/
@@ -24,7 +24,7 @@ SkylineBoxing-KK-Studio-1.3.2.zip
 Koikatsu/
 ├── CharaStudio.exe
 ├── mods/
-│   └── SkylineBoxing-KK-Studio-1.3.2.zipmod
+│   └── SkylineBoxing-KK-Studio-1.3.3.zipmod
 ├── BepInEx/
 │   └── plugins/
 │       └── SkylineRopes/
@@ -62,7 +62,7 @@ The contact tests used a stand-in skeleton in a Unity 5.6.2 player.
 
 ### Pose a rope
 
-Press **Ctrl + Shift + R** to show the panel. In Training Room, choose West or East first.
+Press **Ctrl + Shift + R** to show the panel. Drag a rope in either practice ring. Use **West / East** to select a ring for FK edits.
 
 1. In **Drag rope**, hover over any straight span of the chosen ring. A turquoise marker shows the grip, side and height. If ropes overlap on screen, change the camera angle.
 2. Hold the left mouse button and drag. Release to keep the pose. Hold **Shift** at any point during the drag to pull outward by dragging up or inward by dragging down. When you face the rope straight on, drag right to push it out or left to bring it in. The pull runs to both corners. A fresh drag is limited to 30 cm in or out and 12 cm up or down. You can pull less near a post.
@@ -106,7 +106,7 @@ Unity 5.6.2에서 테스트용 골격으로 로프의 접촉 반응을 확인했
 
 ### 마우스로 로프 조절하기
 
-아레나나 훈련실을 열고 **Ctrl + Shift + R**을 누릅니다. 훈련실에서는 먼저 **West** 또는 **East**로 조절할 링을 선택합니다.
+아레나나 훈련실을 열고 **Ctrl + Shift + R**을 누릅니다. 훈련실에서는 양쪽 링의 로프를 바로 드래그할 수 있습니다. FK를 조절할 때는 **West / East**로 링을 선택합니다.
 
 1. **Drag rope**에서 로프에 마우스를 올리면 잡을 위치에 민트색 표시가 나타납니다. 여러 줄이 겹쳐 보이면 카메라 각도를 바꿉니다.
 2. 마우스 왼쪽 버튼으로 로프를 끌었다 놓으면 양쪽 코너까지 이어진 줄 전체가 휩니다. 로프를 정면에서 볼 때는 오른쪽으로 끌면 바깥쪽으로, 왼쪽으로 끌면 안쪽으로 움직입니다. 처음 당길 때는 안팎으로 최대 30cm, 위아래로 최대 12cm까지 움직입니다. 기둥에 가까울수록 움직이는 폭이 작아집니다.
@@ -138,7 +138,7 @@ Unity 5.6.2에서 테스트용 골격으로 로프의 접촉 반응을 확인했
 
 スタジオを終了します。旧版がある場合は、`mods/` 内の Skyline Boxing の `.zipmod` と `BepInEx/plugins/SkylineRopes/` フォルダーだけを削除します。BepInEx 5 と KK Sideloader が入っていることを確認し、`CharaStudio.exe` と同じフォルダーに ZIP を展開します。`.zipmod` は展開しません。
 
-Skyline BoxingのArenaかTraining Roomを開きます。練習場ではWestかEastを選びます。
+Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちらのリングでもロープを直接ドラッグできます。FKの調整は **West / East** でリングを選びます。
 
 **Auto contact**は初期状態でONです。背中や腕を離すと手動のポーズに戻ります。
 
@@ -167,7 +167,7 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではWestかEa
 
 关闭工作室。如果安装过旧版，只删除 `mods/` 中 Skyline Boxing 的 `.zipmod` 文件和 `BepInEx/plugins/SkylineRopes/` 文件夹。确认已安装 BepInEx 5 和 KK Sideloader，再将完整 ZIP 解压到 `CharaStudio.exe` 所在的文件夹。请勿解压 `.zipmod`。
 
-打开 Skyline Boxing 的 Arena 或 Training Room。在训练室中，先选择 West 或 East。
+打开 Skyline Boxing 的 Arena 或 Training Room。两个训练拳台的围绳都可以直接拖动。调整 FK 时，用 **West / East** 选择拳台。
 
 **Auto contact** 默认开启。角色用背部或手臂接触围绳时，围绳会弯曲，离开后恢复手动姿势。
 
@@ -194,7 +194,7 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではWestかEa
 
 關閉工作室。若裝過舊版，只刪除 `mods/` 中 Skyline Boxing 的 `.zipmod` 檔案和 `BepInEx/plugins/SkylineRopes/` 資料夾。確認已安裝 BepInEx 5 和 KK Sideloader，再將完整 ZIP 解壓縮至 `CharaStudio.exe` 所在的資料夾。請勿解壓縮 `.zipmod`。
 
-開啟 Skyline Boxing 的 Arena 或 Training Room。在訓練室中，先選擇 West 或 East。
+開啟 Skyline Boxing 的 Arena 或 Training Room。兩座訓練拳台的圍繩都能直接拖曳。調整 FK 時，用 **West / East** 選擇拳台。
 
 **Auto contact** 預設開啟。角色用背部或手臂碰到圍繩時，圍繩會彎曲，離開後恢復手動姿勢。
 
@@ -219,7 +219,7 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではWestかEa
 
 `Koikatsu/` steht für den Ordner, in dem `CharaStudio.exe` bereits liegt. Führe `mods` und `BepInEx` mit den vorhandenen Ordnern zusammen. Lege keinen zusätzlichen Unterordner an.
 
-Schließe CharaStudio. Entferne bei einer früheren Installation nur die `.zipmod`-Dateien von Skyline Boxing aus `mods/` und den Ordner `BepInEx/plugins/SkylineRopes/`. Prüfe, ob BepInEx 5 und KK Sideloader installiert sind. Entpacke das vollständige ZIP im Ordner mit `CharaStudio.exe`. Lass die `.zipmod` gepackt. Öffne unter Skyline Boxing die Arena oder den Training Room. Wähle im Trainingsraum für manuelle Änderungen zuerst West oder East.
+Schließe CharaStudio. Entferne bei einer früheren Installation nur die `.zipmod`-Dateien von Skyline Boxing aus `mods/` und den Ordner `BepInEx/plugins/SkylineRopes/`. Prüfe, ob BepInEx 5 und KK Sideloader installiert sind. Entpacke das vollständige ZIP im Ordner mit `CharaStudio.exe`. Lass die `.zipmod` gepackt. Öffne unter Skyline Boxing die Arena oder den Training Room. In beiden Trainingsringen kannst du die Seile direkt ziehen. Für FK wählst du den Ring mit **West / East** aus.
 
 **Auto contact** ist standardmäßig aktiv, auch bei ausgeblendetem Bedienfeld. Lehne die Figur an die Seile oder lege einen Arm darauf. Sobald die Figur die Seile nicht mehr berührt, kehren sie zur manuellen Pose zurück.
 

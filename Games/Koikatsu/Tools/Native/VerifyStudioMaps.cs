@@ -271,6 +271,35 @@ public class VerifyStudioMaps : MonoBehaviour
         return rig;
     }
 
+    static void TestTrainingPanel(Camera cam, Transform room, RopeRig west, RopeRig east)
+    {
+        var panel = new GameObject("Training pointer").AddComponent<RopePanel>();
+        panel.Toggle();
+        var baked = new Mesh();
+        foreach (var rig in new[]{east,west})
+        {
+            string name = rig == east ? "East" : "West";
+            string other = rig == east ? "West" : "East";
+            for (int tier=0; tier<4; ++tier)
+            {
+                var center=rig.Node(tier,12);
+                cam.transform.position=center-Vector3.right*3;
+                cam.transform.LookAt(center);
+                Vector2 start=cam.WorldToScreenPoint(center);
+                Vector2 end=start+Vector2.right*32;
+                Check(panel.Pointer(cam,EventType.MouseDown,start,false,false),"pick "+name);
+                Check(panel.Pointer(cam,EventType.MouseDrag,end,false,false),"pull "+name);
+                Check(panel.Pointer(cam,EventType.MouseUp,end,false,false),"release "+name);
+                Check(Travel(Skin(room,name,0,tier),baked,true)>.01f,"movement "+name);
+                Check(Travel(Skin(room,other,0,tier),baked,true)<.0001f,"isolation "+other);
+            }
+            rig.Reset(-1);
+        }
+        DestroyImmediate(panel.gameObject);
+        Destroy(baked);
+        Debug.Log("SKYLINE TRAINING PANEL PASS East and West, four heights");
+    }
+
     IEnumerator Test()
     {
         var cam = new GameObject("Studio camera").AddComponent<Camera>();
@@ -386,7 +415,8 @@ public class VerifyStudioMaps : MonoBehaviour
             if (title == "Training")
             {
                 var west = TestRig(cam,room,"West");
-                TestRig(cam,room,"East");
+                var east = TestRig(cam,room,"East");
+                TestTrainingPanel(cam,room,west,east);
                 west.Set(2,3,0,new Vector4(0,0,6,0));
                 var other = new Mesh();
                 Check(Travel(Skin(room,"East",2,3),other,true)<.0001f,"independent training rings");

@@ -63,7 +63,7 @@ if ($Verify) {
     $env:SKYLINE_CAPTURES = Join-Path $kk 'Shots562'
     $test = Join-Path $kk ('QA-' + [guid]::NewGuid().ToString('N'))
     $env:SKYLINE_TEST_ROOT = Join-Path $test 'abdata'
-    [IO.Compression.ZipFile]::ExtractToDirectory("$game/Builds/SkylineBoxing-KK-Studio-1.3.2.zipmod",$test)
+    [IO.Compression.ZipFile]::ExtractToDirectory("$game/Builds/SkylineBoxing-KK-Studio-1.3.3.zipmod",$test)
     New-Item -ItemType Directory -Force -Path $env:SKYLINE_CAPTURES | Out-Null
     Copy-Item -LiteralPath "$PSScriptRoot/BuildStudioTest.cs" -Destination "$project/Assets/Editor" -Force
     Copy-Item -LiteralPath "$PSScriptRoot/VerifyStudioMaps.cs","$PSScriptRoot/VerifyContact.cs" -Destination "$project/Assets" -Force
