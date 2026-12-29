@@ -1617,7 +1617,7 @@
    0.0,
    1.0
   ],
-  "triangles": 30560
+  "triangles": 34880
  },
  {
   "name": "1162_CompetitionRing",
@@ -1705,7 +1705,7 @@
   "source": "TrainingRoom/Sparring/CompetitionRing/RopeRig",
   "asset": "Assets/Boxing/Art/Models/Scene/RingStrands.asset",
   "phase": 7,
-  "mesh": "RingStrands.001",
+  "mesh": "RingStrands",
   "active": true,
   "unityMatrix": [
    1.0,
@@ -1725,7 +1725,7 @@
    0.0,
    1.0
   ],
-  "triangles": 30560
+  "triangles": 34880
  },
  {
   "name": "1166_TrainingBell",

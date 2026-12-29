@@ -40,7 +40,7 @@ def package(game, stage, dll, plugin, filename):
         info = pack(name, True)
         path = stage/(name+'.skymap')
         with path.open('rb') as stream:
-            assert stream.read(8)==b'SKYKK001'
+            assert stream.read(8)==b'SKYKK002'
             size, = struct.unpack('<I',stream.read(4))
             credit = json.loads(stream.read(size))
         assert credit['project']=='potion-boxing/BoxingArenaModels'

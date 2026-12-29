@@ -12,7 +12,7 @@ import numpy as np
 GAME = Path(__file__).resolve().parents[1]
 ROOT = GAME.parents[1]
 OUT = GAME / 'Builds/stage/BepInEx/plugins/SkylineBoxing'
-SETS = {'Arena': (1118, 615254), 'Training': (71, 281085), 'WeighIn': (25, 34618)}
+SETS = {'Arena': (1118, 619574), 'Training': (71, 289725), 'WeighIn': (25, 34618)}
 MAX_VERTS = 32000  # Leave room for back faces in Unity 5's 16-bit mesh.
 REFLECT = np.diag([1., 1., -1., 1.])
 
@@ -65,7 +65,7 @@ def srgb(x):
     return np.where(c <= .0031308, c * 12.92, 1.055*c**(1/2.4)-.055)
 
 
-def rope_sections(name, world, xyz, faces):
+def rope_sections(name, world, xyz, faces, ties):
     # Training combines the ropes and ties into a single mesh. Work in ring
     # space so that vertex order, winding and palette changes do not matter.
     center = world[:3, 3]
@@ -76,15 +76,18 @@ def rope_sections(name, world, xyz, faces):
     side = np.column_stack((x, z, -x, -z)).argmax(axis=1)
     level = np.rint((y - 1.4) / .3).astype(int)
     radius = np.hypot(np.maximum(abs(x), abs(z)) - 3.075, y - (1.4 + .3*level))
-    strand = abs(radius - .025) < 1e-5
-    assert np.all((level >= 0) & (level <= 3))
-    assert np.all(abs(np.minimum(abs(x), abs(z))[~strand] - 1.025) < .018)
-    ids = (side*5 + np.where(strand, level, 4))[faces]
+    used = np.unique(faces)
+    if ties:
+        assert np.all(abs(np.minimum(abs(x[used]), abs(z[used])) - 1.025) < .022)
+    else:
+        assert np.all(abs(radius[used] - .025) < 1e-5)
+    assert np.all((level[used] >= 0) & (level[used] <= 3))
+    ids = (side*5 + (4 if ties else level))[faces]
     assert np.all(ids == ids[:, :1]), 'Triangle crosses rope sections'
     for section in np.unique(ids):
         direction, tier = divmod(section, 5)
         part = faces[ids[:, 0] == section]
-        assert len(part) == (1128 if tier == 4 else 1628)
+        assert len(part) == (2208 if tier == 4 else 1628)
         yield f'Rope_{ring}_{direction}_{tier}', part
 
 
@@ -116,6 +119,8 @@ def pack_map(title, rigged=False):
                       sha256=hashlib.sha256(raw).hexdigest(), asset=doc['asset'],
                       nodes=[(o['name'], o.get('extras', {})) for o in doc['nodes']],
                       meshes=[(m['name'], m.get('extras', {})) for m in doc['meshes']])
+    normal_images = {doc['textures'][m['normalTexture']['index']]['source']
+                     for m in doc['materials'] if 'normalTexture' in m}
     images = []
     for im in doc['images']:
         assert im['mimeType'] == 'image/png'
@@ -168,7 +173,23 @@ def pack_map(title, rigged=False):
             cut = mat.get('alphaMode') == 'MASK'
             color = values(attrs['COLOR_0']) if 'COLOR_0' in attrs else np.ones_like(xyz)
             tex = pbr.get('baseColorTexture')
-            if tex:
+            bump = mat.get('normalTexture')
+            if bump:
+                assert tex is None and np.isclose(bump['scale'], .85) and np.isclose(smooth, .71)
+                # A solid tint leaves UV0 available for the PVC normal map.
+                image = doc['textures'][bump['index']]['source']
+                uv = values(attrs['TEXCOORD_0']).copy()
+                uv[:, 1] = 1. - uv[:, 1]
+                strands = name == 'Ropes' or name.endswith('_RopeRig')
+                sections = rope_sections(name, world, xyz, faces, False) if rigged and strands else [(group, faces)]
+                for section, part in sections:
+                    for shade in np.unique(color[part[:, 0]], axis=0):
+                        subset = part[np.all(color[part[:, 0]] == shade, axis=1)]
+                        used, indices = np.unique(subset.ravel(), return_inverse=True)
+                        assert np.all(color[used] == shade)
+                        key = (section, image, False, False, tuple(srgb(tint*shade)), metal, smooth, glow)
+                        batches[key].append((xyz[used], norm[used], uv[used], indices))
+            elif tex:
                 info = doc['textures'][tex['index']]
                 image = info['source']
                 clamp = doc['samplers'][info['sampler']].get('wrapS') == 33071
@@ -188,7 +209,8 @@ def pack_map(title, rigged=False):
                 rgb = np.rint(base*255).astype('u1')
                 key = (group, -1, False, False, (1., 1., 1.), metal, smooth, glow)
                 if rigged and (name in ('Ropes', 'Spacers') or name.endswith('_RopeRig')):
-                    for section, part in rope_sections(name, world, xyz, faces):
+                    assert mat['name'] == 'M_Spacers'
+                    for section, part in rope_sections(name, world, xyz, faces, True):
                         used, indices = np.unique(part.ravel(), return_inverse=True)
                         palette = np.rint(srgb(color[used]*tint)*255).astype('u1')
                         assert np.all(palette[indices.reshape(-1, 3)] == palette[indices.reshape(-1, 3)[:, :1]])
@@ -203,10 +225,10 @@ def pack_map(title, rigged=False):
     assert kinds['Ceiling'] == kinds['Walls'] == 1
     if title == 'Arena':
         assert kinds['Crowd'] == 6
-    return save(title, provenance, images, batches, counts, kinds, bounds)
+    return save(title, provenance, images, normal_images, batches, counts, kinds, bounds)
 
 
-def save(title, provenance, images, batches, counts, kinds, bounds):
+def save(title, provenance, images, normal_images, batches, counts, kinds, bounds):
     path = OUT / (title + '.skymap')
     parts = []
     for key, entries in batches.items():
@@ -230,10 +252,11 @@ def save(title, provenance, images, batches, counts, kinds, bounds):
         def block(data):
             put('i', len(data))
             f.write(data)
-        f.write(b'SKYKK001')
+        f.write(b'SKYKK002')
         block(json.dumps(provenance, ensure_ascii=False).encode())
         put('i', len(images))
-        for data in images:
+        for i, data in enumerate(images):
+            put('?', i in normal_images)
             block(data)
         put('i', len(parts))
         for (group, image, clamp, cut, tint, metal, smooth, glow), count, chunk in parts:

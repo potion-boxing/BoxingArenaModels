@@ -106,7 +106,8 @@ namespace Potion.Boxing
 
         void Read(BinaryReader r, bool runtimeDecals)
         {
-            if (Encoding.ASCII.GetString(Bytes(r, 8)) != "SKYKK001") throw new InvalidDataException("Invalid Skyline file");
+            string version = Encoding.ASCII.GetString(Bytes(r, 8));
+            if (version != "SKYKK002" && version != "SKYKK001") throw new InvalidDataException("Invalid Skyline file");
             Credits = Text(r, 1048576);
             Root = new GameObject("Skyline Boxing - " + Name);
             Root.layer = 11;
@@ -120,11 +121,26 @@ namespace Potion.Boxing
             // built-in sprite pass samples PNG alpha without that keyword.
             Shader decal = runtimeDecals ? Shader.Find("Sprites/Default") : null;
             Texture2D[] images = new Texture2D[Count(r, 32)];
+            bool[] normal = new bool[images.Length];
+            Texture2D white = null;
             for (int i = 0; i < images.Length; ++i)
             {
-                Texture2D tex = Own(new Texture2D(2, 2, TextureFormat.RGBA32, true));
-                if (!tex.LoadImage(Bytes(r, Count(r, 33554432)), !Application.isEditor))
+                normal[i] = version == "SKYKK002" && r.ReadBoolean();
+                Texture2D tex = Own(new Texture2D(2, 2, TextureFormat.RGBA32, true, normal[i]));
+                if (!tex.LoadImage(Bytes(r, Count(r, 33554432)), !Application.isEditor && !normal[i]))
                     throw new InvalidDataException("Image decode failed");
+                if (normal[i])
+                {
+                    // Unity Standard on desktop reads tangent-space X from alpha.
+                    Color32[] pixels = tex.GetPixels32();
+                    for (int j=0; j<pixels.Length; ++j)
+                    {
+                        pixels[j].a = pixels[j].r;
+                        pixels[j].r = 255;
+                    }
+                    tex.SetPixels32(pixels);
+                    tex.Apply(true, !Application.isEditor);
+                }
                 images[i] = tex;
             }
             Batches = Count(r, 256);
@@ -157,7 +173,24 @@ namespace Potion.Boxing
                 bool blend = cut && decal && decal.isSupported;
                 Material mat = Own(new Material(blend ? decal : shader));
                 mat.name = "Skyline " + group + " " + b;
-                mat.mainTexture = image;
+                bool pvc = index >= 0 && normal[index];
+                if (pvc)
+                {
+                    if (!white)
+                    {
+                        white = Own(new Texture2D(1,1,TextureFormat.RGBA32,false));
+                        white.SetPixel(0,0,Color.white);
+                        white.Apply();
+                    }
+                    mat.mainTexture = white;
+                    if (mat.HasProperty("_BumpMap"))
+                    {
+                        mat.SetTexture("_BumpMap",image);
+                        mat.SetFloat("_BumpScale",.85f);
+                        mat.EnableKeyword("_NORMALMAP");
+                    }
+                }
+                else mat.mainTexture = image;
                 mat.color = new Color(.86f*tint.r, .86f*tint.g, .86f*tint.b, 1f);
                 if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic * .65f);
                 if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", Mathf.Clamp(gloss, .05f, .72f));
@@ -175,7 +208,7 @@ namespace Potion.Boxing
                 if (mat.HasProperty("_EmissionColor")) mat.SetColor("_EmissionColor", new Color(.19f*tint.r + glow.r, .19f*tint.g + glow.g,
                                                         .19f*tint.b + glow.b, 1));
                 if (mat.HasProperty("_EmissionColor")) mat.EnableKeyword("_EMISSION");
-                Mesh mesh = ReadMesh(r, group.StartsWith("Rope_", StringComparison.Ordinal), blend);
+                Mesh mesh = ReadMesh(r, group.StartsWith("Rope_", StringComparison.Ordinal), blend, pvc);
                 mesh.name = mat.name;
                 GameObject part = new GameObject(mesh.name);
                 part.layer = 11;
@@ -190,7 +223,7 @@ namespace Potion.Boxing
                 throw new InvalidDataException("Skyline trailing data");
         }
 
-        Mesh ReadMesh(BinaryReader r, bool keepReadable, bool blend)
+        Mesh ReadMesh(BinaryReader r, bool keepReadable, bool blend, bool pvc)
         {
             int n = Count(r, 32000), k = Count(r, 3000000);
             if (k % 3 != 0) throw new InvalidDataException("Triangle count");
@@ -227,6 +260,7 @@ namespace Potion.Boxing
                 mesh.colors32=colors;
             }
             mesh.triangles = indices;
+            if (pvc) mesh.RecalculateTangents();
             mesh.RecalculateBounds();
             // Runtime skinning needs the vertices until the bind poses are installed.
             if (!Application.isEditor && !keepReadable) mesh.UploadMeshData(true);

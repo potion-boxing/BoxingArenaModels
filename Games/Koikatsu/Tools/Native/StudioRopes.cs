@@ -71,7 +71,8 @@ static class StudioRopes
         // Vertical straps interpolate between the two adjacent strands.
         float y = Mathf.Clamp((p.y-1.4f)/.3f, 0, 3);
         int lo = Mathf.Min(2, Mathf.FloorToInt(y)), hi = lo+1;
-        float f = y-lo;
+        // Keep the 52 mm wraps rigid at each strand. Stretch only the web between them.
+        float f = Mathf.Clamp01(((y-lo)*.3f-.052f)/.196f);
         if (f > .5f) { int swap = lo; lo = hi; hi = swap; f = 1-f; }
         BoneWeight w = new BoneWeight {
             boneIndex0=4*lo+a, weight0=(1-f)*(1-t),

@@ -6,8 +6,8 @@
 
 | 맵 | 편집본 | 교환용 | 메시 오브젝트 | 삼각형 | 내장 이미지 |
 |---|---|---|---:|---:|---:|
-| 1~5 메인 아레나 | [Blender](../Common/Blender/Maps/Arena/Skyline_Arena.blend) | [GLB](../Common/Models/GLB/Skyline_Arena.glb) | 1,118 | 615,254 | 8 |
-| 7 훈련실 | [Blender](../Common/Blender/Maps/Training/Skyline_Training.blend) | [GLB](../Common/Models/GLB/Skyline_Training.glb) | 71 | 281,085 | 4 |
+| 1~5 메인 아레나 | [Blender](../Common/Blender/Maps/Arena/Skyline_Arena.blend) | [GLB](../Common/Models/GLB/Skyline_Arena.glb) | 1,118 | 619,574 | 9 |
+| 7 훈련실 | [Blender](../Common/Blender/Maps/Training/Skyline_Training.blend) | [GLB](../Common/Models/GLB/Skyline_Training.glb) | 71 | 289,725 | 5 |
 | 8 계체장 | [Blender](../Common/Blender/Maps/WeighIn/Skyline_WeighIn.blend) | [GLB](../Common/Models/GLB/Skyline_WeighIn.glb) | 25 | 34,618 | 4 |
 
 세 파일은 각자 독립적인 촬영 세트다. 1단위는 1m이고 높이는 Blender에서 Z축, GLB에서 Y축이다. 조명과 카메라는 Blender에만 둔다. GLB는 정점 색과 알파 마스크를 지원하는 뷰어에서 조명과 함께 연다.

@@ -68,7 +68,7 @@ def test(title, phases):
         control.location.y=0
         assert np.allclose(positions(),rest,atol=1e-5)
     elif title=='Training':
-        assert len(expected)==71 and len(tex)==4
+        assert len(expected)==71 and len(tex)==5
         assert not any('GloveCabinets' in row['source'] for row in manifest)
         assert set(names)=={'TrainingRoom'}
         assert sum(x['source'].endswith('CompetitionRing/RopeRig') for x in manifest)==2

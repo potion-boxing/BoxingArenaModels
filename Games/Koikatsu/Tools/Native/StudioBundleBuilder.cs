@@ -81,9 +81,9 @@ public static class StudioBundleBuilder
         {
             Material mat = part.sharedMaterial;
             Mesh mesh = part is SkinnedMeshRenderer ? ((SkinnedMeshRenderer)part).sharedMesh : part.GetComponent<MeshFilter>().sharedMesh;
-            foreach (Object obj in new Object[]{mesh, mat, mat.mainTexture})
+            foreach (Object obj in new Object[]{mesh, mat, mat.mainTexture, mat.HasProperty("_BumpMap") ? mat.GetTexture("_BumpMap") : null})
             {
-                if (!saved.Add(obj)) continue;
+                if (!obj || !saved.Add(obj)) continue;
                 if (obj is Texture2D) obj.name = "Skyline " + name + " " + saved.Count;
                 if (saved.Count == 1) AssetDatabase.CreateAsset(obj, assets);
                 else AssetDatabase.AddObjectToAsset(obj, assets);

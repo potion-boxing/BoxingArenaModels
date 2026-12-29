@@ -231,6 +231,11 @@ public class VerifyStudioMaps : MonoBehaviour
         {
             var skin = Skin(room,ring,s,t);
             var ties = Skin(room,ring,s,4);
+            var pvc = skin.sharedMaterial;
+            Check(pvc.IsKeywordEnabled("_NORMALMAP") && pvc.GetTexture("_BumpMap") &&
+                Mathf.Abs(pvc.GetFloat("_Glossiness")-.71f)<.001f &&
+                skin.sharedMesh.tangents.Length == skin.sharedMesh.vertexCount, "PVC surface "+ring);
+            Check(ties.sharedMesh.triangles.Length == 2208*6, "wrapped straps "+ring);
             var section = root.Find(RopeRig.Section(s,t));
             Check(skin.bones.Length == 25 && ties.bones.Length == 16, "skin bones");
             Check(Travel(skin,baked,true)<.0001f,"rest pose");
@@ -334,7 +339,7 @@ public class VerifyStudioMaps : MonoBehaviour
             var room = map.transform.Find("Room");
             Check(room && Mathf.Abs(room.position.y + (title=="WeighIn" ? .16f : 1f))<.001f,"floor");
             var parts = room.GetComponentsInChildren<Renderer>();
-            Check(parts.Length == new[]{100,75,28}[index],"batch count");
+            Check(parts.Length == new[]{102,75,28}[index],"batch count");
             foreach (var r in parts)
             {
                 var mat = r.sharedMaterial;

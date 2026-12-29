@@ -344,12 +344,34 @@ def label(item, matrix):
     return result
 
 
+def training_strands():
+    # Keep the original practice-ring transform and provenance, but use the
+    # same PVC surface and wrapped straps as the portable main ring.
+    if 'training_strands' in CACHE:
+        return CACHE['training_strands']
+    bpy.ops.object.select_all(action='DESELECT')
+    source = COMMON / 'Blender/Rings' / (rig_ropes.NAME + '.blend')
+    with bpy.data.libraries.load(str(source)) as (_, data):
+        data.meshes = ['Ropes', 'Spacers']
+    rope, ties = [bpy.data.objects.new(m.name, m) for m in data.meshes]
+    for ob in (rope, ties):
+        bpy.context.scene.collection.objects.link(ob)
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = rope
+    bpy.ops.object.join()
+    mesh = rope.data
+    mesh.name = 'RingStrands'
+    CACHE['training_strands'] = mesh
+    bpy.data.objects.remove(rope, do_unlink=True)
+    return mesh
+
+
 def place(item, number, part=""):
     m = SWAP @ Matrix(np.array(item['matrix']).reshape(4,4)) @ SWAP
     if item['text']:
         mesh,m = label(item,m)
     else:
-        mesh = build_mesh(item,part)
+        mesh = training_strands() if item['mesh']=='RingStrands' else build_mesh(item,part)
         if mesh is None:
             return None
     ob = bpy.data.objects.new(f"{number:04d}_"+item['path'].split('/')[-1]+part, mesh)

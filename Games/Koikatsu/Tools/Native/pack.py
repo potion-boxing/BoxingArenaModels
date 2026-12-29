@@ -45,7 +45,7 @@ def pack():
         glb = (ROOT / 'Common/Models/GLB' / ('Skyline_' + name + '.glb')).read_bytes()
         assert data['sha256'] == hashlib.sha256(glb).hexdigest()
         with (STAGE / (name + '.skymap')).open('rb') as stream:
-            assert stream.read(8) == b'SKYKK001'
+            assert stream.read(8) == b'SKYKK002'
             length, = struct.unpack('<I', stream.read(4))
             assert json.loads(stream.read(length)) == data
         files['Credits/' + name + '.json'] = credits

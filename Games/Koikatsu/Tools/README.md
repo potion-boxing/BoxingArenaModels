@@ -50,17 +50,17 @@ The script reads the three shared GLBs and writes `Builds/SkylineBoxing-KK-Studi
 
 ## What was checked
 
-The isolated source capture at SkylineBoxing `211eeab` matched the prior map capture for all 1,233 renderer records and 124 mesh files. The three room shells each split into floor, walls and ceiling. All placement matrices, source paths, phases and enabled flags matched. No duplicate source, mesh and transform combinations were found. The arena's separately captured ring, ropes and red stairs retained their vertex positions, normals, UVs, vertex colors and indices. Differences in three material tints were below 0.00000006.
+The main ring and both practice rings use the same PVC normal map and white straps. The converter keeps the rope UVs and assigns a solid tint per strand. Each strap follows the nearest rope for 52 mm above and below its center. Only the web between those wraps stretches.
 
 Blender 5.1.1 reopened the editable files and imported the GLBs. All bounds matched within 0.002 mm. The separate ring rig retained its 48 controls. The conversion uses the rest pose, reflects the glTF Z axis, corrects winding, bakes static batches and uses Unity layer 11. One source metre starts at one Unity unit. The plug-in offers scale adjustment pending character measurements.
 
 | Set | Source objects | Front triangles | PNGs | Mesh batches | Focus point in metres |
 |---|---:|---:|---:|---:|---|
-| Arena | 1,118 | 615,254 | 8 | 81 | (0, 1, 0) |
-| Training | 71 | 281,085 | 4 | 38 | (-5.65, 1, 14.15) |
+| Arena | 1,118 | 619,574 | 9 | 83 | (0, 1, 0) |
+| Training | 71 | 289,725 | 5 | 39 | (-5.65, 1, 14.15) |
 | WeighIn | 25 | 34,618 | 4 | 28 | (0, 0.16, 2.5) |
 
-Unity Standard uses a palette for vertex colors, with a single averaged color on triangles with gradients. Lighting, reflections and tinted surfaces can differ from Blender. The loader doubles the faces for two-sided visibility and keeps each batch below 65,535 vertices. Each file carries the project credit, source hash, node and mesh names, extras and original image bytes. The ZIP check found all 16 PNGs identical to the GLB images and matching node and mesh records. No separately named hidden signature was identified in Blender. Visually confirm any original hidden marks before distribution.
+Unity Standard uses a palette for vertex colors, with a single averaged color on triangles with gradients. Lighting, reflections and tinted surfaces can differ from Blender. The loader doubles the faces for two-sided visibility and keeps each batch below 65,535 vertices. Each file carries the project credit, source hash, node and mesh names, extras and original image bytes. The table lists static batches. With adjustable ropes, the arena uses 102 batches and the training room uses 75.
 
 ## Repeat the editor test
 

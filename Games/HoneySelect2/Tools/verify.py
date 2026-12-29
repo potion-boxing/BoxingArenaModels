@@ -99,7 +99,7 @@ if __name__=='__main__':
             using (var set=StudioSet.Load(Root,name,11))
             {
                 var room=set.Root.transform;
-                Check(set.Batches==new[]{100,75,28}[i++] && set.Credits.Contains("potion-boxing"),"metadata");
+                Check(set.Batches==new[]{102,75,28}[i++] && set.Credits.Contains("potion-boxing"),"metadata");
                 Check(room.Find("Skyline Boxing | potion-boxing | "+name),"embedded credit");
                 Check(Mathf.Abs(room.position.y+(name=="WeighIn" ? 0.16f : 1f))<.001f,"floor");
                 foreach(var r in room.GetComponentsInChildren<Renderer>())
