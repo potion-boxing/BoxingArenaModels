@@ -7,7 +7,9 @@ namespace skyline {
 struct Frame {
     static constexpr int W = 240, H = 160;
     Ref<IDirect3DSurface9> color, depth;
-    bool precise = false, cleared = false;
+    enum class Capture { Empty, Complete, Invalid };
+    Capture capture = Capture::Empty;
+    bool precise = false;
     int draws = 0, code = 0, contacts = 0;
     float rows[16]{};
     Solver solver;
@@ -20,7 +22,7 @@ struct Frame {
         color.reset();
         depth.reset();
         samples = {};
-        cleared = false;
+        capture = Capture::Empty;
         draws = code = contacts = 0;
         solver = {};
         target = {};
@@ -42,7 +44,7 @@ struct Frame {
     // Two depths keep the far side of a torso when the camera faces the ring.
     void body(Device *d, Draw call) {
         UINT capacity;
-        if (!call.validate(d, capacity) || !allocate(d))
+        if (capture == Capture::Invalid || !call.validate(d, capacity) || !allocate(d))
             return;
         ReplayState state(d, std::array{D3DRS_ZENABLE, D3DRS_ZWRITEENABLE, D3DRS_ZFUNC, D3DRS_CULLMODE,
                                         D3DRS_COLORWRITEENABLE, D3DRS_STENCILENABLE,
@@ -51,21 +53,28 @@ struct Frame {
         if (!state.bind(color.p, depth.p,
                         {D3DZB_TRUE, TRUE, D3DCMP_LESSEQUAL, D3DCULL_NONE, 0, FALSE, FALSE, 0, 0}))
             return;
-        bool ok = true;
+        replayPair(d, call, capacity);
+    }
+    template <class Renderer, class Command>
+    void replayPair(Renderer *d, const Command &call, UINT capacity) {
+        // A failed pass can corrupt previously accumulated pixels. Only publish
+        // a complete pair and discard the whole capture on any partial write.
+        if (capture == Capture::Invalid)
+            return;
+        const bool clear = capture == Capture::Empty;
+        capture = Capture::Invalid;
         for (int half = 0; half < 2; ++half) {
             D3DVIEWPORT9 view{0, DWORD(half * H), W, H, 0, 1};
             if (FAILED(d->SetViewport(&view)) ||
-                (!cleared && FAILED(d->Clear(0, nullptr, D3DCLEAR_ZBUFFER, 0, half ? 0.f : 1.f, 0))))
+                (clear && FAILED(d->Clear(0, nullptr, D3DCLEAR_ZBUFFER, 0, half ? 0.f : 1.f, 0))))
                 return;
             if (half && FAILED(d->SetRenderState(D3DRS_ZFUNC, D3DCMP_GREATEREQUAL)))
                 return;
             if (!call.submit(d, capacity))
-                ok = false;
+                return;
         }
-        if (ok) {
-            cleared = true;
-            ++draws;
-        }
+        capture = Capture::Complete;
+        ++draws;
     }
     bool background(Device *d, Draw call, int map) {
         if (FAILED(d->GetVertexShaderConstantF(0, rows, 4)))
@@ -103,7 +112,8 @@ struct Frame {
     bool finish(float dt) {
         solver.begin(code);
         Inverse inverse;
-        const bool read = code && cleared && inverse.set(rows) && samples.read(depth.p, precise);
+        const bool read =
+            code && capture == Capture::Complete && inverse.set(rows) && samples.read(depth.p, precise);
         Point sum{};
         int count = 0;
         if (read) {
@@ -122,7 +132,7 @@ struct Frame {
         updateTracking(dt, sum, count);
         contacts = solver.advance(dt);
         draws = code = 0;
-        cleared = false;
+        capture = Capture::Empty;
         return read;
     }
 };
