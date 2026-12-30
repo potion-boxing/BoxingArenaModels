@@ -17,9 +17,17 @@ def check():
             assert stage+".pmx" in text
             assert ("Fighter.pmx" in text)==name.startswith('RopeContact')
             assert ("#define SKYLINE_FEED" in text)==name.endswith("_Feed.fx")
+            assert ("#define TRAINING" in text) == (title == "Training")
+            assert ("BlueLamp" in text) == (title == "Arena")
+            assert text.count("float pool=") == 1
+            assert text.count("float3 delta = deflect(") == int(name.startswith("RopeContact"))
+            if name.endswith("_Feed.fx"):
+                assert source == b"#define SKYLINE_FEED\n" + effects[name.replace("_Feed.fx", ".fx")]
             if compile_fx:
                 compile_fx(source)
         print(title,len(effects),'compiled' if compile_fx else 'static checks only')
 
 if __name__=='__main__':
+    if not __debug__:
+        raise RuntimeError("Run with assertions enabled.")
     check()
