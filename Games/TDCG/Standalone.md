@@ -1,4 +1,39 @@
-# Skyline Boxing · XP5 · Standalone 1.0.7
+# Skyline Boxing · XP5 1.0.8
+
+Choose **one** ZIP from Assets. Both contain all three backgrounds. Use **Standard** for the original 1.0.7 ring height or **Tall** if the top rope sits too low on your character.
+
+| ZIP | Top rope above canvas | Corner pad top |
+|---|---:|---:|
+| `SkylineBoxing-XP5-Standard-1.0.8.zip` | 130 cm | 137 cm |
+| `SkylineBoxing-XP5-Tall-1.0.8.zip` | 160 cm | 167 cm |
+
+## ZIP contents (both editions)
+
+```text
+Standard or Tall ZIP
+├── arcs/
+│   ├── SkylineBoxing_Arena.tah
+│   ├── SkylineBoxing_Training.tah
+│   └── SkylineBoxing_WeighIn.tah
+├── SkylineBoxing-XP5-Sources/
+│   ├── Skyline_Arena.json
+│   ├── Skyline_Training.json
+│   └── Skyline_WeighIn.json
+├── SkylineBoxing-XP5-README.md
+└── SkylineBoxing-XP5-LICENSE.txt
+```
+
+## Installed files
+
+```text
+<XP5 game folder>/
+└── arcs/
+    ├── SkylineBoxing_Arena.tah
+    ├── SkylineBoxing_Training.tah
+    └── SkylineBoxing_WeighIn.tah
+```
+
+## Backgrounds
 
 | Background | File in `arcs/` | Menu ID |
 |---|---|---|
@@ -8,66 +43,54 @@
 
 ## English
 
-| Reported issue | Change in 1.0.7 |
+| Change | What’s new in 1.0.8 |
 |---|---|
-| Feet sank into the canvas or podium. | The main ring, west training ring and platform in front of the photo wall now meet the default foot height. |
-| Lobby signs | Removed LOBBY RETURN and MAIN LOBBY. |
+| Ring height | Standard keeps the original ropes and corners. Tall raises them in the arena and both training rings. |
+| Foot position | The canvas, steps and weigh-in set stay in the same place. The editor grid may be visible outside the ring. |
 
-Undo any height adjustment made for 1.0.6. The editor grid may show outside the ring or podium.
-
-Close XP5. In `arcs/`, remove the old Skyline Boxing files listed above and `SkylineDiagnostic_Snow.tah` and `SkylineCheck_*.tah` if present. Unzip the download and copy the three new `.tah` files directly into `arcs/` next to `base.tah`. Leave the game archives alone. Restart XP5 and choose a background. To uninstall, remove only the three Skyline files.
+Close XP5. Replace the three Skyline Boxing TAH files in `arcs/` with those from one ZIP. Put them beside `base.tah`. Both editions share the same menu entries. To switch, replace the same files.
 
 ## 한국어
 
-| 제보된 문제 | 1.0.7 변경 사항 |
+| 항목 | 1.0.8 변경 사항 |
 |---|---|
-| 캐릭터의 발이 링이나 단상에 묻힘 | 메인 링과 훈련실 서쪽 링의 캔버스, 포토월 앞 단상을 캐릭터의 기본 발 높이에 맞췄습니다. |
-| 로비 안내 문구 | LOBBY RETURN과 MAIN LOBBY를 제거했습니다. |
+| 링 높이 | 기존 높이는 Standard(단신용), 로프가 낮게 느껴지면 Tall(장신용)을 선택합니다. 메인 링과 두 연습 링의 로프·코너 높이가 달라집니다. |
+| 발 위치 | 캔버스와 계단, 계체장 높이는 두 버전이 같습니다. 링 밖에 편집기 격자가 보일 수 있습니다. |
 
-1.0.6에서 캐릭터를 올려 뒀다면 높이를 원래대로 되돌립니다. 링이나 단상 밖에는 편집기 격자가 보일 수 있습니다.
-
-XP5를 종료하고 `arcs/`에서 표에 있는 이전 버전 파일 세 개를 삭제합니다. 진단용 `SkylineDiagnostic_Snow.tah` 및 `SkylineCheck_*.tah`가 있다면 함께 삭제합니다. ZIP을 풀고 새 `.tah` 파일 세 개를 `base.tah`가 있는 `arcs/`에 복사합니다. XP5를 다시 실행한 뒤 배경 메뉴에서 원하는 맵을 선택합니다. 삭제할 때는 Skyline 파일 세 개만 제거합니다.
+XP5를 종료하고 ZIP 하나만 풉니다. `arcs/` 안의 Skyline Boxing 파일 세 개를 새 파일로 교체합니다. `base.tah`와 같은 폴더에 둡니다. 두 버전은 메뉴를 공유하므로 체형을 바꿀 때도 같은 파일을 교체합니다.
 
 ## 日本語
 
-| 報告された不具合 | 1.0.7 の変更点 |
+| 項目 | 1.0.8 の変更点 |
 |---|---|
-| 足がリングや台に埋まる | メインリングと練習室の西側リングのマット、撮影パネル前の台を初期位置の足元に合わせました。 |
-| ロビーの案内表示 | LOBBY RETURN と MAIN LOBBY を削除しました。 |
+| リングの高さ | 従来の高さなら Standard、背が高くロープが低く感じる場合は Tall を選びます。メインと練習用の両リングでロープとコーナーの高さが変わります。 |
+| 足元 | マット、階段、計量会場の高さは共通です。リング外にグリッドが見える場合があります。 |
 
-1.0.6 でキャラクターを上げた場合は元の高さに戻してください。リングや台の外にグリッドが見えることがあります。
-
-XP5 を終了し、`arcs/` から表にある旧版の 3 ファイルを削除します。診断用の `SkylineDiagnostic_Snow.tah` と `SkylineCheck_*.tah` があれば、そちらも削除します。ZIP を展開し、新しい `.tah` ファイル 3 個を `base.tah` と同じ `arcs/` にコピーします。XP5 を起動して背景を選びます。アンインストール時は Skyline の 3 ファイルだけを削除してください。
+XP5 を終了し、どちらか一方の ZIP を展開します。`arcs/` の `base.tah` と同じ場所に上記の 3 ファイルを入れます。メニューは共通です。切り替える際も同じファイルを置き換えてください。
 
 ## 简体中文
 
-| 反馈的问题 | 1.0.7 更新内容 |
+| 项目 | 1.0.8 更新内容 |
 |---|---|
-| 角色双脚陷入擂台或站台 | 主擂台、训练室西侧擂台的台面及拍照墙前的平台已对齐角色默认脚底高度。 |
-| 大厅标识 | 已移除 LOBBY RETURN 和 MAIN LOBBY。 |
+| 围绳高度 | Standard 保留原来的高度。高个角色可选 Tall，主擂台和两个训练擂台的围绳及角柱都会升高。 |
+| 脚底位置 | 两个版本的台面、台阶和称重场地高度相同。擂台外可能会显示网格。 |
 
-如果在 1.0.6 中抬高了角色，请恢复原来的高度。擂台或平台外可能会显示编辑器网格。
-
-退出 XP5，从 `arcs/` 删除上表中的三个旧版文件。如有诊断文件 `SkylineDiagnostic_Snow.tah` 和 `SkylineCheck_*.tah`，请一并删除。解压 ZIP，将三个新 `.tah` 文件复制到 `base.tah` 所在的 `arcs/` 目录。重新启动 XP5 并选择背景。卸载时只删除这三个 Skyline 文件。
+退出 XP5，只解压一个 ZIP。将上面三个文件放在 `arcs/` 中，与 `base.tah` 同级。两个版本共用菜单项，切换时替换这三个文件即可。
 
 ## 繁體中文
 
-| 回報的問題 | 1.0.7 更新內容 |
+| 項目 | 1.0.8 更新內容 |
 |---|---|
-| 角色雙腳陷入擂台或站台 | 主擂台、訓練室西側擂台的檯面及拍照牆前的平台已對齊角色預設的腳底高度。 |
-| 大廳標示 | 已移除 LOBBY RETURN 和 MAIN LOBBY。 |
+| 圍繩高度 | Standard 保留原本的高度。高個子角色可選 Tall，主擂台和兩個訓練擂台的圍繩與角柱都會升高。 |
+| 腳底位置 | 兩個版本的檯面、階梯與過磅場地高度相同。擂台外可能會顯示格線。 |
 
-若在 1.0.6 中調高了角色位置，請恢復原本的高度。擂台或平台外可能會顯示編輯器格線。
-
-結束 XP5，從 `arcs/` 移除上表中的三個舊版檔案。若有診斷檔案 `SkylineDiagnostic_Snow.tah` 和 `SkylineCheck_*.tah`，請一併移除。解壓縮 ZIP，將三個新的 `.tah` 檔案複製到 `base.tah` 所在的 `arcs/` 資料夾。重新啟動 XP5 並選取背景。解除安裝時只移除這三個 Skyline 檔案。
+關閉 XP5，只解壓縮其中一個 ZIP。將上面三個檔案放進 `arcs/`，與 `base.tah` 放在一起。兩個版本共用選單項目，切換時替換這三個檔案即可。
 
 ## Deutsch
 
-| Gemeldetes Problem | Änderung in 1.0.7 |
+| Bereich | Änderungen in 1.0.8 |
 |---|---|
-| Die Füße versanken im Boden. | Die Matten im Hauptring und im westlichen Trainingsring sowie das Podest vor der Fotowand liegen jetzt auf der Standardhöhe der Füße. |
-| Wegweiser | LOBBY RETURN und MAIN LOBBY wurden entfernt. |
+| Seilhöhe | Standard behält die bisherige Höhe bei. Für größere Figuren bietet Tall höhere Seile und Ecken im Hauptring und in beiden Trainingsringen. |
+| Standfläche | Matten, Treppen und Wiegebereich bleiben unverändert. Außerhalb des Rings kann das Raster sichtbar sein. |
 
-Falls du die Figur für 1.0.6 angehoben hast, setze sie auf die ursprüngliche Höhe zurück. Außerhalb der Ringe und des Podests kann das Raster sichtbar sein.
-
-Beende XP5 und entferne die drei alten Dateien aus der Tabelle sowie gegebenenfalls `SkylineDiagnostic_Snow.tah` und `SkylineCheck_*.tah` aus `arcs/`. Entpacke die ZIP-Datei und kopiere die drei neuen `.tah`-Dateien direkt neben `base.tah` in `arcs/`. Starte XP5 neu und wähle einen Hintergrund. Entferne zur Deinstallation nur die drei Skyline-Dateien.
+Beende XP5. Entpacke nur eine ZIP-Datei und kopiere die drei TAH-Dateien in `arcs/` neben `base.tah`. Beide Varianten verwenden dieselben Menüeinträge. Zum Wechseln ersetze die drei Dateien.

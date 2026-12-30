@@ -41,20 +41,33 @@ def main():
         raise RuntimeError('Assertions required')
     parser=argparse.ArgumentParser()
     parser.add_argument('packer', type=Path, help='Local PackBackground.exe')
+    parser.add_argument('--tall',action='store_true',help='Package the alternate ring heights')
     args=parser.parse_args()
+    names=tuple(FOCUS)
+    size='Tall' if args.tall else 'Standard'
     folder=STAGE/'preview'
-    records={name:check(name,OUT/('Skyline_'+name+'.tso'),folder) for name in FOCUS}
+    records={name:check(name,OUT/('Skyline_'+name+'.tso'),folder) for name in names}
     if len({m['scale'] for m in records.values()})!=1: raise ValueError('Mixed scales')
     from grid_coverage import check_standing
     for name,m in records.items():
         if m['scale']!=10 or m.get('mapLiftXP5',0)!=0 or tuple(m['focus'])!=FOCUS[name]:
             raise ValueError('Rebuild all sets without --grid-cover at the default scale.')
         check_standing(name,OUT/('Skyline_'+name+'.tso'),m['scale'])
-    target=OUT.parent/'SkylineBoxing-XP5-Standalone-1.0.7.zip'
+        if name in ('Arena','Training'):
+            from tall_ring import check_hardware
+            if m.get('ringTopMetres',1.30)!=(1.60 if args.tall else 1.30):
+                raise ValueError('Ring height does not match the selected ZIP')
+            check_hardware(name,OUT/('Skyline_'+name+'.tso'),m['scale'],args.tall)
+        elif 'ringTopMetres' in m:
+            raise ValueError('Expected the shared weigh-in platform')
+    target=OUT.parent/f'SkylineBoxing-XP5-{size}-1.0.8.zip'
     with TemporaryDirectory(dir=OUT.parent) as tmp:
-        files={'SkylineBoxing-XP5-README.md':GAME/'Standalone.md',
+        readme=Path(tmp)/'README.md'
+        guide=(GAME/'Standalone.md').read_text(encoding='utf8')
+        readme.write_text(guide.replace('XP5 1.0.8','XP5 1.0.8 · '+size,1),encoding='utf8')
+        files={'SkylineBoxing-XP5-README.md':readme,
                'SkylineBoxing-XP5-LICENSE.txt':ROOT/'LICENSE'}
-        for name in FOCUS:
+        for name in names:
             model=OUT/('Skyline_'+name+'.tso')
             sidecar=model.with_suffix('.json')
             meta=records[name]
@@ -72,7 +85,7 @@ def main():
             for key,path in files.items():
                 archive.write(path,key)
         with ZipFile(partial) as archive:
-            assert len(archive.namelist())==8 and archive.testzip() is None
+            assert len(archive.namelist())==2+2*len(names) and archive.testzip() is None
             for key,path in files.items():
                 assert archive.read(key)==path.read_bytes()
         partial.replace(target)

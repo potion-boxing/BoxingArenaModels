@@ -7,7 +7,7 @@ from build import OUT, RECORD, read, string
 BOUNDS={'Arena':(-25.5,25.75,-25.5,25.75), 'Training':(-6.25,17.75,-6.75,23.25), 'WeighIn':(-7.75,8,-2.25,7.5)}
 
 
-def surfaces(path):
+def strip_points(path):
     with path.open('rb') as f:
         assert f.read(4)==b'TSO1'
         for _ in range(read(f,'i')[0]):
@@ -28,11 +28,17 @@ def surfaces(path):
             f.read(64)
             n=read(f,'6i')[-1]
             pts=np.frombuffer(f.read(n*RECORD.itemsize),RECORD)['data'][:,:3]
-            a,b,c=pts[:-2],pts[1:-1],pts[2:]
-            area=np.abs(np.cross(b-a,c-a)[:,1])
-            horizontal=(np.abs(a[:,1]-b[:,1])<.001)&(np.abs(a[:,1]-c[:,1])<.001)
-            mask=horizontal & (area>.01)
-            yield from np.stack([a[mask],b[mask],c[mask]],axis=1)
+            yield pts
+        assert not f.read(1)
+
+
+def surfaces(path):
+    for pts in strip_points(path):
+        a,b,c=pts[:-2],pts[1:-1],pts[2:]
+        area=np.abs(np.cross(b-a,c-a)[:,1])
+        horizontal=(np.abs(a[:,1]-b[:,1])<.001)&(np.abs(a[:,1]-c[:,1])<.001)
+        mask=horizontal & (area>.01)
+        yield from np.stack([a[mask],b[mask],c[mask]],axis=1)
 
 
 def coverage(title,path,scale):

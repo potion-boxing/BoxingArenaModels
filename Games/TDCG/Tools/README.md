@@ -10,7 +10,7 @@ python Games/TDCG/Tools/package.py
 python Games/TDCG/Tools/kit.py
 ```
 
-Build 1.0.7 at scale 10 with no lift. The packer checks the bare canvas and photo platform at zero, with less than 1 mm of print relief. The optional grid-cover experiment changes standing height and is rejected by the release packer.
+Build 1.0.8 at scale 10 with no lift. The packer checks the bare canvas and photo platform at zero, with less than 1 mm of print relief. The optional grid-cover experiment changes standing height and is rejected by the release packer.
 
 The converter stages the existing three GLBs using the shared geometry reader, normalizes the floor at the selected shooting position and writes one static TSO1 per set. It compares oriented triangle indices before and after strip construction, then checks positions, UVs, normals, weights, texture bytes and the embedded credit by reading each file back. Each strip stays below 65,536 vertices. Keep the JSON files with the models. They record source metadata, texture hashes and the scale used.
 
@@ -39,3 +39,7 @@ The build generates one [standalone](../Standalone.md) TBN per set. The emitter 
 Use `kit.py` to prepare the [standalone build kit](BuildKit.md).
 
 To check extracted scripts, run `python Games/TDCG/Tools/test_standalone.py path/to/script/backgrounds`. This exercises a simulated host and rejects corrupted lengths and model references.
+
+## Size options
+
+Package all three standard sets first. Then rebuild just the arena and training room with `build.py --tall Arena Training`. Run the same Blender check with `-- Arena Training` after the preview script and add `--tall` to the backgrounds.py command. Each ZIP includes the same weigh-in set. The packer checks all four rope heights on each side of all three rings and rejects mismatched sizes.

@@ -145,7 +145,7 @@ def cutoff(src):
     return next(iter(values),.5)
 
 
-def batches(title,scale):
+def batches(title,scale,tall=False):
     textures={}
     strips=[]
     geometry=[]
@@ -206,6 +206,9 @@ def batches(title,scale):
                 # The four coloured foot markers stood 5-11 mm above the platform.
                 marks=(np.abs(v[:,0])<.8)&(np.abs(v[:,2])<.65)&(v[:,1]>.004)&(v[:,1]<.012)
                 v[marks,1]*=.06
+            if tall:
+                from tall_ring import raise_hardware
+                raise_hardware(title,v[:,:3])
             v[:,:3]*=scale
             v[:,[2,5]]*=-1
             faces=faces[:,::-1]
@@ -351,6 +354,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--grid-cover',action='store_true',
                         help='Lift the entire set above the editor grid, including stairs')
+    parser.add_argument('--tall',action='store_true',help='Fit the top rope to 1.60 m above the canvas')
     parser.add_argument('--scale',type=float,default=10)
     parser.add_argument('maps',nargs='*')
     args=parser.parse_args()
@@ -362,7 +366,9 @@ def main():
     for title in args.maps or FOCUS:
         assert title in FOCUS
         info=converter['pack_map'](title,False)
-        textures,strips,meta=batches(title,args.scale)
+        textures,strips,meta=batches(title,args.scale,args.tall)
+        if args.tall and title!='WeighIn':
+            meta['ringTopMetres']=1.60
         if args.grid_cover:
             # Move final vertices together, after strip generation and seam correction.
             lift=MAP_LIFT[title]*args.scale
