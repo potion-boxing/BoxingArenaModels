@@ -99,10 +99,24 @@ bool process(skyline::Device *d, skyline::Draw call) {
     detection.live += type >= 2;
     detection.bodies += type == 1;
     skyline::LivePass replacement;
+    bool replayMesh = false;
     if (type < 2) {
         const unsigned code = probe.identify(d, call);
         if (code) {
-            if (code == 1 || !replacement.bind(probe, d, vs.p, code))
+            if (code == 1)
+                return false;
+            const auto &rig = studio.select(code);
+            replayMesh = rig.scale != 1 || rig.light || rig.spot || rig.dim || rig.entrance ||
+                         (probe.ropeDraw && (enabled || rig.changed()));
+            if (!replayMesh && !(broadcast && code <= 3)) {
+                // The game draws this mesh unchanged. Retain its camera for contact.
+                if (probe.matrix(d, vs.p, frame.rows) && SUCCEEDED(d->GetViewport(&frame.viewport))) {
+                    frame.scale = rig.scale;
+                    frame.code = code;
+                }
+                return false;
+            }
+            if (!replacement.bind(probe, d, vs.p, code))
                 return false;
             type = code;
         } else if (!vs.p)
@@ -127,8 +141,8 @@ bool process(skyline::Device *d, skyline::Draw call) {
                 feed.camera(r.scale);
                 feed.arena(d, call, type, frame.solver);
             }
-            // With contact disabled the stock draw can run until a studio control changes.
-            if (enabled || r.changed() || replacement.device)
+            // Keep the original material for scenery used only by the side camera.
+            if (replacement.device ? replayMesh : (enabled || r.changed()))
                 skip = frame.background(d, call, type);
             else if (SUCCEEDED(d->GetVertexShaderConstantF(0, frame.rows, 4))) {
                 frame.code = type;
@@ -299,11 +313,11 @@ void end(effect_runtime *rt) {
         std::snprintf(msg, sizeof(msg),
                       "Skyline Contact | enabled=%d map=%d skin=%d draws=%d depth=%d contacts=%d "
                       "feed=%d actors=%d triangles=%u vs=%u live=%u bones=%u "
-                      "candidate=%u sampled=%u mesh=%u ropes=%u bound=%u",
+                      "candidate=%u sampled=%u mesh=%u ropes=%u bound=%u paintSwap=%u paintMissing=%u",
                       int(enabled), map, skinCount, count, int(read), frame.contacts,
                       int(broadcast), feed.actors, detection.triangles, detection.shaders,
                       detection.live, detection.bodies, probe.candidates, probe.samples,
-                      probe.matched, probe.ropes, probe.bound);
+                      probe.matched, probe.ropes, probe.bound, probe.redirected, probe.missing);
         reshade::log::message(reshade::log::level::info, msg);
     }
     if (!enabled && (!map || studio.rigs[map - 2].spot != 2))

@@ -353,17 +353,44 @@ int main() {
         CHECK(SUCCEEDED(stock.p->Lock(0, 0, (void **)&v, 0)));
         v[0].u = v[1].u = sample[3];
         CHECK(SUCCEEDED(stock.p->Unlock()));
+        // XP5 may bind its grayscale SkyShade ramp before the base color.
+        Ref<IDirect3DTexture9> ramp, color;
+        auto fill = [&](IDirect3DTexture9 **texture, int w, int h, DWORD rgba) {
+            if (FAILED(d->CreateTexture(w, h, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, texture, nullptr)))
+                return false;
+            D3DLOCKED_RECT dst{};
+            if (FAILED((*texture)->LockRect(0, &dst, nullptr, 0)))
+                return false;
+            for (int row = 0; row < h; ++row)
+                std::fill_n((DWORD *)((BYTE *)dst.pBits + row * dst.Pitch), w, rgba);
+            return SUCCEEDED((*texture)->UnlockRect(0));
+        };
+        CHECK(fill(&ramp.p, 256, 4, 0xffeeeeee));
+        CHECK(fill(&color.p, 8, 8, 0xffda2814));
         float center[2]{};
         for (int pass = 0; pass < 2; ++pass) {
             CHECK(SUCCEEDED(d->BeginScene()));
             d->SetStreamSource(0, stock.p, 0, sizeof(Vertex));
-            d->SetTexture(0, white);
+            auto *slot0 = pass ? color.p : ramp.p;
+            auto *slot1 = pass ? ramp.p : color.p;
+            d->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+            d->SetTexture(0, slot0);
+            d->SetTexture(1, slot1);
             d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
             d->SetVertexShader(skinVS);
             d->SetPixelShader(nullptr);
             d->SetVertexShaderConstantF(0, matrix, 4);
             d->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1, 0);
             CHECK(process(d, stripDraw) && frame.code == code && probe.bound == 1);
+            DWORD address = 0;
+            CHECK(SUCCEEDED(d->GetSamplerState(0, D3DSAMP_ADDRESSU, &address)) &&
+                  address == D3DTADDRESS_CLAMP);
+            CHECK(probe.redirected == (pass ? 0u : 1u) && !probe.missing);
+            Ref<IDirect3DBaseTexture9> tex0, tex1;
+            CHECK(SUCCEEDED(d->GetTexture(0, &tex0.p)) && tex0.p == slot0);
+            CHECK(SUCCEEDED(d->GetTexture(1, &tex1.p)) && tex1.p == slot1);
+            d->SetTexture(0, white);
+            d->SetTexture(1, nullptr);
             Ref<IDirect3DVertexShader9> restoredVS;
             Ref<IDirect3DPixelShader9> restoredPS;
             CHECK(SUCCEEDED(d->GetVertexShader(&restoredVS.p)) && restoredVS.p == skinVS);
@@ -386,6 +413,8 @@ int main() {
             for (int row = 0; row < 240; ++row)
                 for (int col = 0; col < 320; ++col)
                     if (((DWORD *)((BYTE *)l.pBits + row * l.Pitch))[col] & 0xffffff) {
+                        DWORD rgb = ((DWORD *)((BYTE *)l.pBits + row * l.Pitch))[col];
+                        CHECK(((rgb >> 16) & 255) > 3 * (rgb & 255));
                         center[pass] += col;
                         ++pixels;
                     }

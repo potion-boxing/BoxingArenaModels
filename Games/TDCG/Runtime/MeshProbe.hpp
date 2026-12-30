@@ -64,9 +64,12 @@ struct MeshProbe {
     Ref<IDirect3DVertexShader9> shaders[2];
     Ref<IDirect3DPixelShader9> paint;
     unsigned candidates = 0, samples = 0, matched = 0, bound = 0, ropes = 0, mask = 0;
+    unsigned redirected = 0, missing = 0;
+    bool ropeDraw = false;
     int last = 0;
     void finish(int map) {
         last = map;
+        redirected = missing = 0;
         mask = candidates = samples = matched = bound = ropes = 0;
         cameras.clear();
     }
@@ -175,6 +178,7 @@ struct MeshProbe {
         }
         if (!hits)
             return 0;
+        ropeDraw = rope;
         ++matched;
         ropes += rope;
         mask = (mask & hits) ? mask & hits : hits;
@@ -225,7 +229,48 @@ struct LivePass {
     Device *device = nullptr;
     IDirect3DVertexShader9 *original = nullptr;
     Ref<IDirect3DPixelShader9> pixel;
+    Ref<IDirect3DBaseTexture9> originalTexture;
+    bool redirected = false;
+    DWORD addressU = 0, addressV = 0;
+    bool haveAddress = false;
     float rows[16]{};
+
+    // SkyShade is the only 256x4 texture in each exported TSO. XP5 can
+    // assign it to s0, whereas our replay shader expects the paint there.
+    static bool isPaint(IDirect3DBaseTexture9 *tex) {
+        if (!tex || tex->GetType() != D3DRTYPE_TEXTURE)
+            return false;
+        D3DSURFACE_DESC desc{};
+        return SUCCEEDED(static_cast<IDirect3DTexture9 *>(tex)->GetLevelDesc(0, &desc)) &&
+               !(desc.Width == 256 && desc.Height == 4);
+    }
+    bool bindPaint(MeshProbe &probe) {
+        if (FAILED(device->GetTexture(0, &originalTexture.p)))
+            return false;
+        if (!isPaint(originalTexture.p)) {
+            for (DWORD slot = 1; slot < 8; ++slot) {
+                Ref<IDirect3DBaseTexture9> tex;
+                if (SUCCEEDED(device->GetTexture(slot, &tex.p)) && isPaint(tex.p)) {
+                    if (FAILED(device->SetTexture(0, tex.p)))
+                        return false;
+                    redirected = true;
+                    ++probe.redirected;
+                    break;
+                }
+            }
+            if (!redirected) {
+                ++probe.missing;
+                return false;
+            }
+        }
+        // The ramp normally clamps, but the color atlas uses repeating UVs.
+        if (FAILED(device->GetSamplerState(0, D3DSAMP_ADDRESSU, &addressU)) ||
+            FAILED(device->GetSamplerState(0, D3DSAMP_ADDRESSV, &addressV)))
+            return false;
+        haveAddress = true;
+        return SUCCEEDED(device->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP)) &&
+               SUCCEEDED(device->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP));
+    }
     bool bind(MeshProbe &probe, Device *d, IDirect3DVertexShader9 *vs, int code) {
         float camera[16];
         if (!probe.matrix(d, vs, camera))
@@ -239,7 +284,7 @@ struct LivePass {
             return false;
         device = d;
         original = vs;
-        if (FAILED(d->SetVertexShader(shader.p)) || FAILED(d->SetPixelShader(probe.paint.p)) ||
+        if (!bindPaint(probe) || FAILED(d->SetVertexShader(shader.p)) || FAILED(d->SetPixelShader(probe.paint.p)) ||
             FAILED(d->SetVertexShaderConstantF(0, camera, 4)))
             return false;
         ++probe.bound;
@@ -248,6 +293,12 @@ struct LivePass {
     ~LivePass() {
         if (!device)
             return;
+        if (haveAddress) {
+            device->SetSamplerState(0, D3DSAMP_ADDRESSU, addressU);
+            device->SetSamplerState(0, D3DSAMP_ADDRESSV, addressV);
+        }
+        if (redirected)
+            device->SetTexture(0, originalTexture.p);
         device->SetVertexShaderConstantF(0, rows, 4);
         device->SetPixelShader(pixel.p);
         device->SetVertexShader(original);
