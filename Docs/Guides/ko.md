@@ -14,7 +14,7 @@
 
 **[COM3D2.5용 Skyline Boxing 1.2.1 다운로드 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.2.1/SkylineBoxing-COM3D25-1.2.1.zip)** · [설치 방법과 단축키](../../Games/COM3D25/README.md#한국어)
 
-[MikuMikuDance 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.0.0/SkylineBoxing-MMD-1.0.0.zip) · [DAZ Studio 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.0.0/SkylineBoxing-DAZStudio-Show-1.0.0.zip) · [FFXIV GPose 0.3.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.3.0/SkylineBoxing-FFXIV-GPose-0.3.0.zip)
+[MikuMikuDance 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.0.0/SkylineBoxing-MMD-1.0.0.zip) · [DAZ Studio 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.0.0/SkylineBoxing-DAZStudio-Show-1.0.0.zip) · [FFXIV GPose 0.3.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.3.1/SkylineBoxing-FFXIV-GPose-0.3.1.zip)
 
 설치 파일에는 맵 세 개와 로프 플러그인이 들어 있습니다. 로프를 마우스로 직접 당길 수도 있고, 캐릭터가 기대면 자동으로 휘어집니다.
 
