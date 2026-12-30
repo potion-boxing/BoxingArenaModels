@@ -6,21 +6,21 @@
 
 ## 下載
 
-**[下載戀活！工作室（CharaStudio）版 Skyline Boxing 1.6.0（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.6.0/SkylineBoxing-KK-Studio-1.6.0.zip)** · [安裝方式與快速鍵](../../Games/Koikatsu/README.md#繁體中文)
+| 遊戲與軟體 | 最新版本 | 下載 | 指南 |
+|---|---|---|---|
+| Koikatsu Studio | [1.6.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/koikatsu-v1.6.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.6.0/SkylineBoxing-KK-Studio-1.6.0.zip) | [安裝與操作](../../Games/Koikatsu/README.md#繁體中文) |
+| Honey Select StudioNEO | [1.0.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs1-v1.0.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs1-v1.0.0/SkylineBoxing-HS1-StudioNEO-1.0.0.zip) | [安裝與操作](../../Games/HoneySelect/README.md#繁體中文) |
+| Honey Select 2 StudioNEOV2 | [1.5.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.5.0/SkylineBoxing-HS2-Studio-1.5.0.zip) | [安裝與操作](../../Games/HoneySelect2/README.md#繁體中文) |
+| Custom Order Maid 3D 2 (COM3D2) | [1.3.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d2-v1.3.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.3.0/SkylineBoxing-COM3D2-1.3.0.zip) | [安裝與操作](../../Games/COM3D2/README.md#繁體中文) |
+| Custom Order Maid 3D 2.5 (COM3D2.5) | [1.3.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.3.0/SkylineBoxing-COM3D25-1.3.0.zip) | [安裝與操作](../../Games/COM3D25/README.md#繁體中文) |
+| MikuMikuDance | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) | [安裝與操作](../../Games/MMD/README.md#繁體中文) |
+| DAZ Studio | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip) | [安裝與操作](../../Games/DAZStudio/README.md#繁體中文) |
+| FFXIV GPose | [0.4.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.4.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.4.0/SkylineBoxing-FFXIV-GPose-0.4.0.zip) | [安裝與操作](../../Games/FFXIV/README.md#繁體中文) |
+| 3D Custom Girl XP5 | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) | Standard · [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-1.1.0.zip) / [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip)<br>Tall · [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-1.1.0.zip) / [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip) | [安裝與操作](../../Games/TDCG/Standalone.md#繁體中文) |
 
-**[Honey Select StudioNEO 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs1-v1.0.0/SkylineBoxing-HS1-StudioNEO-1.0.0.zip)**
+**XP5** · 只需安裝一個 ZIP。Standard 的最上層圍繩高 130 公分，Tall 為 160 公分。若要使用圍繩自動接觸和大螢幕轉播，請選擇 Live Studio，並安裝完整支援附加元件的 32 位元 ReShade。
 
-**[下載 Honey Select 2（StudioNEOV2）版 Skyline Boxing 1.5.0（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.5.0/SkylineBoxing-HS2-Studio-1.5.0.zip)** · [安裝方式與快速鍵](../../Games/HoneySelect2/README.md#繁體中文)
-
-**[下載 COM3D2版 Skyline Boxing 1.3.0（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.3.0/SkylineBoxing-COM3D2-1.3.0.zip)** · [安裝方式與快速鍵](../../Games/COM3D2/README.md#繁體中文)
-
-**[下載 COM3D2.5版 Skyline Boxing 1.3.0（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.3.0/SkylineBoxing-COM3D25-1.3.0.zip)** · [安裝方式與快速鍵](../../Games/COM3D25/README.md#繁體中文)
-
-[3D Custom Girl XP5 1.1.0 · Standard / Tall · Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0)
-
-[MikuMikuDance 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) · [DAZ Studio 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip) · [FFXIV GPose 0.4.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.4.0/SkylineBoxing-FFXIV-GPose-0.4.0.zip)
-
-ZIP 裡有三張地圖和圍繩外掛。你可以用滑鼠直接拉動圍繩，角色靠上去時，圍繩也會自動彎曲。
+## Blender 與 glTF
 
 使用 **Blender** 時，直接開啟 `.blend` 檔即可。三個場景都已架好攝影機和燈光。其他支援 glTF 的軟體可匯入 `.glb` 檔，再自行設定攝影機和燈光。
 

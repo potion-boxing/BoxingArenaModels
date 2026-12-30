@@ -6,21 +6,21 @@
 
 ## 다운로드
 
-**[코이카츠 스튜디오용 Skyline Boxing 1.6.0 다운로드 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.6.0/SkylineBoxing-KK-Studio-1.6.0.zip)** · [설치 방법과 단축키](../../Games/Koikatsu/README.md#한국어)
+| 게임 및 프로그램 | 최신 버전 | 다운로드 | 사용법 |
+|---|---|---|---|
+| Koikatsu Studio | [1.6.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/koikatsu-v1.6.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.6.0/SkylineBoxing-KK-Studio-1.6.0.zip) | [설치 및 조작법](../../Games/Koikatsu/README.md#한국어) |
+| Honey Select StudioNEO | [1.0.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs1-v1.0.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs1-v1.0.0/SkylineBoxing-HS1-StudioNEO-1.0.0.zip) | [설치 및 조작법](../../Games/HoneySelect/README.md#한국어) |
+| Honey Select 2 StudioNEOV2 | [1.5.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.5.0/SkylineBoxing-HS2-Studio-1.5.0.zip) | [설치 및 조작법](../../Games/HoneySelect2/README.md#한국어) |
+| Custom Order Maid 3D 2 (COM3D2) | [1.3.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d2-v1.3.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.3.0/SkylineBoxing-COM3D2-1.3.0.zip) | [설치 및 조작법](../../Games/COM3D2/README.md#한국어) |
+| Custom Order Maid 3D 2.5 (COM3D2.5) | [1.3.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.3.0/SkylineBoxing-COM3D25-1.3.0.zip) | [설치 및 조작법](../../Games/COM3D25/README.md#한국어) |
+| MikuMikuDance | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) | [설치 및 조작법](../../Games/MMD/README.md#한국어) |
+| DAZ Studio | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip) | [설치 및 조작법](../../Games/DAZStudio/README.md#한국어) |
+| FFXIV GPose | [0.4.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.4.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.4.0/SkylineBoxing-FFXIV-GPose-0.4.0.zip) | [설치 및 조작법](../../Games/FFXIV/README.md#한국어) |
+| 3D Custom Girl XP5 | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) | Standard · [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-1.1.0.zip) / [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip)<br>Tall · [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-1.1.0.zip) / [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip) | [설치 및 조작법](../../Games/TDCG/Standalone.md#한국어) |
 
-**[Honey Select StudioNEO 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs1-v1.0.0/SkylineBoxing-HS1-StudioNEO-1.0.0.zip)**
+**XP5** · ZIP 하나만 설치합니다. 맨 위 로프 높이는 단신용(Standard)이 130cm, 장신용(Tall)이 160cm입니다. 로프 자동 접촉과 전광판 중계를 사용하려면 Live Studio를 선택합니다. 이 버전에는 애드온을 완전히 지원하는 32비트 ReShade가 필요합니다.
 
-**[허니셀렉트 2 StudioNEOV2용 Skyline Boxing 1.5.0 다운로드 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.5.0/SkylineBoxing-HS2-Studio-1.5.0.zip)** · [설치 방법과 단축키](../../Games/HoneySelect2/README.md#한국어)
-
-**[COM3D2용 Skyline Boxing 1.3.0 다운로드 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.3.0/SkylineBoxing-COM3D2-1.3.0.zip)** · [설치 방법과 단축키](../../Games/COM3D2/README.md#한국어)
-
-**[COM3D2.5용 Skyline Boxing 1.3.0 다운로드 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.3.0/SkylineBoxing-COM3D25-1.3.0.zip)** · [설치 방법과 단축키](../../Games/COM3D25/README.md#한국어)
-
-[3D Custom Girl XP5 1.1.0 · Standard / Tall · Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0)
-
-[MikuMikuDance 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) · [DAZ Studio 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip) · [FFXIV GPose 0.4.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.4.0/SkylineBoxing-FFXIV-GPose-0.4.0.zip)
-
-설치 파일에는 맵 세 개와 로프 플러그인이 들어 있습니다. 로프를 마우스로 직접 당길 수도 있고, 캐릭터가 기대면 자동으로 휘어집니다.
+## Blender 및 glTF
 
 **Blender**에서는 `.blend` 파일을 열면 됩니다. 세 맵에는 카메라와 조명을 미리 배치해 뒀습니다. glTF를 지원하는 다른 프로그램에서는 `.glb` 파일을 불러온 뒤 카메라와 조명을 직접 배치하세요.
 
