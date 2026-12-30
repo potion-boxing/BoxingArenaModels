@@ -37,7 +37,7 @@ if __name__=='__main__':
             if key.startswith('Mod/SkylineBoxing/'): z.extract(key,work/'Extracted')
     (assets/'Editor').mkdir(exist_ok=True)
     define='#define COM3D2\n'
-    for source in sources+[game/'Tools/VerifyProduction.cs',game/'Tools/VerifyShadows.cs']:
+    for source in sources+[game/'Tools/VerifyRingOnly.cs',game/'Tools/VerifyProduction.cs',game/'Tools/VerifyShadows.cs']:
         (assets/source.name).write_text(define+source.read_text(encoding='utf8'),encoding='utf8')
     editor=(native/'BuildStudioTest.cs').read_text(encoding='utf8').replace('/.work/kk/Native562/', '/.work/'+work.name+'/'+project.name+'/')
     editor=editor.replace('const string path =', 'PlayerSettings.productName="Skyline'+plugin+'Test"; GameObject.CreatePrimitive(PrimitiveType.Cube).SetActive(false); const string path =')
@@ -83,9 +83,11 @@ if __name__=='__main__':
                 {
                     Check(StudioCore.Arena==room,"arena independent of ropes");
                     set.Place(true,1);
+                    VerifyRingOnly.Test(room);
                     VerifyProduction.Run(cam,room);
                     yield return null;
                     set.Place(true,10);
+                    VerifyRingOnly.Test(room);
                     VerifyProduction.Run(cam,room);
                     set.Place(true,1);
                     yield return null;

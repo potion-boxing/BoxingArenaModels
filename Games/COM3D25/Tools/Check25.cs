@@ -82,6 +82,7 @@ static class Check25
             Require(active.Credits.Contains("potion-boxing"),"credit");
             foreach(var r in active.Root.GetComponentsInChildren<Renderer>())
                 Require(r.sharedMaterial.mainTexture && r.sharedMaterial.shader.isSupported,"material");
+            if (active.Name=="Arena") VerifyRingOnly.Test(active.Root.transform);
             CheckFoot(active.Root,-.10f);
             CheckFoot(active.Root,.10f);
             if (entry.name.EndsWith("Venue"))

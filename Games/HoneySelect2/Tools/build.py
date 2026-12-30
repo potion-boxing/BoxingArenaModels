@@ -23,7 +23,8 @@ def module_sources():
     ropes.extend([kk/'Tools/Native/StudioRopes.cs',local/'RoomRopes.cs'])
     core.append(local/'StudioMaps.cs')
     ropes.append(local/'CameraInput.cs')
-    return {'Core':core, 'Ropes':ropes, 'Lighting':sorted((shared/'Lighting').glob('*.cs')),
+    return {'Core':core, 'Ropes':ropes, 'Lighting':[shared/'Lighting/EntranceLights.cs',
+            game.parent/'COM3D2/Plugins/LightingPlugin.cs',game.parent/'COM3D2/Plugins/RingOnly.cs'],
             'Broadcast':sorted((shared/'Broadcast').glob('*.cs'))}
 
 
@@ -51,7 +52,7 @@ def build(refs, bep):
                'InputModule','JSONSerializeModule','TextRenderingModule','PhysicsModule']
     libs = [refs / ('UnityEngine'+('.'+m if m else '')+'.dll') for m in modules]
     dlls = compile_modules(stage,[f for f in libs if f.is_file()]+[bep])
-    package(game,stage,dlls,'SkylineBoxingHS2','SkylineBoxing-HS2-Studio-1.2.0.zip')
+    package(game,stage,dlls,'SkylineBoxingHS2','SkylineBoxing-HS2-Studio-1.3.0.zip')
 
 
 def package(game, stage, dlls, plugin, filename, extras=None, source_root=root, counts=None):
@@ -66,7 +67,7 @@ def package(game, stage, dlls, plugin, filename, extras=None, source_root=root, 
     if game.name == 'COM3D25':
         adjust_print = runpy.run_path(str(root/'Common/Tools/photo_placement.py'))['reduce_print']
     for name in counts or converter['SETS']:
-        info = pack(name, True, split_arena=game.name in ('COM3D2','COM3D25'),
+        info = pack(name, True, split_arena=name=='Arena' or game.name in ('COM3D2','COM3D25'),
                     adjust_print=adjust_print)
         path = stage/(name+'.skymap')
         with path.open('rb') as stream:

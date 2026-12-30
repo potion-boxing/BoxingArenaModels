@@ -11,7 +11,7 @@ shared=runpy.run_path(str(legacy/'build.py'))
 root=game.parents[1]
 stage=root/'.work/com25/stage'
 plugin='SkylineBoxingCOM3D25'
-filename='SkylineBoxing-COM3D25-1.1.1.zip'
+filename='SkylineBoxing-COM3D25-1.2.0.zip'
 
 
 def build(editor,bep,refs,model_root):

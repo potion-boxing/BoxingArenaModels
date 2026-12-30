@@ -9,7 +9,7 @@ import zipfile
 com='--com3d2' in sys.argv
 sources=test_sources()
 plugin='SkylineBoxingHS2'
-filename='SkylineBoxing-HS2-Studio-1.2.0.zip'
+filename='SkylineBoxing-HS2-Studio-1.3.0.zip'
 if com:
     subprocess.run([sys.executable,game.parent/'COM3D2/Tools/verify.py',sys.argv[1]],check=True)
     sys.exit(0)
@@ -45,7 +45,7 @@ if __name__=='__main__':
                 if key.startswith('Mod/SkylineBoxing/'): z.extract(key,work/'Extracted')
     (assets/'Editor').mkdir(exist_ok=True)
     define='#define COM3D2\n' if com else '#define HS2\n'
-    for source in sources+[native/'VerifyProduction.cs']:
+    for source in sources+[native/'VerifyProduction.cs',game.parent/'COM3D2/Tools/VerifyRingOnly.cs']:
         (assets/source.name).write_text(define+source.read_text(encoding='utf8'),encoding='utf8')
     if not com:
         shutil.copyfile(game/'Tools/VerifyMapList.cs',assets/'VerifyMapList.cs')
@@ -110,9 +110,11 @@ if __name__=='__main__':
                 {
                     Check(StudioCore.Arena==room,"arena independent of ropes");
                     set.Place(true,1);
+                    VerifyRingOnly.Test(room);
                     VerifyProduction.Run(cam,room);
                     yield return null;
                     set.Place(true,10);
+                    VerifyRingOnly.Test(room);
                     VerifyProduction.Run(cam,room);
                     set.Place(true,1);
                     yield return null;
@@ -122,7 +124,7 @@ if __name__=='__main__':
                 ropes.Start(gameObject);
                 ropes.Stop();
                 ropes.Start(gameObject);
-                Check(set.Batches==new[]{102,75,28}[i++] && set.Credits.Contains("potion-boxing"),"metadata");
+                Check(set.Batches==new[]{109,75,28}[i++] && set.Credits.Contains("potion-boxing"),"metadata");
                 Check(room.Find("Skyline Boxing | potion-boxing | "+name),"embedded credit");
                 Check(Mathf.Abs(room.position.y+(name=="WeighIn" ? 0.16f : 1f))<.001f,"floor");
                 foreach(var r in room.GetComponentsInChildren<Renderer>())

@@ -5,22 +5,28 @@ namespace Potion.Boxing
 {
     [BepInPlugin("potion.boxing.skyline.lighting","Skyline Lighting",StudioCore.Version)]
     [BepInDependency(StudioCore.Id,StudioCore.Version)]
+#if HS2
+    [BepInProcess("StudioNEOV2.exe")]
+#else
     [BepInProcess("COM3D2x64.exe")]
     [BepInProcess("COM3D2OHx64.exe")]
+#endif
     public sealed class LightingPlugin : BaseUnityPlugin
     {
         readonly StudioWindow panel=new StudioWindow(714481,"Skyline   /   Lighting",380,330);
         readonly EntranceLights rig=new EntranceLights();
         static readonly string[] Entrances={"Blue entrance","Red entrance"};
+        readonly RingOnly dim=new RingOnly();
         int side;
         void Update() { if (StudioCore.Pressed(KeyCode.L)) panel.Open=!panel.Open; }
-        void LateUpdate() { rig.Tick(Time.unscaledDeltaTime); }
-        void OnDisable() { panel.Close(); rig.Clear(); }
+        void LateUpdate() { dim.Bind(StudioCore.Arena); rig.Tick(Time.unscaledDeltaTime); }
+        void OnDisable() { panel.Close(); dim.Clear(); rig.Clear(); }
         void OnGUI() { panel.Draw(Draw); }
         void Draw(int id)
         {
             if (!panel.Header()) return;
-            rig.Enabled=GUI.Toggle(new Rect(15,52,300,24),rig.Enabled,"Entrance lights");
+            rig.Enabled=GUI.Toggle(new Rect(15,52,160,24),rig.Enabled,"Entrance lights");
+            if (dim.Available) dim.Set(GUI.Toggle(new Rect(180,52,149,24),dim.Enabled,"Ring only"));
             side=GUI.Toolbar(new Rect(14,80,315,27),side,Entrances);
             var t=rig.Selected[side];
             string status=t ? "Character "+StudioCore.Number(t) :
