@@ -27,19 +27,23 @@ namespace Potion.Boxing
 #endif
         }
         readonly List<Body> bodies = new List<Body>();
+        // Use a temporary index for lookups only. Keep list order for contact resolution.
+        readonly Dictionary<Component, Body> completeBodies = new Dictionary<Component, Body>();
         public bool Available { get { return character != null; } }
         public int Count { get; private set; }
 
         public void Refresh()
         {
             if (!Available) return;
-            foreach (Body body in bodies) body.seen=false;
+            foreach (Body body in bodies)
+            {
+                body.seen = false;
+                if (body.Complete) completeBodies[body.owner] = body;
+            }
             foreach (Component owner in UnityEngine.Object.FindObjectsOfType(character))
             {
-                Body found=null;
-                foreach (Body body in bodies)
-                    if (body.owner==owner && body.Complete) { found=body; break; }
-                if (found==null)
+                Body found;
+                if (!completeBodies.TryGetValue(owner, out found))
                 {
                     found=new Body(owner);
                     if (!found.Valid) continue; // Studio is still loading this character.
@@ -47,8 +51,11 @@ namespace Potion.Boxing
                 }
                 found.seen=true;
             }
-            for (int i=bodies.Count-1; i>=0; --i)
-                if (!bodies[i].seen) bodies.RemoveAt(i);
+            completeBodies.Clear();
+            int retained = 0;
+            for (int i = 0; i < bodies.Count; ++i)
+                if (bodies[i].seen) bodies[retained++] = bodies[i];
+            bodies.RemoveRange(retained, bodies.Count - retained);
         }
 
         public void Sample(RopeContact contact, Transform ring)
