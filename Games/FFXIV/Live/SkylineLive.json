@@ -1,0 +1,10 @@
+{
+  "Author": "potion-boxing",
+  "Name": "Skyline Live (GPose experiment)",
+  "InternalName": "SkylineLive",
+  "AssemblyVersion": "1.0.0.0",
+  "Description": "GPose only. Requires Brio and a matching Skyline Live PMP. /skyrope main | west | east | status | off",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "LoadPriority": 0
+}
