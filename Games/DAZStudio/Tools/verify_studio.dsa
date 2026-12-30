@@ -1,0 +1,95 @@
+// DAZ Studio version 4.x filetype DAZ Script
+(function(){
+    if(App.instanceName()!="SkylineArtistQAE" || Scene.getNumNodes()!=0) return;
+    var dir=getScriptFileName().replace(/\\/g,"/").replace(/[^\/]+$/,"");
+    var log=new DzFile(dir+"check.log");
+    if(!log.open(DzFile.WriteOnly))return;
+    function check(ok,text){if(!ok)throw new Error(text);log.writeLine("PASS "+text);}
+    function run(name) {
+        var f=new DzFile(dir+"SkylineBoxing/"+name+".dsa");
+        if(!f.open(DzFile.ReadOnly)) throw new Error(name);
+        var code=f.read().replace(/getScriptFileName\(\)/g,JSON.stringify(dir+"SkylineBoxing/"+name+".dsa"));
+        f.close();
+        if(name=="Ropes_Drag" || name=="Ropes_Contact"){
+            code=code.replace("while(!App.isClosing()", "var testCount=0; while(testCount++<3 && !App.isClosing()");
+            code=code.replace("sleep(65);","observe(testCount);sleep(65);");
+        }
+        if(name=="Show_LiveContact")
+            code=code.replace("processEvents();","processEvents(); observeFeed(count);");
+        eval(code);
+    }
+    function observeFeed(n) {
+        if(n>5) throw new Error("Feed did not stop");
+        if(n==2) {
+            check(channel.getValue()>.2,"contact during feed");
+            actor.setWSPos(new DzVec3(0,40,0));
+        }
+        if(n==4) {
+            check(channel.getValue()==0,"release during feed");
+            Scene.findNodeByLabel("Skyline Screens").setVisible(false);
+        }
+    }
+    function observe(n) {
+        var handle=Scene.findNodeByLabel("Skyline Pull Main_0_1_147");
+        if(handle)handle.setLocalPos(new DzVec3(325,44,0));
+        if(n==2)check(channel.getValue()>.2,handle?"drag":"live");
+    }
+    try {
+        run("Skyline_Arena");
+        var stage=Scene.findNodeByLabel("Skyline Arena");
+        run("Photo_Default");
+        var lamp=Scene.findNodeByLabel("Skyline Photo 1");
+        check(lamp!=null,"lamp");
+        run("Photo_Off");
+        check(!lamp.isVisible(),"off");
+        run("Scale_10x");
+        check(stage.getScaleControl().getValue()==10,"scale");
+        run("Scale_1x");
+        run("Ropes_Free");
+        var channel=stage.getObject().findModifier("Skyline_Main_0_1_147_0").getValueChannel();
+        check(channel.getMax()==10,"free");
+        run("Ropes_Normal");
+        var actor=new DzNode();
+        Scene.addNode(actor); actor.name="lShin";
+        actor.setWSPos(new DzVec3(307.5,40,0));
+        Scene.setPrimarySelection(actor);
+        run("Ropes_Fit");
+        check(channel.getValue()>.2,"fit");
+        run("Ropes_Reset");
+        check(channel.getValue()==0,"reset");
+        run("Ropes_Drag");
+        check(Math.abs(channel.getValue()-.5)<.01,"drag saved");
+        run("Ropes_Save");run("Ropes_Reset");run("Ropes_Load");
+        check(Math.abs(channel.getValue()-.5)<.01,"save and reload");
+        run("Ropes_Reset"); Scene.setPrimarySelection(actor);
+        run("Ropes_Contact");
+        check(channel.getValue()==0,"restore");
+        run("Photo_Match"); run("Photo_Entrance"); run("Photo_Cinematic"); run("Photo_Training");
+        Scene.setPrimarySelection(actor); run("Photo_Track");
+        check(lamp.getPointAtTarget()==actor,"track");
+        run("Show_Setup");
+        var mgr=MainWindow.getViewportMgr();
+        mgr.setLayout(mgr.TOP_BOTTOM);sleep(300);
+        mgr.getViewport(1).get3DViewport().setCamera(Scene.findNodeByLabel("Skyline Wide"));
+        Scene.setPrimarySelection(actor);
+        run("Show_LiveContact");
+        check(!backgroundProgressIsActive() && channel.getValue()==0,"combined cleanup");
+        run("Skyline_Training");
+        var tr=Scene.findNodeByLabel("Skyline Training");
+        Scene.setPrimarySelection(tr);run("Photo_Match");
+        check(!!Scene.findNodeByLabel("Skyline Photo East 1"),"East lighting");
+        tr.setLocalPos(new DzVec3(10,20,30));
+        actor.setWSPos(new DzVec3(1447.5,60,30));
+        tr.select(true); actor.select(true);
+        run("Ropes_Fit");
+        var east=tr.getObject().findModifier("Skyline_East_0_1_147_0").getValueChannel();
+        check(east.getValue()>.2,"East after translation");
+        run("Skyline_WeighIn");
+        var weigh=Scene.findNodeByLabel("Skyline WeighIn");
+        stage.select(false); tr.select(false); actor.select(false); weigh.select(true);
+        run("Photo_Training");
+        check(!!weigh.findNodeChildByLabel("Skyline Photo 1",false),"WeighIn lighting");
+        log.writeLine("DONE");
+    }catch(e){log.writeLine("ERROR "+e+" line "+e.lineNumber);}
+    log.close();Scene.clear();App.delayedExit(0);
+})();
