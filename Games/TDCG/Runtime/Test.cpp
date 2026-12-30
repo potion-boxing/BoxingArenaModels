@@ -805,6 +805,7 @@ int main() {
                                   0,
                                   1};
                 for (DWORD rgb : {0xff11cc44u, 0xffcc2244u}) {
+                    studio.select(code).dim = rgb == 0xff11cc44u ? 0 : 1;
                     Ref<IDirect3DSurface9> surface;
                     CHECK(SUCCEEDED(feed.picture[1 - feed.back].p->GetSurfaceLevel(0, &surface.p)));
                     CHECK(SUCCEEDED(d->ColorFill(surface.p, nullptr, rgb)));
@@ -826,8 +827,9 @@ int main() {
                         d->SetStreamSource(0, part.vertices.p, 0, sizeof(Vertex));
                         d->SetTexture(0, part.texture.p);
                         const bool replaced = process(d, {5, part.count, 0, 0, false});
-                        if (probe.panelDraw)
-                            CHECK(replaced);
+                        // All recognized batches, including the supports, must use the
+                        // same transform at 0% and 50%. Never silently omit stock draws.
+                        CHECK(replaced);
                     }
                     d->EndScene();
                     DWORD restored = 0;

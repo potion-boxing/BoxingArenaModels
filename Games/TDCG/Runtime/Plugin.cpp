@@ -101,16 +101,17 @@ bool process(skyline::Device *d, skyline::Draw call) {
     detection.live += type >= 2;
     detection.bodies += type == 1;
     skyline::LivePass replacement;
-    bool replayMesh = false;
     if (type < 2) {
         const unsigned code = probe.identify(d, call);
         if (code) {
             if (code == 1)
                 return false;
             const auto &rig = studio.select(code);
-            replayMesh = rig.scale != 1 || rig.light || rig.spot || rig.dim || rig.entrance ||
+            // Keep supports and panel faces on the same Live geometry path even
+            // at zero dimming. Mixing stock silhouettes with Live panels adds bars.
+            const bool replayMesh = (broadcast && code <= 3) || rig.scale != 1 || rig.light || rig.spot || rig.dim || rig.entrance ||
                          (probe.ropeDraw && (enabled || rig.changed()));
-            if (!replayMesh && !(broadcast && code <= 3)) {
+            if (!replayMesh) {
                 // The game draws this mesh unchanged. Retain its camera for contact.
                 if (probe.matrix(d, vs.p, frame.rows) && SUCCEEDED(d->GetViewport(&frame.viewport))) {
                     frame.scale = rig.scale;
@@ -148,8 +149,7 @@ bool process(skyline::Device *d, skyline::Draw call) {
                     projected = replacement.showPanel(probe, feed.picture[1 - feed.back].p);
                 }
             }
-            // Keep the original material for scenery used only by the side camera.
-            if (replacement.device ? (replayMesh || projected) : (enabled || r.changed())) {
+            if (replacement.device || enabled || r.changed()) {
                 skip = frame.background(d, call, type);
                 feed.shown |= projected && skip;
             } else if (SUCCEEDED(d->GetVertexShaderConstantF(0, frame.rows, 4))) {
