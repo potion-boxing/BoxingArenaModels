@@ -52,6 +52,66 @@ public static class VerifyContact
         return t;
     }
 
+#if COM3D2
+    // Inspect object identity to distinguish actual reuse from a successful rebuild.
+    public static void VerifyBodyCache()
+    {
+        var root = new GameObject("Cache test");
+        try
+        {
+            var actor = root.AddComponent<Maid>();
+            var skeleton = Child(root.transform, "Bip01", Vector3.zero);
+            var hips = Child(skeleton, "Bip01 Pelvis", Vector3.up);
+            var chest = Child(hips, "Bip01 Spine1a", Vector3.up);
+            foreach (string side in new[] { "L ", "R " })
+            {
+                var upper = Child(chest, "Bip01 " + side + "UpperArm", Vector3.zero);
+                var elbow = Child(upper, "Bip01 " + side + "Forearm", Vector3.down);
+                Child(elbow, "Bip01 " + side + "Hand", Vector3.down);
+                var thigh = Child(hips, "Bip01 " + side + "Thigh", Vector3.zero);
+                var knee = Child(thigh, "Bip01 " + side + "Calf", Vector3.down);
+                Child(knee, "Bip01 " + side + "Foot", Vector3.down);
+            }
+            var cache = new StudioBodies();
+            var field = typeof(StudioBodies).GetField("bodies",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var entries = (IList)field.GetValue(cache);
+            cache.Refresh();
+            Check(entries.Count == 1, "one actor");
+            object first = entries[0];
+            var complete = first.GetType().GetProperty("Complete");
+            Check((bool)complete.GetValue(first, null), "complete bilateral skeleton");
+            cache.Refresh();
+            Check(entries.Count == 1 && ReferenceEquals(first, entries[0]), "complete cache hit");
+
+            var hand = skeleton.Find("Bip01 Pelvis/Bip01 Spine1a/Bip01 R UpperArm/Bip01 R Forearm/Bip01 R Hand");
+            var parent = hand.parent;
+            UnityEngine.Object.DestroyImmediate(hand.gameObject);
+            cache.Refresh();
+            Check(entries.Count == 1 && !(bool)complete.GetValue(entries[0], null), "missing hand invalidates cache");
+            Child(parent, "Bip01 R Hand", Vector3.down);
+            cache.Refresh();
+            Check(entries.Count == 1 && (bool)complete.GetValue(entries[0], null), "replacement hand detected");
+            object repaired = entries[0];
+            root.SetActive(false);
+            cache.Refresh();
+            Check(entries.Count == 0, "disabled actor removed");
+            root.SetActive(true);
+            cache.Refresh();
+            Check(entries.Count == 1 && !ReferenceEquals(repaired, entries[0]), "reactivated actor rebuilt");
+            UnityEngine.Object.DestroyImmediate(actor);
+            cache.Refresh();
+            Check(entries.Count == 0, "destroyed owner removed");
+            root.AddComponent<Maid>();
+            cache.Refresh();
+            Check(entries.Count == 1 && (bool)complete.GetValue(entries[0], null), "replacement owner detected");
+            Debug.Log("SKYLINE BODY CACHE PASS");
+        }
+        finally { UnityEngine.Object.DestroyImmediate(root); }
+    }
+#endif
+
+#if !COM3D25
     static void Settle(RopePanel panel)
     {
         for (int i = 0; i < 90; ++i) panel.Simulate(Dt);
@@ -179,6 +239,9 @@ public static class VerifyContact
 
     public static void Run(Camera cam, Transform room, string name, RopeRig rig)
     {
+#if COM3D2
+        if (name == "Main") VerifyBodyCache();
+#endif
         var actor = Actor(rig);
         var root = rig.Root;
         var top = rig.Node(3, 12);
@@ -350,4 +413,5 @@ public static class VerifyContact
         Debug.Log("SKYLINE CONTACT PASS " + name + " mock ChaControl, torso, arm, multiple, disable, manual, 16 spans");
 #endif
     }
+#endif
 }
