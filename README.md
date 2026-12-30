@@ -16,9 +16,9 @@ I built an arena, a training room and a weigh-in stage for boxing screenshots an
 | MikuMikuDance | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) | [Setup and controls](Games/MMD/README.md) |
 | DAZ Studio | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip) | [Setup and controls](Games/DAZStudio/README.md#english) |
 | FFXIV GPose | [0.4.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.4.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.4.0/SkylineBoxing-FFXIV-GPose-0.4.0.zip) | [Setup and controls](Games/FFXIV/README.md#english) |
-| 3D Custom Girl XP5 | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) | Standard · [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-1.1.0.zip) / [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip)<br>Tall · [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-1.1.0.zip) / [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip) | [Setup and controls](Games/TDCG/Standalone.md#english) |
+| 3D Custom Girl XP5 | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) | Standard · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip) / [Backgrounds only](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-1.1.0.zip)<br>Tall · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip) / [Backgrounds only](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-1.1.0.zip) | [Setup and controls](Games/TDCG/Standalone.md#english) |
 
-**XP5** · Pick one ZIP. Standard puts the top rope at 130 cm and Tall at 160 cm. Choose Live Studio for automatic rope contact and live screens. It requires 32-bit ReShade with full add-on support.
+**XP5** · The table shows XP5 with the **Live Studio** ZIP. It includes `SkylineContact.addon32`. Install 32-bit ReShade with full add-on support separately. Choose Standard for a 130 cm top rope or Tall for 160 cm. Install just one ZIP.
 
 ## Features by platform
 
@@ -31,8 +31,7 @@ All editions include Arena, Training Room and Weigh-In. Rope controls apply to t
 | Honey Select 2 StudioNEOV2 | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
 | COM3D2 | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
 | COM3D2.5 | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
-| 3D Custom Girl XP5 | Fixed poses × 17 | — | — | Arena Night | — | — |
-| XP5 Live Studio | Drag · Free | Yes | Presets · Spot | Arena Night · Ctrl + Shift + D | Live | 0.1–20× |
+| 3D Custom Girl XP5 (Live Studio) | Drag · Free · 17 poses | Yes | Presets · Spot | Arena Night · Ctrl + Shift + D | Live | 0.1–20× |
 | MikuMikuDance | Bones | MME · Fighter.pmx | MME | `RingOnly` | Live (MME) | `scale_stage.py` |
 | DAZ Studio | Drag · Free | `Ropes_Contact` | Presets · Spot | `RingOnly_On` / `RingOnly_Off` | Second viewport | Scale |
 | FFXIV GPose | Presets · `studio.py` | — | Textures | Ring only | Still image | Brio |

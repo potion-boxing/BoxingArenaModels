@@ -16,9 +16,9 @@ Für Screenshots und Videos habe ich drei Boxszenen gebaut. Zur Auswahl stehen d
 | MikuMikuDance | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) | [Installation und Steuerung](../../Games/MMD/README.md#deutsch) |
 | DAZ Studio | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip) | [Installation und Steuerung](../../Games/DAZStudio/README.md#deutsch) |
 | FFXIV GPose | [0.4.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.4.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.4.0/SkylineBoxing-FFXIV-GPose-0.4.0.zip) | [Installation und Steuerung](../../Games/FFXIV/README.md#deutsch) |
-| 3D Custom Girl XP5 | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) | Standard · [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-1.1.0.zip) / [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip)<br>Tall · [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-1.1.0.zip) / [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip) | [Installation und Steuerung](../../Games/TDCG/Standalone.md#deutsch) |
+| 3D Custom Girl XP5 | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) | Standard · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip) / [Nur Hintergründe](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-1.1.0.zip)<br>Tall · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip) / [Nur Hintergründe](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-1.1.0.zip) | [Installation und Steuerung](../../Games/TDCG/Standalone.md#deutsch) |
 
-**XP5** · Installiere nur eine ZIP-Datei. Das oberste Seil liegt bei Standard auf 130 cm und bei Tall auf 160 cm. Für automatischen Seilkontakt und Liveübertragung wähle Live Studio. Dafür brauchst du die 32-Bit-Version von ReShade mit vollständiger Add-on-Unterstützung.
+**XP5** · Die Tabelle zeigt die Funktionen mit `SkylineContact.addon32` aus dem **Live Studio**-Paket. Installiere die 32-Bit-Version von ReShade mit Full Add-On Support separat. Wähle je nach Höhe des obersten Seils entweder Standard (130 cm) oder Tall (160 cm).
 
 ## Funktionen nach Plattform
 
@@ -31,8 +31,7 @@ Alle Versionen enthalten Arena, Trainingsraum und Wiegebühne. Die Seile lassen 
 | Honey Select 2 StudioNEOV2 | Ziehen · FK · Free | Ja | Vorgaben · Spot | Ring only | Livebild | 0.1–20× |
 | COM3D2 | Ziehen · FK · Free | Ja | Vorgaben · Spot | Ring only | Livebild | 0.1–20× |
 | COM3D2.5 | Ziehen · FK · Free | Ja | Vorgaben · Spot | Ring only | Livebild | 0.1–20× |
-| 3D Custom Girl XP5 | Feste Posen × 17 | — | — | Arena Night | — | — |
-| XP5 Live Studio | Ziehen · Free | Ja | Vorgaben · Spot | Arena Night · Ctrl + Shift + D | Livebild | 0.1–20× |
+| 3D Custom Girl XP5 (Live Studio) | Ziehen · Free · 17 Posen | Ja | Vorgaben · Spot | Arena Night · Ctrl + Shift + D | Livebild | 0.1–20× |
 | MikuMikuDance | Bones | MME · Fighter.pmx | MME | `RingOnly` | Livebild (MME) | `scale_stage.py` |
 | DAZ Studio | Ziehen · Free | `Ropes_Contact` | Vorgaben · Spot | `RingOnly_On` / `RingOnly_Off` | Zweite Ansicht | Scale |
 | FFXIV GPose | Vorgaben · `studio.py` | — | Texturen | Ring only | Standbild | Brio |

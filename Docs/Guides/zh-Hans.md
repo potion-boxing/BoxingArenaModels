@@ -16,9 +16,9 @@
 | MikuMikuDance | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) | [安装与操作](../../Games/MMD/README.md#简体中文) |
 | DAZ Studio | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip) | [安装与操作](../../Games/DAZStudio/README.md#简体中文) |
 | FFXIV GPose | [0.4.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.4.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.4.0/SkylineBoxing-FFXIV-GPose-0.4.0.zip) | [安装与操作](../../Games/FFXIV/README.md#简体中文) |
-| 3D Custom Girl XP5 | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) | Standard · [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-1.1.0.zip) / [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip)<br>Tall · [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-1.1.0.zip) / [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip) | [安装与操作](../../Games/TDCG/Standalone.md#简体中文) |
+| 3D Custom Girl XP5 | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) | Standard · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip) / [仅背景](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-1.1.0.zip)<br>Tall · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip) / [仅背景](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-1.1.0.zip) | [安装与操作](../../Games/TDCG/Standalone.md#简体中文) |
 
-**XP5** · 只需安装一个 ZIP。Standard 的最上层围绳高 130 厘米，Tall 为 160 厘米。如需围绳自动接触和大屏直播，请选择 Live Studio，并安装支持完整附加组件功能的 32 位 ReShade。
+**XP5** · 下表列出使用 **Live Studio** 压缩包内附的 `SkylineContact.addon32` 时可用的功能。请另行安装 32 位 ReShade（Full Add-On Support）。按最上层围绳的高度选择 Standard（130 厘米）或 Tall（160 厘米），只安装一个版本。
 
 ## 各平台功能对照
 
@@ -31,8 +31,7 @@
 | Honey Select 2 StudioNEOV2 | 拖动 · FK · Free | 支持 | 预设 · Spot | Ring only | 实时转播 | 0.1–20× |
 | COM3D2 | 拖动 · FK · Free | 支持 | 预设 · Spot | Ring only | 实时转播 | 0.1–20× |
 | COM3D2.5 | 拖动 · FK · Free | 支持 | 预设 · Spot | Ring only | 实时转播 | 0.1–20× |
-| 3D Custom Girl XP5 | 固定姿势 × 17 | — | — | Arena Night | — | — |
-| XP5 Live Studio | 拖动 · Free | 支持 | 预设 · Spot | Arena Night · Ctrl + Shift + D | 实时转播 | 0.1–20× |
+| 3D Custom Girl XP5 (Live Studio) | 拖动 · Free · 17 种姿势 | 支持 | 预设 · Spot | Arena Night · Ctrl + Shift + D | 实时转播 | 0.1–20× |
 | MikuMikuDance | 骨骼 | MME · Fighter.pmx | MME | `RingOnly` | 实时转播 (MME) | `scale_stage.py` |
 | DAZ Studio | 拖动 · Free | `Ropes_Contact` | 预设 · Spot | `RingOnly_On` / `RingOnly_Off` | 第二视口 | Scale |
 | FFXIV GPose | 预设 · `studio.py` | — | 贴图 | Ring only | 静态图 | Brio |
