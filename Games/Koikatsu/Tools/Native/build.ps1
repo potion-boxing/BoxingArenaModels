@@ -75,7 +75,7 @@ if ($Verify) {
     New-Item -ItemType Directory -Force -Path $env:SKYLINE_CAPTURES | Out-Null
     Copy-Item -LiteralPath "$PSScriptRoot/BuildStudioTest.cs" -Destination "$project/Assets/Editor" -Force
     Copy-Item -LiteralPath "$PSScriptRoot/VerifyStudioMaps.cs","$PSScriptRoot/VerifyContact.cs" -Destination "$project/Assets" -Force
-    Copy-Item -LiteralPath "$game/Plugins/Core/StudioCore.cs","$game/Plugins/Core/StudioWindow.cs","$game/Plugins/Lighting/EntranceLights.cs","$game/Plugins/Broadcast/ArenaFeed.cs","$game/Plugins/Broadcast/ShotDirector.cs","$game/Plugins/Lighting/PhotoLights.cs","$PSScriptRoot/VerifyPhotoLights.cs","$PSScriptRoot/VerifyProduction.cs" -Destination "$project/Assets" -Force
+    Copy-Item -LiteralPath "$game/Plugins/Core/StudioCore.cs","$game/Plugins/Core/WorldScale.cs","$game/Plugins/Core/StudioWindow.cs","$game/Plugins/Lighting/EntranceLights.cs","$game/Plugins/Broadcast/ArenaFeed.cs","$game/Plugins/Broadcast/ShotDirector.cs","$game/Plugins/Lighting/PhotoLights.cs","$PSScriptRoot/VerifyPhotoLights.cs","$PSScriptRoot/VerifyProduction.cs" -Destination "$project/Assets" -Force
     Invoke-SkylineEditor 'player562' 'BuildStudioTest.Run'
     if (!(Select-String -Path "$kk/player562.log" -Pattern 'SKYLINE PLAYER PASS')) {throw 'Player build failed'}
     $env:SKYLINE_EMPTY_CHECK = '0'

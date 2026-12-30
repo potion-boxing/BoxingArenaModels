@@ -41,6 +41,8 @@ Koikatsu/
 
 ## English
 
+Hold **Ctrl + Shift** and press **− / =** on the number row to shrink or enlarge the map (0.1× to 20×). **8** switches between 1× and 10×. **9** resets the map to 1×. Characters stay in place. Reloading the map resets the scale.
+
 Keep **SkylineCore.dll**. The other three DLLs are optional. Remove the old SkylineRopes folder before installing.
 
 Open **Ctrl + Shift + L → Photo** on any map. Choose Default, Match, Entrance, Training or Cinematic. Moving a slider switches to Custom. In Arena, turn **Ring only** on to dim the stands and off to restore them. **Photo lights** switches the whole setup off. Actor target adds light only when the existing directional light falls short. Use **Entrances** for the walkway lights.
@@ -97,6 +99,8 @@ The plug-in provides its own FK controls. It does not register Studio item FK ha
 
 ## 한국어
 
+**Ctrl + Shift**를 누른 채 숫자열의 **− / =**로 맵을 축소하거나 확대합니다(0.1~20배). **8**은 1배와 10배를 전환하고 **9**는 기본 크기로 복원합니다. 캐릭터 위치와 크기는 유지됩니다. 맵을 다시 불러오면 1배로 돌아갑니다.
+
 **SkylineCore.dll**은 유지하고 나머지 세 DLL은 필요한 기능만 설치합니다. 기존 SkylineRopes 폴더를 먼저 삭제합니다.
 
 세 맵 모두 **Ctrl + Shift + L → Photo**에서 Default, Match, Entrance, Training, Cinematic 중 하나를 고릅니다. 슬라이더를 움직이면 Custom으로 전환됩니다. 아레나에서 **Ring only**를 켜면 관중석이 어두워지고 끄면 원래 밝기로 돌아옵니다. **Photo lights**를 끄면 촬영 조명이 모두 꺼집니다. Actor target은 기존 방향광이 설정값보다 약할 때만 부족한 만큼 보충합니다. 입장로 조명은 **Entrances** 탭에서 조절합니다.
@@ -149,6 +153,8 @@ Unity 5.6.2에서 테스트용 골격으로 로프의 접촉 반응을 확인했
 
 ## 日本語
 
+**Ctrl + Shift** を押しながら数字列の **− / =** でマップを縮小・拡大します（0.1～20倍）。**8** で1倍と10倍を切り替え、**9** で1倍に戻します。キャラクターの位置と大きさは変わりません。マップを読み直すと1倍に戻ります。
+
 **SkylineCore.dll** は必須です。他の3つの DLL は必要なものだけ残せます。旧版の SkylineRopes フォルダーは先に削除します。
 
 全マップ共通で **Ctrl + Shift + L → Photo** からプリセットを選べます。スライダーを動かすと Custom に切り替わります。アリーナでは **Ring only** で客席を暗くし、オフにすると元の明るさに戻せます。撮影用照明全体は **Photo lights**、入場口の照明は **Entrances** で切り替えます。
@@ -186,6 +192,8 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 
 ## 简体中文
 
+按住 **Ctrl + Shift**，用数字行的 **− / =** 缩小或放大地图（0.1 至 20 倍）。**8** 在 1 倍和 10 倍之间切换，**9** 恢复原始大小。角色的位置和大小保持不变。重新加载地图后恢复 1 倍。
+
 保留 **SkylineCore.dll**，其余三个 DLL 可按需安装。请先删除旧版 SkylineRopes 文件夹。
 
 在任意地图按 **Ctrl + Shift + L**，在 **Photo** 中选择预设。拖动滑块会切换到 Custom。主赛场的 **Ring only** 可调暗观众席，关闭后恢复原亮度。**Photo lights** 控制整组拍摄灯光。入口灯光在 **Entrances** 中调整。
@@ -221,6 +229,8 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 
 ## 繁體中文
 
+按住 **Ctrl + Shift**，用數字列的 **− / =** 縮小或放大地圖（0.1 至 20 倍）。**8** 可切換 1 倍和 10 倍，**9** 恢復原始大小。角色的位置和大小不變。重新載入地圖後恢復 1 倍。
+
 保留 **SkylineCore.dll**，其餘三個 DLL 可依需求安裝。請先刪除舊版 SkylineRopes 資料夾。
 
 在任一地圖按 **Ctrl + Shift + L**，在 **Photo** 選擇預設。拖曳滑桿會切換至 Custom。主場館的 **Ring only** 可調暗觀眾席，關閉後恢復原本的亮度。**Photo lights** 控制整組拍攝燈光。入口燈光在 **Entrances** 調整。
@@ -255,6 +265,8 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 預設姿勢與 Studio 場景分開儲存，不包含自動接觸效果。
 
 ## Deutsch
+
+Halte **Strg + Umschalt** und drücke **− / =** in der Zahlenreihe, um die Karte zu verkleinern oder zu vergrößern (0,1× bis 20×). **8** wechselt zwischen 1× und 10×. **9** oder erneutes Laden setzt die Größe auf 1× zurück. Position und Größe der Figuren bleiben gleich.
 
 **SkylineCore.dll** muss installiert bleiben. Die drei anderen DLLs sind optional. Lösche zuerst den alten Ordner SkylineRopes.
 

@@ -153,19 +153,25 @@ namespace Potion.Boxing
                 if (Mathf.Abs(pelvis.x)>5 || Mathf.Abs(pelvis.z)>5) return;
                 // With no feet the pelvis is the only inside/outside reference.
                 Vector3 inside=pelvis;
+                // Character dimensions are world distances. The KK map scales independently.
+#if HS2 || COM3D2
+                const float unit=1f;
+#else
+                float unit=1f/Mathf.Max(.001f,Mathf.Abs(ring.lossyScale.x));
+#endif
                 if (foot[0] && foot[1])
                 {
                     Vector3 feet=ring.InverseTransformPoint((foot[0].position+foot[1].position)*.5f);
                     // Studio moves the entire pose through the rope, including
                     // the feet. Allow a shallow crossing before rejecting it.
-                    inside.x=Mathf.Sign(feet.x)*Mathf.Max(0,Mathf.Abs(feet.x)-.22f);
-                    inside.z=Mathf.Sign(feet.z)*Mathf.Max(0,Mathf.Abs(feet.z)-.22f);
+                    inside.x=Mathf.Sign(feet.x)*Mathf.Max(0,Mathf.Abs(feet.x)-.22f*unit);
+                    inside.z=Mathf.Sign(feet.z)*Mathf.Max(0,Mathf.Abs(feet.z)-.22f*unit);
                 }
-                float scale=Mathf.Clamp(Vector3.Distance(pelvis,ring.InverseTransformPoint(chest.position))/.42f,.65f,1.4f);
+                float scale=Mathf.Clamp(Vector3.Distance(pelvis,ring.InverseTransformPoint(chest.position))/.42f,.65f*unit,1.4f*unit);
                 if (foot[0] && foot[1])
                 {
                     float leg=Vector3.Distance(pelvis,ring.InverseTransformPoint((foot[0].position+foot[1].position)*.5f));
-                    scale=Mathf.Max(scale,Mathf.Clamp(leg/.88f,.8f,1.4f));
+                    scale=Mathf.Max(scale,Mathf.Clamp(leg/.88f,.8f*unit,1.4f*unit));
                 }
                 Transform mid=spine ? spine : chest;
                 Limb(contact,ring,hips,mid,inside,.155f*scale,false);

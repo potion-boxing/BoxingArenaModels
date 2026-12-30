@@ -5,7 +5,9 @@ namespace Potion.Boxing
     [BepInProcess("CharaStudio.exe")]
     public sealed class CorePlugin : BaseUnityPlugin
     {
+        readonly WorldScale world=new WorldScale();
+        void OnDisable() { world.Clear(); }
         void Awake() { StudioCore.Refresh(); }
-        void Update() { StudioCore.Poll(); }
+        void Update() { StudioCore.Poll(); world.Poll(); }
     }
 }
