@@ -31,7 +31,8 @@ namespace Potion.Boxing
             if (panel)
             {
                 panel.enabled=false;
-                Object.Destroy(panel);
+                if (Application.isPlaying) Object.Destroy(panel);
+                else Object.DestroyImmediate(panel);
                 panel=null;
             }
             if (!room || name=="WeighIn") return;

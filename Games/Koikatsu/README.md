@@ -41,6 +41,8 @@ Koikatsu/
 
 ## English
 
+In the rope panel, turn on **Free mode** to drag farther up, down or sideways and extend the FK and offset ranges. The posts stay fixed. Each ring has separate normal and free pose slots. Turn it off to return to your normal pose.
+
 Hold **Ctrl + Shift** and press **− / =** on the number row to shrink or enlarge the map (0.1× to 20×). **8** switches between 1× and 10×. **9** resets the map to 1×. Characters stay in place. Reloading the map resets the scale.
 
 Keep **SkylineCore.dll**. The other three DLLs are optional. Remove the old SkylineRopes folder before installing.
@@ -99,6 +101,8 @@ The plug-in provides its own FK controls. It does not register Studio item FK ha
 
 ## 한국어
 
+로프 패널에서 **Free mode**를 켜면 위아래와 안팎으로 더 멀리 당길 수 있고 FK 각도와 오프셋 범위도 넓어집니다. 양 끝은 기둥에 고정됩니다. 링마다 두 모드의 포즈를 따로 저장하며, 끄면 일반 모드의 포즈로 돌아갑니다.
+
 **Ctrl + Shift**를 누른 채 숫자열의 **− / =**로 맵을 축소하거나 확대합니다(0.1~20배). **8**은 1배와 10배를 전환하고 **9**는 기본 크기로 복원합니다. 캐릭터 위치와 크기는 유지됩니다. 맵을 다시 불러오면 1배로 돌아갑니다.
 
 **SkylineCore.dll**은 유지하고 나머지 세 DLL은 필요한 기능만 설치합니다. 기존 SkylineRopes 폴더를 먼저 삭제합니다.
@@ -153,6 +157,8 @@ Unity 5.6.2에서 테스트용 골격으로 로프의 접촉 반응을 확인했
 
 ## 日本語
 
+ロープパネルの **Free mode** をオンにすると、上下や内外に大きく引っ張れます。FK とオフセットの調整範囲も広がります。両端は固定です。ポーズはリングごとに通常用と自由操作用に分けて保存され、オフにすると通常のポーズに戻ります。
+
 **Ctrl + Shift** を押しながら数字列の **− / =** でマップを縮小・拡大します（0.1～20倍）。**8** で1倍と10倍を切り替え、**9** で1倍に戻します。キャラクターの位置と大きさは変わりません。マップを読み直すと1倍に戻ります。
 
 **SkylineCore.dll** は必須です。他の3つの DLL は必要なものだけ残せます。旧版の SkylineRopes フォルダーは先に削除します。
@@ -192,6 +198,8 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 
 ## 简体中文
 
+在绳索面板中打开 **Free mode**，可向上、下、内、外拉得更远，FK 和偏移量的调节范围也会扩大。绳索两端保持固定。每个擂台的两种模式各自保存姿势，关闭后恢复普通模式的姿势。
+
 按住 **Ctrl + Shift**，用数字行的 **− / =** 缩小或放大地图（0.1 至 20 倍）。**8** 在 1 倍和 10 倍之间切换，**9** 恢复原始大小。角色的位置和大小保持不变。重新加载地图后恢复 1 倍。
 
 保留 **SkylineCore.dll**，其余三个 DLL 可按需安装。请先删除旧版 SkylineRopes 文件夹。
@@ -229,6 +237,8 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 
 ## 繁體中文
 
+在繩索面板開啟 **Free mode**，可往上、下、內、外拉得更遠，FK 和偏移量的調整範圍也會擴大。繩索兩端保持固定。每個擂台的兩種模式各自儲存姿勢，關閉後會還原一般模式的姿勢。
+
 按住 **Ctrl + Shift**，用數字列的 **− / =** 縮小或放大地圖（0.1 至 20 倍）。**8** 可切換 1 倍和 10 倍，**9** 恢復原始大小。角色的位置和大小不變。重新載入地圖後恢復 1 倍。
 
 保留 **SkylineCore.dll**，其餘三個 DLL 可依需求安裝。請先刪除舊版 SkylineRopes 資料夾。
@@ -265,6 +275,8 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 預設姿勢與 Studio 場景分開儲存，不包含自動接觸效果。
 
 ## Deutsch
+
+Im Seilmenü erweitert **Free mode** den Spielraum beim Ziehen sowie für FK und Versatz. Die Enden bleiben an den Pfosten befestigt. Jeder Ring speichert beide Posen getrennt. Beim Ausschalten kehrst du zur normalen Pose zurück.
 
 Halte **Strg + Umschalt** und drücke **− / =** in der Zahlenreihe, um die Karte zu verkleinern oder zu vergrößern (0,1× bis 20×). **8** wechselt zwischen 1× und 10×. **9** oder erneutes Laden setzt die Größe auf 1× zurück. Position und Größe der Figuren bleiben gleich.
 

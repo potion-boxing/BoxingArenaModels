@@ -7,10 +7,14 @@ namespace Potion.Boxing
     // Studio adapters own map discovery and actor selection. Optional modules only read this state.
     public static class StudioCore
     {
-#if HS2 || COM3D2
-#if HS2
+#if HS1 || HS2 || COM3D2
+#if HS1
+        public const string Id = "potion.boxing.skyline.hs1";
+        public const string Version = "1.0.0";
+        static readonly Type actorType = typeof(Animator);
+#elif HS2
         public const string Id = "potion.boxing.skyline.hs2";
-        public const string Version = "1.4.0";
+        public const string Version = "1.5.0";
         static readonly Type actorType = ResolveActor();
 
         static Type ResolveActor()
@@ -27,6 +31,7 @@ namespace Potion.Boxing
         public const string Version = "1.1.0";
         static readonly Type actorType = PhotoRig.ActorType;
 #endif
+        public static Type ActorType { get { return actorType; } }
         public static event Action<Transform,string> RoomChanged;
         public static Transform Room { get; private set; }
         public static string MapName { get; private set; }
@@ -62,7 +67,7 @@ namespace Potion.Boxing
         static readonly List<Component> expired = new List<Component>();
         static readonly List<Transform> actors = new List<Transform>();
         static float refresh;
-#if !HS2 && !COM3D2
+#if !HS1 && !HS2 && !COM3D2
         public static GameObject Ring(int index) { return roots[index]; }
         public static Transform Arena
         {
@@ -77,7 +82,7 @@ namespace Potion.Boxing
 
         public static void Refresh()
         {
-#if !HS2 && !COM3D2
+#if !HS1 && !HS2 && !COM3D2
             for (int i=0; i<roots.Length; ++i) roots[i]=GameObject.Find(markers[i]);
 #endif
             actors.Clear();

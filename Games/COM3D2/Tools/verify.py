@@ -37,7 +37,7 @@ if __name__=='__main__':
             if key.startswith('Mod/SkylineBoxing/'): z.extract(key,work/'Extracted')
     (assets/'Editor').mkdir(exist_ok=True)
     define='#define COM3D2\n'
-    for source in sources+[game/'Tools/VerifyRingOnly.cs',game/'Tools/VerifyProduction.cs',game/'Tools/VerifyShadows.cs']:
+    for source in sources+[game/'Tools/VerifyExtraItems.cs',game/'Tools/VerifyRingOnly.cs',game/'Tools/VerifyProduction.cs',game/'Tools/VerifyShadows.cs']:
         (assets/source.name).write_text(define+source.read_text(encoding='utf8'),encoding='utf8')
     editor=(native/'BuildStudioTest.cs').read_text(encoding='utf8').replace('/.work/kk/Native562/', '/.work/'+work.name+'/'+project.name+'/')
     editor=editor.replace('const string path =', 'PlayerSettings.productName="Skyline'+plugin+'Test"; GameObject.CreatePrimitive(PrimitiveType.Cube).SetActive(false); const string path =')
@@ -78,6 +78,7 @@ if __name__=='__main__':
             {
                 var room=set.Root.transform;
                 StudioCore.SetRoom(room,name);
+                VerifyRingOnly.CheckPhoto(room,name);
                 Check(!room.Find("SkylineRopes_Main"),"static set without rope module");
                 if (name=="Arena")
                 {
@@ -172,7 +173,7 @@ if __name__=='__main__':
     (assets/'PhotoHooks.cs').write_text('#define SKYLINE_TEST\n'+(game/'Plugins/PhotoHooks.cs').read_text(encoding='utf8'),encoding='utf8')
     shutil.copyfile(game/'Tools/VerifyPhotoItems.cs',assets/'VerifyPhotoItems.cs')
     qa=qa.replace("102,75,28","109,77,28").replace("int i=0;\n        foreach (string name",
-        "VerifyPhotoItems.Run(Root,gameObject); yield return null; int i=0;\n        foreach (string name")
+        "VerifyExtraItems.Run(Root); VerifyPhotoItems.Run(Root,gameObject); yield return null; int i=0;\n        foreach (string name")
     qa=qa.replace('Studio.CameraControl','UltimateOrbitCamera').replace('HS2 CAMERA','COM3D2 CAMERA')
     (assets/'VerifyStudioMaps.cs').write_text(qa,encoding='utf8')
     launch(unity,['-batchmode','-quit','-projectPath',project,'-executeMethod','BuildStudioTest.Run'],'build','SKYLINE PLAYER PASS')

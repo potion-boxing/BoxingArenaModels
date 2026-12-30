@@ -11,7 +11,10 @@ namespace Potion.Boxing
 
         static Type ResolveCharacter()
         {
-#if COM3D2
+#if HS1
+            // StudioNEO's body animator owns the cf_J_ or cm_J_ skeleton.
+            return typeof(Animator);
+#elif COM3D2
             return PhotoRig.ActorType;
 #else
             // StudioNEOV2 uses AIChara. The stand-alone test and KK use the global type.

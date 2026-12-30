@@ -34,12 +34,15 @@ namespace Potion.Boxing
                 case "skyline_boxing_ring_anchor": return "Ring";
                 case "skyline_boxing_venue_anchor": return "Venue";
                 case "skyline_boxing_arena_anchor": return "Arena";
+                case "skyline_boxing_training_anchor": return "Training";
+                case "skyline_boxing_weighin_anchor": return "WeighIn";
                 default: return null;
             }
         }
 
         public static SkylineSet Load(string path,string kind,int layer)
         {
+            if (kind=="Training" || kind=="WeighIn") return StudioSet.Load(path,kind,layer);
             var set=StudioSet.Load(path,"Arena",layer);
             var root=set.Root.transform;
             if (!root.Find("Ring")) { set.Dispose(); throw new InvalidOperationException("Install the matching COM3D2 Arena.skymap"); }
@@ -66,8 +69,8 @@ namespace Potion.Boxing
             foreach (var entry in attached)
             {
                 string kind=Kind(entry.Key.name);
-                if (kind!="Ring") venue=entry.Value.Root.transform;
-                if (kind!="Venue" || !room) { room=entry.Value.Root.transform; name=kind; }
+                if (kind=="Venue" || kind=="Arena") venue=entry.Value.Root.transform;
+                if ((kind!="Venue" && kind!="WeighIn") || !room) { room=entry.Value.Root.transform; name=kind; }
             }
             StudioCore.Venue=venue;
             StudioCore.SetRoom(room,name);
@@ -95,7 +98,8 @@ namespace Potion.Boxing
                 if (attached.ContainsKey(anchor)) { expired.Remove(anchor); continue; }
                 var item=Load(directory,kind,renderer.gameObject.layer);
                 item.Root.transform.SetParent(anchor,false);
-                item.Place(false,1);
+                // Anchor the new items at the same shooting surface as their backgrounds.
+                PlaceBackground(item,kind,kind=="Training" || kind=="WeighIn",1);
                 attached.Add(anchor,item);
                 dirty=true;
             }

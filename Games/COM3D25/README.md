@@ -1,9 +1,9 @@
-# Skyline Boxing for Custom Order Maid 3D 2.5 · 1.2.1
+# Skyline Boxing for Custom Order Maid 3D 2.5 · 1.3.0
 
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
 ```text
-SkylineBoxing-COM3D25-1.2.1.zip
+SkylineBoxing-COM3D25-1.3.0.zip
 ├── BepInEx/plugins/SkylineBoxingCOM3D25/
 │   ├── SkylineCore.dll
 │   ├── SkylineRopes.dll
@@ -15,7 +15,9 @@ SkylineBoxing-COM3D25-1.2.1.zip
 ├── Mod/SkylineBoxing/
 │   ├── skyline_boxing_ring.menu + .model + _i.tex
 │   ├── skyline_boxing_venue.menu + .model + _i.tex
-│   └── skyline_boxing_arena.menu + .model + _i.tex
+│   ├── skyline_boxing_arena.menu + .model + _i.tex
+│   ├── skyline_boxing_training.menu + .model + _i.tex
+│   └── skyline_boxing_weighin.menu + .model + _i.tex
 ├── SkylineBoxingCOM3D25-README.md
 └── SkylineBoxingCOM3D25-LICENSE.txt
 ```
@@ -36,7 +38,9 @@ COM3D2.5/
 ├── Mod/SkylineBoxing/
 │   ├── skyline_boxing_ring.menu + .model + _i.tex
 │   ├── skyline_boxing_venue.menu + .model + _i.tex
-│   └── skyline_boxing_arena.menu + .model + _i.tex
+│   ├── skyline_boxing_arena.menu + .model + _i.tex
+│   ├── skyline_boxing_training.menu + .model + _i.tex
+│   └── skyline_boxing_weighin.menu + .model + _i.tex
 ├── SkylineBoxingCOM3D25-README.md
 └── SkylineBoxingCOM3D25-LICENSE.txt
 ```
@@ -48,7 +52,7 @@ COM3D2.5/
 | 3 | Weigh-In | 계체장 | 計量会場 | 称重区 | 過磅區 | Wiegen |
 | Backspace | Remove set | 배경 제거 | 背景を外す | 移除背景 | 移除背景 | Kulisse entfernen |
 | R | Rope controls | 로프 조작창 | ロープ操作 | 围绳面板 | 圍繩面板 | Ringseile |
-| L | Entrance lights | 입장 조명 | 入場照明 | 入场灯光 | 入場燈光 | Einzugslicht |
+| L | Lighting | 조명 | 照明 | 灯光 | 燈光 | Beleuchtung |
 | B | Broadcast | 중계 화면 | 中継画面 | 转播画面 | 轉播畫面 | Übertragung |
 | K | Crowd | 관중 | 観客 | 观众 | 觀眾 | Publikum |
 | 5 | Ceiling | 천장 | 天井 | 天花板 | 天花板 | Decke |
@@ -60,6 +64,10 @@ COM3D2.5/
 
 ## English
 
+In the rope panel, turn on **Free mode** to drag farther up, down or sideways and extend the FK and offset ranges. The posts stay fixed. Each ring has separate normal and free pose slots. Turn it off to return to your normal pose.
+
+On any map, open **Ctrl + Shift + L → Photo**, turn on **Photo lights** and choose Default / Match / Entrance / Training / Cinematic. Moving a slider switches to Custom. Turn Photo lights off to restore the previous lighting. In Arena, use **Ring only** independently or switch to **Entrances** for the walkway lights.
+
 Use **Ctrl + Shift + K** to show or hide the crowd. On the first launch after updating, the old C shortcut moves to K unless K already removes the background.
 
 After the first launch, close the game and edit `BepInEx/config/potion.boxing.skyline.com3d2.cfg`. Change the last key for each Ctrl + Shift shortcut under `[Shortcuts]` (`RemoveBackground`, `ToggleCrowd`). Use None to disable a shortcut.
@@ -68,7 +76,7 @@ Close COM3D2.5 (3.x, Unity 2022.3). Install BepInEx 5. Remove the old `BepInEx/p
 
 If you installed the COM3D2 build in this game, remove its `BepInEx/plugins/SkylineBoxingCOM3D2/` folder first. **Training** and **Weigh-In** are also in the background list. **Ctrl + Shift + 9** places the mat or podium under a character at the origin. Your pose stays in place.
 
-In Photo Mode, choose **Skyline Boxing - Arena** for the full set or **Skyline Boxing - Venue** for the empty venue. Back Accessories offers three Core-powered items — Ring, Arena without ring and Arena with ring. Choose one source for each part to avoid duplicates. Use a shadow-casting light and enable shadows in the game. The rope rig provides FK pivots and IK targets (A, Center, B).
+In Photo Mode, choose **Skyline Boxing - Arena** for the full set or **Skyline Boxing - Venue** for the empty venue. With SkylineCore installed, open Back Accessories to add Ring, Arena without ring, Arena with ring, Training Room or Weigh-In. Choose one source for each part to avoid duplicates. Use a shadow-casting light and enable shadows in the game. The rope rig provides FK pivots and IK targets (A, Center, B).
 
 Keep **SkylineCore.dll** and the three map files. You can remove **SkylineRopes.dll**, **SkylineLighting.dll** or **SkylineBroadcast.dll** if you do not use that feature. Use only DLLs from this game’s ZIP.
 
@@ -80,6 +88,10 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ## 한국어
 
+로프 패널에서 **Free mode**를 켜면 위아래와 안팎으로 더 멀리 당길 수 있고 FK 각도와 오프셋 범위도 넓어집니다. 양 끝은 기둥에 고정됩니다. 링마다 두 모드의 포즈를 따로 저장하며, 끄면 일반 모드의 포즈로 돌아갑니다.
+
+세 맵에서 **Ctrl + Shift + L → Photo**를 열고 **Photo lights**를 켠 뒤 Default / Match / Entrance / Training / Cinematic 중 하나를 선택합니다. 슬라이더를 움직이면 Custom으로 전환됩니다. Photo lights를 끄면 이전 조명으로 돌아갑니다. 아레나의 **Ring only**는 따로 켤 수 있습니다. 입장로 조명은 **Entrances**에서 조절합니다.
+
 **Ctrl + Shift + K**로 관중을 표시하거나 숨깁니다. 업데이트 후 첫 실행 시 기존 C가 K로 바뀝니다. 배경 제거에 K를 사용 중이면 기존 설정을 유지합니다.
 
 첫 실행 후 게임을 종료하고 `BepInEx/config/potion.boxing.skyline.com3d2.cfg`의 `[Shortcuts]` (`RemoveBackground`, `ToggleCrowd`)에서 Ctrl + Shift와 함께 누를 키를 변경합니다. None으로 지정하면 해당 단축키가 꺼집니다.
@@ -88,7 +100,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 이 게임에 커오메 2용 플러그인을 설치했다면 `BepInEx/plugins/SkylineBoxingCOM3D2/` 폴더도 제거합니다. 배경 목록에는 **Training**과 **Weigh-In**도 있습니다. **Ctrl + Shift + 9**를 누르면 캐릭터의 포즈를 유지한 채 링 매트나 계체 단상이 원점에 맞춰집니다.
 
-기본 포토 모드의 배경 목록에서 **Skyline Boxing - Arena**를 선택하면 링이 포함됩니다. 링을 빼려면 **Skyline Boxing - Venue**를 선택합니다. 등 액세서리에는 링, 경기장, 합본 세 가지가 있습니다. 같은 부품을 배경과 액세서리로 동시에 불러오면 겹칩니다. 그림자는 게임 설정과 광원에서 모두 켜야 합니다. 각 로프에는 FK 본과 IK 타깃(A, Center, B)이 있습니다.
+기본 포토 모드의 배경 목록에서 **Skyline Boxing - Arena**를 선택하면 링이 포함됩니다. 링을 빼려면 **Skyline Boxing - Venue**를 선택합니다. SkylineCore를 설치하면 등 액세서리에서 링, 링 없는 경기장, 링이 있는 경기장, 훈련실(Training Room), 계체장(Weigh-In)을 각각 선택할 수 있습니다. 같은 부품을 배경과 액세서리로 동시에 불러오면 겹칩니다. 그림자는 게임 설정과 광원에서 모두 켜야 합니다. 각 로프에는 FK 본과 IK 타깃(A, Center, B)이 있습니다.
 
 **SkylineCore.dll**과 맵 파일 세 개는 필수입니다. 로프·조명·중계 중 쓰지 않는 기능은 해당 DLL만 삭제할 수 있습니다. 파일명이 같아도 다른 게임용 DLL과 섞지 마십시오.
 
@@ -102,6 +114,10 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ## 日本語
 
+ロープパネルの **Free mode** をオンにすると、上下や内外に大きく引っ張れます。FK とオフセットの調整範囲も広がります。両端は固定です。ポーズはリングごとに通常用と自由操作用に分けて保存され、オフにすると通常のポーズに戻ります。
+
+どのマップでも **Ctrl + Shift + L → Photo** で **Photo lights** をオンにし、Default / Match / Entrance / Training / Cinematic から選びます。スライダーを動かすと Custom に切り替わります。オフにすると元の照明に戻ります。アリーナの **Ring only** は独立して使えます。入場照明は **Entrances** で調整します。
+
 **Ctrl + Shift + K** で観客の表示を切り替えます。更新後の初回起動時に C から K に変わります。背景の削除に K を割り当てている場合は変更されません。
 
 初回起動後にゲームを終了し、`BepInEx/config/potion.boxing.skyline.com3d2.cfg` の `[Shortcuts]` (`RemoveBackground`, `ToggleCrowd`) で Ctrl + Shift と組み合わせるキーを変更できます。None で無効になります。
@@ -110,7 +126,7 @@ COM3D2.5（3.x, Unity 2022.3）を終了し、BepInEx 5 を導入します。旧
 
 同じゲームに旧COM3D2版を入れていた場合は、`BepInEx/plugins/SkylineBoxingCOM3D2/` も削除してください。背景一覧には **Training** と **Weigh-In** もあります。**Ctrl + Shift + 9** でポーズを変えずにマットや計量台を原点に合わせます。
 
-公式撮影モードでは、背景の **Skyline Boxing - Arena** がリング付き、**Skyline Boxing - Venue** が会場のみです。背中アクセサリーはリング、会場、両方の3種類です。背景と同じものを重ねずに使ってください。影はゲーム設定と光源の両方で有効にします。各ロープに FK ボーンと IK ターゲット（A、Center、B）があります。
+公式撮影モードでは、背景の **Skyline Boxing - Arena** がリング付き、**Skyline Boxing - Venue** が会場のみです。SkylineCore を導入すると、背中アクセサリーからリング、会場、リング付き会場、練習場（Training Room）、計量会場（Weigh-In）を個別に選べます。背景と同じものを重ねずに使ってください。影はゲーム設定と光源の両方で有効にします。各ロープに FK ボーンと IK ターゲット（A、Center、B）があります。
 
 **SkylineCore.dll** と3つのマップは必須です。ロープ・照明・中継は不要な機能の DLL を外せます。同名でも他のゲーム用の DLL は使えません。
 
@@ -122,6 +138,10 @@ COM3D2.5（3.x, Unity 2022.3）を終了し、BepInEx 5 を導入します。旧
 
 ## 简体中文
 
+在绳索面板中打开 **Free mode**，可向上、下、内、外拉得更远，FK 和偏移量的调节范围也会扩大。绳索两端保持固定。每个擂台的两种模式各自保存姿势，关闭后恢复普通模式的姿势。
+
+在任意地图按 **Ctrl + Shift + L → Photo**，打开 **Photo lights** 并选择 Default / Match / Entrance / Training / Cinematic。拖动滑块会切换到 Custom。关闭后恢复原有灯光。主场馆的 **Ring only** 可单独开关。入场灯光在 **Entrances** 中调节。
+
 按 **Ctrl + Shift + K** 显示或隐藏观众。更新后首次启动时，原来的 C 会改为 K。如果已用 K 移除背景，则保留原设置。
 
 首次启动后退出游戏，在 `BepInEx/config/potion.boxing.skyline.com3d2.cfg` 的 `[Shortcuts]` (`RemoveBackground`, `ToggleCrowd`) 下修改与 Ctrl + Shift 搭配的按键。设为 None 可禁用。
@@ -130,7 +150,7 @@ COM3D2.5（3.x, Unity 2022.3）を終了し、BepInEx 5 を導入します。旧
 
 如果在此游戏中装过 COM3D2 版，请先删除 `BepInEx/plugins/SkylineBoxingCOM3D2/`。背景列表还包括 **Training** 和 **Weigh-In**。按 **Ctrl + Shift + 9** 可将拳台或称重台对准原点，角色姿势保持不变。
 
-在官方摄影模式的背景列表中，**Skyline Boxing - Arena** 包含拳台，**Skyline Boxing - Venue** 只保留场馆。背部饰品提供拳台、场馆和组合版。避免重复加载相同部件。请在游戏和光源设置中开启阴影。每条围绳都有 FK 骨骼和 IK 目标（A、Center、B）。
+在官方摄影模式的背景列表中，**Skyline Boxing - Arena** 包含拳台，**Skyline Boxing - Venue** 只保留场馆。安装 SkylineCore 后，可在背部饰品中分别选择拳台、空场馆、带拳台的场馆、训练室（Training Room）和称重区（Weigh-In）。避免重复加载相同部件。请在游戏和光源设置中开启阴影。每条围绳都有 FK 骨骼和 IK 目标（A、Center、B）。
 
 请保留 **SkylineCore.dll** 和三个地图文件。围绳、灯光、转播功能可按需删除对应的 DLL。请勿混用其他游戏的同名 DLL。
 
@@ -142,6 +162,10 @@ COM3D2.5（3.x, Unity 2022.3）を終了し、BepInEx 5 を導入します。旧
 
 ## 繁體中文
 
+在繩索面板開啟 **Free mode**，可往上、下、內、外拉得更遠，FK 和偏移量的調整範圍也會擴大。繩索兩端保持固定。每個擂台的兩種模式各自儲存姿勢，關閉後會還原一般模式的姿勢。
+
+在任一地圖按 **Ctrl + Shift + L → Photo**，開啟 **Photo lights** 並選擇 Default / Match / Entrance / Training / Cinematic。拖曳滑桿會切換到 Custom。關閉後恢復原有燈光。主場館的 **Ring only** 可單獨開關。入場燈光在 **Entrances** 中調整。
+
 按 **Ctrl + Shift + K** 顯示或隱藏觀眾。更新後首次啟動時，原本的 C 會改為 K。若已用 K 移除背景，則保留原設定。
 
 首次啟動後關閉遊戲，在 `BepInEx/config/potion.boxing.skyline.com3d2.cfg` 的 `[Shortcuts]` (`RemoveBackground`, `ToggleCrowd`) 下變更與 Ctrl + Shift 搭配的按鍵。設為 None 即可停用。
@@ -150,7 +174,7 @@ COM3D2.5（3.x, Unity 2022.3）を終了し、BepInEx 5 を導入します。旧
 
 如果曾在此遊戲安裝 COM3D2 版，請先刪除 `BepInEx/plugins/SkylineBoxingCOM3D2/`。背景清單也有 **Training** 和 **Weigh-In**。按 **Ctrl + Shift + 9** 可將擂台或過磅台對準原點，角色姿勢維持不變。
 
-在官方攝影模式的背景清單中，**Skyline Boxing - Arena** 包含拳台，**Skyline Boxing - Venue** 只保留場館。背部飾品提供拳台、場館與組合版。避免重複載入相同部件。請在遊戲和光源設定中開啟陰影。每條圍繩都有 FK 骨骼與 IK 目標（A、Center、B）。
+在官方攝影模式的背景清單中，**Skyline Boxing - Arena** 包含拳台，**Skyline Boxing - Venue** 只保留場館。安裝 SkylineCore 後，可在背部飾品中分別選擇拳台、空場館、含拳台的場館、訓練室（Training Room）與過磅區（Weigh-In）。避免重複載入相同部件。請在遊戲和光源設定中開啟陰影。每條圍繩都有 FK 骨骼與 IK 目標（A、Center、B）。
 
 請保留 **SkylineCore.dll** 和三個地圖檔。圍繩、燈光、轉播功能可依需求刪除對應的 DLL。請勿混用其他遊戲的同名 DLL。
 
@@ -162,6 +186,10 @@ COM3D2.5（3.x, Unity 2022.3）を終了し、BepInEx 5 を導入します。旧
 
 ## Deutsch
 
+Im Seilmenü erweitert **Free mode** den Spielraum beim Ziehen sowie für FK und Versatz. Die Enden bleiben an den Pfosten befestigt. Jeder Ring speichert beide Posen getrennt. Beim Ausschalten kehrst du zur normalen Pose zurück.
+
+Öffne auf einer beliebigen Karte **Ctrl + Shift + L → Photo**, aktiviere **Photo lights** und wähle eine der Vorlagen Default / Match / Entrance / Training / Cinematic. Ein Reglerwechsel aktiviert Custom. Schalte Photo lights aus, um das vorige Licht wiederherzustellen. In der Arena funktioniert **Ring only** unabhängig davon. Die Einzugslichter findest du unter **Entrances**.
+
 Mit **Strg + Umschalt + K** blendest du das Publikum ein oder aus. Beim ersten Start nach dem Update wechselt C zu K, sofern K nicht schon den Hintergrund entfernt.
 
 Beende das Spiel nach dem ersten Start. In `BepInEx/config/potion.boxing.skyline.com3d2.cfg` unter `[Shortcuts]` (`RemoveBackground`, `ToggleCrowd`) kannst du die Taste für Strg + Umschalt ändern. None deaktiviert das Kürzel.
@@ -170,7 +198,7 @@ Beende COM3D2.5 (3.x, Unity 2022.3) und installiere BepInEx 5. Entferne die alte
 
 Falls du die COM3D2-Version in diesem Spiel installiert hast, entferne auch `BepInEx/plugins/SkylineBoxingCOM3D2/`. In der Hintergrundliste findest du außerdem **Training** und **Weigh-In**. Mit **Ctrl + Shift + 9** richtest du die Matte oder das Podest am Ursprung aus. Die Pose bleibt erhalten.
 
-Im Fotomodus enthält **Skyline Boxing - Arena** den Ring. **Skyline Boxing - Venue** zeigt nur die Halle. Als Rückenzubehör gibt es Ring, Halle und beides zusammen. Lade dieselben Teile nur einmal. Aktiviere Schatten im Spiel und an der Lichtquelle. Jedes Seil hat FK-Gelenke und IK-Ziele (A, Center, B).
+Im Fotomodus enthält **Skyline Boxing - Arena** den Ring. **Skyline Boxing - Venue** zeigt nur die Halle. Mit SkylineCore stehen unter Rückenzubehör der Ring, die Halle mit oder ohne Ring, der Trainingsraum (Training Room) und der Wiegebereich (Weigh-In) zur Auswahl. Lade dieselben Teile nur einmal. Aktiviere Schatten im Spiel und an der Lichtquelle. Jedes Seil hat FK-Gelenke und IK-Ziele (A, Center, B).
 
 **SkylineCore.dll** und die drei Kartendateien sind erforderlich. Die DLLs für Seile, Licht und Übertragung sind optional. Verwende nur die DLLs aus dem ZIP für dieses Spiel.
 

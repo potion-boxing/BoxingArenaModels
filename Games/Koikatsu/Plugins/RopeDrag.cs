@@ -102,7 +102,10 @@ namespace Potion.Boxing
             nearPost = Mathf.Clamp01(Mathf.Min(grip,length-grip)/(length/8));
             float spread2 = Mathf.Max(.01f,Radius*Radius);
             for (int j = 1; j < RopeRig.Spans; ++j)
-                weight[j] = Tension(j,grip,spread2);
+            {
+                float distance = j*RopeRig.Pitch-grip;
+                weight[j] = rig.Free ? Mathf.Exp(-distance*distance/spread2) : Tension(j,grip,spread2);
+            }
             int left = Mathf.Min(RopeRig.Spans-1,Mathf.FloorToInt(hit.index));
             float f = hit.index-left;
             response = Mathf.Lerp(weight[left],weight[left+1],f);
@@ -165,6 +168,14 @@ namespace Potion.Boxing
             float dy = Fraction(delta.y,atGrip.y,UpLimit*nearPost);
             for (int j = 1; j < RopeRig.Spans; ++j)
             {
+                if (rig.Free)
+                {
+                    // Add a local bend without flattening earlier pulls. Both posts stay fixed.
+                    float scale = response > .0001f ? weight[j]/Mathf.Max(.25f,response) : 0;
+                    result[j] = Vector3.ClampMagnitude(prior[j]+(n*lateral+Vector3.up*delta.y)*scale,RopeRig.FreeLimit);
+                    if ((result[j]-original[j]).sqrMagnitude>1e-10f) moved=true;
+                    continue;
+                }
                 float x = Vector3.Dot(prior[j],n);
                 float y = prior[j].y;
                 // No sliding along the rope. Preserve legacy offsets on load,

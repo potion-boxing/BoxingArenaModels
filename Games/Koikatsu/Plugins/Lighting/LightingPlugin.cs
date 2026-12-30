@@ -5,7 +5,10 @@ namespace Potion.Boxing
 {
     [BepInPlugin("potion.boxing.skyline.lighting","Skyline Lighting",StudioCore.Version)]
     [BepInDependency(StudioCore.Id,StudioCore.Version)]
-#if HS2
+#if HS1
+    [BepInProcess("StudioNEO_64.exe")]
+    [BepInProcess("StudioNEO_32.exe")]
+#elif HS2
     [BepInProcess("StudioNEOV2.exe")]
 #elif COM3D2
     [BepInProcess("COM3D2x64.exe")]
@@ -15,14 +18,10 @@ namespace Potion.Boxing
 #endif
     public sealed class LightingPlugin : BaseUnityPlugin
     {
-#if SKYLINE_KK
         readonly StudioWindow panel=new StudioWindow(714481,"Skyline   /   Lighting",380,425);
         readonly PhotoLights photo=new PhotoLights();
         static readonly string[] Pages={"Photo","Entrances"};
         int page;
-#else
-        readonly StudioWindow panel=new StudioWindow(714481,"Skyline   /   Lighting",380,330);
-#endif
         readonly EntranceLights rig=new EntranceLights();
         static readonly string[] Entrances={"Blue entrance","Red entrance"};
         int side;
@@ -30,19 +29,14 @@ namespace Potion.Boxing
         void LateUpdate()
         {
             rig.Tick(Time.unscaledDeltaTime);
-#if SKYLINE_KK
             photo.Tick(Time.unscaledTime);
-#endif
         }
         void OnDisable()
         {
             panel.Close();
             rig.Clear();
-#if SKYLINE_KK
             photo.Clear();
-#endif
         }
-#if SKYLINE_KK
         float Adjust(int y,string name,float value,float max)
         {
             float result=StudioWindow.Slider(y,name+"  "+value.ToString("0.##"),value,0,max);
@@ -53,7 +47,11 @@ namespace Potion.Boxing
         {
             photo.Enabled=GUI.Toggle(new Rect(14,85,145,24),photo.Enabled,"Photo lights");
             bool active=GUI.enabled;
+#if SKYLINE_KK
             GUI.enabled=active && photo.Enabled && photo.CanDim;
+#else
+            GUI.enabled=active && photo.CanDim;
+#endif
             photo.RingOnly=GUI.Toggle(new Rect(174,85,150,24),photo.RingOnly,"Ring only");
             GUI.enabled=active && photo.Enabled;
             int mode=GUI.SelectionGrid(new Rect(14,113,315,50),photo.Preset,PhotoLights.Names,3);
@@ -68,13 +66,12 @@ namespace Potion.Boxing
             photo.Tint.b=Adjust(352,"Blue",photo.Tint.b,1);
             GUI.enabled=active;
             GUI.Label(new Rect(14,386,315,25),!photo.Enabled?"Photo lights off":!photo.HasActors?"No character detected":
+                photo.SharedLayer?"Map and character share a layer":
                 photo.Key && photo.Key.enabled?"Character fill active":"Using Studio character light");
         }
-#endif
         void OnGUI() { panel.Draw(Draw); }
         void Draw(int id)
         {
-#if SKYLINE_KK
             if (!panel.Header(photo.Ready?photo.Map:"Load a Skyline map.",photo.Ready)) return;
             page=GUI.Toolbar(new Rect(14,52,315,27),page,Pages);
             if(page==0){ DrawPhoto();return; }
@@ -82,10 +79,6 @@ namespace Potion.Boxing
             GUI.BeginGroup(new Rect(0,34,344,340));
             DrawEntrance();
             GUI.EndGroup();
-#else
-            if (!panel.Header()) return;
-            DrawEntrance();
-#endif
         }
         void DrawEntrance()
         {

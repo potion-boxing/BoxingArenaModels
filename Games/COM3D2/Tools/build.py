@@ -17,7 +17,8 @@ modules={
            [local/name for name in ('StudioCore.cs','StudioSet.cs','PhotoStudio.cs','PhotoHooks.cs','PhotoRig.cs','PhotoSets.cs')],
     'Ropes':[shared/name for name in ('RopeRig.cs','RopePanel.cs','RopeDrag.cs','RopePhysics/RopeContact.cs',
             'RopePhysics/StudioBodies.cs')]+[local/'RoomRopes.cs',local/'RopePlugin.cs',kk/'Tools/Native/StudioRopes.cs'],
-    'Lighting':[shared/'Lighting/EntranceLights.cs',local/'LightingPlugin.cs',local/'RingOnly.cs'],
+    'Lighting':[shared/'Lighting/EntranceLights.cs',shared/'Lighting/LightingPlugin.cs',
+                shared/'Lighting/PhotoLights.cs',local/'RingOnly.cs'],
     'Broadcast':[shared/'Broadcast/ArenaFeed.cs',shared/'Broadcast/ShotDirector.cs',local/'BroadcastPlugin.cs']
 }
 sources=[p for group in modules.values() for p in group
@@ -40,7 +41,7 @@ def compile_modules(output,refs,modern=False):
 
 
 plugin='SkylineBoxingCOM3D2'
-filename='SkylineBoxing-COM3D2-1.2.1.zip'
+filename='SkylineBoxing-COM3D2-1.3.0.zip'
 
 if __name__=='__main__':
     if not __debug__:

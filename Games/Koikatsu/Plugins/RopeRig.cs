@@ -34,6 +34,13 @@ namespace Potion.Boxing
 
         public const float MaxYaw = 8, MaxPitch = 2.5f;
         public const float MaxOut = .65f, MaxUp = .12f;
+        // One span between posts is the safety radius for free editing.
+        internal const float FreeLimit = Step*4;
+        public bool Free { get; private set; }
+        public float OutRange { get { return Free ? FreeLimit : MaxOut; } }
+        public float UpRange { get { return Free ? FreeLimit : MaxUp; } }
+        public float YawRange { get { return Free ? 85f : MaxYaw; } }
+        public float PitchRange { get { return Free ? 85f : MaxPitch; } }
         public readonly Transform Root;
         readonly Transform[] bones = new Transform[48];
         readonly Transform[] pivots = new Transform[48];
@@ -75,8 +82,8 @@ namespace Potion.Boxing
                     if (target.localPosition!=synced[i])
                     {
                         var local=pivots[i].InverseTransformPoint(target.position);
-                        bones[i].localPosition=Step*tangent+Mathf.Clamp(Vector3.Dot(local,n),-MaxOut,MaxOut)*n+
-                            Mathf.Clamp(local.y,-MaxUp,MaxUp)*Vector3.up;
+                        bones[i].localPosition=Step*tangent+Mathf.Clamp(Vector3.Dot(local,n),-OutRange,OutRange)*n+
+                            Mathf.Clamp(local.y,-UpRange,UpRange)*Vector3.up;
                         changed=true;
                     }
                     var dir=pivots[i].localRotation*tangent;
@@ -113,8 +120,10 @@ namespace Potion.Boxing
                 Vector3 delta = bones[i].localPosition - Step*tangent;
                 float yaw = Mathf.Atan2(Vector3.Dot(dir,n),Vector3.Dot(dir,tangent))*Mathf.Rad2Deg;
                 float pitch = Mathf.Asin(Mathf.Clamp(dir.y,-1,1))*Mathf.Rad2Deg;
+                if (Mathf.Abs(Vector3.Dot(delta,n))>MaxOut+.0001f || Mathf.Abs(delta.y)>MaxUp+.0001f ||
+                    Mathf.Abs(yaw)>MaxYaw+.001f || Mathf.Abs(pitch)>MaxPitch+.001f) Free=true;
                 pose[i] = new Vector4(Vector3.Dot(delta,n),delta.y,
-                    Mathf.Clamp(yaw,-MaxYaw,MaxYaw),Mathf.Clamp(pitch,-MaxPitch,MaxPitch));
+                    Mathf.Clamp(yaw,-YawRange,YawRange),Mathf.Clamp(pitch,-PitchRange,PitchRange));
             }
             for (int line = 0; line < 16; ++line)
             {
@@ -127,6 +136,8 @@ namespace Potion.Boxing
                     baseline[id] = nodes[id].localPosition;
                     if (j > 0 && j < Spans)
                         pulls[id] = nodes[id].localPosition - FkPoint(line,j);
+                    if (pulls[id].magnitude>LegacyPullLimit+.0001f || Mathf.Abs(pulls[id].y)>MaxUp+.0001f)
+                        Free=true;
                 }
             }
         }
@@ -204,10 +215,10 @@ namespace Potion.Boxing
         public void Set(int side, int level, int handle, Vector4 offset)
         {
             int id = side*12 + level*3 + handle;
-            offset.x = Mathf.Clamp(offset.x, -MaxOut, MaxOut);
-            offset.y = Mathf.Clamp(offset.y, -MaxUp, MaxUp);
-            offset.z = Mathf.Clamp(offset.z, -MaxYaw, MaxYaw);
-            offset.w = Mathf.Clamp(offset.w, -MaxPitch, MaxPitch);
+            offset.x = Mathf.Clamp(offset.x, -OutRange, OutRange);
+            offset.y = Mathf.Clamp(offset.y, -UpRange, UpRange);
+            offset.z = Mathf.Clamp(offset.z, -YawRange, YawRange);
+            offset.w = Mathf.Clamp(offset.w, -PitchRange, PitchRange);
             pose[id] = offset;
             // Rotate the actual parent joint. Each downstream link inherits
             // its orientation. Fine adjustments affect only the selected tip.
@@ -229,7 +240,20 @@ namespace Potion.Boxing
         [Serializable]
         class SavedPose { public Vector4[] offsets; public Vector3[] pulls; }
 
-        string Key { get { return "potion.boxing.ropes.v1." + Root.name; } }
+        SavedPose parked;
+
+        public void SetFree(bool enabled)
+        {
+            if (Free==enabled) return;
+            var incoming=parked;
+            parked=new SavedPose { offsets=(Vector4[])pose.Clone(), pulls=(Vector3[])pulls.Clone() };
+            Free=enabled;
+            if (incoming!=null) ApplyPose(incoming.pulls,incoming.offsets);
+            else if (!Free) Reset(-1);
+            // First entry into Free mode starts from the current manual pose.
+        }
+
+        string Key { get { return (Free ? "potion.boxing.ropes.free.v1." : "potion.boxing.ropes.v1.") + Root.name; } }
         public bool HasPose { get { return PlayerPrefs.HasKey(Key); } }
 
         public void Save()
@@ -244,8 +268,8 @@ namespace Potion.Boxing
             if (saved == null || saved.offsets == null || saved.offsets.Length != pose.Length)
                 throw new FormatException("Invalid pose length");
             foreach (Vector4 v in saved.offsets)
-                if (!(Mathf.Abs(v.x) <= MaxOut && Mathf.Abs(v.y) <= MaxUp &&
-                      Mathf.Abs(v.z) <= MaxYaw && Mathf.Abs(v.w) <= MaxPitch))
+                if (!(Mathf.Abs(v.x) <= OutRange && Mathf.Abs(v.y) <= UpRange &&
+                      Mathf.Abs(v.z) <= YawRange && Mathf.Abs(v.w) <= PitchRange))
                     throw new FormatException("Invalid control value");
             // A 1.1 preset only contains the FK offsets.
             var restored = saved.pulls;
@@ -253,12 +277,17 @@ namespace Potion.Boxing
             if (restored.Length != pulls.Length) throw new FormatException("Invalid pull count");
             for (int i = 0; i < restored.Length; ++i)
             {
-                float limit = i%Count == 0 || i%Count == Spans ? 0 : LegacyPullLimit+.0001f;
+                float limit = i%Count == 0 || i%Count == Spans ? 0 : (Free ? FreeLimit : LegacyPullLimit)+.0001f;
                 if (!(restored[i].magnitude <= limit)) throw new FormatException("Invalid pull");
             }
+            ApplyPose(restored,saved.offsets);
+        }
+
+        void ApplyPose(Vector3[] restored,Vector4[] offsets)
+        {
             Array.Copy(restored,pulls,pulls.Length);
             for (int i = 0; i < pose.Length; ++i)
-                Set(i/12, i/3%4, i%3, saved.offsets[i]);
+                Set(i/12, i/3%4, i%3, offsets[i]);
         }
     }
 }
