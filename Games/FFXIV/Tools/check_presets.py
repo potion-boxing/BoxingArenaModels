@@ -51,6 +51,28 @@ def check_show(archive):
     print('Arena lighting masks and stills passed')
 
 
+def check_redirections(archive, title):
+    # Follow the split-file import gate in Penumbra 1.7.2.1 ModDeserialization.MigrateGroups.
+    meta = json.loads(archive.read('meta.json'))
+    assert meta['FileVersion'] == 3, 'Split PMP must declare FileVersion 3'
+    groups = [json.loads(archive.read(n)) for n in sorted(archive.namelist())
+              if n.startswith('group_') and n.endswith('.json')]
+    assert len(groups) == {'Arena':3, 'Training':1, 'WeighIn':0}[title]
+    default = json.loads(archive.read('default_mod.json'))['Files']
+    used = set(default.values())
+    selected = dict(default)
+    for group in groups:
+        assert group['Type'] == 'Single'
+        selected.update(group['Options'][group['DefaultSettings']]['Files'])
+        for option in group['Options']:
+            used.update(option['Files'].values())
+    assets = {n for n in archive.namelist() if n.endswith(('.mdl','.tex','.mtrl'))}
+    assert used == assets, (used - assets, assets - used)
+    body = {'Arena':269,'Training':268,'WeighIn':267}[title]
+    assert f'chara/weapon/w9001/obj/body/b{body:04d}/model/w9001b{body:04d}.mdl' in selected
+    print(title,len(used),'assets referenced,',len(groups),'groups')
+
+
 def check(archive,title):
     if title=='Arena':
         check_show(archive)
@@ -97,4 +119,5 @@ if __name__=='__main__':
     with ZipFile(OUT/'SkylineBoxing-FFXIV-GPose.zip') as bundle:
         for title in ('Arena','Training','WeighIn'):
             with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-{title}.pmp'))) as archive:
+                check_redirections(archive,title)
                 check(archive,title)

@@ -193,9 +193,11 @@ def build(title, folder, info):
                     meshes=len(parts),materials=len(materials),textures=len(textures)+2)
     if not spans:
         files[target] = checked_model(parts,materials)
-    direct = dict(FileVersion=4, Name='Skyline Boxing - '+title, Author='potion-boxing',
+    # Split default_mod.json and group_*.json require Penumbra schema 3.
+    # Schema 4 reads DefaultData and Groups inside meta.json instead.
+    direct = dict(FileVersion=3, Name='Skyline Boxing - '+title, Author='potion-boxing',
                   Description=f'GPose prop: {prop} (9001, {body}, 1). Static scenery.',
-                  Version='0.3.0', Website='https://github.com/potion-boxing/BoxingArenaModels',
+                  Version='0.3.1', Website='https://github.com/potion-boxing/BoxingArenaModels',
                   ModTags=['Prop'])
     mapping = {p:'files/'+p.rsplit('/',1)[1] for p in files}
     assert len(set(mapping.values())) == len(files)
