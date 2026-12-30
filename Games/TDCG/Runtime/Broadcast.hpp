@@ -35,6 +35,21 @@ struct Broadcast {
     // D3D9 HLSL column registers; 84 units horizontally at 16:9.
     float yaw = 0, pitch = .3844f, zoom = 1, scale = 1;
     bool custom = false, orbit = false;
+    float panX = 0, panY = 0, frozen[16]{};
+    void center() { panX = panY = 0; }
+    void freeze(const float *rows) {
+        center();
+        custom = true;
+        orbit = false;
+        std::memcpy(frozen, rows, sizeof(frozen));
+    }
+    void pan(int x, int y, float dt) {
+        // Half a picture height per second, independent of zoom and map scale.
+        const float step = dt * (x && y ? .70710678f : 1.f) / (custom ? 1.f : zoom);
+        const float limit = custom ? 1.f : 2.f;
+        panX = std::clamp(panX + x * step * .5625f, -limit, limit);
+        panY = std::clamp(panY + y * step, -limit, limit);
+    }
     float side[16] = {0,
                       0,
                       1.f / 42,
@@ -53,12 +68,18 @@ struct Broadcast {
                       1};
     void camera(float factor) {
         scale = factor;
-        if (custom)
+        if (custom) {
+            std::memcpy(side, frozen, sizeof(side));
+            for (int j = 0; j < 4; ++j) {
+                side[j] -= panX * frozen[12 + j];
+                side[4 + j] -= panY * frozen[12 + j];
+            }
             return;
+        }
         float a = std::sin(yaw), b = std::cos(yaw), u = std::sin(pitch), v = std::cos(pitch);
         float w = zoom / 42 / scale, h = zoom / 23.625f / scale, d = 1.f / 320 / scale;
-        float matrix[] = {-a * w,     0,      b * w,      0,
-                          -u * b * h, v * h,  -u * a * h, -8 * v * h * scale,
+        float matrix[] = {-a * w,     0,      b * w,      -panX * zoom,
+                          -u * b * h, v * h,  -u * a * h, -8 * v * h * scale - panY * zoom,
                           -v * b * d, -u * d, -v * a * d, 53.f / 320,
                           0,          0,      0,          1};
         std::memcpy(side, matrix, sizeof(side));

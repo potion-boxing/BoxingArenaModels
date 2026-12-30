@@ -18,6 +18,7 @@ Hold **Ctrl + Shift** for the following controls.
 | E | Entrance lights cycle through blue, red, both, off. |
 | 0 | Reset manual edits, scale and lighting |
 | Home / W / C / A / V | Side / wide / corner / orbit / freeze current game viewpoint as feed camera |
+| Numpad 4 / 8 / 5 / 6 | Hold to pan left / up / down / right. Home resets the view. |
 | Arrows · Page Up / Down | Orbit and tilt · zoom |
 | Q · P | 640 / 960 / 1280 px wide · uncapped / 12 / 24 / 30 fps |
 
@@ -43,6 +44,7 @@ Lighting affects the scenery. Tracking estimates the centre of visible skinned g
 | E | 입장로 조명은 파랑 → 빨강 → 양쪽 → 꺼짐 순으로 전환됩니다. |
 | 0 | 수동 포즈, 배율, 조명 초기화 |
 | Home / W / C / A / V | 중계 카메라 측면 / 광각 / 코너 / 자동 회전 / 현재 게임 시점 고정 |
+| 넘패드 4 / 8 / 5 / 6 | 누르는 동안 왼쪽 / 위 / 아래 / 오른쪽으로 중계 카메라 이동. Home으로 구도 초기화 |
 | 방향키 · Page Up / Down | 중계 각도 · 확대와 축소 |
 | Q · P | 가로 640 / 960 / 1280픽셀 · 프레임 제한 해제 / 12 / 24 / 30fps |
 

@@ -1,4 +1,5 @@
 #include "Broadcast.hpp"
+#include "CameraKeys.hpp"
 #include "Studio.hpp"
 #include "MeshProbe.hpp"
 #include <reshade.hpp>
@@ -14,6 +15,7 @@ skyline::Frame frame;
 skyline::MeshProbe probe;
 skyline::Studio studio;
 skyline::Broadcast feed;
+skyline::CameraKeys cameraKeys;
 bool broadcast = false;
 skyline::Device *owner = nullptr;
 bool busy = false, enabled = true;
@@ -76,6 +78,7 @@ bool skin(skyline::Device *d) {
     return false;
 }
 void reset() {
+    cameraKeys.reset();
     studio.active = -1;
     feed.clear();
     frame.release();
@@ -198,6 +201,14 @@ void controls(effect_runtime *rt, int map, float dt) {
     }
     if (feed.orbit)
         feed.yaw += .3f * dt;
+    skyline::PanKeys pan;
+    if (map <= 3 && rt->is_key_down(VK_CONTROL))
+        pan = cameraKeys.poll(static_cast<HWND>(rt->get_hwnd()));
+    if (pan.held) {
+        studio.active = -1;
+        feed.pan(pan.x, pan.y, dt);
+        return; // Do not also rotate on the translated arrow event.
+    }
     if (!rt->is_key_down(VK_CONTROL) || !rt->is_key_down(VK_SHIFT)) {
         studio.active = -1;
         return;
@@ -272,12 +283,19 @@ void controls(effect_runtime *rt, int map, float dt) {
         studio.active = -1;
     if (map > 3)
         return;
+    pan = skyline::PanKeys::from(rt->is_key_down(VK_NUMPAD4), rt->is_key_down(VK_NUMPAD8),
+                                 rt->is_key_down(VK_NUMPAD5), rt->is_key_down(VK_NUMPAD6));
+    if (pan.held) {
+        feed.pan(pan.x, pan.y, dt);
+        return;
+    }
     if (hit('Q'))
         feed.quality();
     if (hit('P'))
         feed.fps = feed.fps == 0 ? 12 : feed.fps == 12 ? 24 : feed.fps == 24 ? 30 : 0;
     if (hit(VK_HOME) || hit('W') || hit('C')) {
         feed.custom = feed.orbit = false;
+        feed.center();
         feed.pitch = .3844f;
         feed.yaw = hit('C') ? .7854f : 0;
         feed.zoom = hit('W') ? .72f : 1.f;
@@ -287,9 +305,7 @@ void controls(effect_runtime *rt, int map, float dt) {
         feed.orbit = !feed.orbit;
     }
     if (hit('V')) {
-        feed.custom = true;
-        feed.orbit = false;
-        std::memcpy(feed.side, frame.rows, sizeof(feed.side));
+        feed.freeze(frame.rows);
     }
     auto axis = [rt](int pos, int neg) {
         return int(rt->is_key_down(pos)) - int(rt->is_key_down(neg));
