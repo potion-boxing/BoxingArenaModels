@@ -6,9 +6,9 @@ Use the ReShade 6.9.1 headers (API 21), Zig 0.14.1, Windows x86 Direct3D 9 and t
 $flags = @('-target','x86-windows-gnu','-std=c++17','-O2','-I.work/sdk691','-I.work','-fms-extensions','-Wno-ignored-attributes')
 python -B Games/TDCG/Runtime/maps.py .work/PackBackground.exe .work/tdcg/preview
 python -B Games/TDCG/Runtime/mesh_keys.py .work/tdcg .work/MeshData.inc
-zig c++ @flags -shared Games/TDCG/Runtime/Plugin.cpp -o .work/SkylineContact.addon32 -luser32 -ldinput8 -ldxguid
+zig c++ @flags -shared Games/TDCG/Runtime/Plugin.cpp -o .work/SkylineContact.addon32 -luser32
 python -B Games/TDCG/Runtime/panel_fixture.py .work/tdcg .work
-zig c++ @flags Games/TDCG/Runtime/Test.cpp -o .work/Test.exe -luser32 -ldinput8 -ldxguid -ld3d9
+zig c++ @flags Games/TDCG/Runtime/Test.cpp -o .work/Test.exe -luser32 -ld3d9
 .work/Test.exe
 ```
 

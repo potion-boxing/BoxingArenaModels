@@ -35,7 +35,7 @@ All editions include Arena, Training Room and Weigh-In. Rope controls apply to t
 | CM3D2 | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
 | COM3D2 | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
 | COM3D2.5 | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
-| 3D Custom Girl XP5 (Live Studio) | Drag · Free · 17 poses | Yes | Presets · Spot | Arena · Ctrl + Shift + D | Live | 0.1–20× |
+| 3D Custom Girl XP5 (Live Studio) | Drag · Free · 17 poses | Yes | Presets · Spot | Arena · Ctrl + Shift + B | Live | 0.1–20× |
 | MikuMikuDance | Bones | MME · Fighter.pmx | MME | `RingOnly` | Live (MME) | `scale_stage.py` |
 | DAZ Studio | Drag · Free | `Ropes_Contact` | Presets · Spot | `RingOnly_On` / `RingOnly_Off` | Second viewport | Scale |
 | FFXIV GPose | Presets · `studio.py` | [Skyline Live](Games/FFXIV/Live/README.md#english) | Textures | Ring only | Still image | Brio |

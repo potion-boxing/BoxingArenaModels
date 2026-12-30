@@ -43,7 +43,11 @@ struct Broadcast {
         orbit = false;
         std::memcpy(frozen, rows, sizeof(frozen));
     }
-    void pan(int x, int y, float dt) {
+    template<class Down> void pan(Down down, float dt) {
+        const int x = int(down('D')) - int(down('A'));
+        const int y = int(down('W')) - int(down('S'));
+        if (!x && !y)
+            return;
         // Half a picture height per second, independent of zoom and map scale.
         const float step = dt * (x && y ? .70710678f : 1.f) / (custom ? 1.f : zoom);
         const float limit = custom ? 1.f : 2.f;

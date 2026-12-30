@@ -10,15 +10,15 @@ Hold **Ctrl + Shift** for the following controls.
 |---|---|
 | Left drag or Space + mouse movement over a rope | Horizontal pulls across the rope, vertical raises or lowers it. Try Space if the game moves the camera. |
 | F · Z · Backspace | Toggle Free limits · undo/redo the last drag or reset · clear manual poses |
-| 1 / 2 / 3 · S · O | Choose slot · overwrite · load. ReShade stores the manual pose, lighting and scale. |
+| 1 / 2 / 3 · F5 · O | Choose slot · overwrite · load. ReShade stores the manual pose, lighting and scale. |
 | − / = · 8 · 9 | Scale the set (0.1–20×) · switch 1×/10× · reset scale |
 | L · T | Cycle neutral, bright, warm, cool and dark · switch light pool off, centre, tracked, east (Training only) |
 | J / K · U / I | Pool radius · pool and entrance strength |
-| D | Arena stands cycle through Off → 50% → 70% → 90% → Off. Older presets with dimming enabled load at 90%. |
+| B | Arena stands cycle through Off → 50% → 70% → 90% → Off. Older presets with dimming enabled load at 90%. |
 | E | Entrance lights cycle through blue, red, both, off. |
 | 0 | Reset manual edits, scale and lighting |
-| Home / W / C / A / V | Side / wide / corner / orbit / freeze current game viewpoint as feed camera |
-| Numpad 4 / 8 / 5 / 6 | Hold to pan left / up / down / right. Home resets the view. |
+| Home / G / C / R / V | Side / wide / corner / orbit / freeze current game viewpoint as feed camera |
+| A / W / S / D | Hold to pan left / up / down / right. Home resets the view. |
 | Arrows · Page Up / Down | Orbit and tilt · zoom |
 | Q · P | 640 / 960 / 1280 px wide · uncapped / 12 / 24 / 30 fps |
 
@@ -36,15 +36,15 @@ Lighting affects the scenery. Tracking estimates the centre of visible skinned g
 |---|---|
 | 로프 위에서 왼쪽 드래그 또는 Space를 누르고 마우스 이동 | 좌우로 밀거나 당기고 위아래로 높이를 맞춥니다. 카메라까지 움직이면 Space 방식을 사용합니다. |
 | F · Z · Backspace | Free 전환 · 직전 드래그나 초기화 실행 취소 및 다시 실행 · 수동 포즈 삭제 |
-| 1 / 2 / 3 · S · O | 슬롯 선택 · 덮어쓰기 · 불러오기. 수동 포즈와 조명, 배율을 ReShade 설정에 기록합니다. |
+| 1 / 2 / 3 · F5 · O | 슬롯 선택 · 덮어쓰기 · 불러오기. 수동 포즈와 조명, 배율을 ReShade 설정에 기록합니다. |
 | − / = · 8 · 9 | 배경 크기 조절(0.1~20배) · 1배와 10배 전환 · 기본 배율 |
 | L · T | 기본, 밝게, 따뜻하게, 차갑게, 어둡게 순환 · 집중 조명 끄기, 중앙, 추적, 동쪽 링(훈련실만) 순환 |
 | J / K · U / I | 집중 조명 반경 · 집중 조명과 입장로 밝기 |
-| D | 아레나 관중석 암전은 꺼짐 → 50% → 70% → 90% → 꺼짐 순으로 전환됩니다. 이전 프리셋의 암전 켜짐은 90%로 불러옵니다. |
+| B | 아레나 관중석 암전은 꺼짐 → 50% → 70% → 90% → 꺼짐 순으로 전환됩니다. 이전 프리셋의 암전 켜짐은 90%로 불러옵니다. |
 | E | 입장로 조명은 파랑 → 빨강 → 양쪽 → 꺼짐 순으로 전환됩니다. |
 | 0 | 수동 포즈, 배율, 조명 초기화 |
-| Home / W / C / A / V | 중계 카메라 측면 / 광각 / 코너 / 자동 회전 / 현재 게임 시점 고정 |
-| 넘패드 4 / 8 / 5 / 6 | 누르는 동안 왼쪽 / 위 / 아래 / 오른쪽으로 중계 카메라 이동. Home으로 구도 초기화 |
+| Home / G / C / R / V | 중계 카메라 측면 / 광각 / 코너 / 자동 회전 / 현재 게임 시점 고정 |
+| A / W / S / D | 누르는 동안 왼쪽 / 위 / 아래 / 오른쪽으로 중계 카메라 이동. Home으로 구도 초기화 |
 | 방향키 · Page Up / Down | 중계 각도 · 확대와 축소 |
 | Q · P | 가로 640 / 960 / 1280픽셀 · 프레임 제한 해제 / 12 / 24 / 30fps |
 
