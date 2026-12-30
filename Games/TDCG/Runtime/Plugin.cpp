@@ -1,4 +1,5 @@
 #include "Broadcast.hpp"
+#include "Studio.hpp"
 #include <reshade.hpp>
 #include <cstdio>
 #include <string_view>
@@ -9,6 +10,7 @@ using namespace reshade;
 using namespace reshade::api;
 namespace {
 skyline::Frame frame;
+skyline::Studio studio;
 skyline::Broadcast feed;
 bool broadcast=false;
 skyline::Device *owner=nullptr;
@@ -30,6 +32,7 @@ int classify(IDirect3DVertexShader9 *vs){
     int kind=0;
     for(auto name:{"SkylineContactAS","SkylineContactAH","SkylineContactTS","SkylineContactTH"})
         if(code.find(name)!=code.npos)kind=(name[14]=='A'?2:4)+(name[15]=='H');
+    if(code.find("SkylineStudioWS")!=code.npos)kind=6;
     if(!kind && (code.find("LocalBone")!=code.npos || code.find("BoneMatrices")!=code.npos))kind=1;
     if(kinds.size()>512)kinds.clear();
     kinds[vs]=kind;
@@ -47,10 +50,10 @@ bool skin(skyline::Device *d){
     return false;
 }
 void reset(){
-    feed.clear();frame.release();owner=nullptr;primitive=0;kinds.clear();skinCount=0;last=0;
+    studio.active=-1;feed.clear();frame.release();owner=nullptr;primitive=0;kinds.clear();skinCount=0;last=0;
 }
 bool process(skyline::Device *d,skyline::Draw call){
-    if((!enabled && !broadcast) || busy || call.n<3 || (call.topology!=4 && call.topology!=5))return false;
+    if(busy || call.n<3 || (call.topology!=4 && call.topology!=5))return false;
     skyline::Ref<IDirect3DVertexShader9> vs;
     if(FAILED(d->GetVertexShader(&vs.p))||!vs.p)return false;
     int type=classify(vs.p);
@@ -58,13 +61,30 @@ bool process(skyline::Device *d,skyline::Draw call){
     if(type<2 && type!=1 && !skin(d))return false;
     busy=true;
     bool skip=false;
-    if(broadcast){
-        if(type==2 || type==3)feed.arena(d,call,type,frame.solver);
-        else if(type<2)feed.actor(d,call);
-    }
-    if(enabled){
-        if(type>=2)skip=frame.background(d,call,type);
-        else {skinCount++;frame.body(d,call);}
+    if(type>=2){
+        auto &r=studio.select(type);
+        frame.scale=r.scale;
+        float old[396],values[396];
+        r.uniforms(values,frame.solver.scene==type?frame.target:skyline::Point{});
+        if(SUCCEEDED(d->GetVertexShaderConstantF(96,old,99)) &&
+           SUCCEEDED(d->SetVertexShaderConstantF(96,values,99))){
+            if(!enabled)std::memset(frame.solver.motion,0,sizeof(frame.solver.motion));
+            if(broadcast && type<=3){
+                feed.camera(r.scale);
+                feed.arena(d,call,type,frame.solver);
+            }
+            // With contact disabled the stock draw can run until a studio control changes.
+            if(enabled || r.changed())skip=frame.background(d,call,type);
+            else if(SUCCEEDED(d->GetVertexShaderConstantF(0,frame.rows,4))){
+                frame.code=type;d->GetViewport(&frame.viewport);
+            }
+            d->SetVertexShaderConstantF(96,old,99);
+        }
+    }else{
+        if(broadcast)feed.actor(d,call);
+        if(enabled || (studio.current && studio.rigs[studio.current-2].spot==2)){
+            skinCount++;frame.body(d,call);
+        }
     }
     busy=false;
     return skip;
@@ -84,6 +104,68 @@ bool draw(command_list *cmd,uint32_t n,uint32_t,uint32_t start,uint32_t){
 bool indexed(command_list *cmd,uint32_t n,uint32_t,uint32_t start,int32_t base,uint32_t){
     return current(cmd)&&process(owner,{primitive,n,start,base,true});
 }
+void controls(effect_runtime *rt,int map,float dt){
+    if(!map){studio.active=-1;return;}
+    if(feed.orbit)feed.yaw+=.3f*dt;
+    if(!rt->is_key_down(VK_CONTROL)||!rt->is_key_down(VK_SHIFT)){
+        studio.active=-1;return;
+    }
+    auto hit=[rt](int key){return rt->is_key_pressed(key);};
+    auto &r=studio.select(map);
+    if(hit('F'))studio.freeMode=!studio.freeMode;
+    if(hit('Z'))studio.undo();
+    if(hit(VK_BACK)){studio.checkpoint();studio.active=-1;r.handles={};}
+    if(hit('0')){studio.checkpoint();studio.active=-1;r={};}
+    if(map<4 && hit('D'))r.dim=!r.dim;
+    if(map<4 && hit('E'))r.entrance=(r.entrance+1)%4;
+    if(hit('L'))r.light=(r.light+1)%5;
+    if(hit('T'))r.spot=(r.spot+1)%((map==4||map==5)?4:3);
+    if(hit('J'))r.radius=std::max(4.f,r.radius-2);
+    if(hit('K'))r.radius=std::min(48.f,r.radius+2);
+    if(hit('U'))r.power=std::max(0.f,r.power-.1f);
+    if(hit('I'))r.power=std::min(2.f,r.power+.1f);
+    if(hit('8'))r.scale=r.scale>5?1.f:10.f;
+    if(hit('9'))r.scale=1;
+    if(hit(VK_OEM_PLUS))r.scale=std::min(20.f,r.scale+(r.scale>=2?.5f:.05f));
+    if(hit(VK_OEM_MINUS))r.scale=std::max(.1f,r.scale-(r.scale>2?.5f:.05f));
+    if(hit('1')||hit('2')||hit('3'))studio.slot=hit('1')?1:hit('2')?2:3;
+    if(hit('S') || hit('O')){
+        studio.active=-1;
+        bool save=hit('S');
+        char section[64];
+        std::snprintf(section,sizeof(section),"Skyline Studio %d slot %d",map,studio.slot);
+        if(!save)studio.checkpoint();
+        bool ok=r.transfer(save,[&](const char *key,char *text,size_t length){
+            if(save){reshade::set_config_value(rt,section,key,static_cast<const char*>(text));return true;}
+            return reshade::get_config_value(rt,section,key,text,&length);
+        });
+        reshade::log::message(reshade::log::level::info,ok?(save?"Skyline: saved":"Skyline: loaded"):"Skyline: missing or invalid pose");
+    }
+    uint32_t x=0,y=0;
+    rt->get_mouse_cursor_position(&x,&y);
+    if(rt->is_mouse_button_pressed(0)||hit(VK_SPACE))studio.pick(frame,float(x),float(y));
+    if(rt->is_mouse_button_down(0)||rt->is_key_down(VK_SPACE))studio.drag(float(x),float(y));
+    else studio.active=-1;
+    if(map>3)return;
+    if(hit('Q'))feed.quality();
+    if(hit('P'))feed.fps=feed.fps==0?12:feed.fps==12?24:feed.fps==24?30:0;
+    if(hit(VK_HOME)||hit('W')||hit('C')){
+        feed.custom=feed.orbit=false;feed.pitch=.3844f;
+        feed.yaw=hit('C')?.7854f:0;feed.zoom=hit('W')?.72f:1.f;
+    }
+    if(hit('A')){feed.custom=false;feed.orbit=!feed.orbit;}
+    if(hit('V')){
+        feed.custom=true;feed.orbit=false;
+        std::memcpy(feed.side,frame.rows,sizeof(feed.side));
+    }
+    auto axis=[rt](int pos,int neg){return int(rt->is_key_down(pos))-int(rt->is_key_down(neg));};
+    int yaw=axis(VK_RIGHT,VK_LEFT),pitch=axis(VK_UP,VK_DOWN),zoom=axis(VK_PRIOR,VK_NEXT);
+    if(yaw||pitch||zoom){
+        feed.custom=feed.orbit=false;feed.yaw+=yaw*dt;
+        feed.pitch=std::clamp(feed.pitch+pitch*dt,-.2f,1.54f);
+        feed.zoom=std::clamp(feed.zoom+zoom*dt,.4f,4.f);
+    }
+}
 void end(effect_runtime *rt){
     if(!owner || rt->get_device()->get_native()!=reinterpret_cast<uintptr_t>(owner))return;
     DWORD now=GetTickCount();
@@ -92,15 +174,17 @@ void end(effect_runtime *rt){
     bool toggle=rt->is_key_down(VK_CONTROL)&&rt->is_key_pressed(VK_F11);
     if(toggle)broadcast=!broadcast;
     int count=frame.draws,map=frame.code;
-    bool read=frame.finish(last?(now-last)*.001f:.016f);
+    float dt=last?std::min(.1f,(now-last)*.001f):.016f;
+    controls(rt,map,dt);
+    bool read=frame.finish(dt);
     if(!last||report||toggle||((map || feed.map) && now/5000!=last/5000)){
         char msg[240];
         std::snprintf(msg,sizeof(msg),"Skyline Contact | enabled=%d map=%d skin=%d draws=%d depth=%d contacts=%d feed=%d actors=%d",
             int(enabled),map,skinCount,count,int(read),frame.contacts,int(broadcast),feed.actors);
         reshade::log::message(reshade::log::level::info,msg);
     }
-    if(!enabled)frame.release();
-    if(broadcast)feed.finish();else feed.clear();
+    if(!enabled && (!map || studio.rigs[map-2].spot!=2))frame.release();
+    if(broadcast){feed.finish();feed.schedule(dt);}else feed.clear();
     last=now;skinCount=0;
 }
 void lost(swapchain *chain,bool){

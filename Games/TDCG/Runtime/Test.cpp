@@ -2,6 +2,7 @@
 #include "Plugin.cpp"
 #include <d3dx9.h>
 #include <cassert>
+#include <string>
 #define CHECK(test) do { if(!(test)){std::printf("FAIL %d %s\n",__LINE__,#test);return 1;} } while(0)
 
 struct Vertex { float x,y,z,nx,ny,nz,u,v; };
@@ -20,6 +21,35 @@ int main(){
             CHECK(test.motion[r*16+s*4+t].push==0);
         }
     puts("96 independent contacts and release OK");
+    // Orthographic mouse pick on every ring, scene and side.
+    for(int code:{2,3,4,5})for(int ring=0;ring<(code>=4?2:1);ring++)
+    for(int side=0;side<4;side++)for(int tier=0;tier<4;tier++){
+        Studio tools;
+        Frame f;
+        f.code=code;
+        f.viewport={0,0,800,600,0,1};
+        float x=ring*113.f,y=(4+3*tier)*(code%2?1.6f/1.3f:1.f);
+        f.rows[side%2?0:2]=.025f;f.rows[3]=side%2?-x*.025f:0;
+        f.rows[5]=.05f;f.rows[7]=-y*.05f;f.rows[15]=1;
+        f.rows[side%2?10:8]=side==0||side==3?-.01f:.01f;
+        f.rows[11]=.5f-f.rows[8]*x;
+        CHECK(tools.pick(f,400,300));
+        CHECK(tools.active==ring*16+side*4+tier);
+        tools.drag(520,180);
+        auto &rig=tools.select(code);
+        CHECK(rig.handles[tools.active].z==1.4f);
+        tools.freeMode=true;tools.drag(520,180);
+        CHECK(rig.handles[tools.active].z==8);
+        rig.scale=1.2f;rig.spot=2;rig.light=4;
+        std::unordered_map<std::string,std::string> cfg;
+        CHECK(rig.transfer(true,[&](const char *k,char *v,size_t){cfg[k]=v;return true;}));
+        tools.undo();CHECK(!rig.changed());
+        auto read=[&](const char *k,char *v,size_t n){std::snprintf(v,n,"%s",cfg[k].c_str());return true;};
+        CHECK(rig.transfer(false,read) && rig.scale==1.2f && rig.light==4 && rig.spot==2);
+        cfg["Control96"]="nan 4 5";
+        CHECK(!rig.transfer(false,read) && rig.scale==1.2f);
+    }
+    puts("96 picks, drag, free, undo, round trip and malformed pose rejection OK");
     HWND window=CreateWindowA("STATIC","Skyline test",WS_POPUP,0,0,320,240,nullptr,nullptr,GetModuleHandle(nullptr),nullptr);
     CHECK(window);
     auto api=Direct3DCreate9(D3D_SDK_VERSION);
@@ -71,8 +101,15 @@ int main(){
         }
         vb->Unlock();
         float matrix[]={.06f,0,.04f,-.06f*cx-1.23f, 0,.08f,0,-.8f, 0,0,.01f,0, 0,0,0,1};
-        float shift[2]{};
-        for(int pass=0;pass<2;pass++){
+        float shift[6]{},height[6]{},brightness[6]{};
+        for(int pass=0;pass<6;pass++){
+            auto &r=studio.select(code);
+            if(pass>=2){
+                r.handles[code>=4?31:15]={0,0,-2,0};
+                if(pass>=3)r.light=4;
+                if(pass==4)r.spot=2;
+                if(pass==5)r={};
+            }
             CHECK(SUCCEEDED(d->BeginScene()));
             d->Clear(0,nullptr,D3DCLEAR_TARGET|D3DCLEAR_ZBUFFER,0,1,0);
             UINT passes=0;
@@ -83,7 +120,11 @@ int main(){
             d->SetVertexShaderConstantF(0,matrix,4);
             float zero[128]{},restored[128];
             d->SetVertexShaderConstantF(200,zero,32);
+            float prior[396],after[396];
+            d->GetVertexShaderConstantF(96,prior,99);
             CHECK(process(d,{5,4,0,0,false}));
+            d->GetVertexShaderConstantF(96,after,99);
+            CHECK(!std::memcmp(prior,after,sizeof(prior)));
             CHECK(frame.code==code);
             d->GetVertexShaderConstantF(200,restored,32);
             CHECK(!memcmp(zero,restored,sizeof(zero)));
@@ -101,16 +142,29 @@ int main(){
             int pixels=0;
             for(int a=0;a<240;a++)for(int b=0;b<320;b++){
                 DWORD c=((DWORD*)((BYTE*)l.pBits+a*l.Pitch))[b];
-                if(c&0xffffff){shift[pass]+=b;pixels++;}
+                if(c&0xffffff){shift[pass]+=b;height[pass]+=a;brightness[pass]+=c&255;pixels++;}
             }
             read->UnlockRect();
             CHECK(pixels>20);
-            shift[pass]/=pixels;
+            shift[pass]/=pixels;height[pass]/=pixels;brightness[pass]/=pixels;
         }
         printf("%s: 4 contacts, %.1f px shift\n",file,shift[1]-shift[0]);
         CHECK(shift[1]-shift[0]>8);
+        printf("Manual %.1f px, lights %.1f %.1f %.1f %.1f, tracking %.1f %.1f\n",height[2]-height[1],brightness[2],brightness[3],brightness[4],brightness[5],frame.target.x,frame.target.z);
+        CHECK(height[2]-height[1]>15);
+        CHECK(brightness[3]<brightness[2]*.4f);
+        CHECK(brightness[4]>brightness[3]+40);
+        CHECK(height[5]==height[1] && brightness[5]==brightness[1]);
         effect->Release();
     }
+    reset();
+    ID3DXEffect *wall=nullptr;
+    CHECK(SUCCEEDED(create(d,".work/tdcg/ContactStandard/SkylineLiveWeighIn.cgfx",nullptr,nullptr,0,nullptr,&wall,nullptr)));
+    CHECK(SUCCEEDED(d->BeginScene()));
+    UINT wallpasses=0;wall->Begin(&wallpasses,0);wall->BeginPass(0);
+    studio.select(6).scale=1.25f;
+    CHECK(process(d,{5,4,0,0,false}) && frame.code==6 && frame.scale==1.25f);
+    wall->EndPass();wall->End();wall->Release();d->EndScene();
     reset();
     // Main camera sees a high screen. A low actor moves only along depth,
     // invisible to that camera but moving horizontally on the side feed.
@@ -126,6 +180,31 @@ int main(){
     CHECK(SUCCEEDED(d->CreatePixelShader((DWORD*)bytes->GetBufferPointer(),&red)));
     bytes->Release();
     float screen[]={.02f,0,0,0, 0,1.f/28,0,-77.5f/28, 0,0,.001f,.5f, 0,0,0,1};
+    // Check coloured lanes and the reversible house dimmer at a point on the blue walkway.
+    broadcast=false;enabled=true;
+    float lanes[]={.04f,0,0,-4, 0,.04f,0,0, 0,0,.001f,.5f, 0,0,0,1};
+    DWORD swatches[5]{};
+    for(int i=0;i<5;i++){
+        auto &rig=studio.select(2);
+        rig.dim=i==1 || i==2;rig.entrance=i==2?1:0;rig.scale=i==3?1.5f:1;
+        Vertex *vertices=nullptr;CHECK(SUCCEEDED(vb->Lock(0,0,(void**)&vertices,0)));
+        for(int j=0;j<4;j++)vertices[j]={100.f+(j/2?2:-2),j%2?3.f:-3.f,-100,0,1,0,0,0};
+        vb->Unlock();
+        CHECK(SUCCEEDED(d->BeginScene()));
+        d->Clear(0,nullptr,D3DCLEAR_TARGET|D3DCLEAR_ZBUFFER,0,1,0);
+        UINT passes=0;arena->Begin(&passes,0);arena->BeginPass(0);
+        d->SetVertexShaderConstantF(0,lanes,4);
+        CHECK(process(d,{5,4,0,0,false}));
+        arena->EndPass();arena->End();d->EndScene();
+        CHECK(SUCCEEDED(d->GetRenderTargetData(rt,read)));
+        CHECK(SUCCEEDED(read->LockRect(&l,nullptr,D3DLOCK_READONLY)));
+        swatches[i]=((DWORD*)((BYTE*)l.pBits+120*l.Pitch))[160]&0xffffff;
+        read->UnlockRect();
+    }
+    printf("House, blue lane, scale, restore: %06lx %06lx %06lx %06lx %06lx\n",swatches[0],swatches[1],swatches[2],swatches[3],swatches[4]);
+    CHECK(swatches[0]==0xffffff && swatches[1]<0x222222 && (swatches[2]&255)>150);
+    CHECK(!swatches[3] && swatches[4]==swatches[0]);
+    reset();broadcast=true;enabled=false;
     float centers[3]{};
     for(int i=0;i<3;i++){
         enabled=i==2;
@@ -176,7 +255,19 @@ int main(){
         else {CHECK(pixels>100);centers[i]/=pixels;}
     }
     CHECK(centers[2]-centers[1]>60);
+    feed.fps=12;feed.schedule(1.f/60);CHECK(!feed.capture);
+    int lastSide=feed.back;
+    feed.hasArena=true;feed.finish();CHECK(feed.back==lastSide && feed.live);
+    feed.schedule(.08f);CHECK(feed.capture);
     feed.finish();CHECK(!feed.live && !feed.picture[0].p);
+    for(int width:{960,1280,640}){
+        feed.quality();CHECK(feed.alloc(d));
+        D3DSURFACE_DESC info{};
+        CHECK(SUCCEEDED(feed.picture[0].p->GetLevelDesc(0,&info)) && info.Width==width && info.Height==width*9/16);
+    }
+    feed.clear();feed.yaw=1.57079633f;feed.zoom=1.5f;feed.camera(2);
+    CHECK(std::abs(feed.side[0]+1.5f/84)<1e-6 && std::abs(feed.side[2])<1e-6);
+    feed.custom=true;feed.camera(1);CHECK(std::abs(feed.side[0]+1.5f/84)<1e-6);
     puts("SIDE CAMERA PASS");
     arena->Release();red->Release();reset();
     rt->Release();read->Release();white->Release();vb->Release();skinVS->Release();

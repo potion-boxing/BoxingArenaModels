@@ -4,7 +4,21 @@
 namespace skyline {
 // Only replay calls actually submitted by XP5. The feed never samples the main colour buffer.
 struct Broadcast {
-    static constexpr int W=640,H=360;
+    DWORD W=640,H=360;
+    int fps=0;
+    float elapsed=0;
+    bool capture=true;
+    void quality(){
+        clear();
+        W=W==640?960:W==960?1280:640;
+        H=W*9/16;
+    }
+    void schedule(float dt){
+        if(!fps || !live){capture=true;elapsed=0;return;}
+        elapsed+=dt;
+        capture=elapsed>=1.f/fps;
+        if(capture)elapsed=std::fmod(elapsed,1.f/fps);
+    }
     Ref<IDirect3DTexture9> picture[2];
     Ref<IDirect3DSurface9> depth;
     int back=0, live=0, map=0, actors=0;
@@ -12,13 +26,25 @@ struct Broadcast {
     float main[16]{};
     // Side camera at the positive X edge looking down towards the canvas.
     // D3D9 HLSL column registers; 84 units horizontally at 16:9.
-    static constexpr float side[16]={
+    float yaw=0,pitch=.3844f,zoom=1,scale=1;
+    bool custom=false,orbit=false;
+    float side[16]={
         0,0,1.f/42,0,
         -.375f/23.625f,.927f/23.625f,0,-8*.927f/23.625f,
         -.927f/320,-.375f/320,0,53.f/320,
         0,0,0,1};
+    void camera(float factor){
+        scale=factor;
+        if(custom)return;
+        float a=std::sin(yaw),b=std::cos(yaw),u=std::sin(pitch),v=std::cos(pitch);
+        float w=zoom/42/scale,h=zoom/23.625f/scale,d=1.f/320/scale;
+        float matrix[]={-a*w,0,b*w,0, -u*b*h,v*h,-u*a*h,-8*v*h*scale,
+                        -v*b*d,-u*d,-v*a*d,53.f/320, 0,0,0,1};
+        std::memcpy(side,matrix,sizeof(side));
+    }
     void clear(){
         for(auto &t:picture)t.reset();
+        capture=true;elapsed=0;
         depth.reset();back=live=map=actors=0;
         started=shown=hasArena=false;
     }
@@ -109,7 +135,7 @@ struct Broadcast {
             V vertices[4];
             for(int j=0;j<4;j++){
                 float u=j/2,v=j%2,h=(u-.5f)*width*(wall?1:-1);
-                vertices[j]={r*x+h*z,y+(.5f-v)*width*9/16,r*z-h*x,u,v};
+                vertices[j]={scale*(r*x+h*z),scale*(y+(.5f-v)*width*9/16),scale*(r*z-h*x),u,v};
             }
             if(FAILED(d->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP,2,vertices,sizeof(V))))ok=false;
         }
@@ -119,18 +145,20 @@ struct Broadcast {
         if(map!=code){clear();map=code;}
         if(FAILED(d->GetVertexShaderConstantF(0,main,4)))return;
         if(!shown && live==map){shown=true;panels(d);}
+        if(!capture){hasArena=true;return;}
         float motion[128]{};
         if(solver.scene==map)std::memcpy(motion,solver.motion,sizeof(motion));
         hasArena|=replay(d,call,0,motion);
     }
     void actor(Device *d,Draw call){
-        if(!map)return;
+        if(!capture || !map)return;
         int reg=matching(d);
         if(reg>=0 && replay(d,call,reg,nullptr))actors++;
     }
     void finish(){
         if(!hasArena){clear();return;}
-        live=map;back=1-back;started=shown=hasArena=false;actors=0;
+        if(capture){live=map;back=1-back;}
+        started=shown=hasArena=false;actors=0;
     }
 };
 }

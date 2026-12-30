@@ -41,8 +41,12 @@ struct Frame {
     int draws=0,code=0,contacts=0;
     float rows[16]{};
     Solver solver;
+    D3DVIEWPORT9 viewport{};
+    Point target{};
+    bool tracked=false;
+    float scale=1;
     void release(){
-        color.reset();depth.reset();cleared=false;draws=code=contacts=0;solver={};
+        color.reset();depth.reset();cleared=false;draws=code=contacts=0;solver={};target={};tracked=false;
     }
     bool allocate(Device *d){
         if(color.p && depth.p)return true;
@@ -86,6 +90,8 @@ struct Frame {
     }
     bool background(Device *d,Draw call,int map){
         if(FAILED(d->GetVertexShaderConstantF(0,rows,4)))return false;
+        if(FAILED(d->GetViewport(&viewport)))return false;
+        if(solver.scene!=map){target={};tracked=false;}
         code=map;
         if(solver.scene!=code)solver.begin(code);
         float old[128];
@@ -103,17 +109,32 @@ struct Frame {
         Inverse inverse;
         D3DLOCKED_RECT data{};
         bool read=false;
+        Point sum{};
+        int samples=0;
         if(code && cleared && inverse.set(rows) && SUCCEEDED(depth.p->LockRect(&data,nullptr,D3DLOCK_READONLY))){
             for(int y=0;y<2*H;y++){
                 const BYTE *line=static_cast<BYTE*>(data.pBits)+y*data.Pitch;
                 for(int x=0;x<W;x++){
                     float z=precise?reinterpret_cast<const float*>(line)[x]:reinterpret_cast<const WORD*>(line)[x]/65535.f;
-                    if(z>0 && z<1)solver.sample(inverse.point(2.f*x/W-1,1-2.f*(y%H)/H,z));
+                    if(z<=0 || z>=1)continue;
+                    Point p=inverse.point(2.f*x/W-1,1-2.f*(y%H)/H,z);
+                    p={p.x/scale,p.y/scale,p.z/scale};
+                    if(code!=6)solver.sample(p);
+                    if(std::abs(p.x)<200 && std::abs(p.z)<100 && p.y>0 && p.y<28){
+                        sum.x+=p.x;sum.z+=p.z;samples++;
+                    }
                 }
             }
             depth.p->UnlockRect();
             read=true;
         }
+        if(samples){
+            float k=1-std::exp(-10*std::clamp(dt,.001f,.1f));
+            if(!tracked)k=1;
+            target.x+=(sum.x/samples-target.x)*k;
+            target.z+=(sum.z/samples-target.z)*k;
+        }else target={};
+        tracked=samples>0;
         contacts=solver.advance(dt);
         draws=code=0;cleared=false;
         return read;
