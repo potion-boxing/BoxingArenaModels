@@ -127,6 +127,38 @@ def export(title, root, source):
     print(title, total, offset, len(maps), flush=True)
 
 
+def studio_scripts(root):
+    """Assemble standalone actions from the controls each action needs."""
+    def read(name):
+        return (GAME / "Tools" / (name + ".dsa")).read_text("ascii")
+
+    def expand(template, marker, value):
+        if template.count(marker) != 1:
+            raise ValueError(f"Expected exactly one {marker}")
+        return template.replace(marker, value)
+
+    studio = read("studio")
+    live = read("live")
+    handles = read("handles")
+    contact = read("contact")
+    combined = expand(live, "/* @HOOKS@ */", "active, contact")
+    groups = (
+        (("Scale_1x", "Scale_10x"), ""),
+        (("Photo_Default", "Photo_Training", "Photo_Cinematic", "Photo_Entrance",
+          "Photo_Match", "Photo_Off", "Photo_Track"), read("photo")),
+        (("Ropes_Normal", "Ropes_Free", "Ropes_Save", "Ropes_Load", "Ropes_Reset"),
+         handles + read("pose")),
+        (("Ropes_Drag", "Ropes_Fit", "Ropes_Contact"), handles + expand(contact, "// @LIVE@", "")),
+        (("Show_LiveContact",), handles + expand(contact, "// @LIVE@", combined)),
+    )
+    for actions, controls in groups:
+        template = expand(studio, "    // @CONTROLS@", controls.rstrip())
+        for action in actions:
+            script = expand(template, "@ACTION@", action)
+            (root / (action + ".dsa")).write_text(script, encoding="ascii")
+    (root / "Show_Live.dsa").write_text(expand(live, "/* @HOOKS@ */", ""), encoding="ascii")
+
+
 def show(root):
     # The four fascia screens face out. The four diagonal boards face the ring.
     lines = ["mtllib Screens.mtl", "g Broadcast", "usemtl Feed",
@@ -150,18 +182,7 @@ def show(root):
     for label, enabled in (("On", "true"), ("Off", "false")):
         (root / ("RingOnly_" + label + ".dsa")).write_text(
             blackout.replace("@ENABLED@", enabled), encoding="ascii")
-    studio = (GAME / "Tools/studio.dsa").read_text("ascii")
-    live = (GAME / "Tools/live.dsa").read_text("ascii")
-    for action in ("Photo_Default","Photo_Training","Photo_Cinematic","Photo_Entrance","Photo_Match",
-                   "Photo_Off","Photo_Track","Ropes_Normal","Ropes_Free","Ropes_Drag","Ropes_Fit",
-                   "Ropes_Save","Ropes_Load","Ropes_Contact","Ropes_Reset","Show_LiveContact","Scale_1x","Scale_10x"):
-        script = studio.replace("@ACTION@", action)
-        if action == "Show_LiveContact":
-            combined = live.replace("&& mounted() && independent()", "&& mounted() && active() && independent()")
-            combined = combined.replace("var frame = feed.captureImage();","contact();\n            var frame = feed.captureImage();")
-            script = script.replace("// @LIVE@", combined)
-        (root / (action+".dsa")).write_text(script,encoding="ascii")
-    (root / "Show_Live.dsa").write_bytes((GAME / "Tools/live.dsa").read_bytes())
+    studio_scripts(root)
     template = (GAME / "Tools/show.dsa").read_text("utf-8-sig")
     for action in ("Setup", "Frame", "Animation", "Off"):
         (root / ("Show_" + action + ".dsa")).write_text(

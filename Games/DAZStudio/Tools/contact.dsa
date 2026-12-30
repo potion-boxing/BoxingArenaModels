@@ -1,0 +1,93 @@
+    var dragging=action=="Ropes_Drag", joints=[], initial=Scene.getTime();
+    function collect(node){
+        var name=String(node.name).toLowerCase();
+        var radius=/hip|pelvis|spine|chest|abdomen/.test(name)?16:
+            /neck|head|thigh|shoulder/.test(name)?10:
+            /shin|calf|hand|forearm|foot|upperarm|ankle/.test(name)?8:0;
+        if(radius) joints.push({node:node,radius:radius});
+        for(var j=0;j<node.getNumNodeChildren();j++) collect(node.getNodeChild(j));
+    }
+    if(!dragging) {
+        if(actor) collect(actor);
+        if(!joints.length) throw new Error("Select a figure with named body bones first.");
+    }
+    function contact() {
+        var inv=stage.getWSTransform().inverse(), points=[];
+        var scale=Math.pow(Math.abs(inv.det3()),1/3);
+        for(var j=0;j<joints.length;j++) {
+            var joint=joints[j], n=joint.node;
+            if(!n) continue;
+            var p=inv.multMatrixVec(n.getWSPos());
+            var radius=joint.radius*scale;
+            points.push([p.x,p.y,p.z,radius]);
+            if(!n.getNumNodeChildren()) continue;
+            var q=inv.multMatrixVec(n.getNodeChild(0).getWSPos());
+            for(var t=1;t<=4;t++) {
+                var f=t/5;
+                points.push([p.x+(q.x-p.x)*f,p.y+(q.y-p.y)*f,p.z+(q.z-p.z)*f,radius]);
+            }
+        }
+        for(var a=0;a<props.length;a++) {
+            var c=props[a], push=0;
+            for(var b=0;b<points.length;b++){
+                var v=points[b],y=v[1]-c.y-12*c.lift,rad=v[3]+2;
+                if(Math.abs(y)>rad) continue;
+                var x=v[0]-c.x,z=v[2]-c.z;
+                var depth=x*c.dx+z*c.dz;
+                if(depth < -rad || depth > rad) continue;
+                var d=c.dx?z:x;
+                var along=d+c.span;
+                if(Math.abs(along)>293 || c.span!=(along>73.5?147:along< -73.5?-147:0))continue;
+                var width=294+(d<0?c.span:-c.span);
+                var w=1-(Math.sqrt(d*d+144)-12)/(Math.sqrt(width*width+144)-12);
+                push=Math.max(push,(depth+Math.sqrt(rad*rad-y*y))/Math.max(.25,w));
+            }
+            var target=push>0?Math.max(c.rest,Math.min(c.out.getMax(),push/35)):c.rest;
+            if(Math.abs(c.out.getValue()-target)>.0001)c.out.setValue(target);
+        }
+    }
+    if(action=="Ropes_Fit"){contact();return;}
+    function drag(){
+        for(var a=0;a<props.length;a++) {
+            var c=props[a], p=c.handle.getLocalPos();
+            var move=((p.x-c.x)*c.dx+(p.z-c.z)*c.dz)/35, lift=(p.y-c.y)/12;
+            if(Math.abs(c.out.getValue()-move)>.0001)c.out.setValue(move);
+            if(Math.abs(c.up.getValue()-lift)>.0001)c.up.setValue(lift);
+        }
+    }
+    if(backgroundProgressIsActive() || App.getRenderMgr().isRendering())
+        throw new Error("Wait for the active task to finish.");
+    function active(){
+        return Scene.findNodeByLabel("Skyline "+title)==stage &&
+            Scene.getTime().valueOf()==initial.valueOf() && stage.isVisible();
+    }
+    if(action=="Show_LiveContact"){
+        if(title!="Arena") throw new Error("Use Arena for live screens.");
+        try {
+            // @LIVE@
+        } finally {restore();}
+        return;
+    }
+    function restore(){
+        if(!dragging && !App.isClosing() && Scene.findNodeByLabel("Skyline "+title)==stage)
+            for(var a=0;a<props.length;++a) {
+                var c=props[a];
+                if(Math.abs(c.out.getValue(initial)-c.rest)>.0001)c.out.setValue(initial,c.rest);
+            }
+    }
+    startBackgroundProgress("Skyline ropes - cancel to stop",0,true);
+    try {
+        if(dragging) for(i=0;i<props.length;i++){
+            var c=props[i];
+            c.handle=attach(new DzNode(),"Pull "+c.id,c.x+c.dx*c.rest*35,c.y+12*c.lift,c.z+c.dz*c.rest*35);
+        }
+        while(!App.isClosing() && active() && !backgroundProgressIsCancelled() && !App.getRenderMgr().isRendering()) {
+            if(dragging) drag(); else contact();
+            sleep(65);processEvents();
+        }
+    } finally {
+        finishBackgroundProgress();
+        if(dragging && !App.isClosing()) for(i=0;i<props.length;i++)
+            if(props[i].handle) Scene.removeNode(props[i].handle);
+        restore();
+    }

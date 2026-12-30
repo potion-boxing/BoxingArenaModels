@@ -1,6 +1,6 @@
 // DAZ Studio version 4.x filetype DAZ Script
 // potion-boxing/BoxingArenaModels
-(function(){
+(function(canContinue, beforeCapture){
     var arena = Scene.findNodeByLabel("Skyline Arena");
     var boards = arena && arena.findNodeChildByLabel("Skyline Screens", false);
     if (!boards) throw new Error("Load Skyline_Arena.dsa and run Show_Setup.dsa.");
@@ -30,9 +30,10 @@
     }
     startBackgroundProgress("Skyline Live - hide Skyline Screens to stop", 0, true);
     try {
-        while (!App.isClosing() && mounted() && independent() && !backgroundProgressIsCancelled() &&
+        while (!App.isClosing() && mounted() && (!canContinue || canContinue()) && independent() && !backgroundProgressIsCancelled() &&
                (!texture || boards.isVisible()) && !App.getRenderMgr().isRendering()) {
             var start = Date.now();
+            if (beforeCapture) beforeCapture();
             var frame = feed.captureImage();
             var unit = Math.floor(Math.min(frame.width/16, frame.height/9));
             if (unit < 4) throw new Error("Enlarge the second viewport.");
@@ -64,4 +65,4 @@
         if (cache.exists() && !cache.remove()) print("Skyline: texture retained until DAZ Studio exits.");
         print("Skyline live frames: " + count);
     }
-})();
+})(/* @HOOKS@ */);

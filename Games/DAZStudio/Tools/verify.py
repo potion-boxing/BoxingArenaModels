@@ -114,6 +114,21 @@ def verify(z, title):
     print(title, v, f, meta["ropeMorphs"],"morphs", "standing plane at 0 cm, maps and credits present")
 
 
+def studio_actions(z):
+    names = ("Scale_1x Scale_10x Photo_Default Photo_Training Photo_Cinematic Photo_Entrance "
+             "Photo_Match Photo_Off Photo_Track Ropes_Normal Ropes_Free Ropes_Save Ropes_Load "
+             "Ropes_Reset Ropes_Drag Ropes_Fit Ropes_Contact Show_LiveContact").split()
+    for name in names:
+        script = z.read("SkylineBoxing/" + name + ".dsa").decode("ascii")
+        assert f'var action="{name}"' in script
+        for marker in ("@ACTION@", "@CONTROLS@", "@LIVE@", "@HOOKS@"):
+            assert marker not in script, (name, marker)
+        assert ("new DzSpotLight()" in script) == name.startswith("Photo_")
+        assert ("function register(" in script) == (name.startswith("Ropes_") or name == "Show_LiveContact")
+        assert ("feed.captureImage()" in script) == (name == "Show_LiveContact")
+    print(len(names), "standalone studio actions")
+
+
 def broadcast(z):
     base = "SkylineBoxing/"
     for action in ("Setup", "Frame", "Animation", "Off"):
@@ -146,6 +161,7 @@ if __name__ == "__main__":
         raise RuntimeError("Run with assertions enabled.")
     with ZipFile(OUT / "SkylineBoxing-DAZStudio-Show.zip") as archive:
         assert archive.testzip() is None
+        studio_actions(archive)
         broadcast(archive)
         for stage in FOCUS:
             verify(archive, stage)

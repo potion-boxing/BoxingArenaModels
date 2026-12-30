@@ -1,0 +1,36 @@
+    var looks={
+        Photo_Default:[140000,92,255,249,242],
+        Photo_Match:[260000,71,228,242,255],
+        Photo_Entrance:[185000,42,255,216,188],
+        Photo_Training:[215000,108,235,245,255],
+        Photo_Cinematic:[165000,60,255,195,151]
+    };
+    if(action.indexOf("Photo_")==0) {
+        var style=looks[action];
+        if(action=="Photo_Track" && !actor) throw new Error("Select a character bone first.");
+        for(var pair=0;pair<(title=="Training"?2:1);++pair){
+            var base=pair*1130;
+            var label="Photo "+(pair?"East ":"");
+            var aim=child(label+"Target");
+            if(style && !aim) aim=attach(new DzNode(),label+"Target",base,105,0);
+            for(var light=0;light<3;++light) {
+                var name=label+(light+1),lamp=child(name);
+                if(!style) {
+                    if(!lamp) continue;
+                    if(action=="Photo_Off") lamp.setVisible(false);
+                    if(action=="Photo_Track" && lamp!=actor) lamp.setPointAtTarget(actor);
+                    continue;
+                }
+                if(!lamp) lamp=attach(new DzSpotLight(),name,base+[-255,230,40][light],
+                                      [445,310,440][light],[270,260,-290][light]);
+                lamp.setPointAtTarget(aim);
+                lamp.setVisible(true);
+                lamp.getPhotometricModeControl().setValue(true);
+                lamp.getLightFluxControl().setValue(style[0]*[1,action=="Photo_Cinematic"?.15:.50,.72][light]);
+                lamp.getSpreadAngleControl().setValue(style[1]);
+                lamp.getDiffuseColorControl().setColorValue(light==2 ? new Color(175,208,255) :
+                                                          new Color(style[2],style[3],style[4]));
+            }
+        }
+        return;
+    }
