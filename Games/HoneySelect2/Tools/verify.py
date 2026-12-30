@@ -9,7 +9,7 @@ import zipfile
 com='--com3d2' in sys.argv
 sources=test_sources()
 plugin='SkylineBoxingHS2'
-filename='SkylineBoxing-HS2-Studio-1.4.0.zip'
+filename='SkylineBoxing-HS2-Studio-1.5.0.zip'
 if com:
     subprocess.run([sys.executable,game.parent/'COM3D2/Tools/verify.py',sys.argv[1]],check=True)
     sys.exit(0)
@@ -118,6 +118,7 @@ if __name__=='__main__':
             {
                 var room=set.Root.transform;
                 StudioCore.SetRoom(room,name);
+                VerifyRingOnly.CheckPhoto(room,name);
                 Check(name!="Arena" || room.Find("SkylineRopes_Main"),"embedded rig");
                 if (name=="Arena")
                 {

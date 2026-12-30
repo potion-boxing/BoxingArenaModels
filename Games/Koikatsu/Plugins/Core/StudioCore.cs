@@ -10,7 +10,7 @@ namespace Potion.Boxing
 #if HS2 || COM3D2
 #if HS2
         public const string Id = "potion.boxing.skyline.hs2";
-        public const string Version = "1.4.0";
+        public const string Version = "1.5.0";
         static readonly Type actorType = ResolveActor();
 
         static Type ResolveActor()
@@ -27,6 +27,7 @@ namespace Potion.Boxing
         public const string Version = "1.1.0";
         static readonly Type actorType = PhotoRig.ActorType;
 #endif
+        public static Type ActorType { get { return actorType; } }
         public static event Action<Transform,string> RoomChanged;
         public static Transform Room { get; private set; }
         public static string MapName { get; private set; }

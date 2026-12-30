@@ -6,7 +6,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 KEYS = ('Arena','Training','WeighIn')
-VERSION = '1.4.0'
+VERSION = '1.5.0'
 
 def native_maps(editor, stage, game, legacy):
     kk = game.parent/'Koikatsu'

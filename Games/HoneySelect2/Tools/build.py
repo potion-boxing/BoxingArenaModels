@@ -24,7 +24,7 @@ def module_sources():
     core.append(local/'StudioMaps.cs')
     ropes.append(local/'CameraInput.cs')
     return {'Core':core, 'Ropes':ropes, 'Lighting':[shared/'Lighting/EntranceLights.cs',
-            game.parent/'COM3D2/Plugins/LightingPlugin.cs',game.parent/'COM3D2/Plugins/RingOnly.cs'],
+            shared/'Lighting/LightingPlugin.cs',shared/'Lighting/PhotoLights.cs',game.parent/'COM3D2/Plugins/RingOnly.cs'],
             'Broadcast':sorted((shared/'Broadcast').glob('*.cs'))}
 
 
@@ -52,7 +52,7 @@ def build(refs, bep, editor, legacy):
                'InputModule','JSONSerializeModule','TextRenderingModule','PhysicsModule']
     libs = [refs / ('UnityEngine'+('.'+m if m else '')+'.dll') for m in modules]
     dlls = compile_modules(stage,[f for f in libs if f.is_file()]+[bep])
-    package(game,stage,dlls,'SkylineBoxingHS2','SkylineBoxing-HS2-Studio-1.4.0.zip', native_editor=editor, legacy=legacy)
+    package(game,stage,dlls,'SkylineBoxingHS2','SkylineBoxing-HS2-Studio-1.5.0.zip', native_editor=editor, legacy=legacy)
 
 
 def package(game, stage, dlls, plugin, filename, extras=None, source_root=root, counts=None, native_editor=None, legacy=False):
@@ -107,6 +107,6 @@ if __name__=='__main__':
     parser.add_argument('--refs',type=Path,required=True)
     parser.add_argument('--bep',type=Path,required=True)
     parser.add_argument('--unity',type=Path,required=True)
-    parser.add_argument('--unity562',action='store_true',help='Build the 1.4.0 scene bundles with Unity 5.6.2f1')
+    parser.add_argument('--unity562',action='store_true',help='Build the 1.5.0 scene bundles with Unity 5.6.2f1')
     args=parser.parse_args()
     build(args.refs,args.bep,args.unity,args.unity562)

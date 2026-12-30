@@ -1,16 +1,16 @@
-# Skyline Boxing for Honey Select 2 · StudioNEOV2 · 1.4.0
+# Skyline Boxing for Honey Select 2 · StudioNEOV2 · 1.5.0
 
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
 ```text
-SkylineBoxing-HS2-Studio-1.4.0.zip
+SkylineBoxing-HS2-Studio-1.5.0.zip
 ├── BepInEx/plugins/SkylineBoxingHS2/
 │   ├── SkylineCore.dll
 │   ├── SkylineRopes.dll
 │   ├── SkylineLighting.dll
 │   └── SkylineBroadcast.dll
 ├── mods/
-│   └── SkylineBoxing-HS2-Studio-1.4.0.zipmod
+│   └── SkylineBoxing-HS2-Studio-1.5.0.zipmod
 ├── SkylineBoxingHS2-README.md
 └── SkylineBoxingHS2-LICENSE.txt
 ```
@@ -26,7 +26,7 @@ HoneySelect2/
 │           ├── SkylineLighting.dll
 │           └── SkylineBroadcast.dll
 ├── mods/
-│   └── SkylineBoxing-HS2-Studio-1.4.0.zipmod
+│   └── SkylineBoxing-HS2-Studio-1.5.0.zipmod
 ├── SkylineBoxingHS2-README.md
 └── SkylineBoxingHS2-LICENSE.txt
 ```
@@ -38,7 +38,7 @@ HoneySelect2/
 | 3 | Weigh-In | 계체장 | 計量会場 | 称重区 | 過磅區 | Wiegen |
 | 0 | Remove set | 배경 제거 | 背景を外す | 移除背景 | 移除背景 | Kulisse entfernen |
 | R | Rope controls | 로프 조작창 | ロープ操作 | 围绳面板 | 圍繩面板 | Ringseile |
-| L | Entrance lights | 입장 조명 | 入場照明 | 入场灯光 | 入場燈光 | Einzugslicht |
+| L | Lighting | 조명 | 照明 | 灯光 | 燈光 | Beleuchtung |
 | B | Broadcast | 중계 화면 | 中継画面 | 转播画面 | 轉播畫面 | Übertragung |
 | 4 | Crowd | 관중 | 観客 | 观众 | 觀眾 | Publikum |
 | 5 | Ceiling | 천장 | 天井 | 天花板 | 天花板 | Decke |
@@ -50,11 +50,13 @@ HoneySelect2/
 
 ## English
 
+On any map, open **Ctrl + Shift + L → Photo**, turn on **Photo lights** and choose Default / Match / Entrance / Training / Cinematic. Moving a slider switches to Custom. Turn Photo lights off to restore the previous lighting. In Arena, use **Ring only** independently or switch to **Entrances** for the walkway lights.
+
 Close Studio. Install BepInEx 5 and HS2 Sideloader. Remove the previous `BepInEx/plugins/SkylineBoxingHS2/` and any older Skyline Boxing HS2 ZIPMOD in `mods/`. Extract the full ZIP beside `StudioNEOV2.exe`. Leave the .zipmod intact. Select **Skyline Boxing** from the map list or press **Ctrl + Shift + 1 / 2 / 3**. The map starts at 10×. Hold **Ctrl + Shift** and press **− / =** to resize, **8** for 1× or 10×, or **9** to reset.
 
 Keep **SkylineCore.dll** and the three map files. You can remove **SkylineRopes.dll**, **SkylineLighting.dll** or **SkylineBroadcast.dll** if you do not use that feature. Use only DLLs from this game’s ZIP.
 ├── mods/
-│   └── SkylineBoxing-HS2-Studio-1.4.0.zipmod
+│   └── SkylineBoxing-HS2-Studio-1.5.0.zipmod
 
 In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose an entrance, then cycle through characters with **Next target**. Auto follows the first character detected on that walkway. RGB is per entrance. Intensity, radius and range affect both. Turn on **Ring only** to dim the audience and venue while keeping the ring lit. Turn it off to restore the original brightness.
 
@@ -63,6 +65,8 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 **Ctrl + Shift + R** opens the panel in Arena and Training Room. Drag a rope in either practice ring. Use **West / East** to select a ring for FK edits. **Auto contact** reacts to characters on both rings. In **Drag rope**, left-drag the turquoise marker. From straight ahead, drag right to push out or left to pull in. You can press or release Shift mid-drag. With Shift held, drag up to push out or down to pull in. Esc cancels. Use **FK bones** for individual joints. **Save ring pose** stores one manual preset per ring. **Load ring pose** recalls it.
 
 ## 한국어
+
+세 맵에서 **Ctrl + Shift + L → Photo**를 열고 **Photo lights**를 켠 뒤 Default / Match / Entrance / Training / Cinematic 중 하나를 선택합니다. 슬라이더를 움직이면 Custom으로 전환됩니다. Photo lights를 끄면 이전 조명으로 돌아갑니다. 아레나의 **Ring only**는 따로 켤 수 있습니다. 입장로 조명은 **Entrances**에서 조절합니다.
 
 스튜디오를 종료하고 BepInEx 5와 HS2 Sideloader가 설치되어 있는지 확인합니다. 이전 버전의 `BepInEx/plugins/SkylineBoxingHS2/` 폴더와 `mods/` 안의 기존 Skyline Boxing HS2 ZIPMOD만 삭제합니다. `StudioNEOV2.exe`가 있는 폴더에 전체 ZIP을 풉니다. .zipmod는 그대로 둡니다. 맵 목록에서 **Skyline Boxing**을 선택하거나 **Ctrl + Shift + 1 / 2 / 3**을 누릅니다. 기본 배율은 10배입니다. **Ctrl + Shift**를 누른 채 **− / =**로 크기를 조절하고 **8**로 1배와 10배를 전환합니다. **9**는 배치를 초기화합니다.
 
@@ -78,6 +82,8 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ## 日本語
 
+どのマップでも **Ctrl + Shift + L → Photo** で **Photo lights** をオンにし、Default / Match / Entrance / Training / Cinematic から選びます。スライダーを動かすと Custom に切り替わります。オフにすると元の照明に戻ります。アリーナの **Ring only** は独立して使えます。入場照明は **Entrances** で調整します。
+
 スタジオを終了し、BepInEx 5 と HS2 Sideloader を用意します。旧版の `BepInEx/plugins/SkylineBoxingHS2/` と `mods/` 内の古い Skyline Boxing HS2 の ZIPMOD だけを削除します。ZIP を `StudioNEOV2.exe` と同じフォルダーに展開します。.zipmod は展開しません。マップ一覧で **Skyline Boxing** を選ぶか、**Ctrl + Shift + 1 / 2 / 3** を押します。初期倍率は10倍です。**Ctrl + Shift** を押しながら **− / =** で拡大縮小、**8** で1倍と10倍の切り替え、**9** でリセットできます。
 
 **SkylineCore.dll** と3つのマップは必須です。ロープ・照明・中継は不要な機能の DLL を外せます。同名でも他のゲーム用の DLL は使えません。
@@ -89,6 +95,8 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 **Ctrl + Shift + R** でロープを操作します。練習場ではどちらのリングでもロープを直接ドラッグできます。FKの調整は **West / East** でリングを選びます。**Auto contact** は両方のリングで有効です。**Drag rope** で水色の印を左ドラッグします。正面では右に引くと外側、左に引くと内側に動きます。ドラッグ中でも Shift を切り替えられます。押したまま上に引くと外側、下に引くと内側に動きます。Esc で取り消します。**FK bones** で個別に調整し、**Save ring pose / Load ring pose** で各リングに手動ポーズを1つ保存・復元できます。
 
 ## 简体中文
+
+在任意地图按 **Ctrl + Shift + L → Photo**，打开 **Photo lights** 并选择 Default / Match / Entrance / Training / Cinematic。拖动滑块会切换到 Custom。关闭后恢复原有灯光。主场馆的 **Ring only** 可单独开关。入场灯光在 **Entrances** 中调节。
 
 关闭工作室，确认已安装 BepInEx 5 和 HS2 Sideloader。删除旧版 `BepInEx/plugins/SkylineBoxingHS2/` 和 `mods/` 中旧的 Skyline Boxing HS2 ZIPMOD。将 ZIP 解压到 `StudioNEOV2.exe` 所在目录，保留 .zipmod 原样。在地图列表中选择 **Skyline Boxing**，或按 **Ctrl + Shift + 1 / 2 / 3**。默认倍率为10倍。按住 **Ctrl + Shift**，用 **− / =** 调整大小，**8** 切换1倍和10倍，**9** 重置。
 
@@ -102,6 +110,8 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ## 繁體中文
 
+在任一地圖按 **Ctrl + Shift + L → Photo**，開啟 **Photo lights** 並選擇 Default / Match / Entrance / Training / Cinematic。拖曳滑桿會切換到 Custom。關閉後恢復原有燈光。主場館的 **Ring only** 可單獨開關。入場燈光在 **Entrances** 中調整。
+
 關閉工作室，確認已安裝 BepInEx 5 和 HS2 Sideloader。刪除舊版 `BepInEx/plugins/SkylineBoxingHS2/` 和 `mods/` 中舊的 Skyline Boxing HS2 ZIPMOD。將 ZIP 解壓縮到 `StudioNEOV2.exe` 所在資料夾，保留 .zipmod 原樣。從地圖清單選擇 **Skyline Boxing**，或按 **Ctrl + Shift + 1 / 2 / 3**。預設倍率為10倍。按住 **Ctrl + Shift**，用 **− / =** 調整大小，**8** 切換1倍和10倍，**9** 重設。
 
 請保留 **SkylineCore.dll** 和三個地圖檔。圍繩、燈光、轉播功能可依需求刪除對應的 DLL。請勿混用其他遊戲的同名 DLL。
@@ -113,6 +123,8 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 按 **Ctrl + Shift + R** 開啟圍繩面板。兩座訓練拳台的圍繩都能直接拖曳。調整 FK 時，用 **West / East** 選擇拳台。**Auto contact** 對兩座拳台都有效。選擇 **Drag rope**，用滑鼠左鍵拖曳淺綠色標記。正對圍繩時，往右拖可推向台外，往左拖可拉向台內。拖曳時可隨時按下或放開 Shift。按住時，往上拖到拳台外側，往下拖到內側，按 Esc 取消。**FK bones** 可調整個別骨骼。使用 **Save ring pose / Load ring pose** 可為每座拳台儲存或讀取一組手動姿勢。
 
 ## Deutsch
+
+Öffne auf einer beliebigen Karte **Ctrl + Shift + L → Photo**, aktiviere **Photo lights** und wähle eine der Vorlagen Default / Match / Entrance / Training / Cinematic. Ein Reglerwechsel aktiviert Custom. Schalte Photo lights aus, um das vorige Licht wiederherzustellen. In der Arena funktioniert **Ring only** unabhängig davon. Die Einzugslichter findest du unter **Entrances**.
 
 Schließe Studio und installiere BepInEx 5 und HS2 Sideloader. Entferne den alten Ordner `BepInEx/plugins/SkylineBoxingHS2/` und ältere Skyline Boxing HS2-ZIPMODs aus `mods/`. Entpacke die ZIP neben `StudioNEOV2.exe`. Lass die .zipmod-Datei gepackt. Wähle **Skyline Boxing** in der Kartenliste oder drücke **Strg + Umschalt + 1 / 2 / 3**. Die Karte startet in zehnfacher Größe. Halte **Strg + Umschalt** gedrückt und passe die Größe mit **− / =** an. **8** wechselt zwischen einfacher und zehnfacher Größe. **9** setzt die Platzierung zurück.
 
