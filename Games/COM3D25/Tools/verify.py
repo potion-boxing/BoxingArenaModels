@@ -25,7 +25,13 @@ def _verify(editor, unpacked):
         for key in package.namelist():
             if key.endswith('.skymap') or key.startswith('Mod/SkylineBoxing/'):
                 package.extract(key, unpacked)
-        assert len([k for k in package.namelist() if k.endswith('.dll')]) == 4
+        prefix = f'BepInEx/plugins/{plugin}/'
+        expected = {prefix + f'Skyline{name}.dll' for name in studio.maid_modules()}
+        actual = [k for k in package.namelist() if k.endswith('.dll')]
+        assert sorted(actual) == sorted(expected), actual
+        assert {prefix + name + '.skymap' for name in ('Arena', 'Training', 'WeighIn')} <= set(
+            package.namelist()
+        )
         assert len([k for k in package.namelist() if k.startswith('Mod/')]) == 15
     env = dict(
         os.environ, SKYLINE_CAPTURES=str(work), SKYLINE_ROOT=str(unpacked / 'BepInEx/plugins' / plugin)
@@ -50,6 +56,7 @@ def _verify(editor, unpacked):
     assert '2022.3.' in (project / 'ProjectSettings/ProjectVersion.txt').read_text('utf8')
     assets.mkdir(exist_ok=True)
     for src in studio.test_sources(studio.maid_modules()) + [
+        studio.qa / 'VerifyContact.cs',
         studio.qa / 'VerifyExtraItems.cs',
         studio.qa / 'VerifyRingOnly.cs',
         studio.maid / 'PhotoHooks.cs',
