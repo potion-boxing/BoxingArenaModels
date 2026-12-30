@@ -9,6 +9,7 @@ from build import OUT, FOCUS, GAME, stages
 
 def package():
     files = {'README.md': GAME/'README.md', 'LICENSE': GAME.parents[1]/'LICENSE'}
+    files.update({'Scale.md':GAME/'Scale.md','scale_stage.py':GAME/'Tools/scale_stage.py'})
     for title in FOCUS:
         name = 'Skyline_'+title
         folder = OUT/name
