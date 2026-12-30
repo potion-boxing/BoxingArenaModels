@@ -160,7 +160,7 @@ bool process(skyline::Device *d, skyline::Draw call) {
         }
     } else {
         if (broadcast)
-            feed.actor(d, call);
+            feed.actor(d, call, probe, vs.p);
         if (enabled || (studio.current && studio.rigs[studio.current - 2].spot == 2)) {
             skinCount++;
             frame.body(d, call);
@@ -322,17 +322,19 @@ void end(effect_runtime *rt) {
     controls(rt, map, dt);
     bool read = frame.finish(dt);
     if (!last || report || toggle || checkFeed || (map && map != previousMap) || now / 5000 != last / 5000) {
-        char msg[400];
+        char msg[600];
         std::snprintf(msg, sizeof(msg),
                       "Skyline Contact | enabled=%d map=%d skin=%d draws=%d depth=%d contacts=%d "
                       "feed=%d actors=%d triangles=%u vs=%u live=%u bones=%u "
                       "candidate=%u sampled=%u mesh=%u ropes=%u bound=%u paintSwap=%u paintMissing=%u "
-                      "camera=%d sceneDraws=%u depthOnly=%u panelTries=%u displayed=%d",
+                      "camera=%d sceneDraws=%u depthOnly=%u panelTries=%u displayed=%d "
+                      "actorWvp=%u actorFailed=%u actorMiss=%u",
                       int(enabled), map, skinCount, count, int(read), frame.contacts,
                       int(broadcast), feed.actors, detection.triangles, detection.shaders,
                       detection.live, detection.bodies, probe.candidates, probe.samples,
                       probe.matched, probe.ropes, probe.bound, probe.redirected, probe.missing,
-                      feed.live, feed.sceneDraws, feed.skippedDepth, feed.panelAttempts, int(feed.shown));
+                      feed.live, feed.sceneDraws, feed.skippedDepth, feed.panelAttempts, int(feed.shown),
+                      feed.actorNamed, feed.actorFailed, feed.actorMiss);
         reshade::log::message(reshade::log::level::info, msg);
     }
     if (!enabled && (!map || studio.rigs[map - 2].spot != 2))
@@ -401,8 +403,11 @@ void released(device *dev, resource res) {
     probe.sizes.erase(res.handle);
 }
 void pipeline_gone(device *dev, pipeline object) {
-    if (dev->get_native() == reinterpret_cast<uintptr_t>(owner))
-        kinds.erase(reinterpret_cast<IDirect3DVertexShader9 *>(object.handle));
+    if (dev->get_native() == reinterpret_cast<uintptr_t>(owner)) {
+        auto *vs = reinterpret_cast<IDirect3DVertexShader9 *>(object.handle);
+        kinds.erase(vs);
+        probe.cameras.erase(vs);
+    }
 }
 } // namespace
 #ifndef SKYLINE_TEST

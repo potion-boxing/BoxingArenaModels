@@ -192,12 +192,15 @@ struct MeshProbe {
                 return i;
         return 1;
     }
+    int cameraSlot(IDirect3DVertexShader9 *vs) {
+        auto [it, added] = cameras.emplace(vs, -1);
+        if (added)
+            it->second = cameraRegister(vs);
+        return it->second;
+    }
     bool matrix(Device *d, IDirect3DVertexShader9 *vs, float *rows) {
         if (vs) {
-            auto [it, added] = cameras.emplace(vs, -1);
-            if (added)
-                it->second = cameraRegister(vs);
-            int reg = it->second;
+            int reg = cameraSlot(vs);
             if (reg < 0)
                 reg = 0;
             if (reg > 252 || FAILED(d->GetVertexShaderConstantF(reg, rows, 4)))

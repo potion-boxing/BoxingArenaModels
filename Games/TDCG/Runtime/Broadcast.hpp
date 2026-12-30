@@ -1,5 +1,5 @@
 #pragma once
-#include "Capture.hpp"
+#include "MeshProbe.hpp"
 
 namespace skyline {
 // Only replay calls actually submitted by XP5. The feed never samples the main colour buffer.
@@ -27,6 +27,7 @@ struct Broadcast {
     Ref<IDirect3DTexture9> picture[2];
     Ref<IDirect3DSurface9> depth;
     int back = 0, live = 0, map = 0, actors = 0;
+    unsigned actorNamed = 0, actorFailed = 0, actorMiss = 0;
     bool started = false, shown = false, hasArena = false;
     unsigned panelAttempts = 0, sceneDraws = 0, skippedDepth = 0;
     float main[16]{};
@@ -70,6 +71,7 @@ struct Broadcast {
         depth.reset();
         back = live = map = actors = 0;
         started = shown = hasArena = false;
+        actorNamed = actorFailed = actorMiss = 0;
         panelAttempts = sceneDraws = skippedDepth = 0;
     }
     bool alloc(Device *d) {
@@ -80,7 +82,7 @@ struct Broadcast {
         return depth.p || SUCCEEDED(d->CreateDepthStencilSurface(W, H, D3DFMT_D16, D3DMULTISAMPLE_NONE,
                                                                  0, FALSE, &depth.p, nullptr));
     }
-    // A character can use its own registers. Only a unique matching camera matrix is eligible.
+    // Without shader metadata accept only a unique matching camera matrix.
     int matching(Device *d) {
         float constants[256 * 4];
         if (FAILED(d->GetVertexShaderConstantF(0, constants, 256)))
@@ -103,7 +105,9 @@ struct Broadcast {
         ReplayState state(d, std::array{D3DRS_CULLMODE, D3DRS_SCISSORTESTENABLE, D3DRS_STENCILENABLE,
                                         D3DRS_COLORWRITEENABLE, D3DRS_ZENABLE, D3DRS_ZWRITEENABLE,
                                         D3DRS_ZFUNC, D3DRS_DEPTHBIAS, D3DRS_SLOPESCALEDEPTHBIAS});
-        float old[128];
+        float old[128], savedCamera[16];
+        if (FAILED(d->GetVertexShaderConstantF(reg, savedCamera, 4)))
+            return false;
         if (!alloc(d) || FAILED(picture[back].p->GetSurfaceLevel(0, &target.p)) ||
             (motion && FAILED(d->GetVertexShaderConstantF(200, old, 32))) ||
             !state.bind(target.p, depth.p,
@@ -117,7 +121,7 @@ struct Broadcast {
             (!motion || SUCCEEDED(d->SetVertexShaderConstantF(200, motion, 32))) && call.replay(d);
         if (motion)
             d->SetVertexShaderConstantF(200, old, 32);
-        d->SetVertexShaderConstantF(reg, main, 4);
+        d->SetVertexShaderConstantF(reg, savedCamera, 4);
         started |= ok;
         return ok;
     }
@@ -214,12 +218,23 @@ struct Broadcast {
             hasArena = true;
         }
     }
-    void actor(Device *d, Draw call) {
+    void actor(Device *d, Draw call, MeshProbe &probe, IDirect3DVertexShader9 *vs) {
         if (!capture || !map)
             return;
-        int reg = matching(d);
-        if (reg >= 0 && replay(d, call, reg, nullptr))
-            actors++;
+        // Unused registers can still contain a copy of the arena WVP.
+        int reg = probe.cameraSlot(vs);
+        if (reg >= 0 && reg <= 252)
+            ++actorNamed;
+        else
+            reg = matching(d);
+        if (reg < 0) {
+            ++actorMiss;
+            return;
+        }
+        if (replay(d, call, reg, nullptr))
+            ++actors;
+        else
+            ++actorFailed;
     }
     void finish() {
         if (!hasArena) {
@@ -231,6 +246,7 @@ struct Broadcast {
             back = 1 - back;
         }
         started = shown = hasArena = false;
+        actorNamed = actorFailed = actorMiss = 0;
         panelAttempts = sceneDraws = skippedDepth = 0;
         actors = 0;
     }

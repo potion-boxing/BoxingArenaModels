@@ -602,6 +602,32 @@ int main() {
         }
     }
     CHECK(centers[2] - centers[1] > 60);
+    // Leave a stale arena matrix in c0. The actual actor camera is at c24.
+    const char *skinned =
+        "float4x4 LocalBoneMats[2]:register(c8); float4x4 wvp:register(c24);"
+        "float4 main(float3 p:POSITION,out float2 uv:TEXCOORD0):POSITION {"
+        "float4 v=float4(p,1);uv=float2(.5,.5);"
+        "return mul(lerp(mul(v,LocalBoneMats[0]),mul(v,LocalBoneMats[1]),saturate(p.y/16)),wvp);}";
+    const char *diffuse =
+        "sampler2D ColorTex:register(s1);float4 main(float2 uv:TEXCOORD0):COLOR {"
+        "return tex2D(ColorTex,uv);}";
+    Ref<IDirect3DVertexShader9> actorVS;
+    Ref<IDirect3DPixelShader9> actorPS;
+    CHECK(SUCCEEDED(compile(skinned, strlen(skinned), nullptr, nullptr, "main", "vs_3_0", 0,
+                            &shader, nullptr, nullptr)));
+    CHECK(SUCCEEDED(d->CreateVertexShader((DWORD *)shader->GetBufferPointer(), &actorVS.p)));
+    shader->Release();
+    CHECK(SUCCEEDED(compile(diffuse, strlen(diffuse), nullptr, nullptr, "main", "ps_3_0", 0,
+                            &bytes, nullptr, nullptr)));
+    CHECK(SUCCEEDED(d->CreatePixelShader((DWORD *)bytes->GetBufferPointer(), &actorPS.p)));
+    bytes->Release();
+    Ref<IDirect3DTexture9> ink;
+    CHECK(SUCCEEDED(d->CreateTexture(1, 1, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &ink.p, nullptr)));
+    CHECK(SUCCEEDED(ink.p->LockRect(0, &l, nullptr, 0)));
+    *(DWORD *)l.pBits = 0xffff0000;
+    ink.p->UnlockRect(0);
+    float bones[] = {1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1,
+                     1,0,0,0, 0,1,0,0, 0,0,1,2, 0,0,0,1};
     // Use the exported TSO strips, including the original raised logo and stripe layers.
     for (int code : {2, 3})
         for (const char *night : {"", "Night"}) {
@@ -666,8 +692,29 @@ int main() {
                             CHECK(SUCCEEDED(d->DrawPrimitive(D3DPT_TRIANGLESTRIP, 0, part.count - 2)));
                     }
                     d->SetStreamSource(0, vb, 0, sizeof(Vertex));
-                    d->SetPixelShader(red);
+                    d->SetVertexShader(actorVS.p);
+                    d->SetPixelShader(actorPS.p);
+                    d->SetTexture(0, white);
+                    d->SetTexture(1, ink.p);
+                    d->SetVertexShaderConstantF(8, bones, 8);
+                    float actorCamera[16];
+                    std::memcpy(actorCamera, screen, sizeof(screen));
+                    // Alternate between duplicate camera values and a slightly different WVP.
+                    if (pass & 1)
+                        actorCamera[3] += .01f;
+                    d->SetVertexShaderConstantF(24, actorCamera, 4);
+                    // The old register scan either rejected the draw or selected stale c0.
+                    CHECK(feed.matching(d) != 24);
                     CHECK(!process(d, {5, 4, 4, 0, false}));
+                    CHECK(feed.actorNamed == 1 && !feed.actorFailed && !feed.actorMiss);
+                    float restoredCamera[16];
+                    d->GetVertexShaderConstantF(24, restoredCamera, 4);
+                    CHECK(!std::memcmp(restoredCamera, actorCamera, sizeof(actorCamera)));
+                    Ref<IDirect3DBaseTexture9> prev;
+                    Ref<IDirect3DPixelShader9> prevPS;
+                    CHECK(SUCCEEDED(d->GetTexture(0, &prev.p)) && prev.p == white);
+                    CHECK(SUCCEEDED(d->GetPixelShader(&prevPS.p)) && prevPS.p == actorPS.p);
+                    d->SetTexture(1, nullptr);
                     CHECK(SUCCEEDED(d->EndScene()));
                     DWORD restoredCull = 0;
                     CHECK(SUCCEEDED(d->GetRenderState(D3DRS_CULLMODE, &restoredCull)));
