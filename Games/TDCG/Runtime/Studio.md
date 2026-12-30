@@ -14,7 +14,8 @@ Hold **Ctrl + Shift** for the following controls.
 | − / = · 8 · 9 | Scale the set (0.1–20×) · switch 1×/10× · reset scale |
 | L · T | Cycle neutral, bright, warm, cool and dark · switch light pool off, centre, tracked, east (Training only) |
 | J / K · U / I | Pool radius · pool and entrance strength |
-| D · E | Arena dimmer · blue, red, both, off. Press Ctrl + Shift + D again to restore bright stands without reloading Arena. |
+| D | Arena stands cycle through Off → 50% → 70% → 90% → Off. Older presets with dimming enabled load at 90%. |
+| E | Entrance lights cycle through blue, red, both, off. |
 | 0 | Reset manual edits, scale and lighting |
 | Home / W / C / A / V | Side / wide / corner / orbit / freeze current game viewpoint as feed camera |
 | Arrows · Page Up / Down | Orbit and tilt · zoom |
@@ -26,7 +27,7 @@ Lighting affects the scenery. Tracking estimates the centre of visible skinned g
 
 단신용(Standard)과 장신용(Tall) 중 **한 종류**만 설치합니다. 게임을 종료하고 이전 Skyline 파일을 게임 폴더 밖에 백업합니다. 새 ZIP의 `arcs/SkylineBoxing_*.tah`를 `arcs/`에 넣고 `SkylineContact.addon32`는 32비트 ReShade 전체 애드온 지원판의 `d3d9.dll` 옆에 둡니다. 배경과 애드온은 같은 ZIP에서 꺼내야 합니다. 제거할 때는 게임을 종료하고 해당 Skyline 파일만 지웁니다.
 
-**Ctrl + F10**은 자동 접촉(기본 켜짐), **Ctrl + F11**은 아레나 전광판 8면(기본 꺼짐)을 전환합니다. 일반 아레나와 암전 아레나, 훈련실, 계체장에서 각각 해당하는 기능을 사용합니다. 별도 포즈 배경 17종의 로프와 조명은 고정입니다.
+**Ctrl + F10**은 자동 접촉(기본 켜짐), **Ctrl + F11**은 아레나 전광판 8면(기본 꺼짐)을 전환합니다. 아레나, 훈련실, 계체장에서 각각 해당하는 기능을 사용합니다. 별도 포즈 배경 17종의 로프와 조명은 고정입니다.
 
 아래 조작은 **Ctrl + Shift**를 누른 채 사용합니다.
 
@@ -38,7 +39,8 @@ Lighting affects the scenery. Tracking estimates the centre of visible skinned g
 | − / = · 8 · 9 | 배경 크기 조절(0.1~20배) · 1배와 10배 전환 · 기본 배율 |
 | L · T | 기본, 밝게, 따뜻하게, 차갑게, 어둡게 순환 · 집중 조명 끄기, 중앙, 추적, 동쪽 링(훈련실만) 순환 |
 | J / K · U / I | 집중 조명 반경 · 집중 조명과 입장로 밝기 |
-| D · E | 아레나 관중석 암전 전환 · 파란 입장로, 빨간 입장로, 양쪽, 끄기 순환 |
+| D | 아레나 관중석 암전은 꺼짐 → 50% → 70% → 90% → 꺼짐 순으로 전환됩니다. 이전 프리셋의 암전 켜짐은 90%로 불러옵니다. |
+| E | 입장로 조명은 파랑 → 빨강 → 양쪽 → 꺼짐 순으로 전환됩니다. |
 | 0 | 수동 포즈, 배율, 조명 초기화 |
 | Home / W / C / A / V | 중계 카메라 측면 / 광각 / 코너 / 자동 회전 / 현재 게임 시점 고정 |
 | 방향키 · Page Up / Down | 중계 각도 · 확대와 축소 |

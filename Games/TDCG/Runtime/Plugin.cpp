@@ -219,7 +219,7 @@ void controls(effect_runtime *rt, int map, float dt) {
         r = {};
     }
     if (map < 4 && hit('D'))
-        r.dim = !r.dim;
+        r.cycleDimmer();
     if (map < 4 && hit('E'))
         r.entrance = (r.entrance + 1) % 4;
     if (hit('L'))

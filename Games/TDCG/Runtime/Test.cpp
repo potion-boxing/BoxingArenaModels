@@ -79,6 +79,29 @@ int main() {
                     CHECK(!rig.transfer(false, read) && rig.scale == 1.2f);
                 }
     puts("96 picks, drag, free, undo, round trip and malformed pose rejection OK");
+    Rig stages;
+    std::unordered_map<std::string, std::string> settings;
+    auto loadStage = [&](const char *k, char *v, size_t n) {
+        std::snprintf(v, n, "%s", settings[k].c_str());
+        return true;
+    };
+    for (int i = 0; i <= 8; ++i) {
+        CHECK(stages.dim == i % 4 && stages.changed() == (i % 4 != 0));
+        CHECK(stages.transfer(true, [&](const char *k, char *v, size_t) {
+            settings[k] = v;
+            return true;
+        }));
+        Rig loaded;
+        CHECK(loaded.transfer(false, loadStage) && loaded.dim == stages.dim);
+        stages.cycleDimmer();
+    }
+    settings["Control0"] = "1 1 0 0 16 0.7 0 1";
+    CHECK(stages.transfer(false, loadStage) && stages.dim == 3);
+    settings["Control0"] = "2 1 0 0 16 0.7 0 4";
+    CHECK(!stages.transfer(false, loadStage) && stages.dim == 3);
+    settings["Control0"] = "1 1 0 0 16 0.7 0 0";
+    CHECK(stages.transfer(false, loadStage) && stages.dim == 0);
+    puts("Dimmer cycle, preset round trips and legacy migration OK");
     HWND window = CreateWindowA("STATIC", "Skyline test", WS_POPUP, 0, 0, 320, 240, nullptr, nullptr,
                                 GetModuleHandle(nullptr), nullptr);
     CHECK(window);
@@ -463,12 +486,14 @@ int main() {
     broadcast = false;
     enabled = true;
     float lanes[] = {.04f, 0, 0, -4, 0, .04f, 0, 0, 0, 0, .001f, .5f, 0, 0, 0, 1};
-    DWORD swatches[5]{};
-    for (int i = 0; i < 5; i++) {
-        auto &rig = studio.select(2);
-        rig.dim = i == 1 || i == 2;
-        rig.entrance = i == 2 ? 1 : 0;
-        rig.scale = i == 3 ? 1.5f : 1;
+    DWORD swatches[7]{};
+    auto &house = studio.select(2);
+    house = {};
+    for (int i = 0; i < 7; i++) {
+        if (i && i <= 4)
+            house.cycleDimmer();
+        house.entrance = i == 5 ? 1 : 0;
+        house.scale = i == 6 ? 1.5f : 1;
         Vertex *vertices = nullptr;
         CHECK(SUCCEEDED(vb->Lock(0, 0, (void **)&vertices, 0)));
         for (int j = 0; j < 4; j++)
@@ -489,10 +514,14 @@ int main() {
         swatches[i] = ((DWORD *)((BYTE *)l.pBits + 120 * l.Pitch))[160] & 0xffffff;
         read->UnlockRect();
     }
-    printf("House, blue lane, scale, restore: %06lx %06lx %06lx %06lx %06lx\n", swatches[0],
-           swatches[1], swatches[2], swatches[3], swatches[4]);
-    CHECK(swatches[0] == 0xffffff && swatches[1] < 0x222222 && (swatches[2] & 255) > 150);
-    CHECK(!swatches[3] && swatches[4] == swatches[0]);
+    constexpr int brightness[] = {255, 128, 77, 26, 255};
+    for (int i = 0; i < 5; ++i) {
+        printf("House %d: %06lx\n", i, swatches[i]);
+        for (int shift : {0, 8, 16})
+            CHECK(std::abs(int((swatches[i] >> shift) & 255) - brightness[i]) <= 1);
+    }
+    CHECK((swatches[5] & 255) > 150 && !swatches[6]);
+    house = {};
     reset();
     broadcast = true;
     enabled = false;
@@ -618,7 +647,7 @@ int main() {
                 Ref<IDirect3DSurface9> copy;
                 CHECK(SUCCEEDED(d->CreateOffscreenPlainSurface(feed.W, feed.H, D3DFMT_A8R8G8B8,
                                                               D3DPOOL_SYSTEMMEM, &copy.p, nullptr)));
-                for (int pass = 0; pass < 4; ++pass) {
+                for (int pass = 0; pass < 8; ++pass) {
                     const DWORD cull = (pass & 1) ? D3DCULL_CW : D3DCULL_CCW;
                     studio.select(code).dim = pass / 2;
                     feed.capture = true;

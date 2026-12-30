@@ -10,6 +10,11 @@ struct Rig {
     int light = 0, spot = 0, entrance = 0, dim = 0;
     float radius = 16, power = .7f;
 
+    static constexpr std::array<float, 4> darkness{0.f, .50f, .70f, .90f};
+    void cycleDimmer() {
+        dim = (dim + 1) % int(darkness.size());
+    }
+
     void uniforms(float *out, Point target) const {
         static constexpr float colors[][3] = {{0, 0, 0},
                                               {.20f, .20f, .20f},
@@ -23,7 +28,7 @@ struct Rig {
         out[389] = spot == 2 ? target.z : 0;
         out[390] = spot ? power : 0;
         out[391] = radius;
-        out[392] = dim ? .94f : 0;
+        out[392] = darkness[dim];
         out[393] = (entrance & 1) ? power : 0;
         out[394] = (entrance & 2) ? power : 0;
         out[395] = 0;
@@ -44,7 +49,7 @@ struct Rig {
             std::snprintf(key, sizeof(key), "Control%d", i + 1);
             if (save) {
                 if (i < 0)
-                    std::snprintf(text, sizeof(text), "1 %.8g %d %d %.8g %.8g %d %d", scale, light,
+                    std::snprintf(text, sizeof(text), "2 %.8g %d %d %.8g %.8g %d %d", scale, light,
                                   spot, radius, power, entrance, dim);
                 else {
                     auto v = handles[i];
@@ -55,14 +60,19 @@ struct Rig {
                 return false;
             if (!save) {
                 if (i < 0) {
-                    if (std::sscanf(text, "1 %f %d %d %f %f %d %d", &work.scale, &work.light,
+                    int version = 0;
+                    if (std::sscanf(text, "%d %f %d %d %f %f %d %d", &version, &work.scale, &work.light,
                                     &work.spot, &work.radius, &work.power, &work.entrance,
-                                    &work.dim) != 7 ||
-                        work.entrance < 0 || work.entrance > 3 || work.dim < 0 || work.dim > 1 ||
+                                    &work.dim) != 8 ||
+                        (version != 1 && version != 2) || (version == 1 && work.dim > 1) ||
+                        work.entrance < 0 || work.entrance > 3 || work.dim < 0 || work.dim >= int(darkness.size()) ||
                         !(work.scale >= .1f && work.scale <= 20 && work.light >= 0 && work.light < 5 &&
                           work.spot >= 0 && work.spot < 4 && work.radius >= 4 && work.radius <= 48 &&
                           work.power >= 0 && work.power <= 2))
                         return false;
+                    // Version 1 used a boolean for 94% darkness.
+                    if (version == 1 && work.dim)
+                        work.dim = 3;
                 } else {
                     auto &v = work.handles[i];
                     if (std::sscanf(text, "%f %f %f", &v.s, &v.push, &v.z) != 3 ||

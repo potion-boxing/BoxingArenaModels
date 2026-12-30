@@ -68,7 +68,7 @@ Close the game and move only these Skyline files or folders out of the game dire
 
 | New in 1.1.0 | How to use it |
 |---|---|
-|  Ring only | Arena · **Ctrl + Shift + D** toggles the stands without changing maps. |
+| Ring only | Arena · **Ctrl + Shift + D** · 0% → 50% → 70% → 90% → 0% |
 | 17 rope poses | Choose a highlighted edge in Backgrounds. LEAN pushes the ropes out and DOWN lowers them. MAIN is the arena, WEST and EAST are the training rings, BOTH moves both. |
 | Live | Contact works in Arena and in Training. The 17 poses stay fixed, so position your character by hand. |
 
@@ -103,7 +103,7 @@ Live Studio ZIP에 있는 Arena를 선택합니다. 포즈 배경 17종은 로�
 
 | 1.1.0 변경 사항 | 사용법 |
 |---|---|
-|  관중석 암전 | Arena · **Ctrl + Shift + D**로 배경 교체 없이 관중석 암전을 켜고 끕니다. |
+| 관중석 암전 | Arena · **Ctrl + Shift + D** · 0% → 50% → 70% → 90% → 0% |
 | 로프 포즈 17종 | 아이콘에서 색으로 표시된 쪽이 바깥으로 밀리거나(LEAN) 아래로 내려갑니다(DOWN). MAIN은 아레나, WEST와 EAST는 훈련실의 서쪽과 동쪽 링, BOTH는 양쪽 링입니다. |
 | Live | 아레나와 훈련실에서 접촉에 따라 로프가 휩니다. 포즈 17종은 고정 배경이므로 캐릭터 위치를 직접 맞춥니다. |
 
@@ -138,7 +138,7 @@ Live Studio の ZIP に入っている Arena を選びます。ポーズ用の�
 
 | 1.1.0 の変更点 | 使い方 |
 |---|---|
-|  客席の暗転 | Arena · **Ctrl + Shift + D** で客席の暗転を切り替えます。 |
+| 客席の暗転 | Arena · **Ctrl + Shift + D** · 0% → 50% → 70% → 90% → 0% |
 | ロープのポーズ17種 | 色の付いた辺が外側（LEAN）または下（DOWN）に曲がります。MAIN はアリーナ、WEST と EAST は練習場の西と東のリング、BOTH は両方です。 |
 | Live | アリーナと練習場で接触に反応します。17種の固定ポーズでは人物の位置を手動で合わせます。 |
 
@@ -173,7 +173,7 @@ Live は ReShade の full add-on support 版を導入し、`SkylineContact.addon
 
 | 1.1.0 更新 | 使用方法 |
 |---|---|
-|  观众席暗场 | Arena · **Ctrl + Shift + D** 切换观众席明暗。 |
+| 观众席暗场 | Arena · **Ctrl + Shift + D** · 0% → 50% → 70% → 90% → 0% |
 | 17 种围绳造型 | 图标中高亮的一侧向外推（LEAN）或向下压（DOWN）。MAIN 为主场馆，WEST 和 EAST 为训练室西侧和东侧拳台，BOTH 同时作用于两座拳台。 |
 | Live | 主场馆和训练室均支持接触变形。17 种固定造型需要手动对齐角色。 |
 
@@ -208,7 +208,7 @@ Live 需要 ReShade 的 full add-on support 版。将 `SkylineContact.addon32` �
 
 | 1.1.0 更新 | 使用方式 |
 |---|---|
-|  觀眾席暗場 | Arena · **Ctrl + Shift + D** 切換觀眾席明暗。 |
+| 觀眾席暗場 | Arena · **Ctrl + Shift + D** · 0% → 50% → 70% → 90% → 0% |
 | 17 種圍繩造型 | 圖示中亮起的那一側會向外推（LEAN）或向下壓（DOWN）。MAIN 為主場館，WEST 和 EAST 為訓練室西側與東側拳台，BOTH 同時套用到兩座拳台。 |
 | Live | 主場館與訓練室均支援接觸變形。17 種固定造型需要手動對齊角色。 |
 
@@ -243,7 +243,7 @@ Beende das Spiel und verschiebe nur die folgenden Skyline-Dateien und Ordner aus
 
 | Neu in 1.1.0 | Bedienung |
 |---|---|
-|  Abgedunkelte Tribünen | Arena · **Ctrl + Shift + D** schaltet die Tribünenbeleuchtung um. |
+| Abgedunkelte Tribünen | Arena · **Ctrl + Shift + D** · 0% → 50% → 70% → 90% → 0% |
 | 17 Seilposen | Die markierte Seite weicht nach außen (LEAN) oder unten (DOWN) aus. MAIN steht für die Arena, WEST und EAST für die Trainingsringe, BOTH für beide. |
 | Live | Arena und der Trainingsraum reagieren auf Berührung. Bei den 17 festen Posen die Figur von Hand ausrichten. |
 
