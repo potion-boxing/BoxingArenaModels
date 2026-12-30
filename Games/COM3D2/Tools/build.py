@@ -40,7 +40,7 @@ def compile_modules(output,refs,modern=False):
 
 
 plugin='SkylineBoxingCOM3D2'
-filename='SkylineBoxing-COM3D2-1.2.0.zip'
+filename='SkylineBoxing-COM3D2-1.2.1.zip'
 
 if __name__=='__main__':
     if not __debug__:

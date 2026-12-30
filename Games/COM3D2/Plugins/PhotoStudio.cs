@@ -20,8 +20,17 @@ namespace Potion.Boxing
         {
             removeBackground=Config.Bind<KeyCode>("Shortcuts","RemoveBackground",KeyCode.Backspace,
                 "Ctrl + Shift + this key removes the Skyline background. None disables the shortcut.");
-            toggleCrowd=Config.Bind<KeyCode>("Shortcuts","ToggleCrowd",KeyCode.C,
+            toggleCrowd=Config.Bind<KeyCode>("Shortcuts","ToggleCrowd",KeyCode.K,
                 "Ctrl + Shift + this key toggles the arena crowd. None disables the shortcut.");
+            // BepInEx persists defaults too. Migrate once so a later explicit C survives.
+            var migrated=Config.Bind<bool>("Migration","CrowdKey121",false,
+                "Tracks the one-time change of the default crowd shortcut from C to K.");
+            if (!migrated.Value)
+            {
+                if (toggleCrowd.Value==KeyCode.C && removeBackground.Value!=KeyCode.K)
+                    toggleCrowd.Value=KeyCode.K;
+                migrated.Value=true;
+            }
             sets=new PhotoSets(Path.GetDirectoryName(Info.Location));
             PhotoHooks.Install(delegate(string name) { Show(name); return active==null ? null : active.Root; },Clear);
         }
