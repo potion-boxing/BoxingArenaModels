@@ -51,7 +51,9 @@ XP5/
 
 **If something is missing**
 
-If only the background works, check ReShade’s Add-ons list and try Arena instead of a fixed Pose background.
+Open Arena from the Live Studio ZIP. The 17 Pose backgrounds have fixed ropes. Press **Home** and check **Add-ons** for `SkylineContact`. If missing, set the add-on search path to the folder containing `ObsDX9.exe` and `SkylineContact.addon32`, then restart XP5.
+
+If **Print Screen** also saves a copy in the game folder, click the screenshot key in ReShade **Settings** and press **Backspace**. XP5 will still save its own snapshots.
 
 **Update or uninstall**
 
@@ -84,7 +86,9 @@ For Live, install ReShade with full add-on support first. Keep any existing D3D9
 
 **문제가 생기면**
 
-배경만 나오면 ReShade의 Add-ons 목록을 확인하고 고정 Pose 배경 대신 Arena를 선택합니다.
+Live Studio ZIP에 있는 Arena를 선택합니다. 포즈 배경 17종은 로프가 고정돼 있습니다. **Home**을 눌러 **애드온** 탭에서 `SkylineContact`를 찾습니다. 목록에 없으면 애드온 검색 경로를 `ObsDX9.exe`와 `SkylineContact.addon32`가 함께 있는 폴더로 지정하고 게임을 다시 실행합니다.
+
+**Print Screen**을 눌렀을 때 게임 폴더에도 사진이 생기면 ReShade **설정**에서 스크린샷 단축키 칸을 클릭하고 **Backspace**를 누릅니다. 게임에서 찍은 사진은 계속 문서 폴더에 저장됩니다.
 
 **업데이트와 삭제**
 
@@ -117,7 +121,9 @@ Live는 ReShade의 full add-on support 버전을 설치한 뒤 `d3d9.dll` 옆에
 
 **うまくいかないとき**
 
-背景しか表示されない場合は ReShade の Add-ons 一覧を確認し、固定 Pose ではなく Arena を選びます。
+Live Studio の ZIP に入っている Arena を選びます。ポーズ用の背景17種ではロープは動きません。**Home** を押し、**Add-ons** に `SkylineContact` がなければ、検索先を `ObsDX9.exe` と `SkylineContact.addon32` があるフォルダーに変更し、XP5 を再起動します。
+
+**Print Screen** でゲームフォルダーにも画像が保存される場合は、ReShade の設定でスクリーンショットのキー欄をクリックし、**Backspace** を押します。ゲーム側の保存機能はそのまま使えます。
 
 **更新と削除**
 
@@ -150,7 +156,9 @@ Live は ReShade の full add-on support 版を導入し、`SkylineContact.addon
 
 **常见问题**
 
-若仅显示背景，检查 ReShade 的 Add-ons 列表，改选 Arena 而非固定 Pose。
+请选择 Live Studio 压缩包中的 Arena。17 种姿势背景的围绳是固定的。按 **Home** 打开 **Add-ons**。如果找不到 `SkylineContact`，请将插件搜索路径设为存放 `ObsDX9.exe` 和 `SkylineContact.addon32` 的文件夹，然后重启 XP5。
+
+如果按 **Print Screen** 后游戏文件夹里也会多出一张截图，请在 ReShade 设置中点击截图快捷键栏，按 **Backspace** 清除绑定。游戏本身仍会保存截图。
 
 **更新与卸载**
 
@@ -183,7 +191,9 @@ Live 需要 ReShade 的 full add-on support 版。将 `SkylineContact.addon32` �
 
 **常見問題**
 
-若只有背景，檢查 ReShade 的 Add-ons 清單，改選 Arena 而非固定 Pose。
+請選擇 Live Studio 壓縮檔中的 Arena。17 種姿勢背景的圍繩固定不動。按 **Home** 開啟 **Add-ons**。若找不到 `SkylineContact`，請將外掛搜尋路徑設為存放 `ObsDX9.exe` 和 `SkylineContact.addon32` 的資料夾，再重新啟動 XP5。
+
+若按 **Print Screen** 後遊戲資料夾也多了一張截圖，請在 ReShade 設定中點選截圖快捷鍵欄位，按 **Backspace** 清除綁定。遊戲本身仍會儲存截圖。
 
 **更新與移除**
 
@@ -216,7 +226,9 @@ Live 需要 ReShade 的 full add-on support 版。將 `SkylineContact.addon32` �
 
 **Fehlersuche**
 
-Falls nur der Hintergrund funktioniert, prüfe die Add-ons in ReShade und wähle Arena statt einer festen Pose.
+Öffne Arena aus dem Live-Studio-Paket. Bei den 17 Posen sind die Seile fest. Drücke **Home** und suche unter **Add-ons** nach `SkylineContact`. Fehlt der Eintrag, wähle als Suchpfad den Ordner mit `ObsDX9.exe` und `SkylineContact.addon32` und starte XP5 neu.
+
+Speichert **Druck** (Print Screen) eine zweite Aufnahme im Spielordner, klicke in den ReShade-Einstellungen auf das Feld für die Screenshot-Taste und drücke **Backspace**. XP5 speichert weiterhin eigene Aufnahmen.
 
 **Update und Deinstallation**
 

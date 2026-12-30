@@ -20,7 +20,7 @@ Hold **Ctrl + Shift** for the following controls.
 | Arrows · Page Up / Down | Orbit and tilt · zoom |
 | Q · P | 640 / 960 / 1280 px wide · uncapped / 12 / 24 / 30 fps |
 
-Lighting affects the scenery. Tracking estimates the centre of visible skinned geometry, including clothing. The camera redraws submitted geometry with a matching transform. Culled objects and incompatible actors can disappear. The feed excludes menus and feedback loops. The independent camera, light pool and ropes were checked on a D3D9 test device. In-game behaviour and hotkey conflicts still need confirmation.
+Lighting affects the scenery. Tracking estimates the centre of visible skinned geometry, including clothing. The camera redraws submitted geometry with a matching transform. Culled objects and incompatible actors can disappear. The feed excludes menus and feedback loops.
 
 ## 한국어
 
@@ -46,4 +46,4 @@ Lighting affects the scenery. Tracking estimates the centre of visible skinned g
 
 각 로프에는 최대 세 지점을 잡을 수 있습니다. 끝은 고정되며 네 번째부터는 가까운 기존 조절점을 움직입니다. 기본 모드는 지점마다 좌우 60cm와 상하 14cm, Free는 각각 2.4m까지 허용합니다. 여러 지점의 변형과 자동 접촉이 합산됩니다. 수동 배치만 남기려면 자동 접촉을 끕니다. 일반 아레나와 암전 아레나는 슬롯을 공유합니다. 암전 배경에 구워진 어둠은 D로 해제할 수 없으므로 밝은 관중석이 필요하면 일반 아레나를 선택합니다.
 
-집중 조명은 배경 표면에만 적용됩니다. 여러 인물과 의상이 보이면 화면에 잡힌 표면의 평균 위치를 따라갑니다. 중계는 게임이 그리도록 제출한 물체를 다른 각도에서 다시 그립니다. 게임이 화면 밖 물체를 제외하거나 캐릭터에 다른 카메라 변환을 쓰면 중계에 일부가 누락될 수 있습니다. 조작창과 전광판 속 반복 화면은 제외됩니다. Direct3D 9 시험 장치에서 검증했으며 XP5 실게임 동작과 단축키 충돌 여부는 미확인입니다.
+집중 조명은 배경 표면에만 적용됩니다. 여러 인물과 의상이 보이면 화면에 잡힌 표면의 평균 위치를 따라갑니다. 중계는 게임이 그리도록 제출한 물체를 다른 각도에서 다시 그립니다. 게임이 화면 밖 물체를 제외하거나 캐릭터에 다른 카메라 변환을 쓰면 중계에 일부가 누락될 수 있습니다. 조작창과 전광판 속 반복 화면은 제외됩니다.
