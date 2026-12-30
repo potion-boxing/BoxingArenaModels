@@ -65,6 +65,59 @@ int main(){
     auto create=reinterpret_cast<decltype(&D3DXCreateEffectFromFileA)>(GetProcAddress(dll,"D3DXCreateEffectFromFileA"));
     auto compile=reinterpret_cast<decltype(&D3DXCompileShader)>(GetProcAddress(dll,"D3DXCompileShader"));
     CHECK(create&&compile);
+    // The D16 fallback is not exposed by every driver. Include a padded row and failed unlock.
+    struct PaddedDepth {
+        WORD pixels[2][4]={{0,32767,65535,7},{65535,0,16384,7}};
+        int pitch=8, unlocks=0;
+        HRESULT result=S_OK;
+        HRESULT LockRect(D3DLOCKED_RECT *out,const RECT *,DWORD){
+            *out={pitch,pixels};
+            return S_OK;
+        }
+        HRESULT UnlockRect(){++unlocks;return result;}
+    } padded;
+    DepthSamples<3,1> fallback;
+    CHECK(fallback.read(&padded,false));
+    CHECK(fallback.end()-fallback.begin()==2);
+    CHECK(fallback.begin()[0].x==1 && fallback.begin()[1].x==2);
+    CHECK(std::abs(fallback.begin()[1].z-.25f)<.00002f);
+    padded.result=E_FAIL;
+    CHECK(!fallback.read(&padded,false) && fallback.begin()==fallback.end());
+    padded.result=S_OK;
+    padded.pitch=4;
+    CHECK(!fallback.read(&padded,false) && padded.unlocks==3);
+    puts("D16 padded rows and failed readback OK");
+    // Force both lockable formats even on devices that prefer floating-point depth.
+    for(auto format:{D3DFMT_D16_LOCKABLE,D3DFMT_D32F_LOCKABLE}){
+        Ref<IDirect3DSurface9> surface;
+        if(FAILED(d->CreateDepthStencilSurface(3,4,format,D3DMULTISAMPLE_NONE,0,FALSE,&surface.p,nullptr))){
+            printf("SKIP unsupported depth format %d\n",int(format));
+            continue;
+        }
+        DepthSamples<3,2> samples;
+        const bool precise=format==D3DFMT_D32F_LOCKABLE;
+        for(int pass=0;pass<2;++pass){
+            D3DLOCKED_RECT data{};
+            CHECK(SUCCEEDED(surface.p->LockRect(&data,nullptr,0)));
+            for(int y=0;y<4;++y){
+                auto *row=static_cast<BYTE*>(data.pBits)+y*data.Pitch;
+                for(int x=0;x<3;++x){
+                    const int z=(!pass && x==1 && y%2)?1:(y<2?2:0);
+                    if(precise)reinterpret_cast<float*>(row)[x]=z*.5f;
+                    else reinterpret_cast<WORD*>(row)[x]=WORD(z*65535/2);
+                }
+            }
+            CHECK(SUCCEEDED(surface.p->UnlockRect()));
+            CHECK(samples.read(surface.p,precise));
+            int count=0;
+            for(const auto &pixel:samples){
+                CHECK(pixel.x==1 && pixel.y==1 && std::abs(pixel.z-.5f)<.00002f);
+                ++count;
+            }
+            CHECK(count==(pass?0:2));
+        }
+        printf("Depth format %d OK\n",int(format));
+    }
     const char *body="float4 LocalBone[4]:register(c0);float4 main(float3 p:POSITION):POSITION{return float4(dot(float4(p,1),LocalBone[0]),dot(float4(p,1),LocalBone[1]),dot(float4(p,1),LocalBone[2]),dot(float4(p,1),LocalBone[3]));}";
     ID3DXBuffer *shader=nullptr;
     CHECK(SUCCEEDED(compile(body,strlen(body),nullptr,nullptr,"main","vs_3_0",0,&shader,nullptr,nullptr)));
