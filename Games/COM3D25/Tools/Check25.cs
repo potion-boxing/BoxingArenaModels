@@ -61,6 +61,7 @@ static class Check25
 
     public static void Run()
     {
+        VerifyContact.VerifyBodyCache();
         var path = Environment.GetEnvironmentVariable("SKYLINE_ROOT");
         var manager = new BgMgr();
         var seed = new PhotoBGData { category = "Studio", name = "Base" };
