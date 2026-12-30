@@ -141,6 +141,7 @@ def build(title, folder, info):
     assert sum(len(f) for _,f,_,_,_ in pending) == info['triangles']
     if len(for_map) > 10:
         raise ValueError('Penumbra material limit exceeded')
+    diffuse = set()
     for (image,cut,clamp), tints in for_map.items():
         normal = solid((128,128,255))
         if image < 0:
@@ -156,6 +157,7 @@ def build(title, folder, info):
             if not cut:
                 pixels[:,:,3] = 255
         paths = (texture(pixels), texture(normal), texture(solid((30,30,30))))
+        diffuse.add(paths[0])
         if arena:
             if image < 0:
                 blackout[paths[0]] = tex(dark_palette.repeat(8,0).repeat(8,1))
@@ -192,6 +194,8 @@ def build(title, folder, info):
     assert len(spans) == dict(Arena=20,Training=40,WeighIn=0)[title]
     print(title,'repaired',repaired,'sections',len(spans),flush=True)
     target = f'{prefix}/model/w9001b{body:04d}.mdl'
+    meta['ropeSpans'] = [[*key,list(map(list,ranges))] for key,ranges in spans.items()]
+    meta['diffusePaths'] = sorted(diffuse)
     meta['normalRepairs'] = repaired
     meta['ropeOptions'] = [name for name,*_ in presets(title)] if spans else []
     meta.update(prop=prop, body=body, focus=list(focus), triangles=info['triangles'],
@@ -298,7 +302,9 @@ if __name__ == '__main__':
         with ZipFile(bundle,'w') as z:
             for p in packages:
                 z.write(p,p.name)
-            z.write(GAME/'Tools/screen.py','screen.py')
+            for tool in ('screen.py','studio.py','native.py','show.py','monitor.py','check_feed.py','preview.py'):
+                z.write(GAME/'Tools'/tool,tool)
+            z.write(GAME/'Studio.md','Studio.md')
             z.write(GAME/'README.md','README.md')
             z.write(ROOT/'LICENSE','LICENSE.txt')
         with ZipFile(bundle) as z:

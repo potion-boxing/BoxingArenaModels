@@ -30,6 +30,63 @@ def check(package, output, dim):
     with ZipFile(package) as archive:
         with ZipFile(BytesIO(archive.read('SkylineBoxing-FFXIV-Arena.pmp'))) as pmp:
             vertices, faces, slots, textures = decode(pmp, 'Arena', dim)
+    draw,read,feed,main,ctx,panels,vertices = renderer(vertices,faces,slots,textures)
+    observer = view((0,6,11), (0,7.75,3.91), 39)
+    camera = view((1.7,2.25,2.8), (0,1.1,0), 45)
+    side = view((-2,1.8,2.8), (0,1.1,0), 45)
+    draw(feed,camera,0,False)
+    base = read(feed)
+    draw(main,observer,0,False)
+    off = read(main)
+    draw(main,observer,0,True)
+    on = read(main)
+    assert np.mean(off != on) > .08, 'Main camera did not see the board'
+    draw(feed,side,0,False)
+    assert np.mean(read(feed) != base) > .1, 'No independent camera change'
+    draw(main,observer,0,True)
+    assert np.mean(read(main) != on) > .05
+    draw(main,observer,0,False)
+    assert np.array_equal(off, read(main)), 'Did not restore original boards'
+    ctx.finish()
+    start = perf_counter()
+    frames = 60
+    for x in np.linspace(-.85,.85,frames):
+        draw(feed,camera,x,False)
+        draw(main,observer,x,True)
+    ctx.finish()
+    rate = frames / (perf_counter()-start)
+    result = read(feed)
+    green = np.all(result == (0,255,0),axis=2)
+    assert green.sum() > 500 and np.mean(base != result) > .01
+    shots = []
+    for i, pair in enumerate(panels.reshape(8,2,3)):
+        points = vertices[np.unique(pair),:3]
+        centre = points.mean(axis=0)
+        direction = centre * [1,0,1]
+        direction /= np.linalg.norm(direction)
+        width = 2*np.linalg.norm(points[:,[0,2]]-centre[[0,2]],axis=1).max()
+        eye = centre + direction * width * (.9 if np.linalg.norm(centre[[0,2]]) < 10 else -.9)
+        shot = view(eye,centre,38)
+        shots.append(shot)
+        draw(main,shot,.85,True)
+        board = read(main)
+        mask = np.all(board == (0,255,0),axis=2)
+        assert mask.sum() > 300, (i,'missing feed',mask.sum())
+        assert np.where(mask)[1].mean()>384 and np.where(mask)[0].mean()<255, (i,'orientation')
+    # Move only the test card in the feed. The main scene and board cameras stay fixed.
+    draw(feed,camera,-.85,False)
+    for i, shot in enumerate(shots):
+        draw(main,shot,.85,True)
+        mask = np.all(read(main) == (0,255,0),axis=2)
+        assert mask.sum() > 300 and np.where(mask)[1].mean() < 384, (i,'stale board')
+    if output:
+        draw(feed,camera,.85,False)
+        draw(main,observer,.85,True)
+        Image.fromarray(np.vstack((result,read(main)))).save(output)
+    print(ctx.info['GL_RENDERER'],f'{rate:.1f} pairs/s, 8 panels, ring only = {dim}')
+
+
+def renderer(vertices,faces,slots,textures,marker_enabled=True):
     # The exporter appends the screen material after the beam material.
     panels = faces[slots == len(textures)-1]
     assert panels.shape == (16, 3)
@@ -94,7 +151,8 @@ def check(package, output, dim):
             vao.render()
         white.use()
         shader['offset'].value = (x,0,0)
-        marker.render()
+        if marker_enabled:
+            marker.render()
         if live:
             shader['offset'].value = (0,0,0)
             shader['live'].value = True
@@ -105,59 +163,7 @@ def check(package, output, dim):
     def read(dst):
         return np.frombuffer(dst.read(components=3),'u1').reshape(432,768,3)[::-1]
 
-    observer = view((0,6,11), (0,7.75,3.91), 39)
-    camera = view((1.7,2.25,2.8), (0,1.1,0), 45)
-    side = view((-2,1.8,2.8), (0,1.1,0), 45)
-    draw(feed,camera,0,False)
-    base = read(feed)
-    draw(main,observer,0,False)
-    off = read(main)
-    draw(main,observer,0,True)
-    on = read(main)
-    assert np.mean(off != on) > .08, 'Main camera did not see the board'
-    draw(feed,side,0,False)
-    assert np.mean(read(feed) != base) > .1, 'No independent camera change'
-    draw(main,observer,0,True)
-    assert np.mean(read(main) != on) > .05
-    draw(main,observer,0,False)
-    assert np.array_equal(off, read(main)), 'Did not restore original boards'
-    ctx.finish()
-    start = perf_counter()
-    frames = 60
-    for x in np.linspace(-.85,.85,frames):
-        draw(feed,camera,x,False)
-        draw(main,observer,x,True)
-    ctx.finish()
-    rate = frames / (perf_counter()-start)
-    result = read(feed)
-    green = np.all(result == (0,255,0),axis=2)
-    assert green.sum() > 500 and np.mean(base != result) > .01
-    shots = []
-    for i, pair in enumerate(panels.reshape(8,2,3)):
-        points = vertices[np.unique(pair),:3]
-        centre = points.mean(axis=0)
-        direction = centre * [1,0,1]
-        direction /= np.linalg.norm(direction)
-        width = 2*np.linalg.norm(points[:,[0,2]]-centre[[0,2]],axis=1).max()
-        eye = centre + direction * width * (.9 if np.linalg.norm(centre[[0,2]]) < 10 else -.9)
-        shot = view(eye,centre,38)
-        shots.append(shot)
-        draw(main,shot,.85,True)
-        board = read(main)
-        mask = np.all(board == (0,255,0),axis=2)
-        assert mask.sum() > 300, (i,'missing feed',mask.sum())
-        assert np.where(mask)[1].mean()>384 and np.where(mask)[0].mean()<255, (i,'orientation')
-    # Move only the test card in the feed. The main scene and board cameras stay fixed.
-    draw(feed,camera,-.85,False)
-    for i, shot in enumerate(shots):
-        draw(main,shot,.85,True)
-        mask = np.all(read(main) == (0,255,0),axis=2)
-        assert mask.sum() > 300 and np.where(mask)[1].mean() < 384, (i,'stale board')
-    if output:
-        draw(feed,camera,.85,False)
-        draw(main,observer,.85,True)
-        Image.fromarray(np.vstack((result,read(main)))).save(output)
-    print(ctx.info['GL_RENDERER'],f'{rate:.1f} pairs/s, 8 panels, ring only = {dim}')
+    return draw,read,feed,main,ctx,panels,vertices
 
 
 if __name__ == '__main__':

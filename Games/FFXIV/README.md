@@ -6,6 +6,8 @@
 | Training | `SkylineBoxing-FFXIV-Training.pmp` | Il Mheg Looking Grass | 9001, 268, 1 | West ring canvas |
 | Weigh-In | `SkylineBoxing-FFXIV-WeighIn.pmp` | Alcohol Mixer | 9001, 267, 1 | Podium |
 
+[GPose Studio](Studio.md) · Drag ropes, aim lights and save a camera still to a separate PMP. / 로프 드래그, 조명 위치 설정, 전광판 정지 화면 저장
+
 ## English
 
 Unzip the download once. Import the `.pmp` for your set into Penumbra and enable it in the collection used for props. In GPose, spawn the matching prop in Brio. Start at scale 1 and place the origin at the character’s feet. Move, rotate or scale the whole set with the prop.
