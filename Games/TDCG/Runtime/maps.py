@@ -16,9 +16,17 @@ def shader(title,tall):
     fx=EFFECT.read_text('ascii')
     body=(HERE/'Contact.hlsl').read_text('ascii').replace('CODE',code)
     body=body.replace('BOTTOM',str(10*levels[0])).replace('GAP',str(10*(levels[1]-levels[0])))
+    move='' if title=='WeighIn' else 'p = contact(p,uv);'
     return (fx.replace('WorldViewProjection;', 'WorldViewProjection : register(c0);')
             .replace('struct Surface',body+'\nstruct Surface')
-            .replace('    Surface o;', '    Surface o;\n    p = contact(p,uv);')
+            .replace('    Surface o;', '    Surface o;\n    '+move+f'''
+    o.xyz = p;
+    o.show = SkylineStudio{code};
+    o.pool = SkylinePool;
+    o.house = SkylineHouse;
+    p *= 1.0 + o.show.x;''')
+            .replace('float light : TEXCOORD1;', 'float light : TEXCOORD1; float3 xyz : TEXCOORD2; float4 show : TEXCOORD3; float4 pool : TEXCOORD4; float4 house : TEXCOORD5;')
+            .replace('paint.rgb *', 'lighting(i.xyz,i.show,i.pool,i.house) * paint.rgb *')
             .replace('vs_2_0','vs_3_0').replace('ps_2_0','ps_3_0'))
 
 
@@ -50,15 +58,15 @@ def generate(folder,packer,title,tall,preview):
             v[:,6]+=48+section*32
             assert np.all(np.floor((v[:,6]-32)/32)==section)
             assert np.max(abs(v[:,6]-48-section*32-original))<.00002
-    assert found=={(s,t) for s in range(4 if title=='Arena' else 8) for t in range(5)}
+    assert found=={(s,t) for s in range(4 if title=='Arena' else 8 if title=='Training' else 0) for t in range(5)}
     effect=folder/('SkylineLive'+variant+'.cgfx')
     effect.write_text(shader(title,tall),'ascii')
     path=folder/f'Skyline_{variant}.tso'
     export(path,textures,strips,meta,effect)
     count=verify(path,textures,strips,meta,effect)
-    assert count+meta['removedSlivers']==dict(Arena=619574,Training=289723)[title]
+    assert count+meta['removedSlivers']==dict(Arena=619574,Training=289723,WeighIn=34616)[title]
     check_standing(title,path,10)
-    check_hardware(title,path,10,tall)
+    if title!="WeighIn": check_hardware(title,path,10,tall)
     tah=folder/f'SkylineBoxing_{variant}.tah'
     psd=path.with_suffix('.psd')
     psd.write_bytes(icon(preview/(variant+'.png')))
@@ -79,6 +87,6 @@ if __name__=='__main__':
     for size in ('Standard','Tall'):
         folder=STAGE/('Contact'+size)
         folder.mkdir(parents=True,exist_ok=True)
-        for scene in ('Arena','ArenaNight','Training'):
-            generate(folder,args.packer,scene,size=='Tall',args.preview)
+        for scene in ('Arena','ArenaNight','Training','WeighIn'):
+            generate(folder,args.packer,scene,size=='Tall' and scene!='WeighIn',args.preview)
         assert (folder/'SkylineLiveArena.cgfx').read_bytes()==(folder/'SkylineLiveArenaNight.cgfx').read_bytes()
