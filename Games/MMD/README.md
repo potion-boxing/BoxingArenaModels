@@ -3,6 +3,8 @@
 Extract the entire ZIP before opening a stage. Use the model panel's Load
 button to select a PMX file. Keep its PNG files in the same folder.
 
+[Stage scale · 배율 · 拡大縮小 · 缩放 · 縮放 · Maßstab](Scale.md)
+
 ### Lighting and rope contact in MME
 
 In **Effect Mapping**, assign the stage folder's `Photo_Default.fx`, `Photo_Match.fx`, `Photo_Entrance.fx`, `Photo_Training.fx` or `Photo_Cinematic.fx` to the stage. Applying one to a character replaces its current effect. Keep a copy of your project. To follow an actor on the entrance walkway use **Outside Parent** on BlueAim or RedAim.
@@ -41,7 +43,7 @@ In bone mode, choose a side in the display frames. Select `Main+X_1_3` and use M
 
 - `Main`, `West` and `East` identify the rings. The side is `+X`, `+Z`, `-X` or `-Z` in the stage's local axes.
 - The first digit counts up from the bottom rope (1–4). The second selects a handle (1–5), from negative to positive along the rope. For a broad bend, move 2 and 4 about half as far as 3.
-- The straps follow handles 2 and 4. Posts stay fixed. Posing is manual, without character collision.
+- The straps follow handles 2 and 4. Posts stay fixed. The PMX works by hand. For automatic bending during rendering, use the MME rope effect described above.
 
 ### Arena monitors and entrance lights
 
@@ -62,7 +64,7 @@ ZIP을 전부 풀고 모델 조작 패널의 불러오기 버튼으로 원하는
 
 본 조작에서 `Main+X_1_3`을 선택하고 X축으로 옮기면 메인 링 +X 쪽 맨 아랫줄의 중앙이 움직입니다. 위치를 등록하면 키프레임이 저장됩니다. 이동값을 0으로 돌리면 원래 위치로 돌아갑니다.
 
-`Main / West / East`는 링, `±X / ±Z`는 방향입니다. 첫 숫자는 아래부터 1~4번째 줄, 둘째 숫자는 줄을 따라 배치된 손잡이 1~5번입니다. 3번을 당긴 뒤 2번과 4번을 절반만큼 옮기면 넓게 휩니다. 연결끈은 2번과 4번을 따라갑니다. 캐릭터 접촉은 수동으로 맞춥니다.
+`Main / West / East`는 링, `±X / ±Z`는 방향입니다. 첫 숫자는 아래부터 1~4번째 줄, 둘째 숫자는 줄을 따라 배치된 손잡이 1~5번입니다. 3번을 당긴 뒤 2번과 4번을 절반만큼 옮기면 넓게 휩니다. 연결끈은 2번과 4번을 따라갑니다. PMX만 불러오면 직접 조절합니다. 렌더링 중 자동으로 휘게 하려면 위의 MME 로프 효과를 적용합니다.
 
 ### 아레나 전광판과 입장 조명
 
@@ -82,7 +84,7 @@ ZIP をすべて展開し、モデル操作パネルの「読込」からステ�
 
 ボーン操作で `Main+X_1_3` を選び、X 軸に沿って動かすと、メインリングの +X 側の最下段が中央から曲がります。登録するとキーが残ります。移動量をゼロに戻すと元の位置に戻ります。
 
-`Main / West / East` はリング、`±X / ±Z` は方向です。最初の数字は下から数えた段（1～4）、次は操作点（1～5）です。中央の 3 に合わせて 2 と 4 を半分ほど動かすと、広くしなります。縦のベルトは 2 と 4 に追従します。キャラクターとの接触は手動で合わせてください。
+`Main / West / East` はリング、`±X / ±Z` は方向です。最初の数字は下から数えた段（1～4）、次は操作点（1～5）です。中央の 3 に合わせて 2 と 4 を半分ほど動かすと、広くしなります。縦のベルトは 2 と 4 に追従します。PMX単体では手動で調整します。自動でしならせる場合は、MMEで「Rope_」の材質に「RopeContact_*.fx」を割り当てます。
 
 ### アリーナのスクリーンと入場照明
 
@@ -102,7 +104,7 @@ ZIP をすべて展開し、モデル操作パネルの「読込」からステ�
 
 在骨骼操作中选择 `Main+X_1_3` 并沿 X 轴移动，即可拉动主擂台 +X 侧最下层围绳的中点。注册骨骼以保存关键帧，位移归零即可复位。
 
-`Main / West / East` 表示擂台，`±X / ±Z` 表示方向。第一个数字是从下往上的层数（1–4），第二个是控制点（1–5）。拉动中间的 3 号点，再将 2 和 4 移动一半的距离，弯曲范围会更大。连接带跟随 2 和 4。请手动调整围绳与角色的接触位置。
+`Main / West / East` 表示擂台，`±X / ±Z` 表示方向。第一个数字是从下往上的层数（1–4），第二个是控制点（1–5）。拉动中间的 3 号点，再将 2 和 4 移动一半的距离，弯曲范围会更大。连接带跟随 2 和 4。单独加载 PMX 时需要手动调整。如需自动弯曲，请在 MME 中为 Rope_ 材质指定 RopeContact_*.fx。
 
 ### 主场馆的屏幕和入场灯光
 
@@ -122,7 +124,7 @@ ZIP をすべて展開し、モデル操作パネルの「読込」からステ�
 
 在骨骼操作中選擇 `Main+X_1_3` 並沿 X 軸移動，即可拉動主擂台 +X 側最下層圍繩的中點。登錄骨骼以儲存關鍵影格，位移歸零即可復位。
 
-`Main / West / East` 表示擂台，`±X / ±Z` 表示方向。第一個數字是由下往上的層數（1–4），第二個是控制點（1–5）。拉動中間的 3 號點，再將 2 和 4 移動一半的距離，彎曲範圍會更大。連接帶跟隨 2 和 4。請手動調整圍繩與角色的接觸位置。
+`Main / West / East` 表示擂台，`±X / ±Z` 表示方向。第一個數字是由下往上的層數（1–4），第二個是控制點（1–5）。拉動中間的 3 號點，再將 2 和 4 移動一半的距離，彎曲範圍會更大。連接帶跟隨 2 和 4。單獨載入 PMX 時需手動調整。如需自動彎曲，請在 MME 中為 Rope_ 材質指定 RopeContact_*.fx。
 
 ### 主場館的螢幕和進場燈光
 
@@ -142,7 +144,7 @@ Entpacke das gesamte ZIP-Archiv und lade die PMX-Datei über die Modellsteuerung
 
 Wähle in der Knochensteuerung `Main+X_1_3` und verschiebe den Knochen entlang der X-Achse. So ziehst du am Mittelpunkt des untersten Seils auf der +X-Seite des Hauptrings. Registriere die Position als Keyframe. Setze die Verschiebung auf null, um das Seil zurückzusetzen.
 
-`Main / West / East` bezeichnet den Ring, `±X / ±Z` die Seite. Die erste Ziffer zählt die Seile von unten (1–4), die zweite die Griffpunkte (1–5). Für einen breiteren Bogen verschiebe 2 und 4 halb so weit wie 3. Die Verbindungsbänder folgen 2 und 4. Passe den Kontakt mit der Figur von Hand an.
+`Main / West / East` bezeichnet den Ring, `±X / ±Z` die Seite. Die erste Ziffer zählt die Seile von unten (1–4), die zweite die Griffpunkte (1–5). Für einen breiteren Bogen verschiebe 2 und 4 halb so weit wie 3. Die Verbindungsbänder folgen 2 und 4. Mit der PMX allein stellst du den Kontakt von Hand ein. Für die automatische Biegung weise den Rope_-Materialien in MME den passenden Effekt RopeContact_*.fx zu.
 
 ### Bildschirme und Einlauflicht in der Arena
 
