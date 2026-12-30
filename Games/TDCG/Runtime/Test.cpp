@@ -624,6 +624,17 @@ int main() {
                             &bytes, nullptr, nullptr)));
     CHECK(SUCCEEDED(d->CreatePixelShader((DWORD *)bytes->GetBufferPointer(), &actorPS.p)));
     bytes->Release();
+    // A toon ramp chooses a dark band if replay changes the game's front lighting.
+    const char *toon =
+        "float4x4 wv:register(c8); sampler2D ShadeTex:register(s0);"
+        "sampler2D ColorTex:register(s1);float4 main(float2 uv:TEXCOORD0):COLOR {"
+        "float l=mul(float4(0,0,1,0),wv).z;"
+        "return tex2D(ColorTex,uv)*tex2D(ShadeTex,uv)*(l>.9?1:.25);}";
+    Ref<IDirect3DPixelShader9> toonPS;
+    CHECK(SUCCEEDED(compile(toon, strlen(toon), nullptr, nullptr, "main", "ps_2_0", 0,
+                            &bytes, nullptr, nullptr)));
+    CHECK(SUCCEEDED(d->CreatePixelShader((DWORD *)bytes->GetBufferPointer(), &toonPS.p)));
+    bytes->Release();
     // XP5 draws an expanded shell with a solid pen color ahead of the textured surface.
     const char *outline =
         "float4x4 LocalBoneMats[2]:register(c8);float4x4 wvp:register(c24);"
@@ -695,9 +706,11 @@ int main() {
                 Ref<IDirect3DSurface9> copy;
                 CHECK(SUCCEEDED(d->CreateOffscreenPlainSurface(feed.W, feed.H, D3DFMT_A8R8G8B8,
                                                               D3DPOOL_SYSTEMMEM, &copy.p, nullptr)));
-                for (int pass = 0; pass < 8; ++pass) {
-                    const DWORD cull = (pass & 1) ? D3DCULL_CW : D3DCULL_CCW;
-                    studio.select(code).dim = pass / 2;
+                for (int pass = 0; pass < 12; ++pass) {
+                    const bool ramp = pass >= 8;
+                    auto *material = ramp ? toonPS.p : actorPS.p;
+                    const DWORD cull = !ramp && (pass & 1) ? D3DCULL_CW : D3DCULL_CCW;
+                    studio.select(code).dim = (ramp ? pass - 8 : pass / 2);
                     feed.capture = true;
                     feed.camera(1);
                     probe.finish(code);
@@ -734,12 +747,13 @@ int main() {
                     CHECK(!process(d, {5, 4, 4, 0, false}));
                     d->SetRenderState(D3DRS_CULLMODE, cull);
                     d->SetVertexShader(actorVS.p);
-                    d->SetPixelShader(actorPS.p);
+                    d->SetPixelShader(material);
                     // Main view is front-on. Both normal transforms must face the side camera.
                     CHECK(SUCCEEDED(d->SetPixelShaderConstantF(4, bones, 8)));
                     CHECK(!process(d, {5, 4, 4, 0, false}));
                     CHECK(feed.actorNamed == 1 && feed.actors == 1 && feed.inkSkipped == 1);
-                    CHECK(!feed.actorFailed && !feed.actorMiss && feed.shaded == 1);
+                    CHECK(!feed.actorFailed && !feed.actorMiss);
+                    CHECK(feed.shaded == !ramp && feed.toonDraws == ramp);
                     float restoredView[32];
                     CHECK(SUCCEEDED(d->GetPixelShaderConstantF(4, restoredView, 8)));
                     CHECK(!std::memcmp(restoredView, bones, sizeof(bones)));
@@ -749,7 +763,7 @@ int main() {
                     Ref<IDirect3DBaseTexture9> prev;
                     Ref<IDirect3DPixelShader9> prevPS;
                     CHECK(SUCCEEDED(d->GetTexture(0, &prev.p)) && prev.p == white);
-                    CHECK(SUCCEEDED(d->GetPixelShader(&prevPS.p)) && prevPS.p == actorPS.p);
+                    CHECK(SUCCEEDED(d->GetPixelShader(&prevPS.p)) && prevPS.p == material);
                     d->SetTexture(1, nullptr);
                     CHECK(SUCCEEDED(d->EndScene()));
                     DWORD restoredCull = 0;
@@ -773,7 +787,7 @@ int main() {
                         }
                     }
                     copy.p->UnlockRect();
-                    printf("Arena %d dim %d cull %lu: logo %d gold %d skin %d\n", code, pass / 2,
+                    printf("Arena %d dim %d cull %lu: logo %d gold %d skin %d\n", code, (ramp ? pass - 8 : pass / 2),
                            cull, logoPixels, gold, skin);
                     CHECK(logoPixels > 300 && gold > 500 && skin > 500);
                     feed.finish();

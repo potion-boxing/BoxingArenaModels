@@ -14,4 +14,6 @@ For a captured frame, `actorWvp` counts named camera bindings, `actorMiss` count
 
 The side camera skips the stock XP5 solid outline pass so the expanded outline cannot cover clothing and skin. The original character material still shades the feed. The game camera retains its outlines. `inkSkipped` counts the excluded outline draws per captured frame.
 
-For XP5 character pixel shaders, the feed uses its own camera rotation for named column-major `view` and `wv` normal transforms. Pan and zoom do not rotate the lighting. The original constants are restored after each draw. `shaded` counts successful actor draws with a view correction. A zero count can also mean the material uses only world-space lighting or has no supported matrix metadata. Compare with the game camera using Ctrl + Shift + V before moving either camera.
+During broadcast, the arena uses the same Live geometry for the panel and its surroundings at all four dimmer levels. The dimmer changes the surrounding brightness.
+
+XP5 pixel shaders with a named `ShadeTex` sampler retain the game camera's lighting basis, face culling and depth writes. This keeps front lighting on the same toon ramp while the broadcast camera orbits. `toon` counts successful draws using this path. For other shaders, `shaded` counts draws with a camera rotation correction for a supported `view` or `wv` matrix. Both counts refer to draws, not characters. Use Ctrl + Shift + V to compare the same angle before moving the game camera.

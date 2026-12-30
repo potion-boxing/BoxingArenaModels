@@ -57,7 +57,7 @@ inline int cameraRegister(IDirect3DVertexShader9 *vs) {
 }
 
 struct ActorShader {
-    bool ink = false;
+    bool ink = false, toon = false;
     struct Binding { int slot = -1, count = 0; };
     Binding view, wv;
 };
@@ -225,6 +225,7 @@ struct MeshProbe {
         if (FAILED(ps.p->GetFunction(data.data(), &bytes)))
             return {};
         std::string_view code(reinterpret_cast<const char *>(data.data()), bytes);
+        info.toon = code.find("ShadeTex", 0, sizeof("ShadeTex")) != code.npos;
         info.ink = code.find("PenColor", 0, sizeof("PenColor")) != code.npos &&
                    code.find("ColorTex") == code.npos;
         matrices(data, [&](auto key, int slot, int count, const DWORD *t, size_t size, DWORD offset) {

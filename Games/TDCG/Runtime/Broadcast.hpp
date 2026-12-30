@@ -27,7 +27,7 @@ struct Broadcast {
     Ref<IDirect3DTexture9> picture[2];
     Ref<IDirect3DSurface9> depth;
     int back = 0, live = 0, map = 0, actors = 0;
-    unsigned actorNamed = 0, actorFailed = 0, actorMiss = 0, inkSkipped = 0, shaded = 0;
+    unsigned actorNamed = 0, actorFailed = 0, actorMiss = 0, inkSkipped = 0, shaded = 0, toonDraws = 0;
     bool started = false, shown = false, hasArena = false;
     unsigned panelAttempts = 0, sceneDraws = 0, skippedDepth = 0;
     float main[16]{};
@@ -96,7 +96,7 @@ struct Broadcast {
         depth.reset();
         back = live = map = actors = 0;
         started = shown = hasArena = false;
-        actorNamed = actorFailed = actorMiss = inkSkipped = shaded = 0;
+        actorNamed = actorFailed = actorMiss = inkSkipped = shaded = toonDraws = 0;
         panelAttempts = sceneDraws = skippedDepth = 0;
     }
     bool alloc(Device *d) {
@@ -122,11 +122,15 @@ struct Broadcast {
         }
         return at;
     }
-    bool replay(Device *d, Draw call, int reg, const float *motion) {
+    bool replay(Device *d, Draw call, int reg, const float *motion, bool toon = false) {
         Ref<IDirect3DSurface9> target;
         D3DVIEWPORT9 small{0, 0, W, H, 0, 1};
-        // A side view can reverse winding relative to XP5's main camera.
-        // Keep one-sided decals and character surfaces in the feed.
+        // Retain the stock toon pass winding and transparent layer depth policy.
+        // Rendering the reverse side of bangs can paint their dark underside over the face.
+        DWORD cull = D3DCULL_NONE, write = TRUE;
+        if (toon && (FAILED(d->GetRenderState(D3DRS_CULLMODE, &cull)) ||
+                     FAILED(d->GetRenderState(D3DRS_ZWRITEENABLE, &write))))
+            return false;
         ReplayState state(d, std::array{D3DRS_CULLMODE, D3DRS_SCISSORTESTENABLE, D3DRS_STENCILENABLE,
                                         D3DRS_COLORWRITEENABLE, D3DRS_ZENABLE, D3DRS_ZWRITEENABLE,
                                         D3DRS_ZFUNC, D3DRS_DEPTHBIAS, D3DRS_SLOPESCALEDEPTHBIAS});
@@ -136,7 +140,7 @@ struct Broadcast {
         if (!alloc(d) || FAILED(picture[back].p->GetSurfaceLevel(0, &target.p)) ||
             (motion && FAILED(d->GetVertexShaderConstantF(200, old, 32))) ||
             !state.bind(target.p, depth.p,
-                        {D3DCULL_NONE, FALSE, FALSE, 15, D3DZB_TRUE, TRUE, D3DCMP_LESSEQUAL, 0, 0}))
+                        {cull, FALSE, FALSE, 15, D3DZB_TRUE, write, D3DCMP_LESSEQUAL, 0, 0}))
             return false;
         bool ok =
             SUCCEEDED(d->SetViewport(&small)) &&
@@ -274,12 +278,12 @@ struct Broadcast {
             ++actorMiss;
             return;
         }
-        // Remove projection scale and pan before transforming normals. XP5 skinning
-        // already puts the character in arena space. Keep light direction and textures.
+        // XP5 front-lit materials use wv to select a discrete ShadeTex band.
+        // Preserve the game's lighting basis for those materials even when orbiting.
         float saved[2][12], rotation[12];
         ActorShader::Binding slots[2];
         int changed = 0;
-        if ((shader.view.count || shader.wv.count) && normalView(rotation)) {
+        if (!shader.toon && (shader.view.count || shader.wv.count) && normalView(rotation)) {
             for (auto binding : {shader.view, shader.wv}) {
                 const auto [slot, count] = binding;
                 if (count && SUCCEEDED(d->GetPixelShaderConstantF(slot, saved[changed], count)) &&
@@ -287,7 +291,8 @@ struct Broadcast {
                     slots[changed++] = binding;
             }
         }
-        const bool ok = replay(d, call, reg, nullptr);
+        const bool ok = replay(d, call, reg, nullptr, shader.toon);
+        toonDraws += ok && shader.toon;
         shaded += ok && changed;
         while (changed) {
             const auto [slot, count] = slots[--changed];
@@ -308,7 +313,7 @@ struct Broadcast {
             back = 1 - back;
         }
         started = shown = hasArena = false;
-        actorNamed = actorFailed = actorMiss = inkSkipped = shaded = 0;
+        actorNamed = actorFailed = actorMiss = inkSkipped = shaded = toonDraws = 0;
         panelAttempts = sceneDraws = skippedDepth = 0;
         actors = 0;
     }
