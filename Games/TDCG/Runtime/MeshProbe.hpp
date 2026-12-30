@@ -48,10 +48,6 @@ inline int cameraRegister(IDirect3DVertexShader9 *vs) {
     return -1;
 }
 
-struct ActorShader {
-    bool ink = false, toon = false;
-};
-
 struct MeshProbe {
     std::mutex guard;
     std::unordered_map<uintptr_t, uint64_t> sizes;
@@ -65,7 +61,6 @@ struct MeshProbe {
     std::unordered_map<uintptr_t, Upload> uploads;
     std::unordered_map<uintptr_t, Prefix> prefixes;
     std::unordered_map<IDirect3DVertexShader9 *, int> cameras;
-    std::unordered_map<IDirect3DPixelShader9 *, ActorShader> actorShaders;
     Ref<IDirect3DVertexShader9> shaders[2];
     Ref<IDirect3DPixelShader9> paint, panel;
     unsigned candidates = 0, samples = 0, matched = 0, bound = 0, ropes = 0, mask = 0;
@@ -77,7 +72,6 @@ struct MeshProbe {
         redirected = missing = 0;
         mask = candidates = samples = matched = bound = ropes = 0;
         cameras.clear();
-        actorShaders.clear();
     }
     void clear() {
         finish(0);
@@ -197,28 +191,6 @@ struct MeshProbe {
             if (mask == (1u << i))
                 return i;
         return 1;
-    }
-    // The XP5 outline shader paints an expanded shell with PenColor. Replaying
-    // both sides of it writes depth in front of the actual textured surface.
-    ActorShader actorShader(Device *d) {
-        Ref<IDirect3DPixelShader9> ps;
-        if (FAILED(d->GetPixelShader(&ps.p)) || !ps.p)
-            return {};
-        auto [it, added] = actorShaders.try_emplace(ps.p);
-        auto &info = it->second;
-        if (!added)
-            return info;
-        UINT bytes = 0;
-        if (FAILED(ps.p->GetFunction(nullptr, &bytes)) || !bytes || bytes > 1048576)
-            return {};
-        std::vector<DWORD> data((bytes + 3) / 4);
-        if (FAILED(ps.p->GetFunction(data.data(), &bytes)))
-            return {};
-        std::string_view code(reinterpret_cast<const char *>(data.data()), bytes);
-        info.toon = code.find("ShadeTex", 0, sizeof("ShadeTex")) != code.npos;
-        info.ink = code.find("PenColor", 0, sizeof("PenColor")) != code.npos &&
-                   code.find("ColorTex") == code.npos;
-        return info;
     }
     int cameraSlot(IDirect3DVertexShader9 *vs) {
         auto [it, added] = cameras.emplace(vs, -1);

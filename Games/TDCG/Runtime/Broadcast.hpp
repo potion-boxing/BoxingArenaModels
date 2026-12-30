@@ -27,7 +27,8 @@ struct Broadcast {
     Ref<IDirect3DTexture9> picture[2];
     Ref<IDirect3DSurface9> depth;
     int back = 0, live = 0, map = 0, actors = 0;
-    unsigned actorNamed = 0, actorFailed = 0, actorMiss = 0, inkSkipped = 0, toonDraws = 0;
+    unsigned actorNamed = 0, actorFailed = 0, actorMiss = 0, flipped = 0, stencilDraws = 0;
+    bool hasStencil = false;
     bool started = false, shown = false, hasArena = false;
     unsigned panelAttempts = 0, sceneDraws = 0, skippedDepth = 0;
     float main[16]{};
@@ -96,7 +97,7 @@ struct Broadcast {
         depth.reset();
         back = live = map = actors = 0;
         started = shown = hasArena = false;
-        actorNamed = actorFailed = actorMiss = inkSkipped = toonDraws = 0;
+        actorNamed = actorFailed = actorMiss = flipped = stencilDraws = 0;
         panelAttempts = sceneDraws = skippedDepth = 0;
     }
     bool alloc(Device *d) {
@@ -109,8 +110,10 @@ struct Broadcast {
         // The arena spans 320 units. Prefer finer depth for close garment layers.
         for (auto format : {D3DFMT_D24S8, D3DFMT_D16})
             if (SUCCEEDED(d->CreateDepthStencilSurface(W, H, format, D3DMULTISAMPLE_NONE,
-                                                       0, FALSE, &depth.p, nullptr)))
+                                                       0, FALSE, &depth.p, nullptr))) {
+                hasStencil = format == D3DFMT_D24S8;
                 return true;
+            }
         return false;
     }
     // Without shader metadata accept only a unique matching camera matrix.
@@ -128,32 +131,63 @@ struct Broadcast {
         }
         return at;
     }
+    // Sign of the screen axes relative to the direction of increasing depth.
+    // Perspective uses clip W, orthographic uses clip Z. Pan adds multiples of
+    // W to X/Y and therefore cannot change the sign.
+    static float orientation(const float *m) {
+        const float *z = m + ((m[12] || m[13] || m[14]) ? 12 : 8);
+        return (m[1] * m[6] - m[2] * m[5]) * z[0] +
+               (m[2] * m[4] - m[0] * m[6]) * z[1] +
+               (m[0] * m[5] - m[1] * m[4]) * z[2];
+    }
     bool replay(Device *d, Draw call, int reg, const float *motion) {
         Ref<IDirect3DSurface9> target;
-        D3DVIEWPORT9 small{0, 0, W, H, 0, 1};
-        // Main-camera winding and depth-write flags can expose the inside of
-        // clothing. Resolve visibility in the feed's own depth buffer instead.
-        ReplayState state(d, std::array{D3DRS_CULLMODE, D3DRS_SCISSORTESTENABLE, D3DRS_STENCILENABLE,
-                                        D3DRS_COLORWRITEENABLE, D3DRS_ZENABLE, D3DRS_ZWRITEENABLE,
-                                        D3DRS_ZFUNC, D3DRS_DEPTHBIAS, D3DRS_SLOPESCALEDEPTHBIAS});
         float old[128], savedCamera[16];
-        if (FAILED(d->GetVertexShaderConstantF(reg, savedCamera, 4)))
+        if (FAILED(d->GetVertexShaderConstantF(reg, savedCamera, 4)) ||
+            !alloc(d) || FAILED(picture[back].p->GetSurfaceLevel(0, &target.p)))
             return false;
-        if (!alloc(d) || FAILED(picture[back].p->GetSurfaceLevel(0, &target.p)) ||
-            (motion && FAILED(d->GetVertexShaderConstantF(200, old, 32))) ||
-            !state.bind(target.p, depth.p,
-                        {D3DCULL_NONE, FALSE, FALSE, 15, D3DZB_TRUE, TRUE, D3DCMP_LESSEQUAL, 0, 0}))
+        auto submit = [&]() {
+            D3DVIEWPORT9 small{0, 0, W, H, 0, 1};
+            DWORD clear = D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER;
+            if (hasStencil)
+                clear |= D3DCLEAR_STENCIL;
+            if (FAILED(d->SetViewport(&small)) ||
+                (!started && FAILED(d->Clear(0, nullptr, clear, 0xff080f18, 1, 0))))
+                return false;
+            bool ok = SUCCEEDED(d->SetVertexShaderConstantF(reg, side, 4)) &&
+                      (!motion || SUCCEEDED(d->SetVertexShaderConstantF(200, motion, 32))) &&
+                      call.replay(d);
+            if (motion)
+                d->SetVertexShaderConstantF(200, old, 32);
+            d->SetVertexShaderConstantF(reg, savedCamera, 4);
+            started |= ok;
+            return ok;
+        };
+        if (motion) {
+            // Only the arena needs two-sided decals and independent depth defaults.
+            ReplayState state(d, std::array{D3DRS_CULLMODE, D3DRS_SCISSORTESTENABLE, D3DRS_STENCILENABLE,
+                                            D3DRS_COLORWRITEENABLE, D3DRS_ZENABLE, D3DRS_ZWRITEENABLE,
+                                            D3DRS_ZFUNC, D3DRS_DEPTHBIAS, D3DRS_SLOPESCALEDEPTHBIAS});
+            return SUCCEEDED(d->GetVertexShaderConstantF(200, old, 32)) &&
+                   state.bind(target.p, depth.p,
+                              {D3DCULL_NONE, FALSE, FALSE, 15, D3DZB_TRUE, TRUE, D3DCMP_LESSEQUAL, 0, 0}) &&
+                   submit();
+        }
+        // Preserve each actor pass in submission order, including depth-only,
+        // stencil, outline and transparent passes. Scissor coordinates belong
+        // to the original render target, not this camera.
+        DWORD cull, stencil;
+        if (FAILED(d->GetRenderState(D3DRS_CULLMODE, &cull)) ||
+            FAILED(d->GetRenderState(D3DRS_STENCILENABLE, &stencil)) || (stencil && !hasStencil))
             return false;
-        bool ok =
-            SUCCEEDED(d->SetViewport(&small)) &&
-            (started ||
-             SUCCEEDED(d->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xff080f18, 1, 0))) &&
-            SUCCEEDED(d->SetVertexShaderConstantF(reg, side, 4)) &&
-            (!motion || SUCCEEDED(d->SetVertexShaderConstantF(200, motion, 32))) && call.replay(d);
-        if (motion)
-            d->SetVertexShaderConstantF(200, old, 32);
-        d->SetVertexShaderConstantF(reg, savedCamera, 4);
-        started |= ok;
+        bool reverse = orientation(savedCamera) * orientation(side) < 0;
+        if (reverse && cull != D3DCULL_NONE) {
+            cull = cull == D3DCULL_CW ? D3DCULL_CCW : D3DCULL_CW;
+            ++flipped;
+        }
+        ReplayState state(d, std::array{D3DRS_CULLMODE, D3DRS_SCISSORTESTENABLE});
+        bool ok = state.bind(target.p, depth.p, {cull, FALSE}) && submit();
+        stencilDraws += ok && stencil;
         return ok;
     }
     // Same panel centres as the Unity room, in decimetres relative to the mat.
@@ -252,11 +286,6 @@ struct Broadcast {
     void actor(Device *d, Draw call, MeshProbe &probe, IDirect3DVertexShader9 *vs) {
         if (!capture || !map)
             return;
-        const auto shader = probe.actorShader(d);
-        if (shader.ink) {
-            ++inkSkipped;
-            return;
-        }
         // Unused registers can still contain a copy of the arena WVP.
         int reg = probe.cameraSlot(vs);
         if (reg >= 0 && reg <= 252)
@@ -267,11 +296,7 @@ struct Broadcast {
             ++actorMiss;
             return;
         }
-        // Replay with the currently bound XP5 material, including mod shaders.
-        // Only the vertex projection changes. ShadeTex is diagnostic, not a switch.
-        const bool ok = replay(d, call, reg, nullptr);
-        toonDraws += ok && shader.toon;
-        if (ok)
+        if (replay(d, call, reg, nullptr))
             ++actors;
         else
             ++actorFailed;
@@ -286,7 +311,7 @@ struct Broadcast {
             back = 1 - back;
         }
         started = shown = hasArena = false;
-        actorNamed = actorFailed = actorMiss = inkSkipped = toonDraws = 0;
+        actorNamed = actorFailed = actorMiss = flipped = stencilDraws = 0;
         panelAttempts = sceneDraws = skippedDepth = 0;
         actors = 0;
     }

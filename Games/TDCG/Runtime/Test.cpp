@@ -226,6 +226,11 @@ int main() {
     IDirect3DVertexShader9 *skinVS = nullptr;
     CHECK(SUCCEEDED(d->CreateVertexShader((DWORD *)shader->GetBufferPointer(), &skinVS)));
     CHECK(classify(skinVS) == 1);
+    CHECK(SUCCEEDED(d->SetFVF(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX5 |
+                              D3DFVF_TEXCOORDSIZE4(3) | D3DFVF_TEXCOORDSIZE4(4))));
+    CHECK(skin(d));
+    CHECK(SUCCEEDED(d->SetFVF(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1)));
+    CHECK(!skin(d));
     shader->Release();
     IDirect3DVertexBuffer9 *vb = nullptr;
     CHECK(SUCCEEDED(d->CreateVertexBuffer(8 * sizeof(Vertex), 0, 0, D3DPOOL_MANAGED, &vb, nullptr)));
@@ -736,15 +741,15 @@ int main() {
                     const float thickness[4] = {.15f}, black[4] = {0, 0, 0, 1};
                     d->SetVertexShaderConstantF(28, thickness, 1);
                     d->SetPixelShaderConstantF(0, black, 1);
-                    d->SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
+                    d->SetRenderState(D3DRS_CULLMODE, cull == D3DCULL_CW ? D3DCULL_CCW : D3DCULL_CW);
                     d->SetTexture(0, white);
                     d->SetTexture(1, costume.p);
                     d->SetVertexShaderConstantF(8, bones, 8);
                     float actorCamera[16];
                     std::memcpy(actorCamera, screen, sizeof(screen));
-                    // Alternate between duplicate camera values and a slightly different WVP.
+                    // Mirror the main projection and winding together on alternate draws.
                     if (pass & 1)
-                        actorCamera[3] += .01f;
+                        actorCamera[0] *= -1;
                     d->SetVertexShaderConstantF(24, actorCamera, 4);
                     // The old register scan either rejected the draw or selected stale c0.
                     CHECK(feed.matching(d) != 24);
@@ -752,19 +757,35 @@ int main() {
                     d->SetRenderState(D3DRS_CULLMODE, cull);
                     d->SetVertexShader(actorVS.p);
                     d->SetPixelShader(material);
-                    const DWORD write = pass < 16 ? TRUE : FALSE;
-                    CHECK(SUCCEEDED(d->SetRenderState(D3DRS_ZWRITEENABLE, write)));
+                    const bool masked = pass >= 16;
+                    const DWORD write = masked ? FALSE : TRUE;
                     CHECK(SUCCEEDED(d->SetPixelShaderConstantF(4, bones, 8)));
+                    if (masked) {
+                        // A stencil mask must start at zero again on every captured frame.
+                        CHECK(feed.hasStencil);
+                        d->SetRenderState(D3DRS_STENCILENABLE, TRUE);
+                        d->SetRenderState(D3DRS_STENCILFUNC, D3DCMP_EQUAL);
+                        d->SetRenderState(D3DRS_STENCILREF, 0);
+                        d->SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_INCRSAT);
+                        d->SetRenderState(D3DRS_COLORWRITEENABLE, 0);
+                        CHECK(!process(d, {5, 4, 4, 0, false}));
+                        d->SetRenderState(D3DRS_COLORWRITEENABLE, 15);
+                        d->SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_KEEP);
+                        d->SetRenderState(D3DRS_STENCILREF, 1);
+                    }
+                    CHECK(SUCCEEDED(d->SetRenderState(D3DRS_ZWRITEENABLE, write)));
                     CHECK(!process(d, {5, 4, 4, 0, false}));
-                    CHECK(feed.actorNamed == 1 && feed.actors == 1 && feed.inkSkipped == 1);
+                    CHECK(feed.actorNamed == 2u + masked && feed.actors == feed.actorNamed);
                     CHECK(!feed.actorFailed && !feed.actorMiss);
-                    CHECK(feed.toonDraws == ramp);
+                    CHECK(feed.flipped == ((pass & 1) ? feed.actors : 0));
+                    CHECK(feed.stencilDraws == (masked ? 2u : 0u));
+                    d->SetRenderState(D3DRS_STENCILENABLE, FALSE);
                     DWORD restoredWrite = 0;
                     CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZWRITEENABLE, &restoredWrite)));
                     CHECK(restoredWrite == write);
                     if (ramp) {
                         // Submit an inner surface after the outer costume. It should not
-                        // replace the outer colour, even if XP5 disabled depth writes.
+                        // replace the depth written by the surface or its mask pass.
                         float inner[32];
                         std::memcpy(inner, bones, sizeof(inner));
                         inner[3] = inner[19] = -.02f;
@@ -772,7 +793,7 @@ int main() {
                         CHECK(SUCCEEDED(d->SetTexture(1, white)));
                         CHECK(SUCCEEDED(d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE)));
                         CHECK(!process(d, {5, 4, 4, 0, false}));
-                        CHECK(feed.actors == 2 && feed.toonDraws == 2);
+                        CHECK(feed.actors == 3u + masked);
                         d->SetRenderState(D3DRS_CULLMODE, cull);
                         d->SetVertexShaderConstantF(8, bones, 8);
                     }

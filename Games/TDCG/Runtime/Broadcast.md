@@ -12,10 +12,10 @@ After **Ctrl + F11**, check the next status line. In Arena, `feed=1` means the s
 
 For a captured frame, `actorWvp` counts named camera bindings, `actorMiss` counts draws without a usable camera register and `actorFailed` counts failed submissions. `actors` counts successful submissions, including unnamed fallback matches. These counters do not measure visible pixels.
 
-The side camera skips the stock XP5 solid outline pass so the expanded outline cannot cover clothing and skin. The original character material still shades the feed. The game camera retains its outlines. `inkSkipped` counts the excluded outline draws per captured frame.
+Character passes run in submission order with the active game shaders, textures, blending, color mask, depth settings and stencil operations. This includes outlines and transparent layers. No pixel shader name selects a special rendering path. The camera projection changes and winding is reversed only when the two projections differ in handedness. The main viewport's scissor rectangle is disabled for the feed.
 
-During broadcast, the arena uses the same Live geometry for the panel and its surroundings at all four dimmer levels. The dimmer changes the surrounding brightness.
+The camera has a separate depth and stencil buffer. On devices limited to 16-bit depth, draws requiring stencil are skipped and counted in `actorFailed`. Objects excluded by the game, shaders without an identifiable projection, and post-processing applied to the final game image may differ or be absent. Use Ctrl + Shift + V to compare the same viewpoint.
 
-Character draws reuse the vertex and pixel shaders, textures and pixel constants bound by XP5, including custom toon materials. Only the vertex camera matrix is replaced for the new viewpoint. The feed draws both sides into its own depth buffer (24-bit when available, otherwise 16-bit). Screen-space effects applied after the character draws are not copied.
+In ReShade.log, `material=game` identifies this mode. `flipped` counts winding corrections and `stencil` counts successful stencil-enabled draws.
 
-In ReShade.log, `material=game` identifies this replay mode. `toon` counts successful draws with a named `ShadeTex` sampler. Other names work too, so zero does not imply a missing shader. Compare the same angle with Ctrl + Shift + V before moving the game camera.
+During broadcast, the arena uses the same Live geometry for the panel and its surroundings at all four dimmer levels.

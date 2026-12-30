@@ -70,10 +70,20 @@ bool skin(skyline::Device *d) {
     UINT n = MAXD3DDECLLENGTH + 1;
     if (FAILED(decl.p->GetDeclaration(el, &n)))
         return false;
-    for (UINT i = 0; i < n; i++)
-        if (el[i].Usage == D3DDECLUSAGE_BLENDINDICES || el[i].Usage == D3DDECLUSAGE_BLENDWEIGHT)
+    // XP5 also stores skin weights and indices in texture coordinates. This
+    // remains available when the shader's LocalBone name is stripped or changed.
+    bool weights = false, indices = false, normal = false;
+    for (UINT i = 0; i < n; ++i) {
+        const auto &v = el[i];
+        if (v.Usage == D3DDECLUSAGE_BLENDINDICES || v.Usage == D3DDECLUSAGE_BLENDWEIGHT)
             return true;
-    return false;
+        normal |= v.Usage == D3DDECLUSAGE_NORMAL;
+        if (v.Usage != D3DDECLUSAGE_TEXCOORD)
+            continue;
+        weights |= v.UsageIndex == 3 && v.Type == D3DDECLTYPE_FLOAT4;
+        indices |= v.UsageIndex == 4 && (v.Type == D3DDECLTYPE_UBYTE4 || v.Type == D3DDECLTYPE_FLOAT4);
+    }
+    return normal && weights && indices;
 }
 void reset() {
     studio.active = -1;
@@ -328,13 +338,13 @@ void end(effect_runtime *rt) {
                       "feed=%d actors=%d triangles=%u vs=%u live=%u bones=%u "
                       "candidate=%u sampled=%u mesh=%u ropes=%u bound=%u paintSwap=%u paintMissing=%u "
                       "camera=%d sceneDraws=%u depthOnly=%u panelTries=%u displayed=%d "
-                      "actorWvp=%u actorFailed=%u actorMiss=%u inkSkipped=%u material=game toon=%u",
+                      "actorWvp=%u actorFailed=%u actorMiss=%u material=game flipped=%u stencil=%u",
                       int(enabled), map, skinCount, count, int(read), frame.contacts,
                       int(broadcast), feed.actors, detection.triangles, detection.shaders,
                       detection.live, detection.bodies, probe.candidates, probe.samples,
                       probe.matched, probe.ropes, probe.bound, probe.redirected, probe.missing,
                       feed.live, feed.sceneDraws, feed.skippedDepth, feed.panelAttempts, int(feed.shown),
-                      feed.actorNamed, feed.actorFailed, feed.actorMiss, feed.inkSkipped, feed.toonDraws);
+                      feed.actorNamed, feed.actorFailed, feed.actorMiss, feed.flipped, feed.stencilDraws);
         reshade::log::message(reshade::log::level::info, msg);
     }
     if (!enabled && (!map || studio.rigs[map - 2].spot != 2))
@@ -407,7 +417,6 @@ void pipeline_gone(device *dev, pipeline object) {
         auto *vs = reinterpret_cast<IDirect3DVertexShader9 *>(object.handle);
         kinds.erase(vs);
         probe.cameras.erase(vs);
-        probe.actorShaders.erase(reinterpret_cast<IDirect3DPixelShader9 *>(object.handle));
     }
 }
 } // namespace
