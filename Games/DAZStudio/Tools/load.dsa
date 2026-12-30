@@ -1,0 +1,95 @@
+// DAZ Studio version 4.x filetype DAZ Script
+// potion-boxing/BoxingArenaModels
+(function(){
+    var title = "@TITLE@";
+    var maps = @MAPS@;
+    var script = getScriptFileName().replace(/\\/g, "/");
+    var dir = script.substring(0, script.lastIndexOf("/") + 1) + title + "/";
+    var importer = App.getImportMgr().findImporterByClassName("DzObjImporter");
+    if (!importer) throw new Error("Enable the Wavefront OBJ importer in Daz Studio.");
+    var settings = new DzFileIOSettings();
+    importer.getDefaultOptions(settings);
+    settings.setFloatValue("Scale", 1);
+    settings.setStringValue("LatAxis", "X");
+    settings.setStringValue("VertAxis", "Y");
+    settings.setStringValue("DepthAxis", "Z");
+    settings.setBoolValue("InvertLat", false);
+    settings.setBoolValue("InvertVert", false);
+    settings.setBoolValue("InvertDepth", false);
+    settings.setBoolValue("IncludeVT", true);
+    settings.setBoolValue("IncludeG", true);
+    settings.setBoolValue("IncludeF", true);
+    settings.setBoolValue("IncludeUsemtl", true);
+    settings.setBoolValue("IncludeMtllib", true);
+    settings.setIntValue("RunSilent", 1);
+    var oldCount = Scene.getNumNodes();
+    importer.readFile(dir + "Skyline_" + title + ".obj", settings);
+    importer.deleteLater();
+    if (Scene.getNumNodes() !== oldCount + 1)
+        throw new Error("Loaded " + (Scene.getNumNodes()-oldCount) + " objects for " + title + ". Expected one OBJ. Extract the whole ZIP first.");
+    var node = Scene.getNode(oldCount);
+    node.setOrigin(new DzVec3(0, 0, 0), true);
+    node.setEndPoint(new DzVec3(0, 100, 0), true);
+    node.setLabel("Skyline " + title);
+    var shape = node.getObject().getCurrentShape();
+    function texture(file) {
+        var map = App.getImageMgr().getImage(dir + file);
+        if (!map) throw new Error("Texture not found: " + file);
+        return map;
+    }
+    for (var i = 0; i < shape.getNumMaterials(); ++i) {
+        var mat = shape.getMaterial(i);
+        var files = maps[mat.name];
+        if (!files) throw new Error("Unexpected surface " + mat.name);
+        if (files.color) mat.setColorMap(texture(files.color));
+        if (files.opacity) mat.setOpacityMap(texture(files.opacity));
+        if (files.normal) {
+            if (mat.setNormalValueMap) mat.setNormalValueMap(texture(files.normal));
+            else {
+                var prop = mat.findProperty("Normal Map");
+                if (prop && prop.setMap) prop.setMap(texture(files.normal));
+            }
+        }
+    }
+    if (title !== "WeighIn") {
+        var object = node.getObject();
+        var geometry = shape.getGeometry();
+        var count = geometry.getNumVertices();
+        if (count !== @VERTICES@) throw new Error("Unexpected OBJ vertex count. Check the import settings.");
+        var json = new DzFile(dir + "ropes.json");
+        if (!json.open(DzFile.ReadOnly)) throw new Error("Missing " + dir + "ropes.json");
+        var controls = JSON.parse(json.read());
+        json.close();
+        var sides = ["Right +X", "Back -Z", "Left -X", "Front +Z"];
+        var axes = [[35,0,0],[0,0,-35],[-35,0,0],[0,0,35]];
+        for (var h=0; h<controls.length; ++h) {
+            var row=controls[h], side=row[1], ids=row[4], weights=row[5];
+            var group="Skyline Ropes/" + row[0] + "/" + sides[side] + "/Rope " + row[2];
+            var mark=row[3]===0 ? "Center" : (row[3]<0 ? "-" : "+") + (side%2 ? "X" : "Z");
+            for (var axis=0; axis<2; ++axis) {
+                var morph=new DzMorph();
+                var key="Skyline_" + row[0] + "_" + side + "_" + row[2] + "_" + (row[3]+147) + "_" + axis;
+                morph.name=key;
+                var deltas=morph.getDeltas();
+                deltas.setTargetVertexCount(count);
+                var v=axis ? [0,12,0] : axes[side];
+                for (var j=0; j<ids.length; ++j) {
+                    var w=weights[j];
+                    if (deltas.addDelta(ids[j],v[0]*w,v[1]*w,v[2]*w,false)<0)
+                        throw new Error("Invalid rope delta at " + ids[j]);
+                }
+                object.addModifier(morph);
+                var prop=morph.getValueChannel();
+                prop.name=key;
+                prop.setLabel(mark + (axis ? " Up" : " Out"));
+                prop.setPath(group);
+                prop.setMin(-1);
+                prop.setMax(1);
+                prop.setIsClamped(true);
+                prop.setDisplayAsPercent(true);
+            }
+        }
+        object.forceCacheUpdate(node);
+    }
+    print("Skyline " + title + " loaded " + shape.getNumMaterials() + " surfaces.");
+})();

@@ -1,0 +1,161 @@
+// DAZ Studio version 4.x filetype DAZ Script
+// potion-boxing/BoxingArenaModels
+(function(){
+    var action = "@ACTION@";
+    var folder = getScriptFileName().replace(/\\/g, "/").replace(/[^\/]+$/, "");
+    var arena = Scene.findNodeByLabel("Skyline Arena");
+    if (!arena) throw new Error("Run Skyline_Arena.dsa first. Keep its original label.");
+    function child(label) {
+        return arena.findNodeChildByLabel("Skyline " + label, false);
+    }
+    function attach(node, label, position) {
+        node.name = "Skyline" + label.replace(/ /g, "");
+        node.setLabel("Skyline " + label);
+        arena.addNodeChild(node, false);
+        node.setLocalPos(new DzVec3(position[0], position[1], position[2]));
+        return node;
+    }
+    function create(node, label, position, target) {
+        Scene.addNode(node);
+        attach(node, label, position);
+        if (target) node.setPointAtTarget(target);
+        return node;
+    }
+    function entrance(side, sign, color) {
+        var aim = child(side + " Target") || create(new DzNode(), side + " Target",
+            [850*sign, 85, 850*sign]);
+        if (child(side + " Spot")) return;
+        var lamp = create(new DzSpotLight(), side + " Spot", [1131*sign,590,1891*sign], aim);
+        lamp.getPhotometricModeControl().setValue(true);
+        lamp.getLightFluxControl().setValue(80000);
+        lamp.getDiffuseColorControl().setColorValue(color);
+        lamp.getSpreadAngleControl().setValue(22);
+    }
+    function camera(label, p, focal, aim) {
+        if (child(label)) return;
+        var cam = create(new DzBasicCamera(), label, p, aim);
+        cam.getFocalLengthControl().setValue(focal);
+    }
+    var panels = child("Screens");
+    if (action == "Setup") {
+        if (!panels) {
+            var importer = App.getImportMgr().findImporterByClassName("DzObjImporter");
+            var options = new DzFileIOSettings();
+            importer.getDefaultOptions(options);
+            options.setFloatValue("Scale", 1);
+            options.setStringValue("LatAxis", "X");
+            options.setStringValue("VertAxis", "Y");
+            options.setStringValue("DepthAxis", "Z");
+            options.setBoolValue("InvertLat", false);
+            options.setBoolValue("InvertVert", false);
+            options.setBoolValue("InvertDepth", false);
+            options.setBoolValue("IncludeVT", true);
+            options.setBoolValue("IncludeG", true);
+            options.setBoolValue("IncludeF", true);
+            options.setBoolValue("IncludeUsemtl", true);
+            options.setBoolValue("IncludeMtllib", true);
+            options.setIntValue("RunSilent", 1);
+            var count = Scene.getNumNodes();
+            importer.readFile(folder + "Arena/Screens.obj", options);
+            importer.deleteLater();
+            if (Scene.getNumNodes() != count+1) throw new Error("Cannot load Arena/Screens.obj.");
+            panels = Scene.getNode(count);
+            panels.setOrigin(new DzVec3(0,0,0), true);
+            attach(panels, "Screens", [0,0,0]);
+            panels.setVisible(false);
+        }
+        entrance("Blue", 1, new Color(191,219,255));
+        entrance("Red", -1, new Color(255,204,186));
+        var aim = child("Ring Target") || create(new DzNode(), "Ring Target", [0,100,0]);
+        for (var i=0;i<4;i++) {
+            var keyName = "Ring Light " + (i+1);
+            if (child(keyName)) continue;
+            var key = create(new DzSpotLight(), keyName, [(i&1)?290:-290,520,(i&2)?290:-290], aim);
+            key.getPhotometricModeControl().setValue(true);
+            key.getLightFluxControl().setValue(240000);
+            key.getSpreadAngleControl().setValue(85);
+        }
+        camera("Wide", [0,410,980], 38, aim);
+        camera("Ringside", [-580,185,-50], 48, aim);
+        camera("Corner", [580,380,-580], 40, aim);
+        return;
+    }
+    if (!panels) throw new Error("Run Show_Setup.dsa first.");
+    if (action == "Off") {
+        panels.setVisible(false);
+        return;
+    }
+    var view = MainWindow.getViewportMgr().getActiveViewport().get3DViewport();
+    var originalCamera = view.getCamera();
+    var chosen = Scene.getPrimarySelection();
+    var source = chosen && chosen.inherits("DzBasicCamera") ? chosen : child("Wide");
+    if (!source) throw new Error("Select a camera in Scene or restore Skyline Wide.");
+    var animated = action == "Animation";
+    var surface = panels.getObject().getCurrentShape().getMaterial(0);
+    var originalMap = surface.getColorMap();
+    var ambient = surface.findProperty("Ambient Color");
+    var strength = surface.findProperty("Ambient Strength");
+    var visible = panels.isVisible();
+    var time = Scene.getTime();
+    var manager = App.getRenderMgr();
+    var output = folder + "Broadcast_" + new Date().getTime() + "/";
+    if (!new DzDir(folder).mkpath(output)) throw new Error("Extract to a writable folder.");
+    function render(camera, path, feed) {
+        view.setCamera(camera);
+        var options = manager.getRenderOptions();
+        var saved = new DzRenderOptions();
+        saved.copyFrom(options);
+        try {
+            options.renderImgToId = options.DirectToFile;
+            options.renderImgFilename = path;
+            options.showPreview = false;
+            options.isCurrentFrameRender = true;
+            if (feed) {
+                options.renderViewport = false;
+                options.isAspectConstrained = false;
+                options.aspectWidth = 16;
+                options.aspectHeight = 9;
+                options.imageSize = new Size(960,540);
+            }
+            if (!manager.doRender(options)) throw new Error("Render stopped.");
+            // Some renderers only write to Studio's temporary output.
+            if (!new DzFile(path).exists() && !new DzFile(manager.getLastSavedRenderPath()).copy(path))
+                throw new Error("Could not save " + path);
+        } finally {
+            options.copyFrom(saved);
+        }
+    }
+    var range = Scene.getPlayRange();
+    var step = Scene.getTimeStep().valueOf();
+    var start = animated ? Math.ceil(range.start.valueOf()/step) : Scene.getFrame();
+    var end = animated ? Math.floor(range.end.valueOf()/step) : start;
+    var success = false;
+    try {
+        for (var i=start; i<=end; ++i) {
+            if (animated) Scene.setFrame(i);
+            var id = (i<0 ? "-" : "") + ("0000000" + Math.abs(i)).slice(-8) + ".png";
+            var file = output + "feed_" + id;
+            panels.setVisible(false);
+            render(source, file, true);
+            var image = App.getImageMgr().getImage(file);
+            if (!image) throw new Error("Cannot read " + file);
+            surface.setColorMap(image);
+            if (ambient && strength) {
+                ambient.setColorValue(new Color(255,255,255));
+                ambient.setMap(image);
+                strength.setValue(1);
+            }
+            panels.setVisible(true);
+            if (animated) render(originalCamera, output + "shot_" + id, false);
+        }
+        success = true;
+    } finally {
+        view.setCamera(originalCamera);
+        if (animated) Scene.setTime(time);
+        if (animated || !success) {
+            panels.setVisible(visible);
+            surface.setColorMap(originalMap);
+            if (ambient && strength) ambient.setMap(originalMap);
+        }
+    }
+})();

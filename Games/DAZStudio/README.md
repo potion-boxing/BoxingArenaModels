@@ -1,0 +1,79 @@
+# Skyline Boxing for Daz Studio
+
+## English
+
+Extract the whole ZIP. In Daz Studio, drag one script from the `SkylineBoxing` folder into the viewport. Leave the folders next to the scripts in place, even after saving a scene. Daz Studio still needs the textures.
+
+| Script | Where to put your figure's feet at X, Y, Z = 0 cm |
+| --- | --- |
+| `Skyline_Arena.dsa` | Main ring, centre of the canvas |
+| `Skyline_Training.dsa` | West ring, centre of the canvas |
+| `Skyline_WeighIn.dsa` | Top of the weigh-in platform |
+
+Each script adds one prop and leaves existing figures in place. Use the Scene pane to remove the previous set before loading another. Keep the creator markings intact. See the included LICENSE file.
+
+Select the set in Scene. Open **Parameters → Skyline Ropes**, then choose Main, West or East, a side and a rope (1 bottom, 4 top). Choose Center or either quarter point. **Out** bends outward up to 35 cm and **Up** raises the rope up to 12 cm. Negative values reverse the direction. Return the sliders to zero to reset. Straps follow the ropes. Combine small adjustments to avoid crossing adjacent ropes. Character contact is manual. Open the DSA, as the OBJ alone has no controls.
+
+Load `Skyline_Arena.dsa`, then run **Show_Setup.dsa**. Move the Blue and Red Targets to aim the entrance spots or set each light's Point At to a figure's chest. Adjust Color, Luminous Flux and Spread Angle in Parameters.
+
+Select Skyline Wide, Ringside or Corner in Scene and run **Show_Frame.dsa** to render one image onto all eight screens. Move Ring Target to reframe. **Show_Off.dsa** hides the feed. For animation, set the viewport to your final camera and run **Show_Animation.dsa**. Each frame in the playback range takes two renders. Keep the new `Broadcast_*` folder next to the scripts. It holds the screen textures (`feed_*`) and final frames (`shot_*`).
+
+## 한국어
+
+ZIP을 모두 푼 뒤 `SkylineBoxing` 폴더의 `.dsa` 파일 하나를 DAZ Studio 뷰포트로 끌어 놓습니다. 기존 캐릭터는 움직이지 않습니다. 발바닥을 원점에 맞추면 Arena는 메인 링 중앙, Training은 서쪽 링 중앙, WeighIn은 계체대 위에 섭니다.
+
+다른 맵을 불러오기 전에 Scene 탭에서 이전 맵을 삭제합니다. 씬 저장 후에도 텍스처 폴더는 그대로 둡니다.
+
+Scene에서 맵을 선택한 뒤 **Parameters → Skyline Ropes**에서 링(Main, West, East), 방향, 로프 번호(아래부터 1~4)를 고릅니다. 중앙(Center) 또는 양쪽 ¼ 지점에서 **Out**은 바깥으로 최대 35cm, **Up**은 위로 최대 12cm 움직입니다. 음수는 반대 방향이며 0으로 돌리면 원상 복구됩니다. 연결끈은 함께 움직입니다. 여러 조절값을 합치면 로프가 교차할 수 있으니 조금씩 조절합니다. 캐릭터 접촉은 수동으로 맞춥니다. OBJ만 열면 조절 기능이 없으므로 DSA를 실행합니다.
+
+아레나를 불러온 뒤 **Show_Setup.dsa**를 실행합니다. Blue Target과 Red Target을 옮기면 입장로 조명이 따라갑니다. 인물을 비추려면 조명의 Point At에 가슴 본을 지정합니다. Parameters에서 색상(Color), 광량(Luminous Flux), 조사각(Spread Angle)을 조절합니다.
+
+Scene에서 Skyline Wide, Ringside, Corner 중 하나를 선택하고 **Show_Frame.dsa**를 실행하면 해당 시점의 현재 프레임이 전광판 8면에 표시됩니다. Ring Target을 옮겨 구도를 바꾸고 **Show_Off.dsa**로 화면을 끕니다. 애니메이션은 뷰포트를 최종 촬영 카메라로 맞춘 뒤 **Show_Animation.dsa**를 실행합니다. 재생 구간을 프레임당 두 번 렌더링합니다. 스크립트 옆에 생성되는 `Broadcast_*` 폴더에는 전광판 이미지(`feed_*`)와 최종 촬영본(`shot_*`)이 저장되므로 그대로 둡니다.
+
+## 日本語
+
+ZIP をすべて展開し、`SkylineBoxing` フォルダーから使いたい `.dsa` をビューポートにドラッグします。既存のフィギュアは移動しません。足裏を原点に合わせると、Arena はメインリング中央、Training は西側のリング中央、WeighIn は計量台の上に立てます。
+
+別のセットに替えるときは、先に Scene ペインで前のセットを削除してください。保存後もテクスチャの場所は変えないでください。
+
+Scene でセットを選び、**Parameters → Skyline Ropes** でリング（Main、West、East）、方向、段（下から 1～4）を選択します。中央（Center）と両端から ¼ の位置で **Out** は外側へ最大 35 cm、**Up** は上へ最大 12 cm 動きます。負の値は逆方向、0 で元に戻ります。ベルトも連動します。ロープが交差しないよう少しずつ調整してください。人物との接触は手動です。OBJ 単体には操作機能がないため DSA を実行してください。
+
+アリーナを読み込み、**Show_Setup.dsa** を実行します。Blue Target と Red Target を動かすと入場口の照明が追従します。人物を追う場合はライトの Point At に胸のボーンを指定します。Parameters で Color、Luminous Flux、Spread Angle を調整できます。
+
+Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Frame.dsa** を実行すると現在のフレームが8面に映ります。Ring Target で構図を変え、**Show_Off.dsa** で非表示にします。動画ではビューポートを本番のカメラに切り替え、**Show_Animation.dsa** を実行します。再生範囲の各フレームを2回レンダリングします。スクリプトの隣の `Broadcast_*` フォルダにはスクリーン用画像（`feed_*`）と本番画像（`shot_*`）が入るため、移動しないでください。
+
+## 简体中文
+
+完整解压 ZIP，将 `SkylineBoxing` 文件夹中的一个 `.dsa` 文件拖到视口中。脚本不会移动现有角色。将脚底对准原点，角色就会站在主擂台中央（Arena）、西侧训练擂台中央（Training）或称重台上（WeighIn）。
+
+更换场景前，请在 Scene 面板删除原来的场景模型。保存后请保留纹理文件的原有位置。
+
+在 Scene 中选择场景，打开 **Parameters → Skyline Ropes**，依次选择擂台（Main、West、East）、方向和绳索（从下到上 1–4）。在中点（Center）或距两端各 ¼ 处，**Out** 可向外拉动最多 35 厘米，**Up** 可上移最多 12 厘米。负值反向，归零复位。连接带随绳索移动。多项叠加时请小幅调整，以免绳索交叉。与角色的接触需手动调整。请运行 DSA，单独载入 OBJ 没有这些控制项。
+
+载入主场馆后运行 **Show_Setup.dsa**。移动 Blue Target 和 Red Target 即可调整入场灯的方向，也可将灯光的 Point At 设为人物胸部骨骼。在 Parameters 中调整 Color、Luminous Flux 和 Spread Angle。
+
+在 Scene 中选择 Skyline Wide、Ringside 或 Corner，运行 **Show_Frame.dsa** 将当前帧显示在八块屏幕上。移动 Ring Target 调整构图，用 **Show_Off.dsa** 关闭画面。制作动画时，将视口切换至最终拍摄相机，运行 **Show_Animation.dsa**。播放范围内的每帧会渲染两次。请保留脚本旁的 `Broadcast_*` 文件夹，其中包含屏幕贴图（`feed_*`）及成片序列（`shot_*`）。
+
+## 繁體中文
+
+完整解壓縮 ZIP，將 `SkylineBoxing` 資料夾中的一個 `.dsa` 檔案拖曳到視窗中。腳本會保留現有角色的位置。將腳底對齊原點，角色就會站在主擂台中央（Arena）、西側訓練擂台中央（Training）或過磅台上（WeighIn）。
+
+切換場景前，請先在 Scene 面板移除原本的場景模型。儲存後請勿移動貼圖資料夾。
+
+在 Scene 選取場景，開啟 **Parameters → Skyline Ropes**，依序選擇擂台（Main、West、East）、方向及繩索（由下往上 1–4）。在中央（Center）或距兩端各 ¼ 處，**Out** 可向外拉動最多 35 公分，**Up** 可上移最多 12 公分。負值反向，歸零復位。連接帶會隨繩索移動。請小幅調整，避免繩索交叉。與角色的接觸需手動調整。請執行 DSA，單獨載入 OBJ 沒有這些控制項。
+
+載入主場館後執行 **Show_Setup.dsa**。移動 Blue Target 和 Red Target 即可調整進場燈的方向，也可將燈光的 Point At 設為角色的胸部骨骼。在 Parameters 中調整 Color、Luminous Flux 和 Spread Angle。
+
+在 Scene 選擇 Skyline Wide、Ringside 或 Corner，執行 **Show_Frame.dsa** 將目前影格顯示在八面螢幕上。移動 Ring Target 調整構圖，以 **Show_Off.dsa** 關閉畫面。製作動畫時，將視窗切換至最終拍攝攝影機，執行 **Show_Animation.dsa**。播放範圍內的每個影格都會算圖兩次。請保留腳本旁的 `Broadcast_*` 資料夾，內含螢幕貼圖（`feed_*`）和成片序列（`shot_*`）。
+
+## Deutsch
+
+Entpacke das gesamte ZIP-Archiv. Ziehe eine `.dsa`-Datei aus `SkylineBoxing` in den Ansichtsbereich. Vorhandene Figuren bleiben an ihrem Platz. Liegen die Fußsohlen am Ursprung, steht die Figur in der Mitte des Hauptrings (Arena), im Zentrum des westlichen Trainingsrings (Training) oder auf dem Wiegepodest (WeighIn).
+
+Entferne das bisherige Set im Bereich Scene, bevor du ein anderes lädst. Lass die Texturen auch nach dem Speichern am selben Ort.
+
+Wähle das Set in Scene und öffne **Parameters → Skyline Ropes**. Wähle Ring (Main, West oder East), Seite und Seil (1 unten, 4 oben). In der Mitte (Center) oder an den beiden Viertelpunkten zieht **Out** das Seil bis zu 35 cm nach außen und **Up** bis zu 12 cm nach oben. Negative Werte kehren die Richtung um. Null stellt die Ausgangslage wieder her. Die Gurte folgen den Seilen. Kombiniere kleine Werte, damit sich die Seile nicht kreuzen. Den Kontakt zur Figur stellst du von Hand ein. Lade die DSA-Datei, denn das OBJ allein enthält keine Regler.
+
+Lade die Arena und starte **Show_Setup.dsa**. Verschiebe Blue Target und Red Target, um die Spots am Einlauf auszurichten. Mit Point At kannst du einen Spot auch auf den Brustknochen einer Figur richten. Unter Parameters findest du Color, Luminous Flux und Spread Angle.
+
+Wähle in Scene Skyline Wide, Ringside oder Corner und starte **Show_Frame.dsa**. Das aktuelle Bild erscheint auf allen acht Bildschirmen. Mit Ring Target änderst du den Bildausschnitt, mit **Show_Off.dsa** blendest du das Bild aus. Für Animationen stellst du im Ansichtsfenster die Aufnahmekamera ein und startest **Show_Animation.dsa**. Jedes Bild im Wiedergabebereich wird zweimal gerendert. Lass den Ordner `Broadcast_*` neben den Skripten liegen. Er enthält die Bildschirmtexturen (`feed_*`) und die fertigen Bilder (`shot_*`).
