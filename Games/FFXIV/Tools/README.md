@@ -35,3 +35,5 @@ The check opens each PMP inside the final ZIP. It reads the MDL vertex buffers, 
 At scale 1 the standing surface must match the prop origin within 1 mm at all five probes. The layered ring print stays within 0.9 mm of the mat. The weigh-in podium uses a 0.20 m source height, measured at the top surface. All five podium probes must agree within 1 mm.
 
 The offline checks cover the package and its geometry. In-game Brio spawning, collection routing, frame rate and shader appearance still require a client test.
+
+[Independent camera test (한국어)](IndependentFeed.md) covers the offline two-camera check and GPose integration limits.

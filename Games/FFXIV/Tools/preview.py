@@ -6,9 +6,7 @@ from struct import unpack_from
 from zipfile import ZipFile
 from io import BytesIO
 
-import bpy
 import numpy as np
-from mathutils.bvhtree import BVHTree
 
 
 OUT = Path(__file__).resolve().parents[1] / 'Builds'
@@ -71,6 +69,8 @@ def decode(archive, title, dim):
 
 
 def preview(title, archive, shot=None, path=None, dim=False):
+    import bpy
+    from mathutils.bvhtree import BVHTree
     vertices, faces, slots, textures = decode(archive, title, dim)
     assert np.isfinite(vertices).all()
     tree = BVHTree.FromPolygons(vertices[:,:3].tolist(), faces.tolist(), all_triangles=True)
@@ -130,15 +130,16 @@ def preview(title, archive, shot=None, path=None, dim=False):
     bpy.data.images.remove(image)
 
 
-if '--' in sys.argv:
-    folder = Path(sys.argv[-1])
-    with ZipFile(folder/'seed.pmp') as prop:
-        preview('Arena', prop, CAMERAS['Arena'], folder/'Ringside.png')
-        preview('Arena', prop, ((2,5.2,3),(0.,0.,0.),1.95), folder/'Overhead.png')
-else:
-    with ZipFile(OUT/'SkylineBoxing-FFXIV-GPose.zip') as bundle:
-        for title in CAMERAS:
-            with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-{title}.pmp'))) as prop:
-                preview(title, prop)
-                if title == 'Arena':
-                    preview(title, prop, path=OUT/'Arena-ring-only.png', dim=True)
+if __name__ == '__main__':
+    if '--' in sys.argv:
+        folder = Path(sys.argv[-1])
+        with ZipFile(folder/'seed.pmp') as prop:
+            preview('Arena', prop, CAMERAS['Arena'], folder/'Ringside.png')
+            preview('Arena', prop, ((2,5.2,3),(0.,0.,0.),1.95), folder/'Overhead.png')
+    else:
+        with ZipFile(OUT/'SkylineBoxing-FFXIV-GPose.zip') as bundle:
+            for title in CAMERAS:
+                with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-{title}.pmp'))) as prop:
+                    preview(title, prop)
+                    if title == 'Arena':
+                        preview(title, prop, path=OUT/'Arena-ring-only.png', dim=True)
