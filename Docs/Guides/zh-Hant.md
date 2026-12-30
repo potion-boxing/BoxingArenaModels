@@ -11,6 +11,7 @@
 | Koikatsu Studio | [1.6.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/koikatsu-v1.6.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.6.0/SkylineBoxing-KK-Studio-1.6.0.zip) | [安裝與操作](../../Games/Koikatsu/README.md#繁體中文) |
 | Honey Select StudioNEO | [1.0.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs1-v1.0.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs1-v1.0.0/SkylineBoxing-HS1-StudioNEO-1.0.0.zip) | [安裝與操作](../../Games/HoneySelect/README.md#繁體中文) |
 | Honey Select 2 StudioNEOV2 | [1.5.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.5.0/SkylineBoxing-HS2-Studio-1.5.0.zip) | [安裝與操作](../../Games/HoneySelect2/README.md#繁體中文) |
+| Custom Maid 3D 2 (CM3D2) | [1.0.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/cm3d2-v1.0.0/SkylineBoxing-CM3D2-1.0.0.zip) | [安裝與操作](../../Games/CM3D2/README.md#繁體中文) |
 | Custom Order Maid 3D 2 (COM3D2) | [1.3.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d2-v1.3.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.3.0/SkylineBoxing-COM3D2-1.3.0.zip) | [安裝與操作](../../Games/COM3D2/README.md#繁體中文) |
 | Custom Order Maid 3D 2.5 (COM3D2.5) | [1.3.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.3.0/SkylineBoxing-COM3D25-1.3.0.zip) | [安裝與操作](../../Games/COM3D25/README.md#繁體中文) |
 | MikuMikuDance | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) | [安裝與操作](../../Games/MMD/README.md#繁體中文) |
@@ -18,7 +19,9 @@
 | FFXIV GPose | [0.5.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.5.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.5.0/SkylineBoxing-FFXIV-GPose-0.5.0.zip) | [安裝與操作](../../Games/FFXIV/README.md#繁體中文) |
 | 3D Custom Girl XP5 | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) | Standard · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip) / [僅背景](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-1.1.0.zip)<br>Tall · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip) / [僅背景](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-1.1.0.zip) | [安裝與操作](../../Games/TDCG/Standalone.md#繁體中文) |
 
-**XP5** · 下表列出使用 **Live Studio** 壓縮檔內附的 `SkylineContact.addon32` 時可用的功能。請另行安裝 32 位元 ReShade（Full Add-On Support）。依最上層圍繩的高度選擇 Standard（130 公分）或 Tall（160 公分），只安裝一個版本。
+**CM3D2** · 原版 CM3D2 需要 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)，無須安裝 ReShade。
+
+**XP5** · 下表列出使用 **Live Studio** 壓縮檔內附的 `SkylineContact.addon32` 時可用的功能。請另行安裝 32 位元 [ReShade](https://reshade.me/#download)（Full Add-On Support）。依最上層圍繩的高度選擇 Standard（130 公分）或 Tall（160 公分），只安裝一個版本。
 
 ## 各平台功能對照
 
@@ -29,6 +32,7 @@
 | Koikatsu Studio | 拖曳 · FK · Free | 支援 | 預設 · Spot | Ring only | 即時轉播 | 0.1–20× |
 | Honey Select StudioNEO | 拖曳 · FK · Free | 支援 | 預設 · Spot | Ring only | 即時轉播 | 0.1–20× |
 | Honey Select 2 StudioNEOV2 | 拖曳 · FK · Free | 支援 | 預設 · Spot | Ring only | 即時轉播 | 0.1–20× |
+| CM3D2 | 拖曳 · FK · Free | 支援 | 預設 · Spot | Ring only | 即時轉播 | 0.1–20× |
 | COM3D2 | 拖曳 · FK · Free | 支援 | 預設 · Spot | Ring only | 即時轉播 | 0.1–20× |
 | COM3D2.5 | 拖曳 · FK · Free | 支援 | 預設 · Spot | Ring only | 即時轉播 | 0.1–20× |
 | 3D Custom Girl XP5 (Live Studio) | 拖曳 · Free · 17 種姿勢 | 支援 | 預設 · Spot | Arena Night · Ctrl + Shift + D | 即時轉播 | 0.1–20× |

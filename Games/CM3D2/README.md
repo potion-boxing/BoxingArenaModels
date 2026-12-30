@@ -2,6 +2,8 @@
 
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
+[BepInEx 5 · Windows x64 / x86](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) · [Installation](https://docs.bepinex.dev/articles/user_guide/installation/index.html)
+
 ```text
 SkylineBoxing-CM3D2-1.0.0.zip
 ├── BepInEx/plugins/SkylineBoxingCM3D2/
@@ -43,7 +45,9 @@ SkylineBoxing-CM3D2-1.0.0.zip
 
 ## English
 
-Close the original **Custom Maid 3D 2**. Use BepInEx 5 for Mono matching the game’s architecture. Copy the ZIP’s `BepInEx/plugins/SkylineBoxingCM3D2/` folder into the same location under the game folder beside `CM3D2x64.exe` or `CM3D2x86.exe`. The loader is separate. Keep your existing BepInEx configuration.
+Use the original CM3D2 package with [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2). ReShade is unnecessary. If BepInEx is already working, keep it. For a clean installation, extract the Windows x64 or x86 ZIP beside the matching game executable. Launch the game once, exit and check for `BepInEx/config/BepInEx.cfg` before adding Skyline. If another loader already supplies `winhttp.dll`, check compatibility before replacing anything.
+
+Copy the ZIP’s `BepInEx/plugins/SkylineBoxingCM3D2/` folder into the same location under the game folder beside `CM3D2x64.exe` or `CM3D2x86.exe`.
 
 In Photo Mode, hide the existing background and press **Ctrl + Shift + 1**. Skyline adds a separate set and leaves the game's background list unchanged. **Ctrl + Shift + Backspace** removes the set. For the optional five back accessories, copy the contents of `Mod/SkylineBoxing/` into your CM3D2 mod loader’s data folder. They need SkylineCore. Avoid loading the same set twice.
 
@@ -63,7 +67,9 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ## 한국어
 
-원작 **커스텀 메이드 3D 2**를 종료합니다. 게임의 비트 수에 맞는 Mono용 BepInEx 5가 필요합니다. 로더는 별도 설치합니다. `CM3D2x64.exe` 또는 `CM3D2x86.exe`가 있는 게임 폴더를 기준으로 ZIP 속 `BepInEx/plugins/SkylineBoxingCM3D2/`를 같은 경로에 복사합니다. 기존 BepInEx 설정은 유지합니다.
+원작 CM3D2에는 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)가 필요합니다. ReShade는 설치하지 않아도 됩니다. 이미 BepInEx가 작동한다면 그대로 사용합니다. 처음 설치할 때는 실행 파일에 맞는 Windows x64 또는 x86 ZIP을 게임 폴더에 풉니다. 게임을 한 번 실행하고 종료한 뒤 `BepInEx/config/BepInEx.cfg`가 생겼는지 확인하고 Skyline을 설치합니다. 다른 로더가 설치한 `winhttp.dll`이 있으면 덮어쓰지 말고 호환 여부부터 확인합니다.
+
+`CM3D2x64.exe` 또는 `CM3D2x86.exe`가 있는 게임 폴더를 기준으로 ZIP 속 `BepInEx/plugins/SkylineBoxingCM3D2/`를 같은 경로에 복사합니다. 기존 BepInEx 설정은 유지합니다.
 
 촬영 모드에서 기존 배경을 숨기고 **Ctrl + Shift + 1**을 누르면 아레나가 나타납니다. 게임 배경 목록은 그대로 유지됩니다. **Ctrl + Shift + Backspace**로 불러온 세트를 제거합니다. 등 액세서리 5종도 사용하려면 `Mod/SkylineBoxing/` 안의 파일을 CM3D2 모드 로더의 데이터 폴더에 복사합니다. 액세서리에도 SkylineCore가 필요합니다. 같은 세트를 단축키와 액세서리로 중복 배치하지 마십시오.
 
@@ -85,7 +91,9 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ## 日本語
 
-初代 **カスタムメイド3D2** を終了し、ゲームのビット数に合う Mono 版 BepInEx 5 を別途用意します。実行ファイルのあるフォルダーを基準に、ZIP の `BepInEx/plugins/SkylineBoxingCM3D2/` を同じ場所にコピーします。
+初代 CM3D2 には [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) が必要です。ReShade は不要です。 BepInEx が動作している場合はそのまま使えます。初回はゲームに合う Windows x64 または x86 版の ZIP を実行ファイルと同じ場所に展開します。一度起動して終了し、`BepInEx/config/BepInEx.cfg` を確認してから Skyline を追加します。別のローダーの `winhttp.dll` がある場合は上書きせず、互換性を確認してください。
+
+実行ファイルのあるフォルダーを基準に、ZIP の `BepInEx/plugins/SkylineBoxingCM3D2/` を同じ場所にコピーします。
 
 撮影モードで元の背景を隠し、**Ctrl + Shift + 1** でアリーナを表示します。背景一覧は変わりません。**Ctrl + Shift + Backspace** で撤去できます。背中アクセサリー5種を使う場合は `Mod/SkylineBoxing/` の中身を MOD ローダーのデータフォルダーに入れます。SkylineCore が必要です。同じセットを二重に配置しないでください。
 
@@ -105,7 +113,9 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ## 简体中文
 
-关闭原版 **CM3D2**，另行安装与游戏位数一致的 Mono 版 BepInEx 5。以游戏执行文件所在目录为根目录，将 ZIP 中的 `BepInEx/plugins/SkylineBoxingCM3D2/` 复制到相同路径。
+原版 CM3D2 需要 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)，无需安装 ReShade。 已有可用的 BepInEx 可直接沿用。首次安装时，将与游戏匹配的 Windows x64 或 x86 版 ZIP 解压到游戏执行文件所在目录。启动并退出游戏，确认生成 `BepInEx/config/BepInEx.cfg` 后再安装 Skyline。若已有其他加载器的 `winhttp.dll`，请先确认兼容性，避免覆盖。
+
+以游戏执行文件所在目录为根目录，将 ZIP 中的 `BepInEx/plugins/SkylineBoxingCM3D2/` 复制到相同路径。
 
 在摄影模式隐藏原背景，按 **Ctrl + Shift + 1** 显示主赛场，按 **Ctrl + Shift + Backspace** 移除。游戏背景列表保持不变。如需五种背部饰品，请将 `Mod/SkylineBoxing/` 中的文件复制到 MOD 加载器的数据目录。饰品需要 SkylineCore，请勿重复放置同一场景。
 
@@ -125,7 +135,9 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ## 繁體中文
 
-關閉原版 **CM3D2**，另行安裝與遊戲位元數相符的 Mono 版 BepInEx 5。以遊戲執行檔所在資料夾為根目錄，將 ZIP 中的 `BepInEx/plugins/SkylineBoxingCM3D2/` 複製到相同路徑。
+原版 CM3D2 需要 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)，無須安裝 ReShade。 已有可用的 BepInEx 可直接沿用。首次安裝時，將符合遊戲位元數的 Windows x64 或 x86 版 ZIP 解壓到遊戲執行檔所在資料夾。啟動並結束遊戲，確認已產生 `BepInEx/config/BepInEx.cfg` 後再安裝 Skyline。若已有其他載入器的 `winhttp.dll`，請先確認相容性，避免覆寫。
+
+以遊戲執行檔所在資料夾為根目錄，將 ZIP 中的 `BepInEx/plugins/SkylineBoxingCM3D2/` 複製到相同路徑。
 
 在攝影模式隱藏原有背景，按 **Ctrl + Shift + 1** 顯示主場館，按 **Ctrl + Shift + Backspace** 移除。遊戲背景清單維持不變。若要使用五種背部飾品，請將 `Mod/SkylineBoxing/` 的檔案複製到 MOD 載入器的資料目錄。飾品需要 SkylineCore，請勿重複放置同一場景。
 
@@ -145,7 +157,9 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ## Deutsch
 
-Schließe das ursprüngliche **Custom Maid 3D 2**. Installiere BepInEx 5 für Mono passend zur 32- oder 64-Bit-Version des Spiels. Kopiere `BepInEx/plugins/SkylineBoxingCM3D2/` aus der ZIP mit derselben Ordnerstruktur ins Spielverzeichnis.
+Für das ursprüngliche CM3D2 brauchst du [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2). ReShade ist optional und für Skyline nicht erforderlich. Wenn BepInEx bereits läuft, behalte die Installation. Ansonsten entpacke die passende Windows-ZIP (x64 oder x86) neben der Spiel-EXE. Starte und beende das Spiel einmal. Prüfe vor der Installation von Skyline, ob `BepInEx/config/BepInEx.cfg` vorhanden ist. Überschreibe keine `winhttp.dll` eines anderen Loaders, ohne die Kompatibilität zu prüfen.
+
+Kopiere `BepInEx/plugins/SkylineBoxingCM3D2/` aus der ZIP mit derselben Ordnerstruktur ins Spielverzeichnis.
 
 Blende im Fotomodus den bisherigen Hintergrund aus. **Strg + Umschalt + 1** lädt die Arena, **Strg + Umschalt + Rücktaste** entfernt sie. Die Hintergrundliste bleibt unverändert. Für die fünf Rückenaccessoires kopierst du den Inhalt von `Mod/SkylineBoxing/` in den Datenordner deines Mod-Loaders. Sie brauchen SkylineCore. Lade dieselbe Kulisse nur einmal.
 

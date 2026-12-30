@@ -11,6 +11,7 @@
 | Koikatsu Studio | [1.6.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/koikatsu-v1.6.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.6.0/SkylineBoxing-KK-Studio-1.6.0.zip) | [설치 및 조작법](../../Games/Koikatsu/README.md#한국어) |
 | Honey Select StudioNEO | [1.0.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs1-v1.0.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs1-v1.0.0/SkylineBoxing-HS1-StudioNEO-1.0.0.zip) | [설치 및 조작법](../../Games/HoneySelect/README.md#한국어) |
 | Honey Select 2 StudioNEOV2 | [1.5.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.5.0/SkylineBoxing-HS2-Studio-1.5.0.zip) | [설치 및 조작법](../../Games/HoneySelect2/README.md#한국어) |
+| Custom Maid 3D 2 (CM3D2) | [1.0.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/cm3d2-v1.0.0/SkylineBoxing-CM3D2-1.0.0.zip) | [설치 및 조작법](../../Games/CM3D2/README.md#한국어) |
 | Custom Order Maid 3D 2 (COM3D2) | [1.3.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d2-v1.3.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.3.0/SkylineBoxing-COM3D2-1.3.0.zip) | [설치 및 조작법](../../Games/COM3D2/README.md#한국어) |
 | Custom Order Maid 3D 2.5 (COM3D2.5) | [1.3.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.3.0/SkylineBoxing-COM3D25-1.3.0.zip) | [설치 및 조작법](../../Games/COM3D25/README.md#한국어) |
 | MikuMikuDance | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) | [설치 및 조작법](../../Games/MMD/README.md#한국어) |
@@ -18,7 +19,9 @@
 | FFXIV GPose | [0.5.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.5.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.5.0/SkylineBoxing-FFXIV-GPose-0.5.0.zip) | [설치 및 조작법](../../Games/FFXIV/README.md#한국어) |
 | 3D Custom Girl XP5 | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) | Standard · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip) / [배경만](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-1.1.0.zip)<br>Tall · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip) / [배경만](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-1.1.0.zip) | [설치 및 조작법](../../Games/TDCG/Standalone.md#한국어) |
 
-**XP5** · 아래 표는 **Live Studio** ZIP에 동봉된 `SkylineContact.addon32`를 사용할 때 기준입니다. 32비트 ReShade의 **Full Add-On Support** 버전은 별도로 설치해야 합니다. 맨 위 로프 높이에 따라 단신용(Standard 130cm)과 장신용(Tall 160cm) 중 하나만 설치합니다.
+**CM3D2** · 원작 CM3D2에는 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)가 필요합니다. ReShade는 설치하지 않아도 됩니다.
+
+**XP5** · 아래 표는 **Live Studio** ZIP에 동봉된 `SkylineContact.addon32`를 사용할 때 기준입니다. 32비트 [ReShade](https://reshade.me/#download)의 **Full Add-On Support** 버전은 별도로 설치해야 합니다. 맨 위 로프 높이에 따라 단신용(Standard 130cm)과 장신용(Tall 160cm) 중 하나만 설치합니다.
 
 ## 게임별 지원 기능
 
@@ -29,6 +32,7 @@
 | Koikatsu Studio | 드래그 · FK · Free | 지원 | 프리셋 · Spot | Ring only | 실시간 중계 | 0.1–20× |
 | Honey Select StudioNEO | 드래그 · FK · Free | 지원 | 프리셋 · Spot | Ring only | 실시간 중계 | 0.1–20× |
 | Honey Select 2 StudioNEOV2 | 드래그 · FK · Free | 지원 | 프리셋 · Spot | Ring only | 실시간 중계 | 0.1–20× |
+| CM3D2 | 드래그 · FK · Free | 지원 | 프리셋 · Spot | Ring only | 실시간 중계 | 0.1–20× |
 | COM3D2 | 드래그 · FK · Free | 지원 | 프리셋 · Spot | Ring only | 실시간 중계 | 0.1–20× |
 | COM3D2.5 | 드래그 · FK · Free | 지원 | 프리셋 · Spot | Ring only | 실시간 중계 | 0.1–20× |
 | 3D Custom Girl XP5 (Live Studio) | 드래그 · Free · 포즈 17개 | 지원 | 프리셋 · Spot | Arena Night · Ctrl + Shift + D | 실시간 중계 | 0.1–20× |

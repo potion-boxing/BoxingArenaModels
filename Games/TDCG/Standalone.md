@@ -29,6 +29,7 @@ SkylineBoxing-XP5-*.zip
 
 ```text
 XP5/
+├── ObsDX9.exe
 ├── arcs/
 │   ├── base.tah                (game)
 │   └── SkylineBoxing_*.tah     (4 backgrounds + 17 optional poses)
@@ -39,6 +40,8 @@ XP5/
 [ReShade with full add-on support](https://reshade.me/) · Direct3D 9 · 32-bit
 
 ## English
+
+Only Live Studio needs [ReShade](https://reshade.me/#download). Back up your game and saves first. In the **Full Add-On Support** installer, select `ObsDX9.exe` instead of the launcher and choose **DirectX 9**. If `d3d9.dll` already exists, check which mod uses it before continuing. Do not overwrite it.
 
 | New in 1.1.0 | How to use it |
 |---|---|
@@ -52,6 +55,8 @@ For Live, install ReShade with full add-on support first. Keep any existing D3D9
 
 ## 한국어
 
+Live Studio에만 [ReShade](https://reshade.me/#download)가 필요합니다. 게임 폴더와 별도 저장 데이터부터 백업합니다. **Full Add-On Support** 설치 프로그램에서 런처 대신 `ObsDX9.exe`를 선택한 뒤 **DirectX 9**를 고릅니다. 기존 `d3d9.dll`이 있으면 덮어쓰지 말고 어떤 모드가 사용하는지 확인합니다.
+
 | 1.1.0 변경 사항 | 사용법 |
 |---|---|
 | 관중석 암전 | 배경에서 어두운 아레나를 선택합니다. 일반 아레나를 선택하면 관중석이 다시 밝아집니다. |
@@ -63,6 +68,8 @@ XP5를 종료하고 기존 Skyline Boxing TAH 파일만 `arcs/` 밖으로 옮깁
 Live는 ReShade의 full add-on support 버전을 설치한 뒤 `d3d9.dll` 옆에 `SkylineContact.addon32`를 넣습니다. 링 안에서 로프 쪽으로 이동합니다. **Ctrl + F10**으로 자동 접촉을 켜고 끕니다. 기본값은 켜짐입니다. 화면에 보이는 부분으로 접촉을 추정하는 실험 기능이라 옷에 반응하거나 화면 밖에서 풀릴 수 있습니다. 일반판으로 돌아갈 때는 애드온도 제거합니다.
 
 ## 日本語
+
+[ReShade](https://reshade.me/#download) が必要なのは Live Studio のみです。ゲームとセーブデータをバックアップし、**Full Add-On Support** 版のインストーラーでランチャーではなく `ObsDX9.exe` と **DirectX 9** を選びます。既存の `d3d9.dll` は上書きせず、使用中の MOD を確認してください。
 
 | 1.1.0 の変更点 | 使い方 |
 |---|---|
@@ -76,6 +83,8 @@ Live は ReShade の full add-on support 版を導入し、`SkylineContact.addon
 
 ## 简体中文
 
+仅 Live Studio 需要 [ReShade](https://reshade.me/#download)。请先备份游戏和存档。在 **Full Add-On Support** 安装程序中选择 `ObsDX9.exe` 和 **DirectX 9**，不要选择启动器。若已有 `d3d9.dll`，请先确认哪个模组在使用它，切勿覆盖。
+
 | 1.1.0 更新 | 使用方法 |
 |---|---|
 | 观众席暗场 | 选择较暗的主场馆缩略图。选回普通主场馆即可恢复亮度。 |
@@ -88,6 +97,8 @@ Live 需要 ReShade 的 full add-on support 版。将 `SkylineContact.addon32` �
 
 ## 繁體中文
 
+只有 Live Studio 需要 [ReShade](https://reshade.me/#download)。請先備份遊戲和存檔。在 **Full Add-On Support** 安裝程式中選擇 `ObsDX9.exe` 和 **DirectX 9**，不要選啟動器。若已有 `d3d9.dll`，請先確認哪個模組正在使用，切勿覆寫。
+
 | 1.1.0 更新 | 使用方式 |
 |---|---|
 | 觀眾席暗場 | 選擇較暗的主場館縮圖。選回一般主場館即可恢復亮度。 |
@@ -99,6 +110,8 @@ Live 需要 ReShade 的 full add-on support 版。将 `SkylineContact.addon32` �
 Live 需要 ReShade 的 full add-on support 版。將 `SkylineContact.addon32` 放在 `d3d9.dll` 旁。從拳台內靠近圍繩，按 **Ctrl + F10** 切換接觸功能，預設開啟。這項實驗功能依畫面內的物件判斷接觸，衣物也可能觸發，移出畫面後可能失效。換回一般版時請移除附加元件。
 
 ## Deutsch
+
+Nur Live Studio braucht [ReShade](https://reshade.me/#download). Sichere vorher Spiel und Spielstände. Wähle im Installer mit **Full Add-On Support** die Datei `ObsDX9.exe` anstelle des Launchers und dann **DirectX 9**. Falls `d3d9.dll` schon vorhanden ist, prüfe zuerst, welche Mod sie verwendet. Überschreibe sie nicht.
 
 | Neu in 1.1.0 | Bedienung |
 |---|---|

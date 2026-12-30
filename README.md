@@ -11,6 +11,7 @@ I built an arena, a training room and a weigh-in stage for boxing screenshots an
 | Koikatsu Studio | [1.6.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/koikatsu-v1.6.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.6.0/SkylineBoxing-KK-Studio-1.6.0.zip) | [Setup and controls](Games/Koikatsu/README.md#english) |
 | Honey Select StudioNEO | [1.0.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs1-v1.0.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs1-v1.0.0/SkylineBoxing-HS1-StudioNEO-1.0.0.zip) | [Setup and controls](Games/HoneySelect/README.md#english) |
 | Honey Select 2 StudioNEOV2 | [1.5.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.5.0/SkylineBoxing-HS2-Studio-1.5.0.zip) | [Setup and controls](Games/HoneySelect2/README.md#english) |
+| Custom Maid 3D 2 (CM3D2) | [1.0.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/cm3d2-v1.0.0/SkylineBoxing-CM3D2-1.0.0.zip) | [Setup and controls](Games/CM3D2/README.md#english) |
 | Custom Order Maid 3D 2 (COM3D2) | [1.3.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d2-v1.3.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.3.0/SkylineBoxing-COM3D2-1.3.0.zip) | [Setup and controls](Games/COM3D2/README.md#english) |
 | Custom Order Maid 3D 2.5 (COM3D2.5) | [1.3.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.3.0/SkylineBoxing-COM3D25-1.3.0.zip) | [Setup and controls](Games/COM3D25/README.md#english) |
 | MikuMikuDance | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) | [Setup and controls](Games/MMD/README.md) |
@@ -18,7 +19,9 @@ I built an arena, a training room and a weigh-in stage for boxing screenshots an
 | FFXIV GPose | [0.5.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.5.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.5.0/SkylineBoxing-FFXIV-GPose-0.5.0.zip) | [Setup and controls](Games/FFXIV/README.md#english) |
 | 3D Custom Girl XP5 | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) | Standard · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip) / [Backgrounds only](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-1.1.0.zip)<br>Tall · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip) / [Backgrounds only](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-1.1.0.zip) | [Setup and controls](Games/TDCG/Standalone.md#english) |
 
-**XP5** · The table shows XP5 with the **Live Studio** ZIP. It includes `SkylineContact.addon32`. Install 32-bit ReShade with full add-on support separately. Choose Standard for a 130 cm top rope or Tall for 160 cm. Install just one ZIP.
+**CM3D2** · Use the original CM3D2 package with [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2). ReShade is unnecessary.
+
+**XP5** · The table shows XP5 with the **Live Studio** ZIP. It includes `SkylineContact.addon32`. Install 32-bit [ReShade](https://reshade.me/#download) with full add-on support separately. Choose Standard for a 130 cm top rope or Tall for 160 cm. Install just one ZIP.
 
 ## Features by platform
 
@@ -29,6 +32,7 @@ All editions include Arena, Training Room and Weigh-In. Rope controls apply to t
 | Koikatsu Studio | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
 | Honey Select StudioNEO | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
 | Honey Select 2 StudioNEOV2 | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
+| CM3D2 | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
 | COM3D2 | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
 | COM3D2.5 | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
 | 3D Custom Girl XP5 (Live Studio) | Drag · Free · 17 poses | Yes | Presets · Spot | Arena Night · Ctrl + Shift + D | Live | 0.1–20× |
