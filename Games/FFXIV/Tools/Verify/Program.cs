@@ -72,6 +72,21 @@ foreach (var title in new[] { "Arena", "Training", "WeighIn" })
     }
     if (title=="Arena")
     {
+        var dim = JsonDocument.Parse(Read("group_004_ring_only.json")).RootElement;
+        var states = dim.GetProperty("Options");
+        Check(dim.GetProperty("Type").GetString()=="Single" && dim.GetProperty("DefaultSettings").GetInt32()==0
+              && states.GetArrayLength()==2, "blackout options");
+        foreach (var normal in states[0].GetProperty("Files").EnumerateObject())
+        {
+            var key = normal.Name;
+            Check(files.TryAdd(key,normal.Value.GetString()!), "duplicate blackout resource");
+            var original = Load<TexFile>(key);
+            files[key] = states[1].GetProperty("Files").GetProperty(key).GetString()!;
+            var dark = Load<TexFile>(key);
+            Check(original.Header.Width==dark.Header.Width && original.Header.Height==dark.Header.Height &&
+                  dark.ImageData.Length==original.ImageData.Length, "blackout texture");
+            files[key] = normal.Value.GetString()!;
+        }
         foreach (var (index,label,count,width,height) in new[] {
             (2,"lighting",5,2048,1024), (3,"screens",4,768,432) })
         {

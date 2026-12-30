@@ -54,10 +54,23 @@ def check_show(model,folder):
     fx = source.decode('ascii')
     controls = re.findall(r'CONTROLOBJECT < string name="Skyline_Arena\.pmx"; string item="(\w+)";',fx)
     assert len(controls)==len(set(controls))==17
-    names = ["Root"]+[b.name for b in model.bones[-4:]]+[m.name for m in model.morphs]
+    names = ["Root"]+[b.name for b in model.bones[-4:]]+[m.name for m in model.morphs[:-1]]
     assert sorted(controls)==sorted(names)
-    assert list(model.display_slots[1].references)==[(1,i) for i in range(12)]
-    for m in model.morphs:
+    assert list(model.display_slots[1].references)==[(1,i) for i in range(13)]
+    dim = model.morphs[-1]
+    assert dim.name == 'RingOnly'
+    targets = [i for i,m in enumerate(model.materials)
+               if not m.name.startswith(('Ring_', 'Rope_'))]
+    assert any(m.name.startswith('Ring_') for m in model.materials)
+    assert any(m.name.startswith('Crowd_') for m in model.materials)
+    assert [d.material_index for d in dim.data] == targets
+    for d in dim.data:
+        assert d.calc_mode == 0 and d.diffuse.a == 1 and d.texture_factor.a == 1
+        value = .018 if model.materials[d.material_index].name.startswith('Crowd_') else .055
+        for color in (d.diffuse, d.ambient, d.specular):
+            assert np.allclose([color.r, color.g, color.b],value)
+    print('Verified native RingOnly morph',len(targets),'surfaces',flush=True)
+    for m in model.morphs[:-1]:
         assert len(m.name.encode('ascii'))<=15
         offset, = m.offsets
         d = offset.position_offset

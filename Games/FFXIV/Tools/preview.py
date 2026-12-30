@@ -19,13 +19,14 @@ CAMERAS = {
 }
 
 
-def decode(archive, title):
+def decode(archive, title, dim):
     """Read only this exporter's single-stream MDL and its diffuse MTRL bindings."""
     files = json.loads(archive.read('default_mod.json'))['Files']
     info = json.loads(archive.read('SkylineSource.json'))
     if 'sourceTriangles' in info:
         for name in ('group_002_lighting.json','group_003_screens.json'):
             files.update(json.loads(archive.read(name))['Options'][0]['Files'])
+        files.update(json.loads(archive.read('group_004_ring_only.json'))['Options'][int(dim)]['Files'])
     if info['ropeOptions']:
         group = json.loads(archive.read('group_001_rope_pose.json'))
         files.update(group['Options'][group['DefaultSettings']]['Files'])
@@ -69,8 +70,8 @@ def decode(archive, title):
     return np.concatenate(vertices), np.concatenate(triangles), np.concatenate(slots), textures
 
 
-def preview(title, archive, shot=None, path=None):
-    vertices, faces, slots, textures = decode(archive, title)
+def preview(title, archive, shot=None, path=None, dim=False):
+    vertices, faces, slots, textures = decode(archive, title, dim)
     assert np.isfinite(vertices).all()
     tree = BVHTree.FromPolygons(vertices[:,:3].tolist(), faces.tolist(), all_triangles=True)
     # Probe the actual decoded surface beneath an actor's feet at scale one.
@@ -139,3 +140,5 @@ else:
         for title in CAMERAS:
             with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-{title}.pmp'))) as prop:
                 preview(title, prop)
+                if title == 'Arena':
+                    preview(title, prop, path=OUT/'Arena-ring-only.png', dim=True)

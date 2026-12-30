@@ -1,0 +1,41 @@
+// DAZ Studio version 4.x filetype DAZ Script
+// potion-boxing/BoxingArenaModels
+(function(){
+    var enable = @ENABLED@;
+    var arena = Scene.findNodeByLabel("Skyline Arena");
+    if (!arena || !arena.getObject()) throw new Error("Run Skyline_Arena.dsa first.");
+    var shape = arena.getObject().getCurrentShape();
+    var state = arena.findProperty("SkylineRingOnlyColors");
+    var saved = state && state.getValue() ? JSON.parse(state.getValue()) : null;
+    if (enable === !!saved) return;
+    var materials = [], ring = false, crowd = false, colors = {};
+    for (var i=0; i<shape.getNumMaterials(); ++i) {
+        var mat = shape.getMaterial(i);
+        ring = ring || /^Ring_/.test(mat.name);
+        crowd = crowd || /^Crowd_/.test(mat.name);
+        if (!/^(Crowd|Set|Walls|Ceiling|Backdrop)_/.test(mat.name)) continue;
+        if (!enable && !saved[mat.name]) throw new Error("Arena surfaces have changed.");
+        var c = mat.getDiffuseColor();
+        colors[mat.name] = [c.red, c.green, c.blue, c.alpha];
+        materials.push(mat);
+    }
+    if (!ring || !crowd) throw new Error("Load the updated Skyline_Arena.dsa before using Ring Only.");
+    // Store the pre-dimming colours on this instance, including custom tints.
+    if (enable) {
+        if (!state) {
+            state = new DzStringProperty("SkylineRingOnlyColors", true);
+            state.setHidden(true);
+            arena.addProperty(state);
+        }
+        state.setValue(JSON.stringify(colors));
+        if (!state.getValue()) throw new Error("Unable to store the arena colours.");
+    }
+    for (var j=0; j<materials.length; ++j) {
+        var surface = materials[j];
+        var rgb = (enable ? colors : saved)[surface.name];
+        var k = enable ? (/^Crowd_/.test(surface.name) ? 0.018 : 0.055) : 1;
+        surface.setDiffuseColor(new Color(Math.round(rgb[0]*k), Math.round(rgb[1]*k),
+            Math.round(rgb[2]*k), rgb[3]));
+    }
+    if (!enable) state.setValue("");
+})();

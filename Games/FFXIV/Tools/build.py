@@ -70,8 +70,17 @@ def build(title, folder, info):
     repaired = 0
     # Penumbra's importer takes at most ten materials. Keep one shared
     # swatch sheet, plus one material per original image, tinting per vertex.
-    palette = np.full((16,16,4),255,'u1')
+    side_len = 32 if title == 'Arena' else 16
+    palette = np.full((side_len,side_len,4),255,'u1')
     swatches = {}
+    arena = title == 'Arena'
+    blackout = {}
+    dark_palette = palette.copy()
+
+    def factor(group):
+        if not arena or group == 'Ring' or group.startswith('Rope_'):
+            return 1.
+        return .018 if group == 'Crowd' else .055
     for_map = {}
     with (folder/(title+'.skymap')).open('rb') as f:
         def read(fmt):
@@ -96,11 +105,15 @@ def build(title, folder, info):
                 old = np.frombuffer(f.read(w*h*4),'u1').reshape(-1,4)
                 table = []
                 for rgba in old:
-                    slot = swatches.setdefault(bytes(rgba),len(swatches))
-                    if slot >= 256:
+                    # A colour used by both canvas and seats needs two UV slots.
+                    ratio = factor(group)
+                    slot = swatches.setdefault((ratio,bytes(rgba)),len(swatches))
+                    if slot >= side_len**2:
                         raise ValueError('Expand the swatch sheet before exporting this scene')
-                    palette[slot//16,slot%16] = rgba
-                    table.append(((slot%16+.5)/16,(slot//16+.5)/16))
+                    palette[slot//side_len,slot%side_len] = rgba
+                    dark_palette[slot//side_len,slot%side_len] = rgba
+                    dark_palette[slot//side_len,slot%side_len,:3] = np.rint(rgba[:3]*ratio)
+                    table.append(((slot%side_len+.5)/side_len,(slot//side_len+.5)/side_len))
             key = image, cut, clamp
 
             nv, ni = read('II')
@@ -118,7 +131,7 @@ def build(title, folder, info):
             else:
                 index = (v[:,7]*h).astype(int)*w + (v[:,6]*w).astype(int)
                 v[:,6:] = np.asarray(table)[index]
-                slot = (v[:,7]*16).astype(int)*16+(v[:,6]*16).astype(int)
+                slot = (v[:,7]*side_len).astype(int)*side_len+(v[:,6]*side_len).astype(int)
                 assert np.array_equal(palette.reshape(-1,4)[slot],old[index])
             v,faces,changed = oriented(v,faces)
             repaired += changed
@@ -143,6 +156,18 @@ def build(title, folder, info):
             if not cut:
                 pixels[:,:,3] = 255
         paths = (texture(pixels), texture(normal), texture(solid((30,30,30))))
+        if arena:
+            if image < 0:
+                blackout[paths[0]] = tex(dark_palette.repeat(8,0).repeat(8,1))
+            else:
+                # Never dim shared ring ink or PVC. Refuse ambiguous new source images.
+                ratios = {factor(g) for _,_,k,_,g in pending if k == (image,cut,clamp)}
+                assert len(ratios) == 1, (image,ratios)
+                ratio = ratios.pop()
+                if ratio < 1:
+                    shadow = pixels.copy()
+                    shadow[:,:,:3] = np.rint(shadow[:,:,:3]*ratio)
+                    blackout[paths[0]] = tex(shadow)
         name = f'mt_w9001b{body:04d}_sky{len(materials):02d}.mtrl'
         files[prefix+'/material/v0001/'+name] = mtrl(paths, cut, clamp)
         mid = len(materials)
@@ -197,11 +222,11 @@ def build(title, folder, info):
     # Schema 4 reads DefaultData and Groups inside meta.json instead.
     direct = dict(FileVersion=3, Name='Skyline Boxing - '+title, Author='potion-boxing',
                   Description=f'GPose prop: {prop} (9001, {body}, 1). Static scenery.',
-                  Version='0.3.1', Website='https://github.com/potion-boxing/BoxingArenaModels',
+                  Version='0.4.0', Website='https://github.com/potion-boxing/BoxingArenaModels',
                   ModTags=['Prop'])
     mapping = {p:'files/'+p.rsplit('/',1)[1] for p in files}
     assert len(set(mapping.values())) == len(files)
-    default = dict(Name='Default', Files=mapping, FileSwaps={}, Manipulations=[])
+    default = dict(Name='Default', Files={k:v for k,v in mapping.items() if k not in blackout}, FileSwaps={}, Manipulations=[])
     package = folder/f'SkylineBoxing-FFXIV-{title}.pmp'
     with ZipFile(package,'w',ZIP_DEFLATED) as z:
         for key, data in files.items():
@@ -236,6 +261,17 @@ def build(title, folder, info):
                     path = folder/(('Ringside' if name=='Custom' else name)+'.png')
                     yield name,np.array(Image.open(path).convert('RGBA'))
             select(3,'screens',screens())
+            # Both settings own identical TEX paths, disjoint from all other groups.
+            bindings = [{key:mapping[key] for key in blackout}, {}]
+            for key,raw in blackout.items():
+                path = 'blackout/'+key.rsplit('/',1)[1]
+                z.writestr(path,raw)
+                bindings[1][key] = path
+            options = [dict(Name=name,Description='',Files=b,FileSwaps={},Manipulations=[])
+                       for name,b in zip(('Off','On'),bindings)]
+            group = dict(Name='Ring only',Type='Single',DefaultSettings=0,Priority=0,
+                         Description='Darken the crowd and venue. Respawn the prop.',Options=options)
+            z.writestr('group_004_ring_only.json',encode(group))
         z.writestr('meta.json',encode(direct))
         z.writestr('default_mod.json',encode(default))
         z.writestr('SkylineSource.json',encode(meta))
@@ -257,7 +293,7 @@ if __name__ == '__main__':
     with TemporaryDirectory(dir=OUT) as tmp:
         folder = Path(tmp)
         reader.__globals__['OUT'] = folder
-        packages = [build(name,folder,reader(name,True)) for name in SETS]
+        packages = [build(name,folder,reader(name,True,split_arena=name=='Arena')) for name in SETS]
         bundle = folder/'SkylineBoxing-FFXIV-GPose.zip'
         with ZipFile(bundle,'w') as z:
             for p in packages:

@@ -14,7 +14,7 @@
 
 **[下载 COM3D2.5版 Skyline Boxing 1.2.1（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.2.1/SkylineBoxing-COM3D25-1.2.1.zip)** · [安装方法和快捷键](../../Games/COM3D25/README.md#简体中文)
 
-[MikuMikuDance 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.0.0/SkylineBoxing-MMD-1.0.0.zip) · [DAZ Studio 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.0.0/SkylineBoxing-DAZStudio-Show-1.0.0.zip) · [FFXIV GPose 0.3.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.3.1/SkylineBoxing-FFXIV-GPose-0.3.1.zip)
+[MikuMikuDance 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) · [DAZ Studio 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip) · [FFXIV GPose 0.4.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.4.0/SkylineBoxing-FFXIV-GPose-0.4.0.zip)
 
 ZIP 里有三张地图和一个围绳插件。你可以用鼠标直接拉动围绳，角色靠上去时，围绳也会自动弯曲。
 

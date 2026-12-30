@@ -8,9 +8,11 @@ python -B Games/FFXIV/Tools/check_presets.py
 dotnet run --project Games/FFXIV/Tools/Verify
 ```
 
-The converter reads the three shared GLBs through the existing scene reader. It restores the right-handed, Y-up basis and source winding, keeps metre units, and shifts the origin to the shooting surface. Masked textures retain their alpha. Flat colours share a 16 by 16 swatch sheet. Repeated textures use vertex tints. The exporter computes packed bitangents from UV derivatives and uses an orthogonal axis for constant UVs. Each mesh uses 16-bit indices. Each set has one rigid LOD.
+The converter reads the three shared GLBs through the existing scene reader. It restores the right-handed, Y-up basis and source winding, keeps metre units, and shifts the origin to the shooting surface. Masked textures retain their alpha. Arena uses a 32 by 32 swatch sheet so the ring and stands can use separate slots for identical colours. Other sets use 16 by 16. Repeated textures use vertex tints. The exporter computes packed bitangents from UV derivatives and uses an orthogonal axis for constant UVs. Each mesh uses 16-bit indices. Each set has one rigid LOD.
 
 The Arena build uses Blender in the background to render two static, unlit views from a temporary undecorated model. The final model keeps all source triangles, packs three non-tiling textures together, and adds eight outward or inward facing screen quads plus four masked spotlight effects. Lighting and Screens each replace a single dedicated diffuse TEX via a separate Penumbra group. Custom initially mirrors Ringside. The bundled screen.py replaces only that entry in a new package. Normal and Off use transparent masks to reveal the original scenery.
+
+The Arena **Ring only** group swaps diffuse textures independently of the pose, lights and screens. Off binds the original textures. On scales the crowd RGB to 1.8% and the venue RGB to 5.5%, preserving alpha, canvas, ropes and corner pads. These factors apply to texture bytes before game lighting. The preview check also writes `Arena-ring-only.png` for comparison with `Arena-albedo.png`.
 
 The three PMP archives and the combined ZIP go in `Games/FFXIV/Builds/`. Each PMP contains Penumbra metadata, a default file map, a rigid MDL for each pose, shared MTRL and TEX files, the license and `SkylineSource.json` with the original source metadata. Preserve these credits when editing.
 

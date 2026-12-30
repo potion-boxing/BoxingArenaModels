@@ -14,7 +14,7 @@ I built an arena, a training room and a weigh-in stage for boxing screenshots an
 
 **[Download Skyline Boxing 1.2.1 for COM3D2.5 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.2.1/SkylineBoxing-COM3D25-1.2.1.zip)** · [Installation and shortcuts](Games/COM3D25/README.md#english)
 
-[MikuMikuDance 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.0.0/SkylineBoxing-MMD-1.0.0.zip) · [DAZ Studio 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.0.0/SkylineBoxing-DAZStudio-Show-1.0.0.zip) · [FFXIV GPose 0.3.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.3.1/SkylineBoxing-FFXIV-GPose-0.3.1.zip)
+[MikuMikuDance 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) · [DAZ Studio 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip) · [FFXIV GPose 0.4.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.4.0/SkylineBoxing-FFXIV-GPose-0.4.0.zip)
 
 The ZIP includes all three maps and a rope plug-in. You can pull the ropes with the mouse, and they bend automatically when a character leans on them.
 

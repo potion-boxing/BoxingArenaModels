@@ -36,6 +36,8 @@ For spotlights, keep the filename `Skyline_Arena.pmx`. In MikuMikuEffect (MME), 
 - In `EntranceLights`, move `BlueLamp` and `RedLamp` to position the lights. Move `BlueAim` and `RedAim` to aim them. To follow a performer, set the corresponding Aim bone’s **Outside Parent** to the performer’s upper body, align the offset and register it.
 - Under **Other** expressions, each side has `Dim` (1 turns it off), `Boost` (1 doubles power), `Wide` (1 doubles radius) and `CutR/G/B` (reduce each colour channel). For example, set `BlueCutR` to 1 to remove red from the blue entrance light. Register the bones and sliders to animate them.
 
+In the Arena model, choose **RingOnly** under Other expressions. Set it to 1 to darken the stands or 0 to restore them. Register both values on different frames to fade between them. The ring and ropes stay bright. No MME effect is required.
+
 ## 한국어
 
 ZIP을 전부 풀고 모델 조작 패널의 불러오기 버튼으로 원하는 맵의 PMX 파일을 엽니다. PNG는 PMX와 같은 폴더에 둡니다. 캐릭터의 발을 원점에 맞추면 아레나의 메인 링, 훈련실의 서쪽 링 또는 계체장 단상에 섭니다. 구도를 바꾸려면 맵의 Root 본을 움직입니다.
@@ -51,6 +53,8 @@ ZIP을 전부 풀고 모델 조작 패널의 불러오기 버튼으로 원하는
 입장 조명은 MikuMikuEffect(MME)가 필요합니다. `Skyline_Arena.pmx` 파일명을 유지하고 **Effect Mapping → Main**에서 아레나와 조명을 받을 캐릭터에만 `SkylineLights.fx`를 지정합니다. 해당 모델의 기존 메인 셰이더가 교체됩니다.
 
 `EntranceLights`에서 `BlueLamp / RedLamp`로 광원 위치를, `BlueAim / RedAim`으로 비출 지점을 조절합니다. 캐릭터를 따라가려면 Aim 본의 외부 부모를 캐릭터 상체 본으로 지정하고 위치를 맞춘 뒤 등록합니다. 표정의 **기타**에서 각 색상별로 `Dim`을 1로 올리면 꺼지고 `Boost`와 `Wide`를 1로 올리면 각각 밝기와 반경이 두 배가 됩니다. `CutR/G/B`로 빨강·초록·파랑을 줄일 수 있습니다. 본과 표정은 각각 키프레임을 등록합니다.
+
+아레나의 기타 표정에서 **RingOnly**를 선택합니다. 1로 올리면 링과 로프의 밝기를 유지하면서 관중석이 어두워집니다. 0으로 내리면 원래대로 돌아옵니다. 두 값을 다른 프레임에 등록하면 서서히 전환됩니다. MME 없이도 작동합니다.
 
 ## 日本語
 
@@ -68,6 +72,8 @@ ZIP をすべて展開し、モデル操作パネルの「読込」からステ�
 
 `EntranceLights` の `BlueLamp / RedLamp` で光源を、`BlueAim / RedAim` で照射先を動かします。人物を追う場合は Aim の外部親を人物の上半身ボーンに設定し、位置を合わせて登録します。表情の「その他」で各色の `Dim` を 1 にすると消灯し、`Boost` は明るさ、`Wide` は半径が 1 で 2 倍になります。`CutR/G/B` で赤・緑・青を個別に弱められます。ボーンと表情をそれぞれ登録してください。
 
+アリーナの表情操作で「その他」から **RingOnly** を選びます。1 で客席が暗くなり、0 で元に戻ります。リングとロープの明るさは変わりません。MME は不要です。
+
 ## 简体中文
 
 完整解压 ZIP，在模型操作面板中载入场景的 PMX 文件。请将 PNG 保留在同一文件夹中。把角色脚底对准原点，即可站在主擂台、训练室西侧擂台或称重台上。移动 Root 骨骼可调整整个场景的位置。
@@ -83,6 +89,8 @@ ZIP をすべて展開し、モデル操作パネルの「読込」からステ�
 灯光需要 MikuMikuEffect（MME）。保留文件名 `Skyline_Arena.pmx`，在 **Effect Mapping → Main** 中只给场馆和需要照明的角色指定 `SkylineLights.fx`。这会替换所选模型的主着色器。
 
 在 `EntranceLights` 中移动 `BlueLamp / RedLamp` 调整灯位，移动 `BlueAim / RedAim` 调整照射目标。要跟随角色，可将 Aim 的外部父骨骼设为角色的上半身骨骼，调整偏移后注册。在表情的“其他”中，两侧各有一组滑块。`Dim` 调到 1 即可关灯，`Boost` 和 `Wide` 调到 1 可分别将亮度和半径加倍。`CutR/G/B` 可分别减弱红、绿、蓝通道。请分别注册骨骼和表情的关键帧。
+
+在主赛场的「其他」表情中选择 **RingOnly**。设为 1 可调暗观众席，设为 0 可恢复原亮度。拳台和围绳亮度不变，无需 MME。
 
 ## 繁體中文
 
@@ -100,6 +108,8 @@ ZIP をすべて展開し、モデル操作パネルの「読込」からステ�
 
 在 `EntranceLights` 中移動 `BlueLamp / RedLamp` 調整燈位，移動 `BlueAim / RedAim` 調整照射目標。若要跟隨角色，將 Aim 的外部父骨骼設為角色的上半身骨骼，調整偏移後登錄。在表情的「其他」中，兩側各有一組滑桿。`Dim` 調到 1 即可關燈，`Boost` 和 `Wide` 調到 1 可分別將亮度和半徑加倍。`CutR/G/B` 可分別減弱紅、綠、藍色頻道。請分別登錄骨骼和表情的關鍵影格。
 
+在主場館的「其他」表情中選擇 **RingOnly**。設為 1 可調暗觀眾席，設為 0 可恢復原本的亮度。拳台和圍繩亮度不變，無需 MME。
+
 ## Deutsch
 
 Entpacke das gesamte ZIP-Archiv und lade die PMX-Datei über die Modellsteuerung. Lass die PNG-Dateien im selben Ordner. Am Ursprung stehen die Füße der Figur auf dem Hauptring, dem westlichen Trainingsring oder dem Wiegepodest. Über den Root-Knochen kannst du die ganze Kulisse verschieben.
@@ -115,3 +125,5 @@ Lade `SkylineScreens.x` als Zubehör und verbinde es mit `Root` der Arena. Belas
 Für das Licht brauchst du MikuMikuEffect (MME). Behalte den Dateinamen `Skyline_Arena.pmx` bei. Weise unter **Effect Mapping → Main** nur der Arena und den zu beleuchtenden Figuren `SkylineLights.fx` zu. Damit ersetzt du deren bisherige Hauptshader.
 
 Verschiebe unter `EntranceLights` die Lichtquellen `BlueLamp / RedLamp` und die Zielpunkte `BlueAim / RedAim`. Für ein Verfolgerlicht wähle am Aim-Knochen unter **Outside Parent** den Oberkörperknochen der Figur, passe den Versatz an und registriere ihn. Unter **Other** findest du für beide Seiten eigene Regler. Bei 1 schaltet `Dim` das Licht aus, `Boost` verdoppelt die Helligkeit und `Wide` den Radius. Mit `CutR/G/B` verringerst du den Rot-, Grün- oder Blauanteil. Registriere Knochen und Regler getrennt als Keyframes.
+
+Wähle in der Arena unter den sonstigen Gesichtsausdrücken **RingOnly**. Mit 1 dunkelst du die Tribünen ab, mit 0 stellst du die Helligkeit wieder her. Ring und Seile bleiben hell. Du brauchst dafür kein MME.

@@ -23,7 +23,7 @@ def read_shared(title, source):
     # Use the common converter's in-memory batches before Unity packing.
     decode = runpy.run_path(str(GAME.parent / "Koikatsu/Tools/convert.py"))["pack_map"]
     decode.__globals__.update(ROOT=source, SETS=COUNTS, save=lambda *args: args)
-    _, provenance, images, normals, batches, _, _, _ = decode(title, rigged=True)
+    _, provenance, images, normals, batches, _, _, _ = decode(title, rigged=True, split_arena=title == "Arena")
     return provenance, images, normals, batches
 
 
@@ -146,6 +146,10 @@ def show(root):
     (root / "Arena/Screens.obj").write_text("\n".join(lines)+"\n", encoding="ascii")
     (root / "Arena/Screens.mtl").write_text(
         "newmtl Feed\nKd 1 1 1\nKa 1 1 1\nKs 0 0 0\nd 1\n", encoding="ascii")
+    blackout = (GAME / "Tools/ring_only.dsa").read_text("utf-8-sig")
+    for label, enabled in (("On", "true"), ("Off", "false")):
+        (root / ("RingOnly_" + label + ".dsa")).write_text(
+            blackout.replace("@ENABLED@", enabled), encoding="ascii")
     template = (GAME / "Tools/show.dsa").read_text("utf-8-sig")
     for action in ("Setup", "Frame", "Animation", "Off"):
         (root / ("Show_" + action + ".dsa")).write_text(

@@ -1,5 +1,6 @@
 """Read the final ZIP independently. Check face orientation, side isolation and post anchors."""
 from io import BytesIO
+from itertools import product
 import json
 from pathlib import Path
 from struct import unpack_from
@@ -35,6 +36,27 @@ def check_show(archive):
             w,h = unpack_from('<HH',raw,8)
             yield np.frombuffer(raw,'u1',offset=80).reshape(h,w,4)
 
+    groups = [json.loads(archive.read(p)) for p in sorted(archive.namelist()) if p.startswith('group_')]
+    choices = [g['Options'] for g in groups]
+    assert list(map(len, choices)) == [6,5,4,2]
+    default = json.loads(archive.read('default_mod.json'))['Files']
+    for combo in product(*choices):
+        keys = set(default)
+        for idx,option in enumerate(combo):
+            mapping = option['Files']
+            assert not keys.intersection(mapping)
+            assert mapping.keys() == choices[idx][0]['Files'].keys()
+            assert all(entry in archive.NameToInfo for entry in mapping.values())
+            keys.update(mapping)
+    assert groups[-1]['Name'] == 'Ring only' and groups[-1]['DefaultSettings'] == 0
+    off,on = choices[-1]
+    assert [off['Name'],on['Name']] == ['Off','On'] and len(off['Files']) >= 4
+    for key,path in off['Files'].items():
+        a,b = [np.frombuffer(archive.read(p),'u1',offset=80).reshape(-1,4)
+               for p in (path,on['Files'][key])]
+        assert np.array_equal(a[:,3],b[:,3]) and np.all(b<=a) and np.any(b<a)
+    print('Arena 240 combinations and blackout textures passed')
+
     masks = list(images('group_002_lighting.json'))
     assert len(masks)==5
     for pixels,active in zip(masks, [(),(0,),(1,),(0,1),(0,1,2)]):
@@ -57,7 +79,7 @@ def check_redirections(archive, title):
     assert meta['FileVersion'] == 3, 'Split PMP must declare FileVersion 3'
     groups = [json.loads(archive.read(n)) for n in sorted(archive.namelist())
               if n.startswith('group_') and n.endswith('.json')]
-    assert len(groups) == {'Arena':3, 'Training':1, 'WeighIn':0}[title]
+    assert len(groups) == {'Arena':4, 'Training':1, 'WeighIn':0}[title]
     default = json.loads(archive.read('default_mod.json'))['Files']
     used = set(default.values())
     selected = dict(default)

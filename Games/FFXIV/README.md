@@ -14,6 +14,8 @@ Each set replaces the appearance of the listed prop wherever that collection app
 
 In Penumbra, choose **Rope pose** before spawning the prop. **Straight** resets the ropes. **Lean** bows all four ropes outward on the selected side. **Press down** lowers the +Z side. Directions follow the prop even when you rotate it. In Training, pick **West**, **East** or **Both**. Respawn the prop after changing poses. Place your character by hand. Contact does not move the ropes.
 
+In Arena, turn **Ring only** **On** in Penumbra to darken the crowd and venue. Select **Off** to restore them. Respawn the prop after each change. Ring, ropes and screen options stay independent. This swaps scenery textures. Adjust character lighting in GPose.
+
 In **Arena**, choose **Lighting** and **Screens** separately from the ropes, then respawn the prop. **Normal** leaves the set unchanged. **Red Entrance**, **Blue Entrance** and **Both** add beams and pools of light along the entrance paths. **Championship** adds gold beams over the ring. These effects do not light characters.
 
 All eight screens show the same still. **Off** restores the signs. **Ringside** and **Overhead** show the empty ring. **Custom** starts with the ringside view. To show your own photo, run the commands below in the extracted folder, import the new PMP in place of Arena and select **Custom**. Photos are centre-cropped to 16:9. There is no live camera feed.
@@ -30,6 +32,8 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 같은 컬렉션에서는 해당 소품이 모두 이 맵으로 표시됩니다. 원래 외형으로 돌리려면 모드를 끄고 소품을 다시 생성합니다.
 
 소품을 생성하기 전에 Penumbra의 **Rope pose**에서 모양을 고릅니다. **Straight**는 기본 상태, **Lean**은 선택한 방향의 네 줄이 바깥으로 휘는 자세, **Press down**은 +Z 쪽 로프를 아래로 누른 자세입니다. 방향은 소품과 함께 회전합니다. 훈련실은 **West**(서쪽), **East**(동쪽), **Both**(양쪽) 중에서 고릅니다. 모양을 바꾸면 소품을 다시 생성합니다. 자동 접촉은 지원하지 않으므로 캐릭터 위치를 직접 맞춥니다.
+
+아레나에서 Penumbra의 **Ring only**를 **On**으로 설정하면 관중석과 경기장 배경이 어두워집니다. **Off**로 되돌릴 수 있습니다. 설정을 바꿀 때마다 소품을 다시 생성합니다. 링과 로프, 전광판 설정은 유지됩니다. 배경 텍스처만 바뀌므로 캐릭터 조명은 GPose에서 조절합니다.
 
 **아레나**에서는 로프와 별개로 **Lighting**과 **Screens**를 선택한 뒤 소품을 다시 생성합니다. **Normal**은 기본 상태입니다. **Red Entrance**, **Blue Entrance**, **Both**는 각각 레드, 블루, 양쪽 입장로에 빛줄기와 바닥 조명 효과를 더합니다. **Championship**은 링 위에도 금빛 조명을 더합니다. 캐릭터 밝기는 변하지 않습니다.
 
@@ -48,6 +52,8 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 
 小物を呼び出す前に Penumbra の **Rope pose** で形を選びます。**Straight** で元に戻り、**Lean** で指定した側のロープ4本が外にたわみ、**Press down** で +Z 側が下がります。方向は小物の回転に合わせて変わります。練習室では **West**（西）、**East**（東）、**Both**（両方）を選べます。変更後は小物を再度呼び出してください。接触には反応しないので、キャラクターの位置は手動で合わせます。
 
+アリーナでは Penumbra の **Ring only** を **On** にすると客席と背景が暗くなり、**Off** で元に戻ります。切り替えるたびに小道具を再生成してください。リング、ロープ、モニターの設定はそのままです。背景のテクスチャだけが変わるため、人物の照明は GPose で調整してください。
+
 **Arena** ではロープとは別に **Lighting** と **Screens** を選び、小物を呼び出し直します。**Normal** は通常表示です。**Red Entrance**、**Blue Entrance**、**Both** で赤、青、両方の入場路に光の筋と床の光だまりを加えます。**Championship** ではリングにも金色の光が入ります。キャラクターの明るさは変わりません。
 
 8 面すべてに同じ静止画が映ります。**Off** で元の看板に戻ります。**Ringside** と **Overhead** は無人のリングを横と上から見た画像です。**Custom** の初期画像はリングサイドです。写真を使うには展開先で以下のコマンドを実行し、Arena の代わりに新しい PMP を読み込んで **Custom** を選びます。写真は中央から 16:9 に切り取られます。ライブ映像には対応していません。
@@ -64,6 +70,8 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 该集合中的同款道具都会显示为这个场景。要恢复原貌，请停用模组并重新创建道具。
 
 创建道具前，在 Penumbra 的 **Rope pose** 中选择围绳形状。**Straight** 恢复原状，**Lean** 让所选方向的四条围绳向外弯曲，**Press down** 下压 +Z 侧的围绳。方向随道具旋转。训练室可选 **West**（西侧）、**East**（东侧）或 **Both**（两侧）。更改后请重新创建道具。围绳不会随接触自动变形，请手动调整角色位置。
+
+在 Penumbra 中将主赛场的 **Ring only** 设为 **On** 可调暗观众席和背景，设为 **Off** 即可恢复。每次切换后请重新生成道具。拳台、围绳和屏幕设置保持不变。此选项仅替换背景贴图，角色照明请在 GPose 中调整。
 
 在 **Arena** 中，可以单独选择 **Lighting** 和 **Screens**，然后重新生成道具。**Normal** 恢复原状。**Red Entrance**、**Blue Entrance** 和 **Both** 分别为红方、蓝方或双方的入场通道添加光束和地面光斑。**Championship** 还会在拳台上添加金色光束。角色亮度不变。
 
@@ -82,6 +90,8 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 
 建立道具前，在 Penumbra 的 **Rope pose** 選擇圍繩形狀。**Straight** 回復原狀，**Lean** 讓所選方向的四條圍繩向外彎曲，**Press down** 下壓 +Z 側的圍繩。方向會隨道具旋轉。訓練室可選 **West**（西側）、**East**（東側）或 **Both**（兩側）。變更後請重新建立道具。圍繩不會隨接觸自動變形，請手動調整角色位置。
 
+在 Penumbra 將主場館的 **Ring only** 設為 **On** 可調暗觀眾席和背景，設為 **Off** 即可還原。每次切換後請重新生成道具。拳台、圍繩和螢幕設定維持不變。此選項只會更換背景貼圖，角色照明請在 GPose 調整。
+
 在 **Arena** 中，可以單獨選擇 **Lighting** 和 **Screens**，再重新建立道具。**Normal** 恢復原狀。**Red Entrance**、**Blue Entrance** 和 **Both** 分別在紅方、藍方或雙方的入場通道加上光束和地面光斑。**Championship** 還會在擂台上加上金色光束。角色亮度不變。
 
 八面螢幕顯示同一張靜態圖片。**Off** 恢復原有招牌。**Ringside** 和 **Overhead** 分別呈現無人擂台的側面和俯視畫面。**Custom** 預設使用場邊視角。若要換成自己的照片，請在解壓縮資料夾執行下方指令，匯入產生的 PMP 取代 Arena，再選擇 **Custom**。照片會以中央為準裁切為 16:9。不支援即時轉播。
@@ -98,6 +108,8 @@ Entpacke die ZIP-Datei einmal. Importiere die gewünschte `.pmp` in Penumbra und
 Die Änderung gilt für alle Exemplare dieser Requisite in der Sammlung. Um das ursprüngliche Aussehen wiederherzustellen, deaktiviere die Mod und erzeuge die Requisite erneut.
 
 Wähle in Penumbra unter **Rope pose** eine Form, bevor du die Requisite erzeugst. **Straight** spannt die Seile wieder gerade. Bei **Lean** biegen sich alle vier Seile der gewählten Seite nach außen. **Press down** drückt die Seile an der +Z-Seite nach unten. Die Achsen drehen sich mit der Requisite. Im Trainingsraum wählst du **West**, **East** (Ost) oder **Both** (beide). Erzeuge die Requisite nach jeder Änderung erneut. Bei Berührung bewegen sich die Seile nicht. Richte die Figur von Hand aus.
+
+Stelle in Penumbra für die Arena **Ring only** auf **On**, um Tribünen und Umgebung abzudunkeln. **Off** stellt die ursprüngliche Helligkeit wieder her. Erzeuge das Requisit nach jedem Wechsel neu. Ring, Seile und Bildschirme bleiben unverändert. Die Option wechselt nur die Hintergrundtexturen. Stelle das Licht für Figuren in GPose ein.
 
 In der **Arena** kannst du **Lighting** und **Screens** unabhängig von den Seilen wählen. Erzeuge die Requisite anschließend erneut. **Normal** zeigt die ursprüngliche Kulisse. **Red Entrance**, **Blue Entrance** und **Both** legen Lichtstrahlen und Lichtkegel auf den roten, den blauen oder beide Einmarschwege. **Championship** ergänzt goldene Strahlen über dem Ring. Die Figuren werden dabei nicht beleuchtet.
 

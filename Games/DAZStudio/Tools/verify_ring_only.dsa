@@ -1,0 +1,59 @@
+// DAZ Studio version 4.x filetype DAZ Script
+(function(){
+    var dir=getScriptFileName().replace(/\\/g, "/").replace(/[^\/]+$/, "");
+    var log=new DzFile(dir+"ringcheck.log");
+    log.open(DzFile.WriteOnly);
+    try {
+        var before = Scene.getNumNodes();
+        if (before!==0) throw new Error("Run this check in an empty scene");
+        if (Scene.findNodeByLabel("Skyline Arena QA-dimart")) throw new Error("QA name conflict");
+        function run(name) {
+            var path=dir+"SkylineBoxing/"+name+".dsa";
+            var src=new DzFile(path);
+            if (!src.open(DzFile.ReadOnly)) throw new Error("Missing "+path);
+            var code=src.read().replace("getScriptFileName()",JSON.stringify(path));
+            src.close();
+            code=code.replace('node.setLabel("Skyline " + title);','node.setLabel("Skyline Arena QA-dimart");');
+            code=code.replace('findNodeByLabel("Skyline Arena")','findNodeByLabel("Skyline Arena QA-dimart")');
+            eval(code);
+        }
+        run("Skyline_Arena");
+        var arena=Scene.getNode(before);
+        if (arena.getLabel()!=="Skyline Arena QA-dimart") throw new Error("Unexpected node");
+        var s=arena.getObject().getCurrentShape();
+        function sample(){
+            var out=[];
+            for(var i=0; i<s.getNumMaterials(); ++i){
+                var m=s.getMaterial(i), c=m.getDiffuseColor();
+                out.push([m.name,c.red,c.green,c.blue,c.alpha]);
+            }
+            return out;
+        }
+        var initial=sample();
+        if (initial.length!==96) throw new Error("Wrong material count");
+        run("RingOnly_Off");
+        run("RingOnly_On");
+        var dim=sample();
+        var n=0;
+        for(var i=0; i<dim.length; ++i){
+            var nm=dim[i][0];
+            if (/^(Ring|Rope)_/.test(nm)) {
+                if (JSON.stringify(initial[i])!==JSON.stringify(dim[i])) throw new Error(nm+" changed");
+            } else {
+                var k=/^Crowd_/.test(nm) ? .018:.055;
+                for(var j=1;j<=3;j++) if (Math.round(initial[i][j]*k)!==dim[i][j]) throw new Error(nm+" wrong value "+dim[i]+" vs "+initial[i]);
+                n++;
+            }
+        }
+        run("RingOnly_On");
+        if(JSON.stringify(sample())!==JSON.stringify(dim)) throw new Error("double on");
+        run("RingOnly_Off");
+        run("RingOnly_Off");
+        if(JSON.stringify(sample())!==JSON.stringify(initial)) throw new Error("restore");
+        if (n!==66) throw new Error("Wrong blackout group count");
+        log.writeLine("PASS "+n+" of "+initial.length+" dimmed, ring and ropes unchanged, previous colors restored");
+
+    } catch(e){log.writeLine("ERROR "+e+" line "+e.lineNumber);}
+    if(arena && arena.getLabel()==="Skyline Arena QA-dimart") Scene.removeNode(arena);
+    log.close();
+})();

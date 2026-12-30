@@ -58,6 +58,12 @@ def verify(z, title):
     assert sha256(obj).hexdigest() == meta["objSHA256"]
     assert obj.startswith(("# " + meta["project"] + " " + meta["sha256"]).encode())
     mtl = z.read(base + "Skyline_" + title + ".mtl").decode()
+    if title == "Arena":
+        groups = {m.split("_")[0] for m in meta["maps"]}
+        assert groups == {"Ring","Rope","Crowd","Backdrop","Set","Ceiling","Walls"}
+        for label, enabled in (("On","true"), ("Off","false")):
+            script = z.read("SkylineBoxing/RingOnly_" + label + ".dsa").decode("ascii")
+            assert "var enable = " + enabled + ";" in script and "@ENABLED@" not in script
     for name, files in meta["maps"].items():
         assert "newmtl " + name in mtl.splitlines()
         for file in files.values():

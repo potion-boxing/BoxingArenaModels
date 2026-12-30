@@ -42,3 +42,13 @@ the capture and renders the current viewport camera for each playback frame.
 This is an offline two-pass workflow. Render time depends on the active
 renderer and its settings. Test a short playback range first. Keep the
 Broadcast_* directories alongside saved projects that reference these maps.
+
+For a Daz Studio check, extract the ZIP you built and put
+`verify_ring_only.dsa` beside the extracted `SkylineBoxing` folder. Run
+it in an empty scene. It executes the local loader and both switches,
+checks all 96 diffuse colours, repeats each switch to check idempotence,
+removes the test prop and writes `ringcheck.log`. The switches use the
+[DzMaterial diffuse colour methods](https://docs.daz3d.com/public/software/dazstudio/4/referenceguide/scripting/api_reference/object_index/material_dz)
+and a hidden [DzStringProperty](https://docs.daz3d.com/public/software/dazstudio/4/referenceguide/scripting/api_reference/object_index/stringproperty_dz)
+on the arena to remember the previous colours. Restore the colours before
+editing surfaces or changing their names.

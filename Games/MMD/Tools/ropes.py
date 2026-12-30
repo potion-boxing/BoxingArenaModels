@@ -38,7 +38,7 @@ class RopeRig:
             self.bones.extend(show.BONES)
             self.frames.append(('EntranceLights', range(first,len(self.bones))))
             self.sliders = show.SLIDERS
-            self.frames[1] = ('Expression', range(len(self.sliders)))
+            self.frames[1] = ('Expression', range(len(self.sliders)+1))
 
     def bind(self, group, vertices):
         _, ring, side, tier = group.split('_')
@@ -65,16 +65,26 @@ class RopeRig:
         vertices['weight'] = 1-frac
         vertices['skin'] = 1  # BDEF2
 
-    def write(self, w, text):
+    def write(self, w, text, groups):
         w(pack('<i',len(self.bones)))
         for i,(name,pos) in enumerate(self.bones):
             # Visible, selectable and translatable. Only Root rotates.
             w(text(name)*2+pack('<3fiiH3f',*pos,0 if i else -1,0,28 if i else 30,0,1,0))
-        w(pack('<i',len(self.sliders)))
+        w(pack('<i',len(self.sliders)+int(bool(self.sliders))))
         for name in self.sliders:
             # MME reads the value. A zero vertex delta keeps the base PMX
             # geometry unchanged when the optional effect is absent.
             w(text(name)*2+pack('<BBiifff',4,1,1,0,0,0,0))
+        if self.sliders:
+            # PMX type 8, multiplicative offsets. Every value interpolates
+            # from identity. Keep texture, opacity and outline intact.
+            house = [(i, .018 if g == 'Crowd' else .055) for i,g in enumerate(groups)
+                     if g in ('Crowd','Set','Backdrop','Ceiling','Walls')]
+            assert house and 'Ring' in groups and 'Crowd' in groups
+            w(text('RingOnly')*2 + pack('<BBi',4,8,len(house)))
+            for i, level in house:
+                rgb = (level,)*3
+                w(pack('<iB28f',i,0,*rgb,1,*rgb,1,*rgb,*([1]*17)))
         w(pack('<i',len(self.frames)))
         for frame,(name,indices) in enumerate(self.frames):
             w(text(name)*2+pack('<Bi',int(frame<2),len(indices)))

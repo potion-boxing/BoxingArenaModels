@@ -33,3 +33,9 @@ The output ZIP is SkylineBoxing-MMD.zip. Every ring has 80 translation handles, 
 The optional accessory uses the [native screen.bmp convention](https://donburiroom.blog8.fc2.com/blog-entry-170.html). MMD supplies the screen texture. Do not pack a bitmap in its place. The eight 16:9 rectangles mirror the stage layout in ArenaFeed.cs. The Blender test checks the backing surface behind the centre and four corners of each panel.
 
 The optional effect reads the arena bones and expression values through [MME CONTROLOBJECT](https://httdesu.github.io/docs/MMEReference-zh-cn.pdf) and shades assigned meshes with two pairs of spotlights. Each expression has a single zero vertex offset so it has no visual effect without MME. On Windows, verify.py also compiles the effect using d3dx9_43.dll. In MMD check the screen modes, target tracking, fades, transparent materials and compatibility with any character shaders before publishing. The screen can mirror the main camera or play a recorded angle. The effect does not render an independent camera or shadows.
+
+RingOnly is a native PMX material morph, independent of the 12 MME controls.
+The exporter separates ring and rope materials from the stands before
+batching. The readback verifies that every background surface has one
+multiplicative offset, with unchanged alpha and no offsets on the ring
+or ropes. Register RingOnly at 0 and 1 in MMD to check the transition.

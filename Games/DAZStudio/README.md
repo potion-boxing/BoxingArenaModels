@@ -18,6 +18,8 @@ Load `Skyline_Arena.dsa`, then run **Show_Setup.dsa**. Move the Blue and Red Tar
 
 Select Skyline Wide, Ringside or Corner in Scene and run **Show_Frame.dsa** to render one image onto all eight screens. Move Ring Target to reframe. **Show_Off.dsa** hides the feed. For animation, set the viewport to your final camera and run **Show_Animation.dsa**. Each frame in the playback range takes two renders. Keep the new `Broadcast_*` folder next to the scripts. It holds the screen textures (`feed_*`) and final frames (`shot_*`).
 
+After loading the Arena, run **RingOnly_On.dsa** to darken the stands. **RingOnly_Off.dsa** restores their previous colours. The scripts leave the ring, ropes, figures and lights alone. Run Show_Setup.dsa if you also want spotlights.
+
 ## 한국어
 
 ZIP을 모두 푼 뒤 `SkylineBoxing` 폴더의 `.dsa` 파일 하나를 DAZ Studio 뷰포트로 끌어 놓습니다. 기존 캐릭터는 움직이지 않습니다. 발바닥을 원점에 맞추면 Arena는 메인 링 중앙, Training은 서쪽 링 중앙, WeighIn은 계체대 위에 섭니다.
@@ -29,6 +31,8 @@ Scene에서 맵을 선택한 뒤 **Parameters → Skyline Ropes**에서 링(Main
 아레나를 불러온 뒤 **Show_Setup.dsa**를 실행합니다. Blue Target과 Red Target을 옮기면 입장로 조명이 따라갑니다. 인물을 비추려면 조명의 Point At에 가슴 본을 지정합니다. Parameters에서 색상(Color), 광량(Luminous Flux), 조사각(Spread Angle)을 조절합니다.
 
 Scene에서 Skyline Wide, Ringside, Corner 중 하나를 선택하고 **Show_Frame.dsa**를 실행하면 해당 시점의 현재 프레임이 전광판 8면에 표시됩니다. Ring Target을 옮겨 구도를 바꾸고 **Show_Off.dsa**로 화면을 끕니다. 애니메이션은 뷰포트를 최종 촬영 카메라로 맞춘 뒤 **Show_Animation.dsa**를 실행합니다. 재생 구간을 프레임당 두 번 렌더링합니다. 스크립트 옆에 생성되는 `Broadcast_*` 폴더에는 전광판 이미지(`feed_*`)와 최종 촬영본(`shot_*`)이 저장되므로 그대로 둡니다.
+
+아레나를 불러온 뒤 **RingOnly_On.dsa**를 실행하면 관중석이 어두워집니다. **RingOnly_Off.dsa**로 이전 색상을 복원합니다. 링과 로프, 캐릭터, 조명 설정은 유지됩니다. 스포트라이트도 필요하면 Show_Setup.dsa를 실행합니다.
 
 ## 日本語
 
@@ -42,6 +46,8 @@ Scene でセットを選び、**Parameters → Skyline Ropes** でリング（Ma
 
 Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Frame.dsa** を実行すると現在のフレームが8面に映ります。Ring Target で構図を変え、**Show_Off.dsa** で非表示にします。動画ではビューポートを本番のカメラに切り替え、**Show_Animation.dsa** を実行します。再生範囲の各フレームを2回レンダリングします。スクリプトの隣の `Broadcast_*` フォルダにはスクリーン用画像（`feed_*`）と本番画像（`shot_*`）が入るため、移動しないでください。
 
+アリーナを読み込み、**RingOnly_On.dsa** で客席を暗くします。**RingOnly_Off.dsa** で元の色に戻します。リング、ロープ、人物、照明の設定は変わりません。
+
 ## 简体中文
 
 完整解压 ZIP，将 `SkylineBoxing` 文件夹中的一个 `.dsa` 文件拖到视口中。脚本不会移动现有角色。将脚底对准原点，角色就会站在主擂台中央（Arena）、西侧训练擂台中央（Training）或称重台上（WeighIn）。
@@ -53,6 +59,8 @@ Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Fra
 载入主场馆后运行 **Show_Setup.dsa**。移动 Blue Target 和 Red Target 即可调整入场灯的方向，也可将灯光的 Point At 设为人物胸部骨骼。在 Parameters 中调整 Color、Luminous Flux 和 Spread Angle。
 
 在 Scene 中选择 Skyline Wide、Ringside 或 Corner，运行 **Show_Frame.dsa** 将当前帧显示在八块屏幕上。移动 Ring Target 调整构图，用 **Show_Off.dsa** 关闭画面。制作动画时，将视口切换至最终拍摄相机，运行 **Show_Animation.dsa**。播放范围内的每帧会渲染两次。请保留脚本旁的 `Broadcast_*` 文件夹，其中包含屏幕贴图（`feed_*`）及成片序列（`shot_*`）。
+
+载入主赛场后，运行 **RingOnly_On.dsa** 调暗观众席，运行 **RingOnly_Off.dsa** 恢复原色。拳台、围绳、角色和灯光保持不变。
 
 ## 繁體中文
 
@@ -66,6 +74,8 @@ Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Fra
 
 在 Scene 選擇 Skyline Wide、Ringside 或 Corner，執行 **Show_Frame.dsa** 將目前影格顯示在八面螢幕上。移動 Ring Target 調整構圖，以 **Show_Off.dsa** 關閉畫面。製作動畫時，將視窗切換至最終拍攝攝影機，執行 **Show_Animation.dsa**。播放範圍內的每個影格都會算圖兩次。請保留腳本旁的 `Broadcast_*` 資料夾，內含螢幕貼圖（`feed_*`）和成片序列（`shot_*`）。
 
+載入主場館後，執行 **RingOnly_On.dsa** 調暗觀眾席，執行 **RingOnly_Off.dsa** 恢復原色。拳台、圍繩、角色和燈光保持不變。
+
 ## Deutsch
 
 Entpacke das gesamte ZIP-Archiv. Ziehe eine `.dsa`-Datei aus `SkylineBoxing` in den Ansichtsbereich. Vorhandene Figuren bleiben an ihrem Platz. Liegen die Fußsohlen am Ursprung, steht die Figur in der Mitte des Hauptrings (Arena), im Zentrum des westlichen Trainingsrings (Training) oder auf dem Wiegepodest (WeighIn).
@@ -77,3 +87,5 @@ Wähle das Set in Scene und öffne **Parameters → Skyline Ropes**. Wähle Ring
 Lade die Arena und starte **Show_Setup.dsa**. Verschiebe Blue Target und Red Target, um die Spots am Einlauf auszurichten. Mit Point At kannst du einen Spot auch auf den Brustknochen einer Figur richten. Unter Parameters findest du Color, Luminous Flux und Spread Angle.
 
 Wähle in Scene Skyline Wide, Ringside oder Corner und starte **Show_Frame.dsa**. Das aktuelle Bild erscheint auf allen acht Bildschirmen. Mit Ring Target änderst du den Bildausschnitt, mit **Show_Off.dsa** blendest du das Bild aus. Für Animationen stellst du im Ansichtsfenster die Aufnahmekamera ein und startest **Show_Animation.dsa**. Jedes Bild im Wiedergabebereich wird zweimal gerendert. Lass den Ordner `Broadcast_*` neben den Skripten liegen. Er enthält die Bildschirmtexturen (`feed_*`) und die fertigen Bilder (`shot_*`).
+
+Starte nach dem Laden der Arena **RingOnly_On.dsa**, um die Tribünen abzudunkeln. **RingOnly_Off.dsa** stellt die bisherigen Farben wieder her. Ring, Seile, Figuren und Licht bleiben unverändert.

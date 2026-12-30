@@ -27,7 +27,7 @@ def stages(title):
     # in-memory batches before the Unity-specific index and palette packing.
     decode = runpy.run_path(str(GAME.parent/'Koikatsu/Tools/convert.py'))['pack_map']
     decode.__globals__['save'] = lambda *args: args
-    _, meta, images, normals, batches, counts, _, _ = decode(title, rigged=True)
+    _, meta, images, normals, batches, counts, _, _ = decode(title, rigged=True, split_arena=title == "Arena")
     assert tuple(counts) == decode.__globals__['SETS'][title]
     return meta, images, normals, batches, counts[1]
 
@@ -119,7 +119,7 @@ def export(title, folder):
             w(text(f'{group}_{i:03d}')*2)
             w(pack('<11fB5fii3B', *rgb,1, 0,0,0,1, *(rgb*.45), 15,
                    0,0,0,1,0, tex,-1,0,1,0)+text('')+pack('<i',len(faces)))
-        rig.write(w,text)
+        rig.write(w,text,[p[0] for p in parts])
     if title == 'Arena':
         for filename, data in show.files().items():
             (folder/filename).write_bytes(data)

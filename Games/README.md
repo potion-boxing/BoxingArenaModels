@@ -7,9 +7,9 @@ The [Koikatsu Studio zipmod](Koikatsu/README.md) contains all three sets for Sid
 - [COM3D2](COM3D2/README.md) · [Custom Order Maid 3D 2 1.2.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.2.1/SkylineBoxing-COM3D2-1.2.1.zip)
 - [COM3D2.5](COM3D25/README.md) · [Custom Order Maid 3D 2.5 1.2.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.2.1/SkylineBoxing-COM3D25-1.2.1.zip)
 - [3D Custom Girl XP5](TDCG/README.md) · [Standalone backgrounds](TDCG/Standalone.md) · [Standard 1.0.8](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.0.8/SkylineBoxing-XP5-Standard-1.0.8.zip) · [Tall 1.0.8](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.0.8/SkylineBoxing-XP5-Tall-1.0.8.zip) · Static TSO and HSAV previews · [Build guide](TDCG/Tools/README.md)
-- [MikuMikuDance](MMD/README.md) · [MikuMikuDance 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.0.0/SkylineBoxing-MMD-1.0.0.zip)
-- [DAZ Studio](DAZStudio/README.md) · [DAZ Studio 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.0.0/SkylineBoxing-DAZStudio-Show-1.0.0.zip)
-- [Final Fantasy XIV](FFXIV/README.md) · [FFXIV GPose 0.3.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.3.1/SkylineBoxing-FFXIV-GPose-0.3.1.zip)
+- [MikuMikuDance](MMD/README.md) · [MikuMikuDance 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip)
+- [DAZ Studio](DAZStudio/README.md) · [DAZ Studio 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip)
+- [Final Fantasy XIV](FFXIV/README.md) · [FFXIV GPose 0.4.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.4.0/SkylineBoxing-FFXIV-GPose-0.4.0.zip)
 
 ## Where files belong
 
