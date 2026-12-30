@@ -1,4 +1,4 @@
-#include "Capture.hpp"
+#include "Broadcast.hpp"
 #include <reshade.hpp>
 #include <cstdio>
 #include <string_view>
@@ -9,6 +9,8 @@ using namespace reshade;
 using namespace reshade::api;
 namespace {
 skyline::Frame frame;
+skyline::Broadcast feed;
+bool broadcast=false;
 skyline::Device *owner=nullptr;
 bool busy=false,enabled=true;
 unsigned primitive=0;
@@ -45,19 +47,25 @@ bool skin(skyline::Device *d){
     return false;
 }
 void reset(){
-    frame.release();owner=nullptr;primitive=0;kinds.clear();skinCount=0;last=0;
+    feed.clear();frame.release();owner=nullptr;primitive=0;kinds.clear();skinCount=0;last=0;
 }
 bool process(skyline::Device *d,skyline::Draw call){
-    if(!enabled || busy || call.n<3 || (call.topology!=4 && call.topology!=5))return false;
+    if((!enabled && !broadcast) || busy || call.n<3 || (call.topology!=4 && call.topology!=5))return false;
     skyline::Ref<IDirect3DVertexShader9> vs;
     if(FAILED(d->GetVertexShader(&vs.p))||!vs.p)return false;
     int type=classify(vs.p);
-    if(type<2 && !frame.solver.scene && !frame.code)return false;
+    if(type<2 && !frame.solver.scene && !frame.code && !feed.map)return false;
     if(type<2 && type!=1 && !skin(d))return false;
     busy=true;
     bool skip=false;
-    if(type>=2)skip=frame.background(d,call,type);
-    else {skinCount++;frame.body(d,call);}
+    if(broadcast){
+        if(type==2 || type==3)feed.arena(d,call,type,frame.solver);
+        else if(type<2)feed.actor(d,call);
+    }
+    if(enabled){
+        if(type>=2)skip=frame.background(d,call,type);
+        else {skinCount++;frame.body(d,call);}
+    }
     busy=false;
     return skip;
 }
@@ -81,15 +89,18 @@ void end(effect_runtime *rt){
     DWORD now=GetTickCount();
     bool report=rt->is_key_down(VK_CONTROL)&&rt->is_key_pressed(VK_F10);
     if(report)enabled=!enabled;
+    bool toggle=rt->is_key_down(VK_CONTROL)&&rt->is_key_pressed(VK_F11);
+    if(toggle)broadcast=!broadcast;
     int count=frame.draws,map=frame.code;
     bool read=frame.finish(last?(now-last)*.001f:.016f);
-    if(!last||report||(map && now/5000!=last/5000)){
+    if(!last||report||toggle||((map || feed.map) && now/5000!=last/5000)){
         char msg[240];
-        std::snprintf(msg,sizeof(msg),"Skyline Contact | enabled=%d map=%d skin=%d draws=%d depth=%d contacts=%d",
-            int(enabled),map,skinCount,count,int(read),frame.contacts);
+        std::snprintf(msg,sizeof(msg),"Skyline Contact | enabled=%d map=%d skin=%d draws=%d depth=%d contacts=%d feed=%d actors=%d",
+            int(enabled),map,skinCount,count,int(read),frame.contacts,int(broadcast),feed.actors);
         reshade::log::message(reshade::log::level::info,msg);
     }
     if(!enabled)frame.release();
+    if(broadcast)feed.finish();else feed.clear();
     last=now;skinCount=0;
 }
 void lost(swapchain *chain,bool){

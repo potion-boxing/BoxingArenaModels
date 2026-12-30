@@ -112,6 +112,73 @@ int main(){
         effect->Release();
     }
     reset();
+    // Main camera sees a high screen. A low actor moves only along depth,
+    // invisible to that camera but moving horizontally on the side feed.
+    broadcast=true;enabled=false;
+    ID3DXEffect *arena=nullptr;
+    CHECK(SUCCEEDED(create(d,".work/tdcg/ContactStandard/SkylineLiveArena.cgfx",nullptr,nullptr,0,nullptr,&arena,nullptr)));
+    arena->SetTexture("ColorTex_texture",white);
+    arena->SetTexture("ShadeTex_texture",white);
+    const char *color="float4 main():COLOR{return float4(1,0,0,1);}";
+    ID3DXBuffer *bytes=nullptr;
+    CHECK(SUCCEEDED(compile(color,strlen(color),nullptr,nullptr,"main","ps_3_0",0,&bytes,nullptr,nullptr)));
+    IDirect3DPixelShader9 *red=nullptr;
+    CHECK(SUCCEEDED(d->CreatePixelShader((DWORD*)bytes->GetBufferPointer(),&red)));
+    bytes->Release();
+    float screen[]={.02f,0,0,0, 0,1.f/28,0,-77.5f/28, 0,0,.001f,.5f, 0,0,0,1};
+    float centers[3]{};
+    for(int i=0;i<3;i++){
+        enabled=i==2;
+        Vertex *v=nullptr;
+        CHECK(SUCCEEDED(vb->Lock(0,0,(void**)&v,0)));
+        for(int j=0;j<4;j++){
+            v[j]={-30,j%2?18.f:0.f,j/2?24.f:-24.f,1,0,0,0,0};
+            v[j+4]={0,j%2?14.f:2.f,(i?15.f:-15.f)+(j/2?4.f:-4.f),1,0,0,0,0};
+        }
+        vb->Unlock();
+        CHECK(SUCCEEDED(d->BeginScene()));
+        d->Clear(0,nullptr,D3DCLEAR_TARGET|D3DCLEAR_ZBUFFER,0,1,0);
+        UINT passes=0;
+        CHECK(SUCCEEDED(arena->Begin(&passes,0)));
+        CHECK(SUCCEEDED(arena->BeginPass(0)));
+        d->SetVertexShaderConstantF(0,screen,4);
+        CHECK(process(d,{5,4,0,0,false})==enabled);
+        CHECK(feed.hasArena && feed.shown==(i>0));
+        if(!enabled)CHECK(SUCCEEDED(d->DrawPrimitive(D3DPT_TRIANGLESTRIP,0,2)));
+        arena->EndPass();arena->End();
+        d->SetVertexShader(skinVS);d->SetPixelShader(red);
+        d->SetRenderState(D3DRS_CULLMODE,D3DCULL_NONE);
+        float mismatch[16]{};
+        d->SetVertexShaderConstantF(0,mismatch,4);
+        CHECK(!process(d,{5,4,4,0,false}) && feed.actors==0);
+        d->SetVertexShaderConstantF(0,screen,4);
+        d->SetVertexShaderConstantF(20,screen,4);
+        CHECK(!process(d,{5,4,4,0,false}) && feed.actors==0);
+        d->SetVertexShaderConstantF(20,mismatch,4);
+        CHECK(!process(d,{5,4,4,0,false}));
+        CHECK(feed.actors==1);
+        float restored[16];
+        d->GetVertexShaderConstantF(0,restored,4);
+        CHECK(!std::memcmp(restored,screen,sizeof(screen)));
+        CHECK(SUCCEEDED(d->DrawPrimitive(D3DPT_TRIANGLESTRIP,4,2)));
+        d->EndScene();
+        feed.finish();
+        CHECK(SUCCEEDED(d->GetRenderTargetData(rt,read)));
+        CHECK(SUCCEEDED(read->LockRect(&l,nullptr,D3DLOCK_READONLY)));
+        int pixels=0;
+        for(int a=0;a<240;a++)for(int b=0;b<320;b++){
+            DWORD c=((DWORD*)((BYTE*)l.pBits+a*l.Pitch))[b];
+            if((c&0xffffff)==0xff0000){centers[i]+=b;pixels++;}
+        }
+        read->UnlockRect();
+        printf("feed %d red %d center %.2f\n",i,pixels,pixels?centers[i]/pixels:0);
+        if(!i)CHECK(!pixels);
+        else {CHECK(pixels>100);centers[i]/=pixels;}
+    }
+    CHECK(centers[2]-centers[1]>60);
+    feed.finish();CHECK(!feed.live && !feed.picture[0].p);
+    puts("SIDE CAMERA PASS");
+    arena->Release();red->Release();reset();
     rt->Release();read->Release();white->Release();vb->Release();skinVS->Release();
     d->Release();api->Release();DestroyWindow(window);
     puts("D3D9 PASS");

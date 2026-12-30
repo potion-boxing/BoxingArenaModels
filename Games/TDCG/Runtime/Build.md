@@ -22,3 +22,7 @@ python -B Games/TDCG/Tools/release.py .work/SkylineContact.addon32
 ```
 
 The four ZIPs in Games/TDCG/Builds each include 17 static poses and four background entries. In Live, ArenaNight uses the same vertex shader and contact ID as Arena. The 17 optional poses and WeighIn use static shaders.
+
+## Arena camera
+
+See [Broadcast](Broadcast.md) for the optional Live add-on. The same Test.cpp also draws a moving proxy below the main view and checks its changing location on the side-camera monitor. It rejects mismatched and ambiguous character matrices.
