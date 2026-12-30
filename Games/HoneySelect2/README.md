@@ -1,9 +1,9 @@
-# Skyline Boxing for Honey Select 2 · StudioNEOV2 · 1.4.0
+# Skyline Boxing for Honey Select 2 · StudioNEOV2 · 1.4.0 compatibility test
 
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
 ```text
-SkylineBoxing-HS2-Studio-1.4.0.zip
+SkylineBoxing-HS2-Studio-1.4.0-compat-test.zip
 ├── BepInEx/plugins/SkylineBoxingHS2/
 │   ├── SkylineCore.dll
 │   ├── SkylineRopes.dll

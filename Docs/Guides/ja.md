@@ -8,7 +8,9 @@
 
 **[コイカツ！スタジオ用 Skyline Boxing 1.5.0 をダウンロード（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.5.0/SkylineBoxing-KK-Studio-1.5.0.zip)** · [導入方法とショートカット](../../Games/Koikatsu/README.md#日本語)
 
-**[ハニーセレクト2 StudioNEOV2 用 Skyline Boxing 1.3.0 をダウンロード（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.3.0/SkylineBoxing-HS2-Studio-1.3.0.zip)** · [導入方法とショートカット](../../Games/HoneySelect2/README.md#日本語)
+**[ハニーセレクト2 StudioNEOV2 用 Skyline Boxing 1.3.0 をダウンロード（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.3.0/SkylineBoxing-HS2-Studio-1.3.0.zip)** · [導入方法とショートカット](https://github.com/potion-boxing/BoxingArenaModels/blob/hs2-v1.3.0/Games/HoneySelect2/README.md#日本語)
+
+[HS2 1.4.0 互換性テスト · Sideloader ZIPMOD](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.4.0-compat.1)
 
 **[COM3D2 用 Skyline Boxing 1.2.1 をダウンロード（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.2.1/SkylineBoxing-COM3D2-1.2.1.zip)** · [導入方法とショートカット](../../Games/COM3D2/README.md#日本語)
 
