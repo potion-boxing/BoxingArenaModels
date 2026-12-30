@@ -609,15 +609,18 @@ int main() {
         "float4 v=float4(p,1);uv=float2(.5,saturate(p.y/16));"
         "return mul(lerp(mul(v,LocalBoneMats[0]),mul(v,LocalBoneMats[1]),saturate(p.y/16)),wvp);}";
     const char *diffuse =
+        "float4x4 view:register(c4); float4x4 wv:register(c8);"
         "sampler2D ColorTex:register(s1);float4 main(float2 uv:TEXCOORD0):COLOR {"
-        "return tex2D(ColorTex,uv);}";
+        "float4 n=float4(-1,0,0,0);"
+        "float l=mul(n,wv).z+mul(float4(0,0,1,0),view).x;"
+        "return tex2D(ColorTex,uv)*(l>1.9?1:.25);}";
     Ref<IDirect3DVertexShader9> actorVS;
     Ref<IDirect3DPixelShader9> actorPS;
     CHECK(SUCCEEDED(compile(skinned, strlen(skinned), nullptr, nullptr, "main", "vs_3_0", 0,
                             &shader, nullptr, nullptr)));
     CHECK(SUCCEEDED(d->CreateVertexShader((DWORD *)shader->GetBufferPointer(), &actorVS.p)));
     shader->Release();
-    CHECK(SUCCEEDED(compile(diffuse, strlen(diffuse), nullptr, nullptr, "main", "ps_3_0", 0,
+    CHECK(SUCCEEDED(compile(diffuse, strlen(diffuse), nullptr, nullptr, "main", "ps_2_0", 0,
                             &bytes, nullptr, nullptr)));
     CHECK(SUCCEEDED(d->CreatePixelShader((DWORD *)bytes->GetBufferPointer(), &actorPS.p)));
     bytes->Release();
@@ -732,9 +735,14 @@ int main() {
                     d->SetRenderState(D3DRS_CULLMODE, cull);
                     d->SetVertexShader(actorVS.p);
                     d->SetPixelShader(actorPS.p);
+                    // Main view is front-on. Both normal transforms must face the side camera.
+                    CHECK(SUCCEEDED(d->SetPixelShaderConstantF(4, bones, 8)));
                     CHECK(!process(d, {5, 4, 4, 0, false}));
                     CHECK(feed.actorNamed == 1 && feed.actors == 1 && feed.inkSkipped == 1);
-                    CHECK(!feed.actorFailed && !feed.actorMiss);
+                    CHECK(!feed.actorFailed && !feed.actorMiss && feed.shaded == 1);
+                    float restoredView[32];
+                    CHECK(SUCCEEDED(d->GetPixelShaderConstantF(4, restoredView, 8)));
+                    CHECK(!std::memcmp(restoredView, bones, sizeof(bones)));
                     float restoredCamera[16];
                     d->GetVertexShaderConstantF(24, restoredCamera, 4);
                     CHECK(!std::memcmp(restoredCamera, actorCamera, sizeof(actorCamera)));
@@ -880,10 +888,15 @@ int main() {
     pan('S');
     feed.camera(2);
     CHECK(std::abs(feed.side[3]) < 1e-5 && std::abs(feed.side[7] - y0) < 1e-5);
+    float beforePan[12], afterPan[12];
+    CHECK(feed.normalView(beforePan));
+    CHECK(std::abs(beforePan[0] + 1.f) < 1e-5);
     feed.freeze(feed.side);
     pan('S');
     feed.camera(1);
     feed.camera(1);
+    CHECK(feed.normalView(afterPan));
+    CHECK(!std::memcmp(beforePan, afterPan, sizeof(beforePan)));
     CHECK(std::abs(feed.side[7] - y0 - .5f) < 1e-5);
     feed.center();
     feed.camera(1);

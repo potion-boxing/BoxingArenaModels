@@ -328,13 +328,13 @@ void end(effect_runtime *rt) {
                       "feed=%d actors=%d triangles=%u vs=%u live=%u bones=%u "
                       "candidate=%u sampled=%u mesh=%u ropes=%u bound=%u paintSwap=%u paintMissing=%u "
                       "camera=%d sceneDraws=%u depthOnly=%u panelTries=%u displayed=%d "
-                      "actorWvp=%u actorFailed=%u actorMiss=%u inkSkipped=%u",
+                      "actorWvp=%u actorFailed=%u actorMiss=%u inkSkipped=%u shaded=%u",
                       int(enabled), map, skinCount, count, int(read), frame.contacts,
                       int(broadcast), feed.actors, detection.triangles, detection.shaders,
                       detection.live, detection.bodies, probe.candidates, probe.samples,
                       probe.matched, probe.ropes, probe.bound, probe.redirected, probe.missing,
                       feed.live, feed.sceneDraws, feed.skippedDepth, feed.panelAttempts, int(feed.shown),
-                      feed.actorNamed, feed.actorFailed, feed.actorMiss, feed.inkSkipped);
+                      feed.actorNamed, feed.actorFailed, feed.actorMiss, feed.inkSkipped, feed.shaded);
         reshade::log::message(reshade::log::level::info, msg);
     }
     if (!enabled && (!map || studio.rigs[map - 2].spot != 2))
@@ -407,7 +407,7 @@ void pipeline_gone(device *dev, pipeline object) {
         auto *vs = reinterpret_cast<IDirect3DVertexShader9 *>(object.handle);
         kinds.erase(vs);
         probe.cameras.erase(vs);
-        probe.inkShaders.erase(reinterpret_cast<IDirect3DPixelShader9 *>(object.handle));
+        probe.actorShaders.erase(reinterpret_cast<IDirect3DPixelShader9 *>(object.handle));
     }
 }
 } // namespace

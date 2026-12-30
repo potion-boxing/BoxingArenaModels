@@ -14,13 +14,8 @@ struct MeshKey {
 
 // Look up a named matrix in the shader's optional D3D9 constant table.
 // Some game shaders keep LocalBone at c0 and the camera much later.
-inline int cameraRegister(IDirect3DVertexShader9 *vs) {
-    UINT bytes = 0;
-    if (!vs || FAILED(vs->GetFunction(nullptr, &bytes)) || bytes < 32 || bytes > 1048576)
-        return -1;
-    std::vector<DWORD> code((bytes + 3) / 4);
-    if (FAILED(vs->GetFunction(code.data(), &bytes)))
-        return -1;
+template<class Visit>
+inline void matrices(const std::vector<DWORD> &code, Visit visit) {
     for (size_t i = 1; i + 8 < code.size(); ++i) {
         if (code[i] != 0x42415443 || (code[i - 1] & 0xffff) != D3DSIO_COMMENT)
             continue;
@@ -33,20 +28,39 @@ inline int cameraRegister(IDirect3DVertexShader9 *vs) {
             continue;
         for (unsigned j = 0; j < t[3]; ++j) {
             const auto *entry = t + t[4] / 4 + 5 * j;
-            if (entry[0] >= size || (entry[1] & 65535) != 2 || (entry[2] & 65535) != 4)
+            if (entry[0] >= size || (entry[1] & 65535) != 2)
                 continue;
             const char *name = reinterpret_cast<const char *>(t) + entry[0];
             auto end = static_cast<const char *>(std::memchr(name, 0, size - entry[0]));
             if (!end)
                 continue;
             std::string_view key(name, end - name);
-            if (key == "wvp" || key == "WVP" || key == "WorldViewProjection" ||
-                key == "ViewProjection" || key == "matWorldViewProj" || key == "WorldViewProj")
-                return int(entry[1] >> 16);
+            visit(key, int(entry[1] >> 16), int(entry[2] & 65535), t, size, entry[3]);
         }
     }
-    return -1;
 }
+
+inline int cameraRegister(IDirect3DVertexShader9 *vs) {
+    UINT bytes = 0;
+    if (!vs || FAILED(vs->GetFunction(nullptr, &bytes)) || bytes < 32 || bytes > 1048576)
+        return -1;
+    std::vector<DWORD> code((bytes + 3) / 4);
+    if (FAILED(vs->GetFunction(code.data(), &bytes)))
+        return -1;
+    int reg = -1;
+    matrices(code, [&](auto key, int slot, int count, auto, auto, auto) {
+        if (count == 4 && (key == "wvp" || key == "WVP" || key == "WorldViewProjection" ||
+                           key == "ViewProjection" || key == "matWorldViewProj" || key == "WorldViewProj"))
+            reg = slot;
+    });
+    return reg;
+}
+
+struct ActorShader {
+    bool ink = false;
+    struct Binding { int slot = -1, count = 0; };
+    Binding view, wv;
+};
 
 struct MeshProbe {
     std::mutex guard;
@@ -61,7 +75,7 @@ struct MeshProbe {
     std::unordered_map<uintptr_t, Upload> uploads;
     std::unordered_map<uintptr_t, Prefix> prefixes;
     std::unordered_map<IDirect3DVertexShader9 *, int> cameras;
-    std::unordered_map<IDirect3DPixelShader9 *, bool> inkShaders;
+    std::unordered_map<IDirect3DPixelShader9 *, ActorShader> actorShaders;
     Ref<IDirect3DVertexShader9> shaders[2];
     Ref<IDirect3DPixelShader9> paint, panel;
     unsigned candidates = 0, samples = 0, matched = 0, bound = 0, ropes = 0, mask = 0;
@@ -73,7 +87,7 @@ struct MeshProbe {
         redirected = missing = 0;
         mask = candidates = samples = matched = bound = ropes = 0;
         cameras.clear();
-        inkShaders.clear();
+        actorShaders.clear();
     }
     void clear() {
         finish(0);
@@ -196,23 +210,36 @@ struct MeshProbe {
     }
     // The XP5 outline shader paints an expanded shell with PenColor. Replaying
     // both sides of it writes depth in front of the actual textured surface.
-    bool inkPass(Device *d) {
+    ActorShader actorShader(Device *d) {
         Ref<IDirect3DPixelShader9> ps;
         if (FAILED(d->GetPixelShader(&ps.p)) || !ps.p)
-            return false;
-        auto [it, added] = inkShaders.emplace(ps.p, false);
+            return {};
+        auto [it, added] = actorShaders.try_emplace(ps.p);
+        auto &info = it->second;
         if (!added)
-            return it->second;
+            return info;
         UINT bytes = 0;
         if (FAILED(ps.p->GetFunction(nullptr, &bytes)) || !bytes || bytes > 1048576)
-            return false;
-        std::vector<char> data(bytes);
+            return {};
+        std::vector<DWORD> data((bytes + 3) / 4);
         if (FAILED(ps.p->GetFunction(data.data(), &bytes)))
-            return false;
-        std::string_view code(data.data(), bytes);
-        it->second = code.find("PenColor", 0, sizeof("PenColor")) != code.npos &&
-                     code.find("ColorTex") == code.npos;
-        return it->second;
+            return {};
+        std::string_view code(reinterpret_cast<const char *>(data.data()), bytes);
+        info.ink = code.find("PenColor", 0, sizeof("PenColor")) != code.npos &&
+                   code.find("ColorTex") == code.npos;
+        matrices(data, [&](auto key, int slot, int count, const DWORD *t, size_t size, DWORD offset) {
+            // Only the first three columns of XP5 float4x4 transforms carry normals.
+            if (count < 1 || count > 4 || slot + count > 224 || offset % 4 || offset > size - 16)
+                return;
+            const DWORD *type = t + offset / 4;
+            if (type[0] != 0x00030003 || type[1] != 0x00040004 || type[2] != 1)
+                return; // MATRIX_COLUMNS, FLOAT, 4x4, non-array
+            if (key == "view")
+                info.view = {slot, std::min(count, 3)};
+            if (key == "wv")
+                info.wv = {slot, std::min(count, 3)};
+        });
+        return info;
     }
     int cameraSlot(IDirect3DVertexShader9 *vs) {
         auto [it, added] = cameras.emplace(vs, -1);

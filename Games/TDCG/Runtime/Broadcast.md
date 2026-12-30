@@ -13,3 +13,5 @@ After **Ctrl + F11**, check the next status line. In Arena, `feed=1` means the s
 For a captured frame, `actorWvp` counts named camera bindings, `actorMiss` counts draws without a usable camera register and `actorFailed` counts failed submissions. `actors` counts successful submissions, including unnamed fallback matches. These counters do not measure visible pixels.
 
 The side camera skips the stock XP5 solid outline pass so the expanded outline cannot cover clothing and skin. The original character material still shades the feed. The game camera retains its outlines. `inkSkipped` counts the excluded outline draws per captured frame.
+
+For XP5 character pixel shaders, the feed uses its own camera rotation for named column-major `view` and `wv` normal transforms. Pan and zoom do not rotate the lighting. The original constants are restored after each draw. `shaded` counts successful actor draws with a view correction. A zero count can also mean the material uses only world-space lighting or has no supported matrix metadata. Compare with the game camera using Ctrl + Shift + V before moving either camera.
