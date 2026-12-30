@@ -109,6 +109,7 @@ static class Check25
         Require(PhotoHooks.Select(manager,"other") && active==null,"unload");
         manager.DeleteBg();
         PhotoHooks.Uninstall();
+        VerifyExtraItems.Run(path);
         var sets=new PhotoSets(path);
         var host=new GameObject("Rope test");
         var ring=new GameObject("skyline_boxing_ring_anchor").AddComponent<SkinnedMeshRenderer>();
