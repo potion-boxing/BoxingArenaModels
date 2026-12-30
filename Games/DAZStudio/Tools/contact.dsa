@@ -11,37 +11,65 @@
         if(actor) collect(actor);
         if(!joints.length) throw new Error("Select a figure with named body bones first.");
     }
-    function contact() {
-        var inv=stage.getWSTransform().inverse(), points=[];
+    // Reuse the samples and the displacement solved from them. The channels
+    // themselves remain editable, so always recheck their limits and values.
+    var points=[], sampleCount=0, changed=false;
+    function sample(x,y,z,radius) {
+        var point=points[sampleCount++];
+        if(!point) {
+            points.push([x,y,z,radius]);
+            changed=true;
+        } else if(point[0]!=x || point[1]!=y || point[2]!=z || point[3]!=radius) {
+            point[0]=x; point[1]=y; point[2]=z; point[3]=radius;
+            changed=true;
+        }
+    }
+    function sampleActor() {
+        var inv=stage.getWSTransform().inverse();
+        sampleCount=0;
+        changed=false;
         var scale=Math.pow(Math.abs(inv.det3()),1/3);
         for(var j=0;j<joints.length;j++) {
             var joint=joints[j], n=joint.node;
             if(!n) continue;
             var p=inv.multMatrixVec(n.getWSPos());
             var radius=joint.radius*scale;
-            points.push([p.x,p.y,p.z,radius]);
+            sample(p.x,p.y,p.z,radius);
             if(!n.getNumNodeChildren()) continue;
             var q=inv.multMatrixVec(n.getNodeChild(0).getWSPos());
             for(var t=1;t<=4;t++) {
                 var f=t/5;
-                points.push([p.x+(q.x-p.x)*f,p.y+(q.y-p.y)*f,p.z+(q.z-p.z)*f,radius]);
+                sample(p.x+(q.x-p.x)*f,p.y+(q.y-p.y)*f,p.z+(q.z-p.z)*f,radius);
             }
         }
+        if(points.length!=sampleCount) {
+            points.length=sampleCount;
+            changed=true;
+        }
+    }
+    function displacement(c) {
+        var push=0;
+        for(var b=0;b<points.length;b++){
+            var v=points[b],y=v[1]-c.y-12*c.lift,rad=v[3]+2;
+            if(Math.abs(y)>rad) continue;
+            var x=v[0]-c.x,z=v[2]-c.z;
+            var depth=x*c.dx+z*c.dz;
+            if(depth < -rad || depth > rad) continue;
+            var d=c.dx?z:x;
+            var along=d+c.span;
+            if(Math.abs(along)>293 || c.span!=(along>73.5?147:along< -73.5?-147:0))continue;
+            var width=294+(d<0?c.span:-c.span);
+            var w=1-(Math.sqrt(d*d+144)-12)/(Math.sqrt(width*width+144)-12);
+            push=Math.max(push,(depth+Math.sqrt(rad*rad-y*y))/Math.max(.25,w));
+        }
+        return push;
+    }
+    function contact() {
+        sampleActor();
         for(var a=0;a<props.length;a++) {
-            var c=props[a], push=0;
-            for(var b=0;b<points.length;b++){
-                var v=points[b],y=v[1]-c.y-12*c.lift,rad=v[3]+2;
-                if(Math.abs(y)>rad) continue;
-                var x=v[0]-c.x,z=v[2]-c.z;
-                var depth=x*c.dx+z*c.dz;
-                if(depth < -rad || depth > rad) continue;
-                var d=c.dx?z:x;
-                var along=d+c.span;
-                if(Math.abs(along)>293 || c.span!=(along>73.5?147:along< -73.5?-147:0))continue;
-                var width=294+(d<0?c.span:-c.span);
-                var w=1-(Math.sqrt(d*d+144)-12)/(Math.sqrt(width*width+144)-12);
-                push=Math.max(push,(depth+Math.sqrt(rad*rad-y*y))/Math.max(.25,w));
-            }
+            var c=props[a];
+            if(changed || c.push===undefined) c.push=displacement(c);
+            var push=c.push;
             var target=push>0?Math.max(c.rest,Math.min(c.out.getMax(),push/35)):c.rest;
             if(Math.abs(c.out.getValue()-target)>.0001)c.out.setValue(target);
         }
