@@ -27,7 +27,7 @@ struct Broadcast {
     Ref<IDirect3DTexture9> picture[2];
     Ref<IDirect3DSurface9> depth;
     int back = 0, live = 0, map = 0, actors = 0;
-    unsigned actorNamed = 0, actorFailed = 0, actorMiss = 0, inkSkipped = 0, shaded = 0, toonDraws = 0;
+    unsigned actorNamed = 0, actorFailed = 0, actorMiss = 0, inkSkipped = 0, toonDraws = 0;
     bool started = false, shown = false, hasArena = false;
     unsigned panelAttempts = 0, sceneDraws = 0, skippedDepth = 0;
     float main[16]{};
@@ -96,7 +96,7 @@ struct Broadcast {
         depth.reset();
         back = live = map = actors = 0;
         started = shown = hasArena = false;
-        actorNamed = actorFailed = actorMiss = inkSkipped = shaded = toonDraws = 0;
+        actorNamed = actorFailed = actorMiss = inkSkipped = toonDraws = 0;
         panelAttempts = sceneDraws = skippedDepth = 0;
     }
     bool alloc(Device *d) {
@@ -249,19 +249,6 @@ struct Broadcast {
             hasArena = true;
         }
     }
-    bool normalView(float *out) const {
-        const float *m = custom ? frozen : side;
-        for (int i : {0, 4, 8}) {
-            const float *v = m + i;
-            float length = std::sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
-            if (!(length > 1e-8f) || !std::isfinite(length))
-                return false;
-            for (int j = 0; j < 3; ++j)
-                out[i+j] = v[j] / length;
-            out[i+3] = 0;
-        }
-        return true;
-    }
     void actor(Device *d, Draw call, MeshProbe &probe, IDirect3DVertexShader9 *vs) {
         if (!capture || !map)
             return;
@@ -280,26 +267,10 @@ struct Broadcast {
             ++actorMiss;
             return;
         }
-        // XP5 front-lit materials use wv to select a discrete ShadeTex band.
-        // Preserve the game's lighting basis for those materials even when orbiting.
-        float saved[2][12], rotation[12];
-        ActorShader::Binding slots[2];
-        int changed = 0;
-        if (!shader.toon && (shader.view.count || shader.wv.count) && normalView(rotation)) {
-            for (auto binding : {shader.view, shader.wv}) {
-                const auto [slot, count] = binding;
-                if (count && SUCCEEDED(d->GetPixelShaderConstantF(slot, saved[changed], count)) &&
-                    SUCCEEDED(d->SetPixelShaderConstantF(slot, rotation, count)))
-                    slots[changed++] = binding;
-            }
-        }
+        // Replay with the currently bound XP5 material, including mod shaders.
+        // Only the vertex projection changes. ShadeTex is diagnostic, not a switch.
         const bool ok = replay(d, call, reg, nullptr);
         toonDraws += ok && shader.toon;
-        shaded += ok && changed;
-        while (changed) {
-            const auto [slot, count] = slots[--changed];
-            d->SetPixelShaderConstantF(slot, saved[changed], count);
-        }
         if (ok)
             ++actors;
         else
@@ -315,7 +286,7 @@ struct Broadcast {
             back = 1 - back;
         }
         started = shown = hasArena = false;
-        actorNamed = actorFailed = actorMiss = inkSkipped = shaded = toonDraws = 0;
+        actorNamed = actorFailed = actorMiss = inkSkipped = toonDraws = 0;
         panelAttempts = sceneDraws = skippedDepth = 0;
         actors = 0;
     }

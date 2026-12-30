@@ -14,8 +14,13 @@ struct MeshKey {
 
 // Look up a named matrix in the shader's optional D3D9 constant table.
 // Some game shaders keep LocalBone at c0 and the camera much later.
-template<class Visit>
-inline void matrices(const std::vector<DWORD> &code, Visit visit) {
+inline int cameraRegister(IDirect3DVertexShader9 *vs) {
+    UINT bytes = 0;
+    if (!vs || FAILED(vs->GetFunction(nullptr, &bytes)) || bytes < 32 || bytes > 1048576)
+        return -1;
+    std::vector<DWORD> code((bytes + 3) / 4);
+    if (FAILED(vs->GetFunction(code.data(), &bytes)))
+        return -1;
     for (size_t i = 1; i + 8 < code.size(); ++i) {
         if (code[i] != 0x42415443 || (code[i - 1] & 0xffff) != D3DSIO_COMMENT)
             continue;
@@ -28,38 +33,23 @@ inline void matrices(const std::vector<DWORD> &code, Visit visit) {
             continue;
         for (unsigned j = 0; j < t[3]; ++j) {
             const auto *entry = t + t[4] / 4 + 5 * j;
-            if (entry[0] >= size || (entry[1] & 65535) != 2)
+            if (entry[0] >= size || (entry[1] & 65535) != 2 || (entry[2] & 65535) != 4)
                 continue;
             const char *name = reinterpret_cast<const char *>(t) + entry[0];
             auto end = static_cast<const char *>(std::memchr(name, 0, size - entry[0]));
             if (!end)
                 continue;
             std::string_view key(name, end - name);
-            visit(key, int(entry[1] >> 16), int(entry[2] & 65535), t, size, entry[3]);
+            if (key == "wvp" || key == "WVP" || key == "WorldViewProjection" ||
+                key == "ViewProjection" || key == "matWorldViewProj" || key == "WorldViewProj")
+                return int(entry[1] >> 16);
         }
     }
-}
-
-inline int cameraRegister(IDirect3DVertexShader9 *vs) {
-    UINT bytes = 0;
-    if (!vs || FAILED(vs->GetFunction(nullptr, &bytes)) || bytes < 32 || bytes > 1048576)
-        return -1;
-    std::vector<DWORD> code((bytes + 3) / 4);
-    if (FAILED(vs->GetFunction(code.data(), &bytes)))
-        return -1;
-    int reg = -1;
-    matrices(code, [&](auto key, int slot, int count, auto, auto, auto) {
-        if (count == 4 && (key == "wvp" || key == "WVP" || key == "WorldViewProjection" ||
-                           key == "ViewProjection" || key == "matWorldViewProj" || key == "WorldViewProj"))
-            reg = slot;
-    });
-    return reg;
+    return -1;
 }
 
 struct ActorShader {
     bool ink = false, toon = false;
-    struct Binding { int slot = -1, count = 0; };
-    Binding view, wv;
 };
 
 struct MeshProbe {
@@ -228,18 +218,6 @@ struct MeshProbe {
         info.toon = code.find("ShadeTex", 0, sizeof("ShadeTex")) != code.npos;
         info.ink = code.find("PenColor", 0, sizeof("PenColor")) != code.npos &&
                    code.find("ColorTex") == code.npos;
-        matrices(data, [&](auto key, int slot, int count, const DWORD *t, size_t size, DWORD offset) {
-            // Only the first three columns of XP5 float4x4 transforms carry normals.
-            if (count < 1 || count > 4 || slot + count > 224 || offset % 4 || offset > size - 16)
-                return;
-            const DWORD *type = t + offset / 4;
-            if (type[0] != 0x00030003 || type[1] != 0x00040004 || type[2] != 1)
-                return; // MATRIX_COLUMNS, FLOAT, 4x4, non-array
-            if (key == "view")
-                info.view = {slot, std::min(count, 3)};
-            if (key == "wv")
-                info.wv = {slot, std::min(count, 3)};
-        });
         return info;
     }
     int cameraSlot(IDirect3DVertexShader9 *vs) {

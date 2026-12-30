@@ -608,12 +608,15 @@ int main() {
         "float4 main(float3 p:POSITION,out float2 uv:TEXCOORD0):POSITION {"
         "float4 v=float4(p,1);uv=float2(.5,saturate(p.y/16));"
         "return mul(lerp(mul(v,LocalBoneMats[0]),mul(v,LocalBoneMats[1]),saturate(p.y/16)),wvp);}";
+    // A custom material without the stock ShadeTex name. Changing either game
+    // matrix during the draw shifts the colour band, even if restored afterwards.
     const char *diffuse =
+        "sampler2D CustomRamp:register(s0);"
         "float4x4 view:register(c4); float4x4 wv:register(c8);"
         "sampler2D ColorTex:register(s1);float4 main(float2 uv:TEXCOORD0):COLOR {"
         "float4 n=float4(-1,0,0,0);"
         "float l=mul(n,wv).z+mul(float4(0,0,1,0),view).x;"
-        "return tex2D(ColorTex,uv)*(l>1.9?1:.25);}";
+        "return tex2D(ColorTex,uv)*tex2D(CustomRamp,uv)*(abs(l)<.01?1:.25);}";
     Ref<IDirect3DVertexShader9> actorVS;
     Ref<IDirect3DPixelShader9> actorPS;
     CHECK(SUCCEEDED(compile(skinned, strlen(skinned), nullptr, nullptr, "main", "vs_3_0", 0,
@@ -755,7 +758,7 @@ int main() {
                     CHECK(!process(d, {5, 4, 4, 0, false}));
                     CHECK(feed.actorNamed == 1 && feed.actors == 1 && feed.inkSkipped == 1);
                     CHECK(!feed.actorFailed && !feed.actorMiss);
-                    CHECK(feed.shaded == !ramp && feed.toonDraws == ramp);
+                    CHECK(feed.toonDraws == ramp);
                     DWORD restoredWrite = 0;
                     CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZWRITEENABLE, &restoredWrite)));
                     CHECK(restoredWrite == write);
@@ -929,15 +932,10 @@ int main() {
     pan('S');
     feed.camera(2);
     CHECK(std::abs(feed.side[3]) < 1e-5 && std::abs(feed.side[7] - y0) < 1e-5);
-    float beforePan[12], afterPan[12];
-    CHECK(feed.normalView(beforePan));
-    CHECK(std::abs(beforePan[0] + 1.f) < 1e-5);
     feed.freeze(feed.side);
     pan('S');
     feed.camera(1);
     feed.camera(1);
-    CHECK(feed.normalView(afterPan));
-    CHECK(!std::memcmp(beforePan, afterPan, sizeof(beforePan)));
     CHECK(std::abs(feed.side[7] - y0 - .5f) < 1e-5);
     feed.center();
     feed.camera(1);
