@@ -7,6 +7,7 @@ $flags = @('-target','x86-windows-gnu','-std=c++17','-O2','-I.work/sdk691','-I.w
 python -B Games/TDCG/Runtime/maps.py .work/PackBackground.exe .work/tdcg/preview
 python -B Games/TDCG/Runtime/mesh_keys.py .work/tdcg .work/MeshData.inc
 zig c++ @flags -shared Games/TDCG/Runtime/Plugin.cpp -o .work/SkylineContact.addon32 -luser32
+python -B Games/TDCG/Runtime/panel_fixture.py .work/tdcg .work
 zig c++ @flags Games/TDCG/Runtime/Test.cpp -o .work/Test.exe -luser32 -ld3d9
 .work/Test.exe
 ```
@@ -14,6 +15,8 @@ zig c++ @flags Games/TDCG/Runtime/Test.cpp -o .work/Test.exe -luser32 -ld3d9
 The build uses Windows D3DCompiler 47 to compile replacement shaders and reads the generated TSO files to index triangle strips by length, first position and UV. Regenerate the local include after any mesh or shader change. Only the add-on is needed at runtime.
 
 When the original Live shader is absent, the add-on narrows the possible maps using matching strips. Shared ropes alone cannot distinguish the west ring from the arena. The fallback requires stream 0 with float3 positions and float2 UVs, in the exported strip order. It uses a named camera matrix when available, otherwise c0 or fixed-function transforms. Changed layouts, bone transforms and texture bindings require in-game verification. In ReShade.log, compare candidate, sampled, mesh, ropes and bound. A successful fallback can have live=0 and a nonzero map.
+
+The panel test extracts local fixtures from the same Arena and Arena Night TSOs. It renders the original screen faces, stripes and logo geometry with alternating split-color frames, then checks both halves of all eight screens. Keep the fixtures in the build folder.
 
 Test.cpp reads .work/tdcg/ContactStandard and .work/tdcg/ContactTall shader sources from maps.py. Its hidden D3D9 device exercises character depth replay, projection, state restoration, four independent tiers, and the actual rendered displacement. The color regression test swaps the gray 256x4 SkyShade ramp and a red texture between slots 0 and 1. It checks the rendered color, rope movement and restoration of texture and sampler state. In the log, paintSwap counts redirected draws and paintMissing counts draws with no usable color texture.
 

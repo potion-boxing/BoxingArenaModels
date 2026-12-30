@@ -36,9 +36,18 @@ def strips(path):
             name = string()
             f.seek(84, 1)
             count = number()
-            x, y, z, u, v = struct.unpack('<3f12x2f', f.read(32))
-            f.seek(count * 44 - 32, 1)
-            yield count, name.startswith('Sky_Rope_'), x, y, z, u, v
+            data = f.read(count * 44)
+            x, y, z, u, v = struct.unpack_from('<3f12x2f', data)
+            panel = False
+            if path.stem.startswith('Skyline_Arena'):
+                for px, py, pz in struct.iter_unpack('<3f32x', data):
+                    a, b = abs(px), abs(pz)
+                    if ((57 <= py <= 98 and abs(max(a, b) - 38.5) < .31 and min(a, b) <= 36.1)
+                            or (79 <= py <= 149 and abs((a+b)*.70710678 - 274.68) < .27
+                                and abs(a-b)*.70710678 < 61.1)):
+                        panel = True
+                        break
+            yield count, name.startswith('Sky_Rope_'), panel, x, y, z, u, v
         if f.read(1):
             raise ValueError(path)
 
@@ -73,9 +82,9 @@ def generate(root):
             for key in strips(folder / f'Skyline_{scene}.tso'):
                 keys[key] = keys.get(key, 0) | (1 << code)
     yield 'constexpr MeshKey meshes[] = {'
-    for (count, rope, *values), mask in sorted(keys.items()):
+    for (count, rope, panel, *values), mask in sorted(keys.items()):
         coords = ','.join(f'{v:.9e}f' for v in values)
-        yield f'{{{count},{mask},{int(rope)},{{{coords}}}}},'
+        yield f'{{{count},{mask},{int(rope)},{int(panel)},{{{coords}}}}},'
     yield '};'
     for size in ('Standard', 'Tall'):
         path = root / ('Contact' + size) / 'SkylineLiveArena.cgfx'
@@ -85,15 +94,19 @@ def generate(root):
         fx = fx.replace(b'n*Thickness', b'n*0.0')
         vs = compile_shader(fx, b'SkylineVS', b'vs_3_0')
         yield f'constexpr DWORD vs{size}[] = {{{vs}}};'
-    ps = compile_shader(fx + b"""
+    paint = fx + b"""
 sampler2D paint : register(s0);
 float4 display(Surface i) : COLOR {
     float4 color = tex2D(paint, i.uv);
     clip(color.a - 0.5);
     return float4(color.rgb * lighting(i.xyz,i.show,i.pool,i.house), 1);
 }
-""", b'display', b'ps_3_0')
+"""
+    ps = compile_shader(paint, b'display', b'ps_3_0')
     yield f'constexpr DWORD psLive[] = {{{ps}}};'
+    panel = paint + Path(__file__).with_name('Panels.hlsl').read_bytes()
+    ps = compile_shader(panel, b'displayPanel', b'ps_3_0')
+    yield f'constexpr DWORD psPanel[] = {{{ps}}};'
 
 
 if __name__ == '__main__':

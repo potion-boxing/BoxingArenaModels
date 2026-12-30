@@ -401,7 +401,7 @@ int main() {
             d->SetStreamSource(0, vb, 0, sizeof(Vertex));
             CHECK(!process(d, {5, 4, 4, 0, false}));
             if (broadcast) {
-                CHECK(feed.hasArena && feed.actors == 1 && feed.shown == (pass == 1));
+                CHECK(feed.hasArena && feed.actors == 1 && !feed.shown && !feed.panelAttempts);
                 feed.finish();
             }
             d->EndScene();
@@ -573,6 +573,110 @@ int main() {
         }
     }
     CHECK(centers[2] - centers[1] > 60);
+    // Use the exported TSO strips, including the original raised logo and stripe layers.
+    for (int code : {2, 3})
+        for (const char *night : {"", "Night"}) {
+            reset();
+            char path[100];
+            std::snprintf(path, sizeof(path), ".work/panels%d%s.bin", code, night);
+            auto file = std::fopen(path, "rb");
+            CHECK(file);
+            struct PanelPart {
+                UINT count;
+                Ref<IDirect3DVertexBuffer9> vertices;
+                Ref<IDirect3DTexture9> texture;
+            };
+            std::array<PanelPart, 32> parts{};
+            UINT count = 0;
+            CHECK(fread(&count, 4, 1, file) == 1 && count && count <= parts.size());
+            for (UINT i = 0; i < count; ++i) {
+                auto &part = parts[i];
+                UINT w, h;
+                CHECK(fread(&part.count, 4, 1, file) == 1 && part.count >= 3 && part.count < 65536);
+                CHECK(fread(&w, 4, 1, file) == 1 && fread(&h, 4, 1, file) == 1 && w <= 512 &&
+                      h <= 512);
+                CHECK(SUCCEEDED(d->CreateTexture(w, h, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED,
+                                                 &part.texture.p, nullptr)));
+                CHECK(SUCCEEDED(part.texture.p->LockRect(0, &l, nullptr, 0)));
+                for (UINT row = 0; row < h; ++row)
+                    CHECK(fread((BYTE *)l.pBits + l.Pitch * row, 4, w, file) == w);
+                part.texture.p->UnlockRect(0);
+                CHECK(SUCCEEDED(d->CreateVertexBuffer(part.count * sizeof(Vertex), 0, 0,
+                                                      D3DPOOL_MANAGED, &part.vertices.p, nullptr)));
+                void *data = nullptr;
+                CHECK(SUCCEEDED(part.vertices.p->Lock(0, 0, &data, 0)));
+                CHECK(fread(data, sizeof(Vertex), part.count, file) == part.count);
+                part.vertices.p->Unlock();
+            }
+            fclose(file);
+            studio.select(code) = {};
+            feed.map = feed.live = code;
+            feed.capture = false;
+            CHECK(feed.alloc(d));
+            for (int face = 0; face < 8; ++face) {
+                bool wall = face >= 4;
+                float a = (face + (wall ? .5f : 0.f)) * 1.57079633f;
+                float x = std::sin(a), z = std::cos(a), sign = wall ? 1.f : -1.f;
+                float w = wall ? 61.f : 36.f, h = w * 9 / 16, y = wall ? 114.16f : 77.54f,
+                      r = wall ? 274.68f : 38.5f;
+                float camera[] = {sign * z / w,
+                                  0,
+                                  -sign * x / w,
+                                  0,
+                                  0,
+                                  1 / h,
+                                  0,
+                                  -y / h,
+                                  sign * x / 6,
+                                  0,
+                                  sign * z / 6,
+                                  .5f - sign * r / 6,
+                                  0,
+                                  0,
+                                  0,
+                                  1};
+                for (DWORD rgb : {0xff11cc44u, 0xffcc2244u}) {
+                    Ref<IDirect3DSurface9> surface;
+                    CHECK(SUCCEEDED(feed.picture[1 - feed.back].p->GetSurfaceLevel(0, &surface.p)));
+                    CHECK(SUCCEEDED(d->ColorFill(surface.p, nullptr, rgb)));
+                    RECT leftHalf{0, 0, LONG(feed.W / 2), LONG(feed.H)};
+                    DWORD leftColor = rgb ^ 0x00ffffff;
+                    CHECK(SUCCEEDED(d->ColorFill(surface.p, &leftHalf, leftColor)));
+                    CHECK(SUCCEEDED(d->BeginScene()));
+                    d->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1, 0);
+                    d->SetVertexShader(skinVS);
+                    d->SetPixelShader(nullptr);
+                    d->SetVertexShaderConstantF(0, camera, 4);
+                    d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+                    d->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+                    d->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
+                    probe.finish(code);
+                    for (UINT i = 0; i < count; ++i) {
+                        auto &part = parts[i];
+                        d->SetStreamSource(0, part.vertices.p, 0, sizeof(Vertex));
+                        d->SetTexture(0, part.texture.p);
+                        CHECK(process(d, {5, part.count, 0, 0, false}));
+                    }
+                    d->EndScene();
+                    CHECK(feed.shown && feed.panelAttempts == count);
+                    feed.finish();
+                    CHECK(SUCCEEDED(d->GetRenderTargetData(rt, read)));
+                    CHECK(SUCCEEDED(read->LockRect(&l, nullptr, D3DLOCK_READONLY)));
+                    int matches = 0;
+                    for (int row = 10; row < 230; ++row)
+                        for (int col = 10; col < 310; ++col)
+                            matches += (((DWORD *)((BYTE *)l.pBits + row * l.Pitch))[col] &
+                                        0xffffff) == ((col < 160 ? leftColor : rgb) & 0xffffff);
+                    read->UnlockRect();
+                    if (matches < 65000)
+                        printf("face %d matches %d\n", face, matches);
+                    CHECK(matches >= 65000);
+                }
+            }
+            printf("Arena %d%s: all eight panels updated over original decals\n", code, night);
+        }
+    d->SetStreamSource(0, vb, 0, sizeof(Vertex));
+    d->SetTexture(0, white);
     feed.fps = 12;
     feed.schedule(1.f / 60);
     CHECK(!feed.capture);

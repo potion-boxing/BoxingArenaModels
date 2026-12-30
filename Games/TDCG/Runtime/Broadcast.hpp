@@ -183,7 +183,7 @@ struct Broadcast {
         }
         return SUCCEEDED(state.p->Apply()) && ok;
     }
-    void arena(Device *d, Draw call, int code, const Solver &solver) {
+    void arena(Device *d, Draw call, int code, const Solver &solver, bool overlay) {
         if (map != code) {
             clear();
             map = code;
@@ -196,7 +196,7 @@ struct Broadcast {
         }
         if (FAILED(d->GetVertexShaderConstantF(0, main, 4)))
             return;
-        if (!shown && live == map && panelAttempts < 3) {
+        if (overlay && !shown && live == map && panelAttempts < 3) {
             ++panelAttempts;
             shown = panels(d);
         }

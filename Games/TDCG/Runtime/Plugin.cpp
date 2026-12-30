@@ -139,14 +139,20 @@ bool process(skyline::Device *d, skyline::Draw call) {
             SUCCEEDED(d->SetVertexShaderConstantF(96, values, 99))) {
             if (!enabled)
                 std::memset(frame.solver.motion, 0, sizeof(frame.solver.motion));
+            bool projected = false;
             if (broadcast && type <= 3) {
                 feed.camera(r.scale);
-                feed.arena(d, call, type, frame.solver);
+                feed.arena(d, call, type, frame.solver, !replacement.device);
+                if (replacement.device && probe.panelDraw && feed.live == type) {
+                    ++feed.panelAttempts;
+                    projected = replacement.showPanel(probe, feed.picture[1 - feed.back].p);
+                }
             }
             // Keep the original material for scenery used only by the side camera.
-            if (replacement.device ? replayMesh : (enabled || r.changed()))
+            if (replacement.device ? (replayMesh || projected) : (enabled || r.changed())) {
                 skip = frame.background(d, call, type);
-            else if (SUCCEEDED(d->GetVertexShaderConstantF(0, frame.rows, 4))) {
+                feed.shown |= projected && skip;
+            } else if (SUCCEEDED(d->GetVertexShaderConstantF(0, frame.rows, 4))) {
                 frame.code = type;
                 d->GetViewport(&frame.viewport);
             }

@@ -7,7 +7,7 @@
 
 namespace skyline {
 struct MeshKey {
-    unsigned count, mask, rope;
+    unsigned count, mask, rope, panel;
     float sample[5];
 };
 #include "MeshData.inc"
@@ -62,10 +62,10 @@ struct MeshProbe {
     std::unordered_map<uintptr_t, Prefix> prefixes;
     std::unordered_map<IDirect3DVertexShader9 *, int> cameras;
     Ref<IDirect3DVertexShader9> shaders[2];
-    Ref<IDirect3DPixelShader9> paint;
+    Ref<IDirect3DPixelShader9> paint, panel;
     unsigned candidates = 0, samples = 0, matched = 0, bound = 0, ropes = 0, mask = 0;
     unsigned redirected = 0, missing = 0;
-    bool ropeDraw = false;
+    bool ropeDraw = false, panelDraw = false;
     int last = 0;
     void finish(int map) {
         last = map;
@@ -84,6 +84,7 @@ struct MeshProbe {
         for (auto &s : shaders)
             s.reset();
         paint.reset();
+        panel.reset();
     }
     void forget(uintptr_t key) {
         uploads.erase(key);
@@ -167,6 +168,7 @@ struct MeshProbe {
         ++samples;
         unsigned hits = 0;
         bool rope = false;
+        panelDraw = false;
         for (; it != std::end(meshes) && it->count == call.n; ++it) {
             bool same = true;
             for (int j = 0; j < 5; ++j)
@@ -174,6 +176,7 @@ struct MeshProbe {
             if (same) {
                 hits |= it->mask;
                 rope |= it->rope != 0;
+                panelDraw |= it->panel != 0;
             }
         }
         if (!hits)
@@ -290,9 +293,24 @@ struct LivePass {
         ++probe.bound;
         return true;
     }
+    // Bind the previous complete frame only after capturing the side view.
+    Ref<IDirect3DBaseTexture9> savedRelay;
+    bool relayBound = false;
+    bool showPanel(MeshProbe &probe, IDirect3DTexture9 *picture) {
+        if (!picture || (!probe.panel.p &&
+                         FAILED(device->CreatePixelShader(psPanel, &probe.panel.p))))
+            return false;
+        if (FAILED(device->GetTexture(1, &savedRelay.p)) ||
+            FAILED(device->SetTexture(1, picture)))
+            return false;
+        relayBound = true;
+        return SUCCEEDED(device->SetPixelShader(probe.panel.p));
+    }
     ~LivePass() {
         if (!device)
             return;
+        if (relayBound)
+            device->SetTexture(1, savedRelay.p);
         if (haveAddress) {
             device->SetSamplerState(0, D3DSAMP_ADDRESSU, addressU);
             device->SetSamplerState(0, D3DSAMP_ADDRESSV, addressV);
