@@ -310,5 +310,5 @@ if __name__ == '__main__':
     if rigged:
         OUT = ROOT / '.work/kk/RigStage'
     OUT.mkdir(parents=True, exist_ok=True)
-    report = {name: pack_map(name, rigged) for name in SETS}
+    report = {name: pack_map(name, rigged, split_arena=rigged and name == "Arena") for name in SETS}
     ((OUT if rigged else GAME / 'Builds') / 'audit.json').write_text(json.dumps(report, indent=2), encoding='utf8')
