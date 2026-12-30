@@ -1,4 +1,5 @@
 """Export poseable Daz Studio sets from the shared NoLobby GLBs."""
+
 import argparse
 import io
 import json
@@ -6,24 +7,25 @@ import runpy
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
 from PIL import Image
-from ropes import repair, record, handles
+from ropes import handles, record, repair
 
 GAME = Path(__file__).resolve().parents[1]
 ROOT = GAME.parents[1]
 OUT = GAME / "Builds"
-FOCUS = {"Arena": (0, 1, 0), "Training": (-5.65, 1, 14.15), "WeighIn": (0, .20, 2.5)}
+FOCUS = {"Arena": (0, 1, 0), "Training": (-5.65, 1, 14.15), "WeighIn": (0, 0.20, 2.5)}
 COUNTS = {"Arena": (1118, 619574), "Training": (71, 289723), "WeighIn": (25, 34616)}
 
 
 def read_shared(title, source):
     # Use the common converter's in-memory batches before Unity packing.
-    decode = runpy.run_path(str(GAME.parent / "Koikatsu/Tools/convert.py"))["pack_map"]
-    decode.__globals__.update(ROOT=source, SETS=COUNTS, save=lambda *args: args)
-    _, provenance, images, normals, batches, _, _, _ = decode(title, rigged=True, split_arena=title == "Arena")
+    decode = runpy.run_path(str(ROOT / "Common/Tools/Unity/skymap.py"))["decode_map"]
+    _, provenance, images, normals, batches, _, _, _ = decode(
+        title, source_root=source, expected=COUNTS, rigged=True, split_arena=title == "Arena"
+    )
     return provenance, images, normals, batches
 
 
@@ -36,45 +38,51 @@ def transform(title, points):
         local = xyz.copy()
         if title == "Training":
             local[:, 0] -= np.rint(local[:, 0] / 1130) * 1130
-        marks = (np.max(np.abs(local[:, [0, 2]]), axis=1) < 121)
-        marks &= np.any(np.isclose(local[:, 1:2], [.7, .9, 1.3], atol=.001), axis=1)
-        xyz[marks, 1] *= .05
+        marks = np.max(np.abs(local[:, [0, 2]]), axis=1) < 121
+        marks &= np.any(np.isclose(local[:, 1:2], [0.7, 0.9, 1.3], atol=0.001), axis=1)
+        xyz[marks, 1] *= 0.05
     return np.round(xyz, 4)
 
 
 def make_surface(folder, key, coords, normals, label, source):
     _, img, clamp, cut, tint, metal, smooth, _ = key
-    lines = ["newmtl " + label, "Kd %.6f %.6f %.6f" % tint,
-             "Ks " + " ".join([str(round(.04 + metal * .35, 4))] * 3),
-             "Ns %.3f" % (smooth * 180), "d 1", "illum 2"]
+    lines = [
+        "newmtl " + label,
+        "Kd {:.6f} {:.6f} {:.6f}".format(*tint),
+        "Ks " + " ".join([str(round(0.04 + metal * 0.35, 4))] * 3),
+        "Ns %.3f" % (smooth * 180),
+        "d 1",
+        "illum 2",
+    ]
     info = {"color": "", "opacity": "", "normal": ""}
     if img == -1:
         colors, ids = np.unique(coords, axis=0, return_inverse=True)
         ids = ids.ravel()
         if len(colors) == 1:
-            lines[1] = "Kd %.6f %.6f %.6f" % tuple(colors[0] / 255)
-            coords = np.full((len(ids), 2), .5)
+            lines[1] = "Kd {:.6f} {:.6f} {:.6f}".format(*tuple(colors[0] / 255))
+            coords = np.full((len(ids), 2), 0.5)
         else:
             w = min(128, len(colors))
             h = (len(colors) + w - 1) // w
-            table = np.zeros((h*w, 3), dtype="u1")
-            table[:len(colors)] = colors
+            table = np.zeros((h * w, 3), dtype="u1")
+            table[: len(colors)] = colors
             info["color"] = label + ".png"
-            Image.fromarray(table.reshape(h, w, 3)).resize(
-                (w*16, h*16), Image.Resampling.NEAREST).save(folder / info["color"])
-            coords = np.column_stack(((ids % w + .5)/w, 1 - (ids // w + .5)/h))
+            Image.fromarray(table.reshape(h, w, 3)).resize((w * 16, h * 16), Image.Resampling.NEAREST).save(
+                folder / info["color"]
+            )
+            coords = np.column_stack(((ids % w + 0.5) / w, 1 - (ids // w + 0.5) / h))
     else:
-        filename = "source%02d.png" % img
+        filename = f"source{img:02d}.png"
         if img in normals:
             info["normal"] = filename
         else:
             info["color"] = filename
         if cut:
-            info["opacity"] = "alpha%02d.png" % img
+            info["opacity"] = f"alpha{img:02d}.png"
             with Image.open(io.BytesIO(source[img])) as png:
                 png.convert("RGBA").getchannel("A").save(folder / info["opacity"])
         if clamp:
-            coords = np.clip(coords, .00001, .99999)
+            coords = np.clip(coords, 0.00001, 0.99999)
     for name, field in (("map_Kd", "color"), ("map_d", "opacity")):
         if info[field]:
             lines.append(name + " " + info[field])
@@ -86,7 +94,7 @@ def export(title, root, source):
     folder = root / title
     folder.mkdir(parents=True, exist_ok=True)
     for i, image in enumerate(images):
-        (folder / ("source%02d.png" % i)).write_bytes(image)
+        (folder / (f"source{i:02d}.png")).write_bytes(image)
     groups, fixes = {}, 0
     materials, maps, offset, total = [], {}, 0, 0
     basename = "Skyline_" + title
@@ -94,7 +102,7 @@ def export(title, root, source):
     with path.open("w", encoding="ascii", newline="\n") as f:
         f.write("# " + meta["project"] + " " + meta["sha256"] + "\nmtllib " + basename + ".mtl\n")
         for i, (key, chunks) in enumerate(batches.items()):
-            name = "%s_%03d" % (key[0], i)
+            name = f"{key[0]}_{i:03d}"
             chunks, changed = repair(chunks)
             fixes += changed
             points, normals3d, uv = [np.concatenate(c) for c in list(zip(*chunks))[:3]]
@@ -114,21 +122,33 @@ def export(title, root, source):
     assert total == COUNTS[title][1]
     (folder / (basename + ".mtl")).write_text("\n\n".join(materials), encoding="ascii")
     controls = handles(groups)
-    assert len(controls) == {"Arena":48,"Training":96,"WeighIn":0}[title]
-    print(title,"corrected normals",fixes,"morphs",len(controls)*2)
+    assert len(controls) == {"Arena": 48, "Training": 96, "WeighIn": 0}[title]
+    print(title, "corrected normals", fixes, "morphs", len(controls) * 2)
     if controls:
-        (folder/"ropes.json").write_text(json.dumps(controls,separators=(",",":")),encoding="ascii")
-    meta.update(normalRepairs=fixes,ropeMorphs=len(controls)*2, vertices=offset, triangles=total, focus=FOCUS[title], maps=maps,
-                objSHA256=sha256(path.read_bytes()).hexdigest())
+        (folder / "ropes.json").write_text(json.dumps(controls, separators=(",", ":")), encoding="ascii")
+    meta.update(
+        normalRepairs=fixes,
+        ropeMorphs=len(controls) * 2,
+        vertices=offset,
+        triangles=total,
+        focus=FOCUS[title],
+        maps=maps,
+        objSHA256=sha256(path.read_bytes()).hexdigest(),
+    )
     (folder / "source.json").write_text(json.dumps(meta, indent=2), encoding="utf8")
     template = (GAME / "Tools/load.dsa").read_text("utf-8-sig")
     (root / (basename + ".dsa")).write_text(
-        template.replace("@VERTICES@",str(offset)).replace("@TITLE@", title).replace("@MAPS@", json.dumps(maps)), encoding="ascii")
+        template.replace("@VERTICES@", str(offset))
+        .replace("@TITLE@", title)
+        .replace("@MAPS@", json.dumps(maps)),
+        encoding="ascii",
+    )
     print(title, total, offset, len(maps), flush=True)
 
 
 def studio_scripts(root):
     """Assemble standalone actions from the controls each action needs."""
+
     def read(name):
         return (GAME / "Tools" / (name + ".dsa")).read_text("ascii")
 
@@ -144,10 +164,19 @@ def studio_scripts(root):
     combined = expand(live, "/* @HOOKS@ */", "active, contact")
     groups = (
         (("Scale_1x", "Scale_10x"), ""),
-        (("Photo_Default", "Photo_Training", "Photo_Cinematic", "Photo_Entrance",
-          "Photo_Match", "Photo_Off", "Photo_Track"), read("photo")),
-        (("Ropes_Normal", "Ropes_Free", "Ropes_Save", "Ropes_Load", "Ropes_Reset"),
-         handles + read("pose")),
+        (
+            (
+                "Photo_Default",
+                "Photo_Training",
+                "Photo_Cinematic",
+                "Photo_Entrance",
+                "Photo_Match",
+                "Photo_Off",
+                "Photo_Track",
+            ),
+            read("photo"),
+        ),
+        (("Ropes_Normal", "Ropes_Free", "Ropes_Save", "Ropes_Load", "Ropes_Reset"), handles + read("pose")),
         (("Ropes_Drag", "Ropes_Fit", "Ropes_Contact"), handles + expand(contact, "// @LIVE@", "")),
         (("Show_LiveContact",), handles + expand(contact, "// @LIVE@", combined)),
     )
@@ -161,32 +190,34 @@ def studio_scripts(root):
 
 def show(root):
     # The four fascia screens face out. The four diagonal boards face the ring.
-    lines = ["mtllib Screens.mtl", "g Broadcast", "usemtl Feed",
-             "vt 0 0", "vt 1 0", "vt 1 1", "vt 0 1"]
+    lines = ["mtllib Screens.mtl", "g Broadcast", "usemtl Feed", "vt 0 0", "vt 1 0", "vt 1 1", "vt 0 1"]
     for i in range(8):
         wall = i >= 4
-        theta = (i % 4 + .5 * wall) * np.pi / 2
-        radial = np.array([np.sin(theta), 0., -np.cos(theta)])
+        theta = (i % 4 + 0.5 * wall) * np.pi / 2
+        radial = np.array([np.sin(theta), 0.0, -np.cos(theta)])
         normal = radial * (-1 if wall else 1)
         distance, height, width = (2729, 1142, 1260) if wall else (391, 775, 732)
         center = radial * distance + [0, height, 0] + normal * 2
-        right = np.array([normal[2], 0., -normal[0]]) * width / 2
-        up = np.array([0., width * 9 / 32, 0.])
-        for point in (center-right-up, center+right-up, center+right+up, center-right+up):
-            lines.append("v %.6f %.6f %.6f" % tuple(point))
-        lines.append("f " + " ".join(f"{i*4+j}/{j}" for j in range(1, 5)))
-    (root / "Arena/Screens.obj").write_text("\n".join(lines)+"\n", encoding="ascii")
+        right = np.array([normal[2], 0.0, -normal[0]]) * width / 2
+        up = np.array([0.0, width * 9 / 32, 0.0])
+        for point in (center - right - up, center + right - up, center + right + up, center - right + up):
+            lines.append("v {:.6f} {:.6f} {:.6f}".format(*tuple(point)))
+        lines.append("f " + " ".join(f"{i * 4 + j}/{j}" for j in range(1, 5)))
+    (root / "Arena/Screens.obj").write_text("\n".join(lines) + "\n", encoding="ascii")
     (root / "Arena/Screens.mtl").write_text(
-        "newmtl Feed\nKd 1 1 1\nKa 1 1 1\nKs 0 0 0\nd 1\n", encoding="ascii")
+        "newmtl Feed\nKd 1 1 1\nKa 1 1 1\nKs 0 0 0\nd 1\n", encoding="ascii"
+    )
     blackout = (GAME / "Tools/ring_only.dsa").read_text("utf-8-sig")
     for label, enabled in (("On", "true"), ("Off", "false")):
         (root / ("RingOnly_" + label + ".dsa")).write_text(
-            blackout.replace("@ENABLED@", enabled), encoding="ascii")
+            blackout.replace("@ENABLED@", enabled), encoding="ascii"
+        )
     studio_scripts(root)
     template = (GAME / "Tools/show.dsa").read_text("utf-8-sig")
     for action in ("Setup", "Frame", "Animation", "Off"):
         (root / ("Show_" + action + ".dsa")).write_text(
-            template.replace("@ACTION@", action), encoding="ascii")
+            template.replace("@ACTION@", action), encoding="ascii"
+        )
 
 
 def main():

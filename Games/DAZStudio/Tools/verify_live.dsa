@@ -18,19 +18,19 @@
             // Replay the first captured image exactly to isolate duplicate updates from viewport redraws.
             code = code.replace("var frame = feed.captureImage();",
                                 "var frame = count==0 ? (frozen=feed.captureImage()) : count<3 ? frozen : feed.captureImage();");
-            code = code.replace("processEvents();","processEvents();observe(count,path);");
+            code = code.replace("processEvents();","processEvents();observe(count,path,previousFrame !== null);");
         }
         eval(code);
     }
     var lastRevision=0, cache="", frozen=null;
-    function observe(count,path) {
+    function observe(count,path,canCompare) {
         cache=path;
         require(count<=9,"Feed did not stop");
         if (count==1) lastRevision=surface.getColorMap().getRevision();
         if (count%3) return;
         require(first.getCamera()==front,"First pane changed camera");
         var texture=surface.getColorMap();
-        if (count==3) require(texture.getRevision()==lastRevision,"Repeated frame refreshed");
+        if (count==3 && canCompare) require(texture.getRevision()==lastRevision,"Repeated frame refreshed");
         else require(texture && texture.getRevision()>lastRevision,"Screen texture stalled");
         lastRevision=texture.getRevision();
         first.captureImage().save(dir+"main"+count+".png");
