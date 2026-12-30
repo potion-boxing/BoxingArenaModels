@@ -4,15 +4,15 @@ Run from the repository root on Windows with Python 3, NumPy, Pillow and Blender
 
 ```powershell
 $env:SKYLINE_QA = 'C:/Local/blender-asset-qa/scripts'
-python Games/TDCG/Tools/build.py
-& "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup --python-exit-code 1 --python Games/TDCG/Tools/preview.py
+python Games/TDCG/Tools/build.py Arena ArenaNight Training WeighIn
+& "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup --python-exit-code 1 --python Games/TDCG/Tools/preview.py -- Arena ArenaNight Training WeighIn
 python Games/TDCG/Tools/package.py
 python Games/TDCG/Tools/kit.py
 ```
 
-Build 1.0.8 at scale 10 with no lift. The packer checks the bare canvas and photo platform at zero, with less than 1 mm of print relief. The optional grid-cover experiment changes standing height and is rejected by the release packer.
+Build 1.1.0 at scale 10 with no lift. The packer checks the bare canvas and photo platform at zero, with less than 1 mm of print relief. The optional grid-cover experiment changes standing height and is rejected by the release packer.
 
-The converter stages the existing three GLBs using the shared geometry reader, normalizes the floor at the selected shooting position and writes one static TSO1 per set. It compares oriented triangle indices before and after strip construction, then checks positions, UVs, normals, weights, texture bytes and the embedded credit by reading each file back. Each strip stays below 65,536 vertices. Keep the JSON files with the models. They record source metadata, texture hashes and the scale used.
+The converter stages the existing three GLBs using the shared geometry reader, normalizes the floor at the selected shooting position and writes one static TSO1 per menu entry, including the separately lit ArenaNight. It compares oriented triangle indices before and after strip construction, then checks positions, UVs, normals, weights, texture bytes and the embedded credit by reading each file back. Each strip stays below 65,536 vertices. Keep the JSON files with the models. They record source metadata, texture hashes and the scale used.
 
 The starting scale of 10 units per metre is provisional. To recalibrate all maps, run the first command with `--scale 8` or another measured value and repeat the remaining commands. Preserve the same scale across maps. TSO previews use diffuse colour and alpha. PVC normal maps, dynamic lighting, camera feeds and rope physics are outside this export. Each TSO embeds the original Skyline.cgfx effect. The Windows builder compiles the embedded source with d3dx9_43.dll (DirectX June 2010 runtime). Textures use power-of-two dimensions up to 512 pixels per side. Material entries use the cgfxShader identifier and 18 ordered parameters. The preview reader verifies the material identifier, count and texture references. Blender uses a fixed camera reference of ten units per metre and samples the embedded shading ramp with a fixed direction. The renderer approximates XP5. Verify actual scale, backfaces, lighting and transparency in the game.
 
@@ -42,4 +42,6 @@ To check extracted scripts, run `python Games/TDCG/Tools/test_standalone.py path
 
 ## Size options
 
-Package all three standard sets first. Then rebuild just the arena and training room with `build.py --tall Arena Training`. Run the same Blender check with `-- Arena Training` after the preview script and add `--tall` to the backgrounds.py command. Each ZIP includes the same weigh-in set. The packer checks all four rope heights on each side of all three rings and rejects mismatched sizes.
+Package all four Standard backgrounds first. Then rebuild just the arena and training room with `build.py --tall Arena ArenaNight Training`. Run the same Blender check with `-- Arena ArenaNight Training` after the preview script and add `--tall` to the backgrounds.py command. These intermediate archives go to `.work/tdcg/Static`. Each ZIP includes the same weigh-in set. The packer checks all four rope heights on each side of all three rings and rejects mismatched sizes.
+
+Follow the [Live and pose build instructions](../Runtime/Build.md) to assemble all four install ZIPs.

@@ -1,0 +1,118 @@
+#define SKYLINE_TEST
+#include "Plugin.cpp"
+#include <d3dx9.h>
+#include <cassert>
+#define CHECK(test) do { if(!(test)){std::printf("FAIL %d %s\n",__LINE__,#test);return 1;} } while(0)
+
+struct Vertex { float x,y,z,nx,ny,nz,u,v; };
+int main(){
+    using namespace skyline;
+    for(int code:{2,3,4,5})for(int r=0;r<(code>=4?2:1);r++)
+        for(int s=0;s<4;s++)for(int t=0;t<4;t++){
+            Solver test;
+            test.begin(code);
+            float h=(4+3*t)*(code%2?1.6f/1.3f:1.f);
+            float d=s==0||s==3?34.f:-34.f;
+            test.sample({113*r+(s%2?0.f:d),h,s%2?d:0.f});
+            CHECK(test.advance(.033f)==1);
+            CHECK(test.motion[r*16+s*4+t].push>2.f);
+            for(int i=0;i<60;i++){test.begin(code);test.advance(.016f);}
+            CHECK(test.motion[r*16+s*4+t].push==0);
+        }
+    puts("96 independent contacts and release OK");
+    HWND window=CreateWindowA("STATIC","Skyline test",WS_POPUP,0,0,320,240,nullptr,nullptr,GetModuleHandle(nullptr),nullptr);
+    CHECK(window);
+    auto api=Direct3DCreate9(D3D_SDK_VERSION);
+    CHECK(api);
+    D3DPRESENT_PARAMETERS pp{};
+    pp.Windowed=TRUE;pp.BackBufferWidth=320;pp.BackBufferHeight=240;
+    pp.BackBufferFormat=D3DFMT_X8R8G8B8;pp.SwapEffect=D3DSWAPEFFECT_DISCARD;
+    pp.EnableAutoDepthStencil=TRUE;pp.AutoDepthStencilFormat=D3DFMT_D16;
+    Device *d=nullptr;
+    CHECK(SUCCEEDED(api->CreateDevice(0,D3DDEVTYPE_HAL,window,D3DCREATE_HARDWARE_VERTEXPROCESSING,&pp,&d)));
+    auto dll=LoadLibraryExA("d3dx9_43.dll",nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32);
+    CHECK(dll);
+    auto create=reinterpret_cast<decltype(&D3DXCreateEffectFromFileA)>(GetProcAddress(dll,"D3DXCreateEffectFromFileA"));
+    auto compile=reinterpret_cast<decltype(&D3DXCompileShader)>(GetProcAddress(dll,"D3DXCompileShader"));
+    CHECK(create&&compile);
+    const char *body="float4 LocalBone[4]:register(c0);float4 main(float3 p:POSITION):POSITION{return float4(dot(float4(p,1),LocalBone[0]),dot(float4(p,1),LocalBone[1]),dot(float4(p,1),LocalBone[2]),dot(float4(p,1),LocalBone[3]));}";
+    ID3DXBuffer *shader=nullptr;
+    CHECK(SUCCEEDED(compile(body,strlen(body),nullptr,nullptr,"main","vs_3_0",0,&shader,nullptr,nullptr)));
+    IDirect3DVertexShader9 *skinVS=nullptr;
+    CHECK(SUCCEEDED(d->CreateVertexShader((DWORD*)shader->GetBufferPointer(),&skinVS)));
+    CHECK(classify(skinVS)==1);
+    shader->Release();
+    IDirect3DVertexBuffer9 *vb=nullptr;
+    CHECK(SUCCEEDED(d->CreateVertexBuffer(8*sizeof(Vertex),0,0,D3DPOOL_MANAGED,&vb,nullptr)));
+    d->SetStreamSource(0,vb,0,sizeof(Vertex));
+    d->SetFVF(D3DFVF_XYZ|D3DFVF_NORMAL|D3DFVF_TEX1);
+    IDirect3DTexture9 *white=nullptr;
+    CHECK(SUCCEEDED(d->CreateTexture(1,1,1,0,D3DFMT_A8R8G8B8,D3DPOOL_MANAGED,&white,nullptr)));
+    D3DLOCKED_RECT l;
+    white->LockRect(0,&l,nullptr,0);*(DWORD*)l.pBits=0xffffffff;white->UnlockRect(0);
+    IDirect3DSurface9 *rt=nullptr,*read=nullptr;
+    d->GetRenderTarget(0,&rt);
+    CHECK(SUCCEEDED(d->CreateOffscreenPlainSurface(320,240,D3DFMT_X8R8G8B8,D3DPOOL_SYSTEMMEM,&read,nullptr)));
+    for(int code:{2,3,4,5}){
+        reset();
+        char file[180];
+        std::snprintf(file,sizeof(file),".work/tdcg/Contact%s/SkylineLive%s.cgfx",code%2?"Tall":"Standard",code>=4?"Training":"Arena");
+        ID3DXEffect *effect=nullptr;
+        CHECK(SUCCEEDED(create(d,file,nullptr,nullptr,0,nullptr,&effect,nullptr)));
+        float cx=code>=4?113.f:0.f;
+        float uv=48+32*(code>=4?7:3);
+        float y=code%2?16:13;
+        Vertex *v=nullptr;
+        vb->Lock(0,0,(void**)&v,0);
+        for(int i=0;i<4;i++){
+            float dx=i<2?-2:2;
+            v[i]={cx+dx,y+(i%2?.4f:-.4f),30.75f,0,1,0,uv,0};
+            v[4+i]={cx+dx,i%2?18.f:2.f,34,0,1,0,0,0};
+        }
+        vb->Unlock();
+        float matrix[]={.06f,0,.04f,-.06f*cx-1.23f, 0,.08f,0,-.8f, 0,0,.01f,0, 0,0,0,1};
+        float shift[2]{};
+        for(int pass=0;pass<2;pass++){
+            CHECK(SUCCEEDED(d->BeginScene()));
+            d->Clear(0,nullptr,D3DCLEAR_TARGET|D3DCLEAR_ZBUFFER,0,1,0);
+            UINT passes=0;
+            effect->SetTexture("ColorTex_texture",white);
+            effect->SetTexture("ShadeTex_texture",white);
+            CHECK(SUCCEEDED(effect->Begin(&passes,0)));
+            CHECK(SUCCEEDED(effect->BeginPass(0)));
+            d->SetVertexShaderConstantF(0,matrix,4);
+            float zero[128]{},restored[128];
+            d->SetVertexShaderConstantF(200,zero,32);
+            CHECK(process(d,{5,4,0,0,false}));
+            CHECK(frame.code==code);
+            d->GetVertexShaderConstantF(200,restored,32);
+            CHECK(!memcmp(zero,restored,sizeof(zero)));
+            effect->EndPass();effect->End();
+            d->SetVertexShader(skinVS);
+            d->SetPixelShader(nullptr);
+            d->SetVertexShaderConstantF(0,matrix,4);
+            CHECK(!process(d,{5,4,4,0,false}));
+            CHECK(frame.draws==1);
+            d->EndScene();
+            CHECK(frame.finish(.05f));
+            CHECK(frame.contacts==4);
+            CHECK(SUCCEEDED(d->GetRenderTargetData(rt,read)));
+            CHECK(SUCCEEDED(read->LockRect(&l,nullptr,D3DLOCK_READONLY)));
+            int pixels=0;
+            for(int a=0;a<240;a++)for(int b=0;b<320;b++){
+                DWORD c=((DWORD*)((BYTE*)l.pBits+a*l.Pitch))[b];
+                if(c&0xffffff){shift[pass]+=b;pixels++;}
+            }
+            read->UnlockRect();
+            CHECK(pixels>20);
+            shift[pass]/=pixels;
+        }
+        printf("%s: 4 contacts, %.1f px shift\n",file,shift[1]-shift[0]);
+        CHECK(shift[1]-shift[0]>8);
+        effect->Release();
+    }
+    reset();
+    rt->Release();read->Release();white->Release();vb->Release();skinVS->Release();
+    d->Release();api->Release();DestroyWindow(window);
+    puts("D3D9 PASS");
+}

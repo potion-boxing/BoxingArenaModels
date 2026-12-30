@@ -35,7 +35,7 @@ def oriented(v, faces):
     return np.vstack((v,corners)),faces,int(bad.sum())
 
 
-def bend(v, ring, side, pose):
+def bend(v, ring, side, pose, heights=(.40,1.30)):
     # All ropes and their vertical ties undergo the same differentiable warp.
     # Clip at the fixed attachments. Smooth the peak of a tensioned tent curve.
     out = v.copy()
@@ -50,11 +50,12 @@ def bend(v, ring, side, pose):
     span = np.hypot(2.94,a)-a
     weight = np.maximum(1-(d-a)/span,0)
     slope = -s/(d*span)
-    t = np.clip((y-.40)/.90,0,1)
+    bottom, top = heights
+    t = np.clip((y-bottom)/(top-bottom),0,1)
     # Top ropes move furthest. Compress height only in the press preset.
     t0, dt = (.18,.82) if pose=='lean' else (.06,.94)
     f = t0+dt*t*t*(3-2*t)
-    df = dt*6*t*(1-t)/.90
+    df = dt*6*t*(1-t)/(top-bottom)
     dx, dy = (.43*sign,-.045) if pose=='lean' else (.11*sign,-.24)
     out[:,normal] += dx*weight*f
     out[:,1] += dy*weight*f

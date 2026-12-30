@@ -43,35 +43,41 @@ def main():
     parser.add_argument('packer', type=Path, help='Local PackBackground.exe')
     parser.add_argument('--tall',action='store_true',help='Package the alternate ring heights')
     args=parser.parse_args()
-    names=tuple(FOCUS)
+    names=(*FOCUS,'ArenaNight')
     size='Tall' if args.tall else 'Standard'
     folder=STAGE/'preview'
     records={name:check(name,OUT/('Skyline_'+name+'.tso'),folder) for name in names}
     if len({m['scale'] for m in records.values()})!=1: raise ValueError('Mixed scales')
+    for field in ('triangles','focus','sha256','scale'):
+        if records['Arena'][field]!=records['ArenaNight'][field]:
+            raise ValueError('Arena lighting variants disagree on '+field)
     from grid_coverage import check_standing
-    for name,m in records.items():
+    for variant,m in records.items():
+        name='Arena' if variant=='ArenaNight' else variant
         if m['scale']!=10 or m.get('mapLiftXP5',0)!=0 or tuple(m['focus'])!=FOCUS[name]:
             raise ValueError('Rebuild all sets without --grid-cover at the default scale.')
-        check_standing(name,OUT/('Skyline_'+name+'.tso'),m['scale'])
+        check_standing(name,OUT/('Skyline_'+variant+'.tso'),m['scale'])
         if name in ('Arena','Training'):
             from tall_ring import check_hardware
             if m.get('ringTopMetres',1.30)!=(1.60 if args.tall else 1.30):
                 raise ValueError('Ring height does not match the selected ZIP')
-            check_hardware(name,OUT/('Skyline_'+name+'.tso'),m['scale'],args.tall)
+            check_hardware(name,OUT/('Skyline_'+variant+'.tso'),m['scale'],args.tall)
         elif 'ringTopMetres' in m:
             raise ValueError('Expected the shared weigh-in platform')
-    target=OUT.parent/f'SkylineBoxing-XP5-{size}-1.0.8.zip'
+    directory=STAGE/'Static'
+    directory.mkdir(exist_ok=True,parents=True)
+    target=directory/f'SkylineBoxing-XP5-{size}-1.1.0.zip'
     with TemporaryDirectory(dir=OUT.parent) as tmp:
         readme=Path(tmp)/'README.md'
         guide=(GAME/'Standalone.md').read_text(encoding='utf8')
-        readme.write_text(guide.replace('XP5 1.0.8','XP5 1.0.8 · '+size,1),encoding='utf8')
+        readme.write_text(guide.replace('XP5 1.1.0','XP5 1.1.0 · '+size,1),encoding='utf8')
         files={'SkylineBoxing-XP5-README.md':readme,
                'SkylineBoxing-XP5-LICENSE.txt':ROOT/'LICENSE'}
         for name in names:
             model=OUT/('Skyline_'+name+'.tso')
             sidecar=model.with_suffix('.json')
             meta=records[name]
-            src=ROOT/'Common/Models/GLB'/('Skyline_'+name+'.glb')
+            src=ROOT/'Common/Models/GLB'/('Skyline_'+meta['source']+'.glb')
             assert meta['project']==CREDIT and meta['sha256']==sha256(src.read_bytes()).hexdigest()
             assert meta['tsoSHA256']==sha256(model.read_bytes()).hexdigest()
             tah=Path(tmp)/('SkylineBoxing_'+name+'.tah')
