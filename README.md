@@ -16,6 +16,7 @@ I built an arena, a training room and a weigh-in stage for boxing screenshots an
 | Custom Order Maid 3D 2.5 (COM3D2.5) | [1.3.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.3.0/SkylineBoxing-COM3D25-1.3.0.zip) | [Setup and controls](Games/COM3D25/README.md#english) |
 | MikuMikuDance | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) | [Setup and controls](Games/MMD/README.md) |
 | DAZ Studio | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip) | [Setup and controls](Games/DAZStudio/README.md#english) |
+| FFXIV Housing | [0.2.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-housing-v0.2.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-housing-v0.2.0/SkylineBoxing-FFXIV-Housing-0.2.0.zip) | [Setup and furnishings](Games/FFXIV/Housing.md) |
 | FFXIV GPose | [0.5.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.5.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.5.0/SkylineBoxing-FFXIV-GPose-0.5.0.zip) | [Setup and controls](Games/FFXIV/README.md#english) |
 | 3D Custom Girl XP5 | [1.2.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.2.0) | Standard · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.2.0/SkylineBoxing-XP5-Standard-Live-Studio-1.2.0.zip)<br>Tall · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.2.0/SkylineBoxing-XP5-Tall-Live-Studio-1.2.0.zip) | [Setup and controls](Games/TDCG/Standalone.md#english) |
 
@@ -38,6 +39,7 @@ All editions include Arena, Training Room and Weigh-In. Rope controls apply to t
 | 3D Custom Girl XP5 (Live Studio) | Drag · Free · 17 poses | Yes | Presets · Spot | Arena · Ctrl + Shift + B | Live | 0.1–20× |
 | MikuMikuDance | Bones | MME · Fighter.pmx | MME | `RingOnly` | Live (MME) | `scale_stage.py` |
 | DAZ Studio | Drag · Free | `Ropes_Contact` | Presets · Spot | `RingOnly_On` / `RingOnly_Off` | Second viewport | Scale |
+| FFXIV Housing | 6 Arena / 13 Training presets | No | Texture effects | Ring only | Still image | Fixed |
 | FFXIV GPose | Presets · `studio.py` | [Skyline Live](Games/FFXIV/Live/README.md#english) | Textures | Ring only | Still image | Brio |
 
 - **MMD** · MME provides contact and camera effects. `RingOnly` also works without MME.
