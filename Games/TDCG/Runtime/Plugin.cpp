@@ -18,6 +18,11 @@ bool busy = false, enabled = true;
 unsigned primitive = 0;
 DWORD last = 0;
 int skinCount = 0;
+struct Detection {
+    unsigned triangles = 0, shaders = 0, live = 0, bodies = 0;
+};
+Detection detection;
+int previousMap = -1;
 std::unordered_map<IDirect3DVertexShader9 *, int> kinds;
 
 int classify(IDirect3DVertexShader9 *vs) {
@@ -37,7 +42,12 @@ int classify(IDirect3DVertexShader9 *vs) {
     for (auto name : {"SkylineContactAS", "SkylineContactAH", "SkylineContactTS", "SkylineContactTH"})
         if (code.find(name) != code.npos)
             kind = (name[14] == 'A' ? 2 : 4) + (name[15] == 'H');
-    if (code.find("SkylineStudioWS") != code.npos)
+    // The studio controls are referenced even when the contact array is optimized out.
+    if (!kind)
+        for (auto name : {"SkylineStudioAS", "SkylineStudioAH", "SkylineStudioTS", "SkylineStudioTH"})
+            if (code.find(name) != code.npos)
+                kind = (name[13] == 'A' ? 2 : 4) + (name[14] == 'H');
+    if (code.find("SkylineStudioWS") != code.npos || code.find("SkylineStudioWH") != code.npos)
         kind = 6;
     if (!kind && (code.find("LocalBone") != code.npos || code.find("BoneMatrices") != code.npos))
         kind = 1;
@@ -64,6 +74,8 @@ void reset() {
     studio.active = -1;
     feed.clear();
     frame.release();
+    detection = {};
+    previousMap = -1;
     owner = nullptr;
     primitive = 0;
     kinds.clear();
@@ -73,10 +85,14 @@ void reset() {
 bool process(skyline::Device *d, skyline::Draw call) {
     if (busy || !call.supported())
         return false;
+    ++detection.triangles;
     skyline::Ref<IDirect3DVertexShader9> vs;
     if (FAILED(d->GetVertexShader(&vs.p)) || !vs.p)
         return false;
+    ++detection.shaders;
     int type = classify(vs.p);
+    detection.live += type >= 2;
+    detection.bodies += type == 1;
     if (type < 2 && !frame.solver.scene && !frame.code && !feed.map)
         return false;
     if (type < 2 && type != 1 && !skin(d))
@@ -262,13 +278,14 @@ void end(effect_runtime *rt) {
     float dt = last ? std::min(.1f, (now - last) * .001f) : .016f;
     controls(rt, map, dt);
     bool read = frame.finish(dt);
-    if (!last || report || toggle || ((map || feed.map) && now / 5000 != last / 5000)) {
+    if (!last || report || toggle || (map && map != previousMap) || now / 5000 != last / 5000) {
         char msg[240];
         std::snprintf(msg, sizeof(msg),
                       "Skyline Contact | enabled=%d map=%d skin=%d draws=%d depth=%d contacts=%d "
-                      "feed=%d actors=%d",
+                      "feed=%d actors=%d triangles=%u vs=%u live=%u bones=%u",
                       int(enabled), map, skinCount, count, int(read), frame.contacts, int(broadcast),
-                      feed.actors);
+                      feed.actors, detection.triangles, detection.shaders, detection.live,
+                      detection.bodies);
         reshade::log::message(reshade::log::level::info, msg);
     }
     if (!enabled && (!map || studio.rigs[map - 2].spot != 2))
@@ -278,6 +295,11 @@ void end(effect_runtime *rt) {
         feed.schedule(dt);
     } else
         feed.clear();
+    // The D3D9 driver may reuse a released shader address across frames.
+    // Keep the cache within each frame, including when no map was recognized.
+    kinds.clear();
+    previousMap = map;
+    detection = {};
     last = now;
     skinCount = 0;
 }
