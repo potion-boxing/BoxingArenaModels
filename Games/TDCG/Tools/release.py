@@ -1,4 +1,4 @@
-"""Assemble Standard/Tall install archives with optional Live contact."""
+"""Assemble Standard/Tall install archives for Live Studio only."""
 
 import argparse
 import json
@@ -13,39 +13,19 @@ VERSION = '1.1.0'
 SOURCES = 'SkylineBoxing-XP5-Sources/'
 
 
-def assemble(size, base, poses, addon=None):
-    live = addon is not None
+def assemble(size, maps, poses, addon):
     top = 1.6 if size == 'Tall' else 1.3
-    stem = f'SkylineBoxing-XP5-{size}'
-    shared = base / f'{stem}-{VERSION}.zip'
-    if live:
-        stem += '-Live-Studio'
-    target = GAME / 'Builds' / f'{stem}-{VERSION}.zip'
+    target = GAME / 'Builds' / f'SkylineBoxing-XP5-{size}-Live-Studio-{VERSION}.zip'
     target.parent.mkdir(exist_ok=True, parents=True)
-    assert target.resolve() != shared.resolve()
-    static = {}
-    with ZipFile(shared) as original:
-        assert original.testzip() is None and len(original.namelist()) == 10
-        for title in (*FOCUS, 'ArenaNight'):
-            static[title] = (
-                original.read(SOURCES + f'Skyline_{title}.json'),
-                original.read(f'arcs/SkylineBoxing_{title}.tah'),
-            )
+    assert addon.name == 'SkylineContact.addon32' and addon.read_bytes()[:2] == b'MZ'
     files = {
-        'SkylineBoxing-XP5-README.md': GAME / 'Standalone.md',
+        'SkylineBoxing-XP5-README.md': (GAME / 'Standalone.md').read_text('utf8').replace(
+            '(Runtime/Studio.md)', '(Studio.md)'
+        ).encode('utf8'),
         'SkylineBoxing-XP5-LICENSE.txt': ROOT / 'LICENSE',
+        'Studio.md': GAME / 'Runtime/Studio.md',
+        addon.name: addon,
     }
-    if live:
-        assert addon.name == 'SkylineContact.addon32' and addon.read_bytes()[:2] == b'MZ'
-        files[addon.name] = addon
-        files['Studio.md'] = GAME / 'Runtime/Studio.md'
-        guide = files['SkylineBoxing-XP5-README.md'].read_text('utf8')
-        guide = guide.replace('-Live-1.1.0.zip', '-Live-Studio-1.1.0.zip')
-        guide = guide.replace('## ZIP contents', '[Live Studio controls](Studio.md)\n\n## ZIP contents')
-        guide = guide.replace(
-            '├── SkylineBoxing-XP5-README.md', '├── SkylineBoxing-XP5-README.md\n├── Studio.md'
-        )
-        files['SkylineBoxing-XP5-README.md'] = guide.encode('utf8')
     hashes = {
         k: sha256((ROOT / f'Common/Models/GLB/Skyline_{k}.glb').read_bytes()).hexdigest() for k in FOCUS
     }
@@ -56,10 +36,8 @@ def assemble(size, base, poses, addon=None):
         assert data['scale'] == 10 and tuple(data['focus']) == FOCUS[scene]
         if scene != 'WeighIn':
             assert data.get('ringTopMetres', 1.3) == top
-        assert (data.get('lighting') == 'Ring only') == (key == 'ArenaNight')
-        assert (data.get('runtime') == 'SkylineContact') == (
-            live and key in ('Arena', 'ArenaNight', 'Training', 'WeighIn')
-        )
+        assert data.get('lighting') != 'Ring only'
+        assert (data.get('runtime') == 'SkylineContact') == (key in FOCUS)
         digest = sha256(tah).hexdigest()
         assert data.get('tahSHA256', digest) == digest
         data['tahSHA256'] = digest
@@ -67,12 +45,11 @@ def assemble(size, base, poses, addon=None):
         files[f'arcs/SkylineBoxing_{filename}.tah'] = tah
         return data
 
-    for title, (raw, tah) in static.items():
-        if live:
-            folder = STAGE / ('Contact' + size)
-            raw = (folder / f'Skyline_{title}.json').read_bytes()
-            tah = (folder / f'SkylineBoxing_{title}.tah').read_bytes()
-        register(title, title, 'Arena' if title == 'ArenaNight' else title, raw, tah)
+    folder = maps / ('Contact' + size)
+    for title in FOCUS:
+        raw = (folder / f'Skyline_{title}.json').read_bytes()
+        tah = (folder / f'SkylineBoxing_{title}.tah').read_bytes()
+        register(title, title, title, raw, tah)
     for n, (title, label, rings, side, pose) in enumerate(POSES, 1):
         ring = 'Both' if len(rings) == 2 else rings[0]
         move = 'Lean' if pose == 'lean' else 'Down'
@@ -87,7 +64,7 @@ def assemble(size, base, poses, addon=None):
             src.with_suffix('.tah').read_bytes(),
         )
         assert info['ropePose'] == label and info['menuSlot'] == f'N{870 + n}SKYR_Z00'
-    assert len(files) == 44 + 2 * int(live)
+    assert len(files) == 44
     partial = target.with_suffix('.partial')
 
     def payload(v):
@@ -108,9 +85,8 @@ if __name__ == '__main__':
         raise RuntimeError('Enable assertions')
     parser = argparse.ArgumentParser()
     parser.add_argument('addon', type=Path)
-    parser.add_argument('--base', type=Path, default=STAGE / 'Static')
+    parser.add_argument('--maps', type=Path, default=STAGE)
     parser.add_argument('--poses', type=Path, default=STAGE)
     args = parser.parse_args()
     for size in SIZES:
-        for addon in (None, args.addon):
-            assemble(size, args.base, args.poses, addon)
+        assemble(size, args.maps, args.poses, args.addon)

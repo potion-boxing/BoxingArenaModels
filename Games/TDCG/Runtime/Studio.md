@@ -2,7 +2,7 @@
 
 Use **one** Standard or Tall Live Studio ZIP. Close XP5. Back up any previous Skyline files outside the game folder. Copy the new `arcs/SkylineBoxing_*.tah` into `arcs/` and `SkylineContact.addon32` beside the 32-bit ReShade `d3d9.dll` with full add-on support. Keep the TAHs and add-on from the same ZIP. To remove, close XP5 and remove only those Skyline files. Leave ReShade and unrelated mods untouched.
 
-Open Arena, Arena Night, Training or Weigh-In. The 17 additional pose backgrounds are fixed. **Ctrl + F10** toggles automatic rope contact (on by default). **Ctrl + F11** toggles the eight arena screens (off by default).
+Move any old `SkylineBoxing_ArenaNight.tah` outside `arcs/` before starting XP5. Open Arena, Training or Weigh-In. The 17 additional pose backgrounds are fixed. **Ctrl + F10** toggles automatic rope contact (on by default). **Ctrl + F11** toggles the eight arena screens (off by default).
 
 Hold **Ctrl + Shift** for the following controls.
 
@@ -14,7 +14,7 @@ Hold **Ctrl + Shift** for the following controls.
 | − / = · 8 · 9 | Scale the set (0.1–20×) · switch 1×/10× · reset scale |
 | L · T | Cycle neutral, bright, warm, cool and dark · switch light pool off, centre, tracked, east (Training only) |
 | J / K · U / I | Pool radius · pool and entrance strength |
-| D · E | Arena dimmer · blue, red, both, off. Use regular Arena to restore bright stands. |
+| D · E | Arena dimmer · blue, red, both, off. Press Ctrl + Shift + D again to restore bright stands without reloading Arena. |
 | 0 | Reset manual edits, scale and lighting |
 | Home / W / C / A / V | Side / wide / corner / orbit / freeze current game viewpoint as feed camera |
 | Arrows · Page Up / Down | Orbit and tilt · zoom |

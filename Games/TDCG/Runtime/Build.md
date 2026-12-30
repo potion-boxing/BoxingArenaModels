@@ -14,15 +14,15 @@ Test.cpp reads .work/tdcg/ContactStandard and .work/tdcg/ContactTall shader sour
 
 The live TAH files retain their original menu slots. Integer UV offsets select sides and rings in the vertex shader. c0-c3 hold the map WVP, c96-c191 hold three manual displacements per strand, c192-c194 carry scale and lighting, and c200-c231 hold one contact per strand. The add-on replays candidate skinned draws into two low-resolution depth views, unprojects each sample, and updates the next frame's contact vectors. No executable patches or game assemblies are used.
 
-After both static size builds in [Tools](../Tools/README.md), run the following commands sequentially from the same checkout. Map and pose generation share the conversion staging directory.
+After generating both Live sizes, run the following commands sequentially from the same checkout. Map and pose generation share the conversion staging directory.
 
 ```powershell
 python -B Games/TDCG/Tools/rope_presets.py .work/PackBackground.exe
 python -B Games/TDCG/Tools/release.py .work/SkylineContact.addon32
 ```
 
-The four ZIPs in Games/TDCG/Builds each include 17 static poses and four background entries. In Live, ArenaNight uses the same vertex shader and contact ID as Arena. The 17 optional poses use static shaders. WeighIn uses the Live lighting and scale controls without rope offsets.
+Publish only the two Live Studio ZIPs (Standard and Tall). Each includes Arena, Training and Weigh-In. Keep ArenaNight as a legacy test fixture only. The 17 optional poses use static shaders. WeighIn uses the Live lighting and scale controls without rope offsets.
 
 ## Arena camera
 
-See [Broadcast](Broadcast.md) for the optional Live add-on. The same Test.cpp also draws a moving proxy below the main view and checks its changing location on the side-camera monitor. It rejects mismatched and ambiguous character matrices.
+See [Broadcast](Broadcast.md) for the bundled Live add-on. The same Test.cpp also draws a moving proxy below the main view and checks its changing location on the side-camera monitor. It rejects mismatched and ambiguous character matrices.
