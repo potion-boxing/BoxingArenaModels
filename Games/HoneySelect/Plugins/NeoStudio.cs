@@ -1,14 +1,10 @@
 using System;
 using System.IO;
-using BepInEx;
 using UnityEngine;
 
 namespace Potion.Boxing
 {
-    [BepInPlugin(StudioCore.Id, "Skyline Boxing for StudioNEO", StudioCore.Version)]
-    [BepInProcess("StudioNEO_64.exe")]
-    [BepInProcess("StudioNEO_32.exe")]
-    public sealed class NeoStudio : BaseUnityPlugin
+    public sealed class NeoStudio : MonoBehaviour
     {
         SkylineSet current;
         float scale = 10f;
@@ -34,16 +30,17 @@ namespace Potion.Boxing
                 int layer = LayerMask.NameToLayer("Map");
                 var camera = Camera.main;
                 if (layer < 0 || (camera && (camera.cullingMask & (1 << layer)) == 0)) layer = 0;
-                next = StudioSet.Load(Path.GetDirectoryName(Info.Location), name, layer);
+                var plugins = Path.GetDirectoryName(typeof(NeoStudio).Assembly.Location);
+                next = StudioSet.Load(Path.Combine(plugins, "SkylineBoxingHS1"), name, layer);
                 next.Place(focus, scale);
                 Clear();
                 current = next;
                 StudioCore.SetRoom(current.Root.transform, name);
-                Logger.LogInfo("Loaded " + name);
+                Debug.Log("[Skyline HS1] Loaded " + name);
             }
             catch (Exception e)
             {
-                Logger.LogError(e);
+                Debug.LogException(e);
                 if (next != null && next == current) Clear();
                 else if (next != null) next.Dispose();
             }

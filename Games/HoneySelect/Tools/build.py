@@ -1,4 +1,4 @@
-"""Build StudioNEO modules against the Unity 5.3.5 API and .NET 3.5."""
+"""Build StudioNEO IPA plugin against the Unity 5.3.5 API and .NET 3.5."""
 
 import argparse
 import sys
@@ -12,7 +12,7 @@ from Unity import studio  # noqa: E402 - shared tools path is configured above
 work = root / '.work/hs1'
 stage = work / 'stage'
 plugin = 'SkylineBoxingHS1'
-filename = 'SkylineBoxing-HS1-StudioNEO-1.0.0.zip'
+filename = 'SkylineBoxing-HS1-StudioNEO-IPA-1.1.0.zip'
 counts = {'Arena': (1118, 619574), 'Training': (71, 289723), 'WeighIn': (25, 34616)}
 
 
@@ -24,15 +24,16 @@ def modules():
 
 def compile_modules(args):
     refs = [args.net / (name + '.dll') for name in ('mscorlib', 'System', 'System.Core')]
-    refs.extend([args.unity, args.bep])
-    return studio.compile_modules(stage, refs, modules(), 'HS1')
+    refs.extend([args.unity, args.ipa])
+    sources = [p for group in modules().values() for p in group]
+    return studio.compile_modules(stage, refs, {'BoxingHS1': sources}, 'HS1')
 
 
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Assertions are required')
     parser = argparse.ArgumentParser()
-    for name in ('unity', 'bep', 'net'):
+    for name in ('unity', 'ipa', 'net'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--source-root', type=Path, default=root)
     args = parser.parse_args()
@@ -44,4 +45,5 @@ if __name__ == '__main__':
         filename,
         source_root=args.source_root.resolve(),
         counts=counts,
+        ipa=True,
     )

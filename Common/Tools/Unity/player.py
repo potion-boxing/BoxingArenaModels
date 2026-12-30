@@ -52,7 +52,12 @@ def _verify(unity, game, stage, plugin, filename, modules, symbol, checks, unpac
     assert version in (project / 'ProjectSettings/ProjectVersion.txt').read_text(encoding='utf8')
     shots.mkdir(exist_ok=True)
     with zipfile.ZipFile(game / 'Builds' / filename) as z:
-        if symbol == 'HS2':
+        if symbol == 'HS1':
+            for key in z.namelist():
+                if key.startswith('Plugins/'):
+                    z.extract(key, unpacked)
+            env['SKYLINE_TEST_ROOT'] = str(unpacked / 'Plugins' / plugin)
+        elif symbol == 'HS2':
             mod = next(key for key in z.namelist() if key.endswith('.zipmod'))
             assert not any(key.endswith('.skymap') for key in z.namelist())
             with zipfile.ZipFile(z.extract(mod, unpacked)) as maps:
@@ -108,8 +113,9 @@ def _verify(unity, game, stage, plugin, filename, modules, symbol, checks, unpac
             '720',
             '-screen-fullscreen',
             '0',
-            '-force-d3d11',
-            '-force-d3d11-singlethreaded',
+            # HS1 uses the player's default graphics backend. Forcing D3D11
+            # crashes both the old and new 5.6.2 test players on shutdown.
+            *([] if symbol == 'HS1' else ['-force-d3d11', '-force-d3d11-singlethreaded']),
         ],
         'check',
         'SKYLINE QA COMPLETE',

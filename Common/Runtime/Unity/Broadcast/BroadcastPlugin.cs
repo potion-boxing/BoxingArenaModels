@@ -1,14 +1,16 @@
+#if !HS1
 using BepInEx;
+#endif
 using UnityEngine;
 
 namespace Potion.Boxing
 {
+#if HS1
+    public sealed class BroadcastPlugin : UnityEngine.MonoBehaviour
+#else
     [BepInPlugin("potion.boxing.skyline.broadcast", "Skyline Broadcast", StudioCore.Version)]
     [BepInDependency(StudioCore.Id, StudioCore.Version)]
-#if HS1
-    [BepInProcess("StudioNEO_64.exe")]
-    [BepInProcess("StudioNEO_32.exe")]
-#elif HS2
+#if HS2
     [BepInProcess("StudioNEOV2.exe")]
 #elif COM3D2
     [BepInProcess("COM3D2x64.exe")]
@@ -17,6 +19,7 @@ namespace Potion.Boxing
     [BepInProcess("CharaStudio.exe")]
 #endif
     public sealed class BroadcastPlugin : BaseUnityPlugin
+#endif
     {
         readonly StudioWindow panel = new StudioWindow(714482, "Skyline   /   Broadcast", 740, 400);
         readonly ArenaFeed feed = new ArenaFeed();

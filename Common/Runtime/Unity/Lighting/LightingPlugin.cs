@@ -1,14 +1,16 @@
 using UnityEngine;
+#if !HS1
 using BepInEx;
+#endif
 
 namespace Potion.Boxing
 {
+#if HS1
+    public sealed class LightingPlugin : UnityEngine.MonoBehaviour
+#else
     [BepInPlugin("potion.boxing.skyline.lighting", "Skyline Lighting", StudioCore.Version)]
     [BepInDependency(StudioCore.Id, StudioCore.Version)]
-#if HS1
-    [BepInProcess("StudioNEO_64.exe")]
-    [BepInProcess("StudioNEO_32.exe")]
-#elif HS2
+#if HS2
     [BepInProcess("StudioNEOV2.exe")]
 #elif COM3D2
 #if CM3D2
@@ -22,6 +24,7 @@ namespace Potion.Boxing
     [BepInProcess("CharaStudio.exe")]
 #endif
     public sealed class LightingPlugin : BaseUnityPlugin
+#endif
     {
         readonly StudioWindow panel = new StudioWindow(714481, "Skyline   /   Lighting", 380, 425);
         readonly PhotoLights photo = new PhotoLights();

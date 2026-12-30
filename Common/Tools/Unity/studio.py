@@ -109,7 +109,7 @@ def compile_modules(output, refs, modules, symbols):
     dlls = []
     for name, inputs in modules.items():
         dll = output / ('Skyline' + name + '.dll')
-        libraries = refs + ([output / 'SkylineCore.dll'] if name != 'Core' else [])
+        libraries = refs + ([output / 'SkylineCore.dll'] if name != 'Core' and 'Core' in modules else [])
         subprocess.run(
             [
                 compiler,
@@ -139,6 +139,7 @@ def package(
     bundle_builder=None,
     adjust_print=None,
     split_all=False,
+    ipa=False,
 ):
     files = list(dlls)
     for name in counts:
@@ -169,7 +170,11 @@ def package(
     if bundle_builder:
         archive = bundle_builder()
         extras = {'mods/' + archive.name: archive}
-    items = {'BepInEx/plugins/' + plugin + '/' + f.name: f for f in files}
+    if ipa:
+        items = {'Plugins/' + f.name: f for f in dlls}
+        items.update({'Plugins/' + plugin + '/' + f.name: f for f in files if f.suffix == '.skymap'})
+    else:
+        items = {'BepInEx/plugins/' + plugin + '/' + f.name: f for f in files}
     items.update({plugin + '-README.md': game / 'README.md', plugin + '-LICENSE.txt': root / 'LICENSE'})
     if extras:
         items.update(extras)

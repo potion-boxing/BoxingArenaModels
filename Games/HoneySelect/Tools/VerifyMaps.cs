@@ -2,14 +2,62 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using System;
 using System.IO;
+using System.Reflection;
 using System.Collections;
 using System.Linq;
 using Potion.Boxing;
 
 public partial class VerifyStudioMaps
 {
+    // Use IPA's actual discovery and executable filter against the DLL from the ZIP.
+    static IEnumerator VerifyIpa()
+    {
+        var sdk = Environment.GetEnvironmentVariable("SKYLINE_IPA_SDK");
+        Assembly.LoadFrom(Path.Combine(sdk, "IllusionPlugin.dll"));
+        var injector = Assembly.LoadFrom(Path.Combine(sdk, "IllusionInjector.dll"));
+        var load = injector.GetType("IllusionInjector.PluginManager").GetMethod(
+            "LoadPluginsFromFile", BindingFlags.Static | BindingFlags.NonPublic);
+        var dll = Path.Combine(Path.GetDirectoryName(Root), "SkylineBoxingHS1.dll");
+        object plugin = null;
+        foreach (var exe in new[] { "HoneySelect_64", "StudioNEOV2", "StudioNEO_32", "StudioNEO_64" })
+        {
+            var found = ((IEnumerable)load.Invoke(null, new object[] { dll, exe })).Cast<object>().ToArray();
+            Check(found.Length == (exe.StartsWith("StudioNEO_") ? 1 : 0), "IPA filter " + exe);
+            if (found.Length == 1) plugin = found[0];
+        }
+        var type = plugin.GetType();
+        var assembly = type.Assembly;
+        Check(!assembly.GetReferencedAssemblies().Any(a => a.Name == "BepInEx"), "unexpected loader");
+        var start = type.GetMethod("OnApplicationStart");
+        start.Invoke(plugin, null);
+        start.Invoke(plugin, null);
+        var neo = assembly.GetType("Potion.Boxing.NeoStudio");
+        var hosts = UnityEngine.Object.FindObjectsOfType(neo);
+        Check(hosts.Length == 1, "IPA duplicate host");
+        var host = (Component)hosts[0];
+        foreach (var module in new[] { "RopePlugin", "LightingPlugin", "BroadcastPlugin" })
+            Check(host.GetComponent(assembly.GetType("Potion.Boxing." + module)), module);
+        var core = assembly.GetType("Potion.Boxing.StudioCore");
+        var show = neo.GetMethod("Show", BindingFlags.Instance | BindingFlags.NonPublic);
+        foreach (var map in new[] { "Arena", "Training", "WeighIn" })
+        {
+            show.Invoke(host, new object[] { map });
+            yield return null;
+            Check((string)core.GetProperty("MapName").GetValue(null, null) == map, "IPA map " + map);
+            var room = (Transform)core.GetProperty("Room").GetValue(null, null);
+            Check(room && (map == "WeighIn" || room.Find(map == "Arena" ?
+                "SkylineRopes_Main" : "SkylineRopes_West")), "IPA ropes " + map);
+        }
+        type.GetMethod("OnApplicationQuit").Invoke(plugin, null);
+        Check(core.GetProperty("Room").GetValue(null, null) == null, "IPA cleanup");
+        Debug.Log("SKYLINE IPA PASS filter, host, modules, maps, ropes, cleanup");
+    }
+
     IEnumerator TestMaps(Camera cam)
     {
+        var ipa = VerifyIpa();
+        while (ipa.MoveNext()) yield return ipa.Current;
+        yield return null;
         var keyLight = new GameObject("Key").AddComponent<Light>();
         keyLight.type = LightType.Directional;
         keyLight.transform.rotation = Quaternion.Euler(55, 30, 0);
