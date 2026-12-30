@@ -66,11 +66,32 @@ namespace Potion.Boxing
             readonly Transform hips, spine, chest, neck, head;
             readonly Transform[] shoulder=new Transform[2], elbow=new Transform[2], hand=new Transform[2];
             readonly Transform[] foot=new Transform[2], knee=new Transform[2], thigh=new Transform[2];
+#if HS2
+            readonly Transform[] calf=new Transform[2], shin=new Transform[2];
+
+            static Transform LegBone(Dictionary<string,Transform> names,string side,params string[] keys)
+            {
+                Transform bone;
+                foreach (string key in keys)
+                    if (names.TryGetValue("cf_j_"+key+side,out bone)) return bone;
+                return null;
+            }
+#endif
             readonly SkinnedMeshRenderer[] skins;
 
             public bool Valid { get { return owner && hips && chest; } }
             // A body may be added before its arm bones finish loading. Retry partial rigs.
-            public bool Complete { get { return Valid && elbow[0] && elbow[1] && hand[0] && hand[1]; } }
+            public bool Complete
+            {
+                get
+                {
+#if HS2
+                    // An actor may have both hands before Studio finishes attaching the legs.
+                    if (!knee[0] || !knee[1] || !foot[0] || !foot[1]) return false;
+#endif
+                    return Valid && elbow[0] && elbow[1] && hand[0] && hand[1];
+                }
+            }
             public bool Visible
             {
                 get
@@ -113,6 +134,11 @@ namespace Potion.Boxing
                 foreach (Transform t in skeleton.GetComponentsInChildren<Transform>(true))
                 {
                     string key=t.name;
+#if HS2
+                    if (key.StartsWith("cf_s_LegLow",StringComparison.OrdinalIgnoreCase) ||
+                        key.StartsWith("cm_s_LegLow",StringComparison.OrdinalIgnoreCase))
+                        key="cf_J_"+key.Substring(5);
+#endif
                     if (key.StartsWith("cm_J_",StringComparison.OrdinalIgnoreCase))
                         key="cf_J_"+key.Substring(5);
                     if (key.StartsWith("cf_j_",StringComparison.OrdinalIgnoreCase) && !names.ContainsKey(key))
@@ -130,8 +156,15 @@ namespace Potion.Boxing
                     if (!names.TryGetValue("cf_j_forearm01"+suffix,out elbow[i])) names.TryGetValue("cf_j_armlow01"+suffix,out elbow[i]);
                     names.TryGetValue("cf_j_hand"+suffix,out hand[i]);
                     if (!names.TryGetValue("cf_j_thigh00"+suffix,out thigh[i])) names.TryGetValue("cf_j_legup00"+suffix,out thigh[i]);
+#if HS2
+                    knee[i]=LegBone(names,suffix,"LegLow01","Leg01","LegLow01_s","LegLow01_h");
+                    calf[i]=LegBone(names,suffix,"LegLow02","LegLow02_s","LegLow02_h");
+                    shin[i]=LegBone(names,suffix,"LegLow03","LegLow03_s");
+                    foot[i]=LegBone(names,suffix,"Foot","Foot01","Ankle");
+#else
                     if (!names.TryGetValue("cf_j_leg01"+suffix,out knee[i])) names.TryGetValue("cf_j_leglow01"+suffix,out knee[i]);
                     names.TryGetValue("cf_j_foot"+suffix,out foot[i]);
+#endif
                 }
 #endif
             }
@@ -199,10 +232,29 @@ namespace Potion.Boxing
                     // Connect the pelvis to each hip. Keep a continuous proxy even
                     // while a leg joint is missing on a custom or loading rig.
                     Transform upper=thigh[i] ? thigh[i] : hips;
+#if HS2
+                    Transform lower=knee[i] ? knee[i] : calf[i] ? calf[i] : shin[i] ? shin[i] : foot[i];
+#else
                     Transform lower=knee[i] ? knee[i] : foot[i];
+#endif
                     Limb(contact,ring,hips,upper,inside,.16f*scale,false);
                     Limb(contact,ring,upper,lower,inside,.112f*scale,false);
+#if HS2
+                    // Follow the posed calf instead of cutting straight from knee to ankle.
+                    if (calf[i] && calf[i]!=lower)
+                    {
+                        Limb(contact,ring,lower,calf[i],inside,.085f*scale,false);
+                        lower=calf[i];
+                    }
+                    if (shin[i] && shin[i]!=lower)
+                    {
+                        Limb(contact,ring,lower,shin[i],inside,.085f*scale,false);
+                        lower=shin[i];
+                    }
+                    if (lower!=foot[i]) Limb(contact,ring,lower,foot[i],inside,.085f*scale,false);
+#else
                     Limb(contact,ring,knee[i],foot[i],inside,.085f*scale,false);
+#endif
                 }
             }
         }

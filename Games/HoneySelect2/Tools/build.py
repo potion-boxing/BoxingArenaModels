@@ -52,7 +52,7 @@ def build(refs, bep):
                'InputModule','JSONSerializeModule','TextRenderingModule','PhysicsModule']
     libs = [refs / ('UnityEngine'+('.'+m if m else '')+'.dll') for m in modules]
     dlls = compile_modules(stage,[f for f in libs if f.is_file()]+[bep])
-    package(game,stage,dlls,'SkylineBoxingHS2','SkylineBoxing-HS2-Studio-1.3.0.zip')
+    package(game,stage,dlls,'SkylineBoxingHS2','SkylineBoxing-HS2-Studio-1.3.1.zip')
 
 
 def package(game, stage, dlls, plugin, filename, extras=None, source_root=root, counts=None):
