@@ -1,5 +1,7 @@
 # Skyline Boxing for FFXIV GPose
 
+[Skyline Live](Live/README.md) · [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
+
 | Set | Penumbra file | Brio prop | Model, body, variant | Origin |
 |---|---|---|---|---|
 | Arena | `SkylineBoxing-FFXIV-Arena.pmp` | Gigantic Meol | 9001, 269, 1 | Main ring canvas |
@@ -9,6 +11,12 @@
 [GPose Studio](Studio.md) · Drag ropes, aim lights and save a camera still to a separate PMP. / 로프 드래그, 조명 위치 설정, 전광판 정지 화면 저장
 
 ## English
+
+**[Skyline Live · Automatic rope contact](Live/README.md#english)**
+
+Use the bundled Skyline Live plugin for automatic contact. The standard PMPs below use fixed poses. Choose one mode per ring.
+
+### Standard PMPs
 
 Unzip the download once. Import the `.pmp` for your set into Penumbra and enable it in the collection used for props. In GPose, spawn the matching prop in Brio. Start at scale 1 and place the origin at the character’s feet. Move, rotate or scale the whole set with the prop.
 
@@ -29,6 +37,12 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 
 ## 한국어
 
+**[Skyline Live · 로프 자동 접촉](Live/README.md#한국어)**
+
+자동 접촉은 동봉된 Skyline Live 플러그인과 전용 PMP를 함께 사용합니다. 아래 기본 PMP는 고정 포즈용입니다. 같은 링에는 한 가지 방식만 적용합니다.
+
+### 기본 PMP 사용법
+
 다운로드한 ZIP을 한 번만 풉니다. 촬영할 맵의 `.pmp`를 Penumbra로 가져와 소품에 적용되는 컬렉션에서 활성화합니다. GPose에서 Brio를 열고 표에 적힌 소품을 생성합니다. 배율은 1에서 시작하고 소품의 기준점을 캐릭터 발밑에 맞춥니다. 소품을 이동하거나 회전하면 맵 전체가 함께 움직입니다.
 
 같은 컬렉션에서는 해당 소품이 모두 이 맵으로 표시됩니다. 원래 외형으로 돌리려면 모드를 끄고 소품을 다시 생성합니다.
@@ -47,6 +61,12 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 ```
 
 ## 日本語
+
+**[Skyline Live · ロープの自動接触](Live/README.md#日本語)**
+
+自動接触には同梱の Skyline Live と専用 PMP を使います。以下の通常版 PMP は固定ポーズ用です。同じリングで併用しないでください。
+
+### 通常版 PMP の使い方
 
 ダウンロードした ZIP を一度だけ展開します。撮影に使うセットの `.pmp` を Penumbra に取り込み、小物に適用するコレクションで有効にします。グループポーズで Brio を開き、表の小物を呼び出します。倍率を 1 にして原点をキャラクターの足元に合わせ、小物の移動・回転・拡大縮小で構図を調整します。
 
@@ -67,6 +87,12 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 
 ## 简体中文
 
+**[Skyline Live · 围绳自动接触](Live/README.md#简体中文)**
+
+自动接触需要使用随附的 Skyline Live 插件和专用 PMP。下方普通版 PMP 使用固定姿势，同一拳台只能启用一种模式。
+
+### 普通版 PMP
+
 将下载的 ZIP 解压一次，把所选场景的 `.pmp` 导入 Penumbra，在应用于道具的集合中启用。进入集体动作模式，在 Brio 中创建表中对应的道具。先把缩放比例设为 1，将道具原点对准角色脚下，再移动、旋转或缩放整个场景。
 
 该集合中的同款道具都会显示为这个场景。要恢复原貌，请停用模组并重新创建道具。
@@ -86,6 +112,12 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 
 ## 繁體中文
 
+**[Skyline Live · 圍繩自動接觸](Live/README.md#繁體中文)**
+
+自動接觸需搭配隨附的 Skyline Live 外掛和專用 PMP。下方一般版 PMP 使用固定姿勢，同一擂台只能啟用一種模式。
+
+### 一般版 PMP
+
 將下載的 ZIP 解壓縮一次，把所選場景的 `.pmp` 匯入 Penumbra，並在套用於道具的集合中啟用。進入 GPose，在 Brio 中建立表內對應的道具。先將縮放比例設為 1，把道具原點對準角色腳下，再移動、旋轉或縮放整個場景。
 
 這個集合中的同款道具都會顯示為該場景。若要還原外觀，請停用模組並重新建立道具。
@@ -104,6 +136,12 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 ```
 
 ## Deutsch
+
+**[Skyline Live · Automatischer Seilkontakt](Live/README.md#deutsch)**
+
+Für automatischen Kontakt brauchst du das mitgelieferte Plugin Skyline Live und die passende Live-PMP. Die normalen PMPs verwenden feste Posen. Wähle pro Ring nur eine Variante.
+
+### Standard-PMPs
 
 Entpacke die ZIP-Datei einmal. Importiere die gewünschte `.pmp` in Penumbra und aktiviere sie in der Sammlung für Requisiten. Öffne Brio im Gruppenfoto-Modus und wähle die passende Requisite aus der Tabelle. Beginne mit dem Maßstab 1 und richte den Ursprung an den Füßen der Figur aus. Über die Requisite kannst du die gesamte Kulisse verschieben, drehen und skalieren.
 

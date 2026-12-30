@@ -1,6 +1,6 @@
-# Building the GPose experiment
+# Building the GPose bundle
 
-Run in PowerShell from the repository root with .NET 10, the API 15 developer DLLs, Python 3, NumPy and Pillow. The renderer also needs ModernGL. The first step builds the baseline props and uses Blender 5.1. Skip it if those unmodified studio-enabled PMPs already exist.
+Run in PowerShell from the repository root with .NET 10, the API 15 developer DLLs, Python 3, NumPy and Pillow. The renderer also needs ModernGL. The first step builds the baseline props and uses Blender 5.1. Use the versioned `Builds/SkylineBoxing-FFXIV-GPose-0.5.0.zip` from the final step for releases. The unversioned ZIP only contains the standard props and tools.
 
 ```powershell
 $game = 'Games/FFXIV'

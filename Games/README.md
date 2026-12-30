@@ -10,7 +10,7 @@ The [Koikatsu Studio zipmod](Koikatsu/README.md) contains all three sets for Sid
 - [3D Custom Girl XP5](TDCG/Standalone.md) · [3D Custom Girl XP5 1.1.0 · Standard / Tall · Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0)
 - [MikuMikuDance](MMD/README.md) · [MikuMikuDance 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip)
 - [DAZ Studio](DAZStudio/README.md) · [DAZ Studio 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip)
-- [Final Fantasy XIV](FFXIV/README.md) · [FFXIV GPose 0.4.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.4.0/SkylineBoxing-FFXIV-GPose-0.4.0.zip)
+- [Final Fantasy XIV](FFXIV/README.md) · [FFXIV GPose 0.5.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.5.0/SkylineBoxing-FFXIV-GPose-0.5.0.zip) · [Skyline Live](FFXIV/Live/README.md)
 
 ## Where files belong
 

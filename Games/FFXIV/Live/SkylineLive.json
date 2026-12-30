@@ -1,9 +1,9 @@
 {
   "Author": "potion-boxing",
-  "Name": "Skyline Live (GPose experiment)",
+  "Name": "Skyline Live (GPose ropes)",
   "InternalName": "SkylineLive",
   "AssemblyVersion": "1.0.0.0",
-  "Description": "GPose only. Requires Brio and a matching Skyline Live PMP. /skyrope main | west | east | status | off",
+  "Description": "Experimental automatic rope contact in GPose. Requires Brio and one Skyline Live PMP. /skyrope main | west | east | status | off",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,
   "LoadPriority": 0

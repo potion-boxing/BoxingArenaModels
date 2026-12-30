@@ -267,7 +267,7 @@ def build(title, folder, info):
         'Name': 'Skyline Boxing - ' + title,
         'Author': 'potion-boxing',
         'Description': f'GPose prop: {prop} (9001, {body}, 1). Static scenery.',
-        'Version': '0.4.0',
+        'Version': '0.5.0',
         'Website': 'https://github.com/potion-boxing/BoxingArenaModels',
         'ModTags': ['Prop'],
     }

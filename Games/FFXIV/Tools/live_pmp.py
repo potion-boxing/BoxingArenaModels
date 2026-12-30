@@ -88,7 +88,7 @@ def build(src, out, ring):
         meta = json.loads(data['meta.json'])
         meta.update(
             Name='Skyline Live - ' + ring,
-            Description='GPose rope experiment. Enable one Live set only. Requires SkylineLive.',
+            Description='Automatic rope contact for GPose. Enable one Live set only. Requires Skyline Live.',
         )
         for key, value in [('default_mod.json', mod), ('SkylineSource.json', info), ('meta.json', meta)]:
             data[key] = json.dumps(value, indent=2).encode()

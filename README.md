@@ -15,7 +15,7 @@ I built an arena, a training room and a weigh-in stage for boxing screenshots an
 | Custom Order Maid 3D 2.5 (COM3D2.5) | [1.3.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.3.0/SkylineBoxing-COM3D25-1.3.0.zip) | [Setup and controls](Games/COM3D25/README.md#english) |
 | MikuMikuDance | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) | [Setup and controls](Games/MMD/README.md) |
 | DAZ Studio | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip) | [Setup and controls](Games/DAZStudio/README.md#english) |
-| FFXIV GPose | [0.4.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.4.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.4.0/SkylineBoxing-FFXIV-GPose-0.4.0.zip) | [Setup and controls](Games/FFXIV/README.md#english) |
+| FFXIV GPose | [0.5.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.5.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.5.0/SkylineBoxing-FFXIV-GPose-0.5.0.zip) | [Setup and controls](Games/FFXIV/README.md#english) |
 | 3D Custom Girl XP5 | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) | Standard · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip) / [Backgrounds only](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-1.1.0.zip)<br>Tall · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip) / [Backgrounds only](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-1.1.0.zip) | [Setup and controls](Games/TDCG/Standalone.md#english) |
 
 **XP5** · The table shows XP5 with the **Live Studio** ZIP. It includes `SkylineContact.addon32`. Install 32-bit ReShade with full add-on support separately. Choose Standard for a 130 cm top rope or Tall for 160 cm. Install just one ZIP.
@@ -34,11 +34,11 @@ All editions include Arena, Training Room and Weigh-In. Rope controls apply to t
 | 3D Custom Girl XP5 (Live Studio) | Drag · Free · 17 poses | Yes | Presets · Spot | Arena Night · Ctrl + Shift + D | Live | 0.1–20× |
 | MikuMikuDance | Bones | MME · Fighter.pmx | MME | `RingOnly` | Live (MME) | `scale_stage.py` |
 | DAZ Studio | Drag · Free | `Ropes_Contact` | Presets · Spot | `RingOnly_On` / `RingOnly_Off` | Second viewport | Scale |
-| FFXIV GPose | Presets · `studio.py` | — | Textures | Ring only | Still image | Brio |
+| FFXIV GPose | Presets · `studio.py` | [Skyline Live](Games/FFXIV/Live/README.md#english) | Textures | Ring only | Still image | Brio |
 
 - **MMD** · MME provides contact and camera effects. `RingOnly` also works without MME.
 - **DAZ Studio** · Run `Ropes_Contact` for one figure or `Show_LiveContact` to update the screens at the same time.
-- **FFXIV** · Edit ropes in `studio.py` and export a new PMP. Only the external preview has a moving camera feed.
+- **FFXIV** · [Automatic rope contact](Games/FFXIV/Live/README.md#english) · Use the bundled Skyline Live plugin for automatic contact. The standard PMPs use fixed poses. Choose one mode per ring. Experimental in GPose. The screens in game show still images.
 
 ## Blender and glTF
 
