@@ -1,30 +1,31 @@
 """Read the final ZIP independently. Check face orientation, side isolation and post anchors."""
+
+import json
 from io import BytesIO
 from itertools import product
-import json
 from pathlib import Path
 from struct import unpack_from
 from zipfile import ZipFile
 
 import numpy as np
 
-OUT = Path(__file__).resolve().parents[1]/'Builds'
+OUT = Path(__file__).resolve().parents[1] / 'Builds'
 
 
 def model(raw):
-    stack, _, count, _, vo, io = unpack_from('<IIHHI8xI',raw,4)
-    meshes = 68 + stack + 8 + unpack_from('<I',raw,68+stack+4)[0] + 56 + 180
+    stack, _, count, _, vo, io = unpack_from('<IIHHI8xI', raw, 4)
+    meshes = 68 + stack + 8 + unpack_from('<I', raw, 68 + stack + 4)[0] + 56 + 180
     sections = []
     for i in range(count):
-        n, size, _, first, off = unpack_from('<H2xIH6xII',raw,meshes+i*36)
-        rows = np.frombuffer(raw,'u1',n*40,vo+off).reshape(n,40)
-        v = rows[:,:24].view('<f4').astype('f8')
-        f = np.frombuffer(raw,'<u2',size,io+first*2).reshape(-1,3)
-        a,b,c = v[f.T,:3]
-        cross = np.cross(b-a,c-a)
-        assert (np.sum(cross*v[f,3:6].mean(1),axis=1)>0).all(), i
-        assert np.allclose(np.linalg.norm(v[:,3:6],axis=1),1,atol=.002)
-        sections.append(v[:,:3])
+        n, size, _, first, off = unpack_from('<H2xIH6xII', raw, meshes + i * 36)
+        rows = np.frombuffer(raw, 'u1', n * 40, vo + off).reshape(n, 40)
+        v = rows[:, :24].view('<f4').astype('f8')
+        f = np.frombuffer(raw, '<u2', size, io + first * 2).reshape(-1, 3)
+        a, b, c = v[f.T, :3]
+        cross = np.cross(b - a, c - a)
+        assert (np.sum(cross * v[f, 3:6].mean(1), axis=1) > 0).all(), i
+        assert np.allclose(np.linalg.norm(v[:, 3:6], axis=1), 1, atol=0.002)
+        sections.append(v[:, :3])
     return np.vstack(sections)
 
 
@@ -33,43 +34,44 @@ def check_show(archive):
         options = json.loads(archive.read(group))['Options']
         for opt in options:
             raw = archive.read(next(iter(opt['Files'].values())))
-            w,h = unpack_from('<HH',raw,8)
-            yield np.frombuffer(raw,'u1',offset=80).reshape(h,w,4)
+            w, h = unpack_from('<HH', raw, 8)
+            yield np.frombuffer(raw, 'u1', offset=80).reshape(h, w, 4)
 
     groups = [json.loads(archive.read(p)) for p in sorted(archive.namelist()) if p.startswith('group_')]
     choices = [g['Options'] for g in groups]
-    assert list(map(len, choices)) == [6,5,4,2]
+    assert list(map(len, choices)) == [6, 5, 4, 2]
     default = json.loads(archive.read('default_mod.json'))['Files']
     for combo in product(*choices):
         keys = set(default)
-        for idx,option in enumerate(combo):
+        for idx, option in enumerate(combo):
             mapping = option['Files']
             assert not keys.intersection(mapping)
             assert mapping.keys() == choices[idx][0]['Files'].keys()
             assert all(entry in archive.NameToInfo for entry in mapping.values())
             keys.update(mapping)
     assert groups[-1]['Name'] == 'Ring only' and groups[-1]['DefaultSettings'] == 0
-    off,on = choices[-1]
-    assert [off['Name'],on['Name']] == ['Off','On'] and len(off['Files']) >= 4
-    for key,path in off['Files'].items():
-        a,b = [np.frombuffer(archive.read(p),'u1',offset=80).reshape(-1,4)
-               for p in (path,on['Files'][key])]
-        assert np.array_equal(a[:,3],b[:,3]) and np.all(b<=a) and np.any(b<a)
+    off, on = choices[-1]
+    assert [off['Name'], on['Name']] == ['Off', 'On'] and len(off['Files']) >= 4
+    for key, path in off['Files'].items():
+        a, b = [
+            np.frombuffer(archive.read(p), 'u1', offset=80).reshape(-1, 4) for p in (path, on['Files'][key])
+        ]
+        assert np.array_equal(a[:, 3], b[:, 3]) and np.all(b <= a) and np.any(b < a)
     print('Arena 240 combinations and blackout textures passed')
 
     masks = list(images('group_002_lighting.json'))
-    assert len(masks)==5
-    for pixels,active in zip(masks, [(),(0,),(1,),(0,1),(0,1,2)]):
-        for half in np.split(pixels[:,:,3],2):
-            for i,tile in enumerate(np.split(half,4,axis=1)):
-                assert (tile>127).any()==(i in active)
-    off,side,high,custom = images('group_003_screens.json')
-    assert not off[:,:,3].any() and np.array_equal(side,custom)
-    assert not np.array_equal(side,high)
-    for still in (side,high):
-        assert still.shape==(432,768,4) and (still[:,:,3]==255).all() and still[:,:,:3].std()>15
+    assert len(masks) == 5
+    for pixels, active in zip(masks, [(), (0,), (1,), (0, 1), (0, 1, 2)]):
+        for half in np.split(pixels[:, :, 3], 2):
+            for i, tile in enumerate(np.split(half, 4, axis=1)):
+                assert (tile > 127).any() == (i in active)
+    off, side, high, custom = images('group_003_screens.json')
+    assert not off[:, :, 3].any() and np.array_equal(side, custom)
+    assert not np.array_equal(side, high)
+    for still in (side, high):
+        assert still.shape == (432, 768, 4) and (still[:, :, 3] == 255).all() and still[:, :, :3].std() > 15
     meta = json.loads(archive.read('SkylineSource.json'))
-    assert meta['triangles']==meta['sourceTriangles']+8*2+4*10
+    assert meta['triangles'] == meta['sourceTriangles'] + 8 * 2 + 4 * 10
     print('Arena lighting masks and stills passed')
 
 
@@ -77,9 +79,12 @@ def check_redirections(archive, title):
     # Follow the split-file import gate in Penumbra 1.7.2.1 ModDeserialization.MigrateGroups.
     meta = json.loads(archive.read('meta.json'))
     assert meta['FileVersion'] == 3, 'Split PMP must declare FileVersion 3'
-    groups = [json.loads(archive.read(n)) for n in sorted(archive.namelist())
-              if n.startswith('group_') and n.endswith('.json')]
-    assert len(groups) == {'Arena':4, 'Training':1, 'WeighIn':0}[title]
+    groups = [
+        json.loads(archive.read(n))
+        for n in sorted(archive.namelist())
+        if n.startswith('group_') and n.endswith('.json')
+    ]
+    assert len(groups) == {'Arena': 4, 'Training': 1, 'WeighIn': 0}[title]
     default = json.loads(archive.read('default_mod.json'))['Files']
     used = set(default.values())
     selected = dict(default)
@@ -88,58 +93,58 @@ def check_redirections(archive, title):
         selected.update(group['Options'][group['DefaultSettings']]['Files'])
         for option in group['Options']:
             used.update(option['Files'].values())
-    assets = {n for n in archive.namelist() if n.endswith(('.mdl','.tex','.mtrl'))}
+    assets = {n for n in archive.namelist() if n.endswith(('.mdl', '.tex', '.mtrl'))}
     assert used == assets, (used - assets, assets - used)
-    body = {'Arena':269,'Training':268,'WeighIn':267}[title]
+    body = {'Arena': 269, 'Training': 268, 'WeighIn': 267}[title]
     assert f'chara/weapon/w9001/obj/body/b{body:04d}/model/w9001b{body:04d}.mdl' in selected
-    print(title,len(used),'assets referenced,',len(groups),'groups')
+    print(title, len(used), 'assets referenced,', len(groups), 'groups')
 
 
-def check(archive,title):
-    if title=='Arena':
+def check(archive, title):
+    if title == 'Arena':
         check_show(archive)
     if title == 'WeighIn':
         files = json.loads(archive.read('default_mod.json'))['Files']
-        model(archive.read(next(v for k,v in files.items() if k.endswith('.mdl'))))
-        print(title,'normals passed')
+        model(archive.read(next(v for k, v in files.items() if k.endswith('.mdl'))))
+        print(title, 'normals passed')
         return
     group = json.loads(archive.read('group_001_rope_pose.json'))
-    for i,option in enumerate(group['Options']):
+    for i, option in enumerate(group['Options']):
         name = option['Name']
         pos = model(archive.read(next(iter(option['Files'].values()))))
         if not i:
-            assert name=='Straight'
+            assert name == 'Straight'
             base = pos
             continue
-        delta = pos-base
-        changed = np.linalg.norm(delta,axis=1)>1e-5
+        delta = pos - base
+        changed = np.linalg.norm(delta, axis=1) > 1e-5
         axis = 0 if name.endswith('X') else 2
-        sign = 1 if name[-2]=='+' else -1
-        centres = [11.3] if 'East' in name else [0,11.3] if 'Both' in name else [0]
-        covered = np.zeros(len(pos),bool)
+        sign = 1 if name[-2] == '+' else -1
+        centres = [11.3] if 'East' in name else [0, 11.3] if 'Both' in name else [0]
+        covered = np.zeros(len(pos), bool)
         for centre in centres:
-            local = base-[centre,0,0]
-            along = abs(local[:,2-axis])
-            side = abs(local[:,axis]*sign-3.075)<.03
-            allowed = side & (along<2.9399) & (base[:,1]>.37) & (base[:,1]<1.33)
+            local = base - [centre, 0, 0]
+            along = abs(local[:, 2 - axis])
+            side = abs(local[:, axis] * sign - 3.075) < 0.03
+            allowed = side & (along < 2.9399) & (base[:, 1] > 0.37) & (base[:, 1] < 1.33)
             moved = allowed & changed
-            assert moved.sum()>3000
-            assert abs(delta[moved,2-axis]).max()<1e-6
-            assert (delta[moved,axis]*sign>0).all()
-            assert abs(delta[moved,1].min()-(-.24 if 'Press' in name else -.045))<.002
-            for y in (.4,.7,1.,1.3):
-                assert (moved & (abs(base[:,1]-y)<.026) & (along<.06)).any()
-            assert (moved & (abs(along-1.025)<.023) & (abs(base[:,1]-.85)<.15)).any()
+            assert moved.sum() > 3000
+            assert abs(delta[moved, 2 - axis]).max() < 1e-6
+            assert (delta[moved, axis] * sign > 0).all()
+            assert abs(delta[moved, 1].min() - (-0.24 if 'Press' in name else -0.045)) < 0.002
+            for y in (0.4, 0.7, 1.0, 1.3):
+                assert (moved & (abs(base[:, 1] - y) < 0.026) & (along < 0.06)).any()
+            assert (moved & (abs(along - 1.025) < 0.023) & (abs(base[:, 1] - 0.85) < 0.15)).any()
             covered |= allowed
         assert not changed[~covered].any()
-        print(title,name,changed.sum(),'vertices moved')
+        print(title, name, changed.sum(), 'vertices moved')
 
 
-if __name__=='__main__':
+if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Assertions required')
-    with ZipFile(OUT/'SkylineBoxing-FFXIV-GPose.zip') as bundle:
-        for title in ('Arena','Training','WeighIn'):
+    with ZipFile(OUT / 'SkylineBoxing-FFXIV-GPose.zip') as bundle:
+        for title in ('Arena', 'Training', 'WeighIn'):
             with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-{title}.pmp'))) as archive:
-                check_redirections(archive,title)
-                check(archive,title)
+                check_redirections(archive, title)
+                check(archive, title)

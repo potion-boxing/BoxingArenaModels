@@ -60,7 +60,7 @@ foreach (var title in new[] { "Arena", "Training", "WeighIn" })
     else
     {
         var group = JsonDocument.Parse(Read("group_001_rope_pose.json")).RootElement;
-        Check(group.GetProperty("Type").GetString() == "Single" && group.GetProperty("DefaultSettings").GetInt32()==0,
+        Check(group.GetProperty("Type").GetString() == "Single" && group.GetProperty("DefaultSettings").GetInt32() == 0,
             "single select group");
         Check(!files.ContainsKey(target), "duplicate default");
         foreach (var opt in group.GetProperty("Options").EnumerateArray())
@@ -68,44 +68,44 @@ foreach (var title in new[] { "Arena", "Training", "WeighIn" })
             Check(opt.GetProperty("Name").GetString() == poses[variants.Count], "option name");
             variants.Add(opt.GetProperty("Files").GetProperty(target).GetString()!);
         }
-        Check(variants.Distinct().Count()==poses.Length && variants.Count==poses.Length, "missing model");
+        Check(variants.Distinct().Count() == poses.Length && variants.Count == poses.Length, "missing model");
     }
-    if (title=="Arena")
+    if (title == "Arena")
     {
         var dim = JsonDocument.Parse(Read("group_004_ring_only.json")).RootElement;
         var states = dim.GetProperty("Options");
-        Check(dim.GetProperty("Type").GetString()=="Single" && dim.GetProperty("DefaultSettings").GetInt32()==0
-              && states.GetArrayLength()==2, "blackout options");
+        Check(dim.GetProperty("Type").GetString() == "Single" && dim.GetProperty("DefaultSettings").GetInt32() == 0
+              && states.GetArrayLength() == 2, "blackout options");
         foreach (var normal in states[0].GetProperty("Files").EnumerateObject())
         {
             var key = normal.Name;
-            Check(files.TryAdd(key,normal.Value.GetString()!), "duplicate blackout resource");
+            Check(files.TryAdd(key, normal.Value.GetString()!), "duplicate blackout resource");
             var original = Load<TexFile>(key);
             files[key] = states[1].GetProperty("Files").GetProperty(key).GetString()!;
             var dark = Load<TexFile>(key);
-            Check(original.Header.Width==dark.Header.Width && original.Header.Height==dark.Header.Height &&
-                  dark.ImageData.Length==original.ImageData.Length, "blackout texture");
+            Check(original.Header.Width == dark.Header.Width && original.Header.Height == dark.Header.Height &&
+                  dark.ImageData.Length == original.ImageData.Length, "blackout texture");
             files[key] = normal.Value.GetString()!;
         }
-        foreach (var (index,label,count,width,height) in new[] {
+        foreach (var (index, label, count, width, height) in new[] {
             (2,"lighting",5,2048,1024), (3,"screens",4,768,432) })
         {
             string key = $"{dir}/texture/{label}.tex";
             var group = JsonDocument.Parse(Read($"group_{index:D3}_{label}.json")).RootElement;
-            Check(group.GetProperty("Type").GetString()=="Single" &&
-                  group.GetProperty("DefaultSettings").GetInt32()==0 && !files.ContainsKey(key), label);
+            Check(group.GetProperty("Type").GetString() == "Single" &&
+                  group.GetProperty("DefaultSettings").GetInt32() == 0 && !files.ContainsKey(key), label);
             var options = group.GetProperty("Options");
-            Check(options.GetArrayLength()==count, label);
+            Check(options.GetArrayLength() == count, label);
             var entries = new HashSet<string>();
             foreach (var option in options.EnumerateArray())
             {
                 var bindings = option.GetProperty("Files");
                 string entry = bindings.GetProperty(key).GetString()!;
-                Check(bindings.EnumerateObject().Count()==1 && entries.Add(entry), entry);
+                Check(bindings.EnumerateObject().Count() == 1 && entries.Add(entry), entry);
                 files[key] = entry;
                 var tex = Load<TexFile>(key);
-                Check(tex.Header.Width==width && tex.Header.Height==height &&
-                      tex.ImageData.Length==width*height*4, entry);
+                Check(tex.Header.Width == width && tex.Header.Height == height &&
+                      tex.ImageData.Length == width * height * 4, entry);
             }
             files[key] = options[0].GetProperty("Files").GetProperty(key).GetString()!;
             Console.WriteLine($"{label}: {entries.Count} independent options");

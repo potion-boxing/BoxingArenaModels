@@ -18,61 +18,61 @@ class PackBackground
 
     static void Pack(string[] args)
     {
-        if (args.Length!=3)
+        if (args.Length != 3)
             throw new ArgumentException("PackBackground Skyline_Arena.tso new-output.tah icon.psd");
-        var ids=new Dictionary<string,string> {{"Skyline_ArenaNight","SKYBOXN1"},{"Skyline_Arena","SKYBOXA1"},{"Skyline_Training","SKYBOXT1"},{"Skyline_WeighIn","SKYBOXW1"},{"Skyline_Probe","SKYBOXP1"},{"Skyline_Color","SKYBOXC1"}};
-        string stem=Path.GetFileNameWithoutExtension(args[0]);
+        var ids = new Dictionary<string, string> { { "Skyline_ArenaNight", "SKYBOXN1" }, { "Skyline_Arena", "SKYBOXA1" }, { "Skyline_Training", "SKYBOXT1" }, { "Skyline_WeighIn", "SKYBOXW1" }, { "Skyline_Probe", "SKYBOXP1" }, { "Skyline_Color", "SKYBOXC1" } };
+        string stem = Path.GetFileNameWithoutExtension(args[0]);
         // Follow the NnnnXXXX_Z00 menu convention without changing model paths.
-        var slots=new Dictionary<string,string> {
+        var slots = new Dictionary<string, string> {
             {"SKYBOXN1","N864SKYN_Z00"}, {"SKYBOXA1","N861SKYA_Z00"}, {"SKYBOXT1","N862SKYT_Z00"}, {"SKYBOXW1","N863SKYW_Z00"},
             {"SKYBOXP1","N865SKYP_Z00"}, {"SKYBOXC1","N866SKYC_Z00"}
         };
-        for (int i=1;i<=17;i++)
+        for (int i = 1; i <= 17; i++)
         {
-            string code="SKYRP"+i.ToString("D3");
-            ids.Add("Skyline_Pose"+i.ToString("D2"),code);
-            slots.Add(code,"N"+(870+i)+"SKYR_Z00");
+            string code = "SKYRP" + i.ToString("D3");
+            ids.Add("Skyline_Pose" + i.ToString("D2"), code);
+            slots.Add(code, "N" + (870 + i) + "SKYR_Z00");
         }
-        string key=ids[stem];
-        string slot=slots[key];
-        var data=new Dictionary<string,byte[]>(StringComparer.OrdinalIgnoreCase);
-        var icon=File.ReadAllBytes(args[2]);
+        string key = ids[stem];
+        string slot = slots[key];
+        var data = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        var icon = File.ReadAllBytes(args[2]);
         // Validate the exact raw, single-layer layout emitted by backgrounds.py.
-        const int plane = 128*128;
+        const int plane = 128 * 128;
         const int layerStart = 122;
-        const int composite = layerStart+4*(plane+2)+6;
-        if (icon.Length!=composite+4*plane ||
-            Encoding.ASCII.GetString(icon,0,4)!="8BPS" ||
-            BitConverter.ToString(icon,12,14)!="00-04-00-00-00-80-00-00-00-80-00-08-00-03" ||
-            icon[42]!=255 || icon[43]!=255 ||
-            Encoding.ASCII.GetString(icon,111,10)!="background" ||
-            icon.Skip(composite+3*plane).Any(b=>b!=255))
+        const int composite = layerStart + 4 * (plane + 2) + 6;
+        if (icon.Length != composite + 4 * plane ||
+            Encoding.ASCII.GetString(icon, 0, 4) != "8BPS" ||
+            BitConverter.ToString(icon, 12, 14) != "00-04-00-00-00-80-00-00-00-80-00-08-00-03" ||
+            icon[42] != 255 || icon[43] != 255 ||
+            Encoding.ASCII.GetString(icon, 111, 10) != "background" ||
+            icon.Skip(composite + 3 * plane).Any(b => b != 255))
             throw new InvalidDataException("Expected 128x128 RGBA PSD with a background layer");
-        string model="data/bgmodel/"+key+".tso";
-        data.Add("script/backgrounds/"+slot+".tbn",SkylineScript.Compile(model));
-        data.Add("data/icon/backgrounds/"+slot+".psd",icon);
-        byte[] tso=File.ReadAllBytes(args[0]);
-        if (Encoding.ASCII.GetString(tso,0,4)!="TSO1") throw new InvalidDataException("Expected TSO1");
-        data.Add(model,tso);
-        var writer=new TAHWriter();
+        string model = "data/bgmodel/" + key + ".tso";
+        data.Add("script/backgrounds/" + slot + ".tbn", SkylineScript.Compile(model));
+        data.Add("data/icon/backgrounds/" + slot + ".psd", icon);
+        byte[] tso = File.ReadAllBytes(args[0]);
+        if (Encoding.ASCII.GetString(tso, 0, 4) != "TSO1") throw new InvalidDataException("Expected TSO1");
+        data.Add(model, tso);
+        var writer = new TAHWriter();
         foreach (string path in data.Keys) writer.Add(path);
-        writer.Data=delegate(string path){return data[path];};
-        using (var stream=new FileStream(args[1],FileMode.CreateNew,FileAccess.ReadWrite))
+        writer.Data = delegate (string path) { return data[path]; };
+        using (var stream = new FileStream(args[1], FileMode.CreateNew, FileAccess.ReadWrite))
             if (!writer.Write(stream)) throw new IOException("Writer failed");
-        using (var file=new TAHFile(args[1]))
+        using (var file = new TAHFile(args[1]))
         {
             file.LoadEntries();
-            if (file.Header.Version!=writer.Version) throw new IOException("Version mismatch");
-            if (file.EntrySet.Count!=data.Count) throw new IOException("Entry count mismatch");
+            if (file.Header.Version != writer.Version) throw new IOException("Version mismatch");
+            if (file.EntrySet.Count != data.Count) throw new IOException("Entry count mismatch");
             foreach (var e in file.EntrySet.Entries)
             {
-                if (!data[e.FileName].SequenceEqual(file.LoadContent(file.Reader,e).Data))
-                    throw new IOException("Round trip failed for "+e.FileName);
+                if (!data[e.FileName].SequenceEqual(file.LoadContent(file.Reader, e).Data))
+                    throw new IOException("Round trip failed for " + e.FileName);
                 data.Remove(e.FileName);
             }
-            if (data.Count!=0) throw new IOException("Missing entries");
+            if (data.Count != 0) throw new IOException("Missing entries");
         }
-        Console.WriteLine("TAH round trip OK "+args[1]+" "+model);
+        Console.WriteLine("TAH round trip OK " + args[1] + " " + model);
     }
 }
 
@@ -102,23 +102,23 @@ static class SkylineScript
         public void Stage(uint operation)
         {
             // Integer argument zero is the host's background object.
-            Literal(Pointer,5,StageHandle);
+            Literal(Pointer, 5, StageHandle);
             Emit((5u << 16) | (Int << 10) | Always | 0x20);
-            Native(5,operation);
+            Native(5, operation);
         }
         public void Text(string text)
         {
-            byte[] bytes=Encoding.ASCII.GetBytes(text+"\0");
-            Array.Resize(ref bytes,(bytes.Length+3)&~3);
-            for(int i=0;i<bytes.Length;i+=4) Emit(BitConverter.ToUInt32(bytes,i));
+            byte[] bytes = Encoding.ASCII.GetBytes(text + "\0");
+            Array.Resize(ref bytes, (bytes.Length + 3) & ~3);
+            for (int i = 0; i < bytes.Length; i += 4) Emit(BitConverter.ToUInt32(bytes, i));
         }
         public byte[] Finish()
         {
-            Patch(2,Position);
-            using(var stream=new MemoryStream())
-            using(var writer=new BinaryWriter(stream))
+            Patch(2, Position);
+            using (var stream = new MemoryStream())
+            using (var writer = new BinaryWriter(stream))
             {
-                foreach(uint word in words) writer.Write(word);
+                foreach (uint word in words) writer.Write(word);
                 return stream.ToArray();
             }
         }
@@ -126,42 +126,42 @@ static class SkylineScript
 
     public static byte[] Compile(string model)
     {
-        if (!BitConverter.IsLittleEndian || !Regex.IsMatch(model,@"^data/bgmodel/(?:SKYBOX[ANTWPC]1|SKYRP0(?:0[1-9]|1[0-7]))\.tso$"))
+        if (!BitConverter.IsLittleEndian || !Regex.IsMatch(model, @"^data/bgmodel/(?:SKYBOX[ANTWPC]1|SKYRP0(?:0[1-9]|1[0-7]))\.tso$"))
             throw new InvalidDataException("Invalid model for Skyline TBN");
-        var p=new Program();
-        p.Emit(0x42424242,0x3f800000,0,1,8,0,0,0,9);
-        p.Emit(0x10051 | Always,0); // return sentinel
-        int jump=p.Position;
-        p.Literal(PC,0,0);
+        var p = new Program();
+        p.Emit(0x42424242, 0x3f800000, 0, 1, 8, 0, 0, 0, 9);
+        p.Emit(0x10051 | Always, 0); // return sentinel
+        int jump = p.Position;
+        p.Literal(PC, 0, 0);
         p.Emit(new uint[256]); // reserved area
-        p.Patch(jump+1,p.Position);
-        int path=p.Position;
-        p.Literal(Pointer,0,0);
-        p.Native(3,1); // request TSO
+        p.Patch(jump + 1, p.Position);
+        int path = p.Position;
+        p.Literal(Pointer, 0, 0);
+        p.Native(3, 1); // request TSO
         p.Emit(0x10000 | (Int << 10) | Always); // save model handle
         p.Emit(0x20001 | (Int << 10) | Always); // restore as argument one
         p.Stage(7); // attach model
-        p.Literal(Int,1,0);
+        p.Literal(Int, 1, 0);
         p.Stage(8); // no animation
-        p.Literal(Float,0,0);
+        p.Literal(Float, 0, 0);
         p.Stage(6); // initial time
-        p.Literal(Float,0,0x3f800000);
+        p.Literal(Float, 0, 0x3f800000);
         p.Stage(18); // full opacity
-        p.Literal(Int,1,1);
+        p.Literal(Int, 1, 1);
         p.Stage(17); // enable
         p.Emit(0x10001 | (PC << 10) | Always); // return, no polling loop
-        p.Emit(0,0);
-        int address=p.Position;
-        p.Patch(path+1,address);
+        p.Emit(0, 0);
+        int address = p.Position;
+        p.Patch(path + 1, address);
         p.Text(model);
         p.Text("potion-boxing/BoxingArenaModels");
-        p.Emit(0,0);
-        byte[] result=p.Finish();
-        var reader=new TBNFile();
+        p.Emit(0, 0);
+        byte[] result = p.Finish();
+        var reader = new TBNFile();
         reader.Load(new MemoryStream(result));
-        var strings=reader.GetStringDictionary();
-        if (!strings.ContainsKey((uint)address) || strings[(uint)address]!=model ||
-            strings.Values.Count(s=>s.EndsWith(".tso",StringComparison.OrdinalIgnoreCase))!=1)
+        var strings = reader.GetStringDictionary();
+        if (!strings.ContainsKey((uint)address) || strings[(uint)address] != model ||
+            strings.Values.Count(s => s.EndsWith(".tso", StringComparison.OrdinalIgnoreCase)) != 1)
             throw new InvalidDataException("TBN reader could not resolve model");
         return result;
     }

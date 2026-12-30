@@ -1,15 +1,16 @@
 """One standalone XP5 menu entry with three visual checks in one draw sequence."""
+
 import argparse
 import json
-from pathlib import Path
 import subprocess
+from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZIP_DEFLATED, ZipFile
 
-from PIL import Image, ImageDraw, ImageFont
 import build
 from backgrounds import icon
-from render_check import ring, room, BAND
+from PIL import Image, ImageDraw, ImageFont
+from render_check import BAND, ring, room
 
 WORLD = """
 float4 RoomVS(float3 p : POSITION) : POSITION {
@@ -45,14 +46,14 @@ XP5 and remove only SkylineCheck_One.tah.
 
 def marker(folder):
     # Distinct menu label so the installed Arena does not need to be removed.
-    img=Image.new('RGB',(128,128),'#0bdcea')
-    draw=ImageDraw.Draw(img)
-    draw.rectangle((0,0,127,25),fill='#ff00cc')
-    draw.rectangle((0,36,127,91),fill='#111829')
-    draw.text((64,64),'TEST',anchor='mm',font=ImageFont.truetype('arialbd.ttf',39),fill='white')
-    png=folder/'marker.png'
+    img = Image.new('RGB', (128, 128), '#0bdcea')
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((0, 0, 127, 25), fill='#ff00cc')
+    draw.rectangle((0, 36, 127, 91), fill='#111829')
+    draw.text((64, 64), 'TEST', anchor='mm', font=ImageFont.truetype('arialbd.ttf', 39), fill='white')
+    png = folder / 'marker.png'
     img.save(png)
-    psd=folder/'marker.psd'
+    psd = folder / 'marker.psd'
     psd.write_bytes(icon(png))
     return psd
 
@@ -60,43 +61,43 @@ def marker(folder):
 def main(packer):
     if not __debug__:
         raise RuntimeError('Enable build checks')
-    out=build.OUT.parent
+    out = build.OUT.parent
     with TemporaryDirectory(dir=out) as tmp:
-        folder=Path(tmp)
-        textures,strips,meta=ring(folder)
-        colors,walls=room()
+        folder = Path(tmp)
+        textures, strips, meta = ring(folder)
+        colors, walls = room()
         textures.update(colors)
-        _,tex,v,idx,mask=walls[0]
+        _, tex, v, idx, mask = walls[0]
         # Draw the depth-tested enclosure first, and the strip last without depth testing.
-        parts=walls+strips+[('Bar',tex,v,idx,mask)]
-        techniques={'Room':'CheckRoom','Bar':'CheckBar'}
-        band=BAND.replace('ShadowOff_InkOff','CheckBar').replace('360.0+0.52','2400.0+0.78')
-        fx=folder/'SkyCheck.cgfx'
-        fx.write_text(build.EFFECT.read_text(encoding='ascii')+'\n'+WORLD+band,encoding='ascii')
-        model=folder/'Skyline_Probe.tso'
-        build.export(model,textures,parts,meta,fx,techniques)
-        triangles=build.verify(model,textures,parts,meta,fx,techniques)
+        parts = walls + strips + [('Bar', tex, v, idx, mask)]
+        techniques = {'Room': 'CheckRoom', 'Bar': 'CheckBar'}
+        band = BAND.replace('ShadowOff_InkOff', 'CheckBar').replace('360.0+0.52', '2400.0+0.78')
+        fx = folder / 'SkyCheck.cgfx'
+        fx.write_text(build.EFFECT.read_text(encoding='ascii') + '\n' + WORLD + band, encoding='ascii')
+        model = folder / 'Skyline_Probe.tso'
+        build.export(model, textures, parts, meta, fx, techniques)
+        triangles = build.verify(model, textures, parts, meta, fx, techniques)
         assert 1000 < triangles < 150000
-        raw=model.read_bytes()
-        for name,count in [('ShadowOff_InkOff',len(strips)),('CheckBar',1),('CheckRoom',1)]:
-            assert raw.count(('string technique = "'+name+'"').encode())==count
-            assert raw.count(('technique '+name+' {').encode())==1
-        tah=folder/'SkylineCheck_One.tah'
-        subprocess.run([packer.resolve(),model,tah,marker(folder)],check=True)
-        bundle=folder/'SkylineBoxing-XP5-OneCheck.zip'
-        with ZipFile(bundle,'w',ZIP_DEFLATED) as z:
-            z.write(tah,'arcs/'+tah.name)
-            z.write(build.ROOT/'LICENSE','LICENSE.txt')
-            z.writestr('README.md',GUIDE)
-            z.writestr('Arena-source.json',json.dumps(meta,ensure_ascii=False))
+        raw = model.read_bytes()
+        for name, count in [('ShadowOff_InkOff', len(strips)), ('CheckBar', 1), ('CheckRoom', 1)]:
+            assert raw.count(('string technique = "' + name + '"').encode()) == count
+            assert raw.count(('technique ' + name + ' {').encode()) == 1
+        tah = folder / 'SkylineCheck_One.tah'
+        subprocess.run([packer.resolve(), model, tah, marker(folder)], check=True)
+        bundle = folder / 'SkylineBoxing-XP5-OneCheck.zip'
+        with ZipFile(bundle, 'w', ZIP_DEFLATED) as z:
+            z.write(tah, 'arcs/' + tah.name)
+            z.write(build.ROOT / 'LICENSE', 'LICENSE.txt')
+            z.writestr('README.md', GUIDE)
+            z.writestr('Arena-source.json', json.dumps(meta, ensure_ascii=False))
         with ZipFile(bundle) as z:
-            assert not z.testzip() and len(z.namelist())==4
-            assert z.read('arcs/'+tah.name)==tah.read_bytes()
-        print(triangles,model.stat().st_size,bundle.stat().st_size)
-        bundle.replace(out/bundle.name)
+            assert not z.testzip() and len(z.namelist()) == 4
+            assert z.read('arcs/' + tah.name) == tah.read_bytes()
+        print(triangles, model.stat().st_size, bundle.stat().st_size)
+        bundle.replace(out / bundle.name)
 
 
-if __name__=='__main__':
-    parser=argparse.ArgumentParser()
-    parser.add_argument('packer',type=Path)
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('packer', type=Path)
     main(parser.parse_args().packer)

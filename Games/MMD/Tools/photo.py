@@ -1,6 +1,7 @@
 """Generate standalone MME effects. No runtime include or helper DLL needed."""
+
 from pathlib import Path
-from typing import NamedTuple
+from typing import NamedTuple, Tuple
 
 HERE = Path(__file__).resolve().parent
 STAGE_MODEL = "Skyline_Arena.pmx"
@@ -10,17 +11,17 @@ FEED_HEADER = b"#define SKYLINE_FEED\n"
 
 
 class Preset(NamedTuple):
-    rgb: tuple[float, float, float]
+    rgb: Tuple[float, float, float]
     radius: float  # MMD units
     ambient: float
 
 
 PRESETS = {
-    "Default": Preset((.38,.38,.38),56,.95),
-    "Match": Preset((.88,.92,1),42,.72),
-    "Entrance": Preset((.62,.51,.43),26,.64),
-    "Training": Preset((.58,.62,.67),84,1.07),
-    "Cinematic": Preset((.85,.62,.53),32,.47),
+    "Default": Preset((0.38, 0.38, 0.38), 56, 0.95),
+    "Match": Preset((0.88, 0.92, 1), 42, 0.72),
+    "Entrance": Preset((0.62, 0.51, 0.43), 26, 0.64),
+    "Training": Preset((0.58, 0.62, 0.67), 84, 1.07),
+    "Cinematic": Preset((0.85, 0.62, 0.53), 32, 0.47),
 }
 
 
@@ -72,10 +73,14 @@ def illumination(preset):
 
 def with_contact(source, contact):
     source = insert_before(source, "struct Output", contact + "\n")
-    return insert_before(source, "    o.pos = mul(p,World).xyz;", """
+    return insert_before(
+        source,
+        "    o.pos = mul(p,World).xyz;",
+        """
     float3 delta = deflect(mul(p,World).xyz);
     p.xyz += mul(delta,transpose((float3x3)World));
-""")
+""",
+    )
 
 
 def files(title):

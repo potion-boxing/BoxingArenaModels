@@ -16,71 +16,71 @@ class BackgroundProbe
 
     static byte[] Read(ZipArchive zip, string path)
     {
-        using(var src=zip.GetEntry(path).Open())
-        using(var dst=new MemoryStream())
+        using (var src = zip.GetEntry(path).Open())
+        using (var dst = new MemoryStream())
         {
             src.CopyTo(dst);
             return dst.ToArray();
         }
     }
 
-    static Dictionary<string,byte[]> Entries(byte[] bytes)
+    static Dictionary<string, byte[]> Entries(byte[] bytes)
     {
-        var result=new Dictionary<string,byte[]>();
-        using(var file=new TAHFile(new MemoryStream(bytes)))
+        var result = new Dictionary<string, byte[]>();
+        using (var file = new TAHFile(new MemoryStream(bytes)))
         {
             file.LoadEntries();
-            foreach(var e in file.EntrySet.Entries)
-                result.Add(e.FileName,file.LoadContent(file.Reader,e).Data);
+            foreach (var e in file.EntrySet.Entries)
+                result.Add(e.FileName, file.LoadContent(file.Reader, e).Data);
         }
         return result;
     }
 
-    static void Put(ZipArchive zip,string name,byte[] bytes)
+    static void Put(ZipArchive zip, string name, byte[] bytes)
     {
-        using(var s=zip.CreateEntry(name,CompressionLevel.NoCompression).Open())
-            s.Write(bytes,0,bytes.Length);
+        using (var s = zip.CreateEntry(name, CompressionLevel.NoCompression).Open())
+            s.Write(bytes, 0, bytes.Length);
     }
 
     static void Main(string[] args)
     {
-        if(args.Length!=2) throw new ArgumentException("BackgroundProbe input.zip new-probe.zip");
-        const string arenaPath="arcs/SkylineBoxing_Arena.tah";
-        const string controlPath="arcs/SkylineDiagnostic_Snow.tah";
-        using(var source=ZipFile.OpenRead(args[0]))
+        if (args.Length != 2) throw new ArgumentException("BackgroundProbe input.zip new-probe.zip");
+        const string arenaPath = "arcs/SkylineBoxing_Arena.tah";
+        const string controlPath = "arcs/SkylineDiagnostic_Snow.tah";
+        using (var source = ZipFile.OpenRead(args[0]))
         {
-            var arena=Read(source,arenaPath);
-            var original=Entries(arena)["script/backgrounds/N861SKYA_Z00.tbn"];
-            const string before="data/bgmodel/SKYBOXA1.tso";
-            if(!original.SequenceEqual(SkylineScript.Compile(before)) || Model.Length!=before.Length)
+            var arena = Read(source, arenaPath);
+            var original = Entries(arena)["script/backgrounds/N861SKYA_Z00.tbn"];
+            const string before = "data/bgmodel/SKYBOXA1.tso";
+            if (!original.SequenceEqual(SkylineScript.Compile(before)) || Model.Length != before.Length)
                 throw new InvalidDataException("Different script layout");
-            var reader=new TBNFile();
+            var reader = new TBNFile();
             reader.Load(new MemoryStream(original));
-            var address=reader.GetStringDictionary().Single(pair=>pair.Value==before).Key;
-            var script=(byte[])original.Clone();
-            Encoding.ASCII.GetBytes(Model).CopyTo(script,checked((int)address*4));
-            var check=new TBNFile();
+            var address = reader.GetStringDictionary().Single(pair => pair.Value == before).Key;
+            var script = (byte[])original.Clone();
+            Encoding.ASCII.GetBytes(Model).CopyTo(script, checked((int)address * 4));
+            var check = new TBNFile();
             check.Load(new MemoryStream(script));
-            if(check.GetStringDictionary()[address]!=Model) throw new InvalidDataException("Reference");
-            var icon=Entries(Read(source,"arcs/SkylineBoxing_WeighIn.tah"))["data/icon/backgrounds/N863SKYW_Z00.psd"];
-            if(icon[13]!=4) throw new InvalidDataException("Layered icons required");
-            var entries=new Dictionary<string,byte[]> {
+            if (check.GetStringDictionary()[address] != Model) throw new InvalidDataException("Reference");
+            var icon = Entries(Read(source, "arcs/SkylineBoxing_WeighIn.tah"))["data/icon/backgrounds/N863SKYW_Z00.psd"];
+            if (icon[13] != 4) throw new InvalidDataException("Layered icons required");
+            var entries = new Dictionary<string, byte[]> {
                 {"script/backgrounds/"+Slot+".tbn",script},
                 {"data/icon/backgrounds/"+Slot+".psd",icon}
             };
-            var w=new TAHWriter();
-            foreach(var key in entries.Keys) w.Add(key);
-            w.Data=key=>entries[key];
+            var w = new TAHWriter();
+            foreach (var key in entries.Keys) w.Add(key);
+            w.Data = key => entries[key];
             byte[] control;
-            using(var buffer=new MemoryStream())
+            using (var buffer = new MemoryStream())
             {
-                if(!w.Write(buffer)) throw new IOException("TAH");
-                control=buffer.ToArray();
+                if (!w.Write(buffer)) throw new IOException("TAH");
+                control = buffer.ToArray();
             }
-            var back=Entries(control);
-            if(back.Count!=2 || entries.Any(p=>!back[p.Key].SequenceEqual(p.Value)))
+            var back = Entries(control);
+            if (back.Count != 2 || entries.Any(p => !back[p.Key].SequenceEqual(p.Value)))
                 throw new InvalidDataException("Control round trip");
-            const string guide=@"# XP5 background diagnostic
+            const string guide = @"# XP5 background diagnostic
 
 Close XP5. Move all previous SkylineBoxing and SkylineDiagnostic TAHs out of arcs.
 Restart and check whether the three blank slots disappear. Confirm that the
@@ -95,16 +95,16 @@ Start from a different working background before each test.
 Please report which icons appear and what each click shows. If the icons
 are blank, try each TAH separately to identify its slot. Remove both test
 TAHs after testing. Do not remove or replace any built-in game files.";
-            using(var dest=ZipFile.Open(args[1],ZipArchiveMode.Create))
+            using (var dest = ZipFile.Open(args[1], ZipArchiveMode.Create))
             {
-                Put(dest,arenaPath,arena);
-                Put(dest,controlPath,control);
-                Put(dest,"README.md",Encoding.UTF8.GetBytes(guide));
-                foreach(var path in new[]{"SkylineBoxing-XP5-LICENSE.txt","SkylineBoxing-XP5-Sources/Skyline_Arena.json","SkylineBoxing-XP5-Sources/Skyline_WeighIn.json"})
-                    Put(dest,path,Read(source,path));
+                Put(dest, arenaPath, arena);
+                Put(dest, controlPath, control);
+                Put(dest, "README.md", Encoding.UTF8.GetBytes(guide));
+                foreach (var path in new[] { "SkylineBoxing-XP5-LICENSE.txt", "SkylineBoxing-XP5-Sources/Skyline_Arena.json", "SkylineBoxing-XP5-Sources/Skyline_WeighIn.json" })
+                    Put(dest, path, Read(source, path));
             }
-            using(var verify=ZipFile.OpenRead(args[1]))
-                if(!Read(verify,arenaPath).SequenceEqual(arena) || !Read(verify,controlPath).SequenceEqual(control))
+            using (var verify = ZipFile.OpenRead(args[1]))
+                if (!Read(verify, arenaPath).SequenceEqual(arena) || !Read(verify, controlPath).SequenceEqual(control))
                     throw new InvalidDataException("ZIP");
             Console.WriteLine("Verified Arena and control, no bundled snow model.");
         }
