@@ -57,7 +57,8 @@ def inspect(blob,key):
 if __name__=='__main__':
     if not __debug__ or len(sys.argv)!=2:
         raise SystemExit('python test_standalone.py <directory of extracted TBNs>')
-    slots={'N861SKYA':'SKYBOXA1','N862SKYT':'SKYBOXT1','N863SKYW':'SKYBOXW1'}
+    slots={'N861SKYA':'SKYBOXA1','N864SKYN':'SKYBOXN1','N862SKYT':'SKYBOXT1','N863SKYW':'SKYBOXW1'}
+    slots.update({f'N{870+i}SKYR':f'SKYRP{i:03d}' for i in range(1,18)})
     for slot,key in slots.items():
         blob=(Path(sys.argv[1])/(slot+'_Z00.tbn')).read_bytes()
         inspect(blob,key)

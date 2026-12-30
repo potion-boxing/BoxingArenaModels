@@ -151,6 +151,7 @@ def load(path):
 
 
 def render(title):
+    source='Arena' if title=='ArenaNight' else title
     model=GAME/'Builds/XP5'/('Skyline_'+title+'.tso')
     report=STAGE/(title+'-qa.json')
     report.unlink(missing_ok=True)
@@ -210,7 +211,7 @@ def render(title):
     scene.world=bpy.data.worlds.new('World')
     scene.world.color=(0,0,0)
     focus=Vector(meta['focus']).xzy
-    eye,look=shots[title]
+    eye,look=shots[source]
     camera.location=Vector(eye)-focus
     camera.rotation_euler=(Vector(look)-Vector(eye)).to_track_quat('-Z','Y').to_euler()
     if title=='Training':

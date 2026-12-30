@@ -349,6 +349,30 @@ def verify(path,textures,strips,meta,effect_path=EFFECT,techniques=None):
     return total
 
 
+def blackout(textures,strips):
+    # A palette or image can serve both the ring and the house. Give each
+    # brightness its own texture ID so shared rope colours stay untouched.
+    output={}
+    parts=[]
+    cache={}
+    for name,tex,vertices,indices,cut in strips:
+        if name.startswith(('Sky_Ring_', 'Sky_Rope_')):
+            output[tex]=textures[tex]
+        else:
+            gain=0.08 if name.startswith('Sky_Crowd_') else 0.19
+            if (tex,gain) not in cache:
+                data=textures[tex].copy()
+                data[:,:,:3]=np.rint(data[:,:,:3]*gain).astype('u1')
+                key='S'+sha256(pack('<II',*data.shape[:2])+data.tobytes()).hexdigest()[:12]
+                output[key]=data
+                cache[tex,gain]=key
+            tex=cache[tex,gain]
+        parts.append((name,tex,vertices,indices,cut))
+    for prefix in ('Sky_Ring_', 'Sky_Rope_', 'Sky_Crowd_'):
+        assert any(p[0].startswith(prefix) for p in parts)
+    return output,parts
+
+
 def main():
     if not __debug__: raise RuntimeError('Assertions required')
     parser=argparse.ArgumentParser()
@@ -364,8 +388,11 @@ def main():
     converter=runpy.run_path(str(GAME.parent/'Koikatsu/Tools/convert.py'))
     converter['pack_map'].__globals__['OUT']=STAGE
     for title in args.maps or FOCUS:
+        variant=title
+        dark=variant=='ArenaNight'
+        if dark: title='Arena'
         assert title in FOCUS
-        info=converter['pack_map'](title,False)
+        info=converter['pack_map'](title,rigged=dark,split_arena=dark)
         textures,strips,meta=batches(title,args.scale,args.tall)
         if args.tall and title!='WeighIn':
             meta['ringTopMetres']=1.60
@@ -375,14 +402,17 @@ def main():
             for _,_,vertices,_,_ in strips:
                 vertices[:,1]+=lift
             meta['mapLiftXP5']=lift
-        path=OUT/('Skyline_'+title+'.tso')
+        if dark:
+            textures,strips=blackout(textures,strips)
+            meta['lighting']='Ring only'
+        path=OUT/('Skyline_'+variant+'.tso')
         export(path,textures,strips,meta)
         count=verify(path,textures,strips,meta)
         assert count+meta['removedSlivers']==info['triangles']
         meta.update(scale=args.scale,focus=FOCUS[title],triangles=count,strips=len(strips),
                     textures=len(textures)+1,tsoSHA256=sha256(path.read_bytes()).hexdigest())
         path.with_suffix('.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf8')
-        print('PASS',title,count,len(strips),len(textures)+1,path.stat().st_size,flush=True)
+        print('PASS',variant,count,len(strips),len(textures)+1,path.stat().st_size,flush=True)
         del textures,strips
 
 if __name__=='__main__':

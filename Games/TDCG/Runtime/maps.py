@@ -1,0 +1,84 @@
+"""Generate dedicated XP5 maps. The add-on never changes ordinary background shaders."""
+from pathlib import Path
+import argparse, sys, subprocess, json, runpy
+from hashlib import sha256
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/'Tools'))
+from build import STAGE, GAME, ROOT, EFFECT, export, verify, FOCUS, np, batches, blackout
+from backgrounds import icon
+from grid_coverage import check_standing
+from tall_ring import check_hardware, SOURCE, TARGET
+
+
+def shader(title,tall):
+    code=title[0]+('H' if tall else 'S')
+    levels=TARGET if tall else SOURCE
+    fx=EFFECT.read_text('ascii')
+    body=(HERE/'Contact.hlsl').read_text('ascii').replace('CODE',code)
+    body=body.replace('BOTTOM',str(10*levels[0])).replace('GAP',str(10*(levels[1]-levels[0])))
+    return (fx.replace('WorldViewProjection;', 'WorldViewProjection : register(c0);')
+            .replace('struct Surface',body+'\nstruct Surface')
+            .replace('    Surface o;', '    Surface o;\n    p = contact(p,uv);')
+            .replace('vs_2_0','vs_3_0').replace('ps_2_0','ps_3_0'))
+
+
+def prepare(title,tall,night):
+    pack=runpy.run_path(str(GAME.parent/'Koikatsu/Tools/convert.py'))['pack_map']
+    pack.__globals__['OUT']=STAGE
+    pack(title,True,split_arena=night)
+    return batches(title,10,tall)
+
+
+def generate(folder,packer,title,tall,preview):
+    variant=title
+    night=variant=='ArenaNight'
+    if night: title='Arena'
+    textures,strips,meta=prepare(title,tall,night)
+    if night:
+        textures,strips=blackout(textures,strips)
+        meta['lighting']='Ring only'
+    assert meta['sha256']==sha256((ROOT/f'Common/Models/GLB/Skyline_{title}.glb').read_bytes()).hexdigest()
+    found=set()
+    for name,_,v,_,_ in strips:
+        assert v[:,6].max()<30
+        if name.startswith('Sky_Rope_'):
+            ring,side,tier=name.split('_')[2:5]
+            section=int(side)+(4 if ring=='East' else 0)
+            found.add((section,int(tier)))
+            # Integer UV offsets identify rope strips without moving the rest of the scene.
+            original=v[:,6].copy()
+            v[:,6]+=48+section*32
+            assert np.all(np.floor((v[:,6]-32)/32)==section)
+            assert np.max(abs(v[:,6]-48-section*32-original))<.00002
+    assert found=={(s,t) for s in range(4 if title=='Arena' else 8) for t in range(5)}
+    effect=folder/('SkylineLive'+variant+'.cgfx')
+    effect.write_text(shader(title,tall),'ascii')
+    path=folder/f'Skyline_{variant}.tso'
+    export(path,textures,strips,meta,effect)
+    count=verify(path,textures,strips,meta,effect)
+    assert count+meta['removedSlivers']==dict(Arena=619574,Training=289723)[title]
+    check_standing(title,path,10)
+    check_hardware(title,path,10,tall)
+    tah=folder/f'SkylineBoxing_{variant}.tah'
+    psd=path.with_suffix('.psd')
+    psd.write_bytes(icon(preview/(variant+'.png')))
+    tah.unlink(missing_ok=True)
+    subprocess.run([packer.resolve(),path,tah,psd],check=True)
+    meta.update(scale=10,focus=FOCUS[title],ringTopMetres=1.6 if tall else 1.3,
+                runtime='SkylineContact',triangles=count,tsoSHA256=sha256(path.read_bytes()).hexdigest(),
+                tahSHA256=sha256(tah.read_bytes()).hexdigest())
+    path.with_suffix('.json').write_text(json.dumps(meta,indent=2),'utf8')
+
+
+if __name__=='__main__':
+    if not __debug__: raise RuntimeError('Enable assertions')
+    p=argparse.ArgumentParser()
+    p.add_argument('packer',type=Path)
+    p.add_argument('preview',type=Path)
+    args=p.parse_args()
+    for size in ('Standard','Tall'):
+        folder=STAGE/('Contact'+size)
+        folder.mkdir(parents=True,exist_ok=True)
+        for scene in ('Arena','ArenaNight','Training'):
+            generate(folder,args.packer,scene,size=='Tall',args.preview)
+        assert (folder/'SkylineLiveArena.cgfx').read_bytes()==(folder/'SkylineLiveArenaNight.cgfx').read_bytes()

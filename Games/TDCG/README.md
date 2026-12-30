@@ -1,5 +1,7 @@
 # Skyline Boxing for 3D Custom Girl XP5
 
+[XP5 1.1.0 installation and controls](Standalone.md) · [Downloads](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0)
+
 **Background preview · 배경 프리뷰 · 背景プレビュー · 背景预览 · 背景預覽 · Hintergrundvorschau**
 
 | File | Set | Origin | Triangles |

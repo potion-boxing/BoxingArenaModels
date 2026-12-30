@@ -20,13 +20,20 @@ class PackBackground
     {
         if (args.Length!=3)
             throw new ArgumentException("PackBackground Skyline_Arena.tso new-output.tah icon.psd");
-        var ids=new Dictionary<string,string> {{"Skyline_Arena","SKYBOXA1"},{"Skyline_Training","SKYBOXT1"},{"Skyline_WeighIn","SKYBOXW1"},{"Skyline_Probe","SKYBOXP1"},{"Skyline_Color","SKYBOXC1"}};
-        string key=ids[Path.GetFileNameWithoutExtension(args[0])];
+        var ids=new Dictionary<string,string> {{"Skyline_ArenaNight","SKYBOXN1"},{"Skyline_Arena","SKYBOXA1"},{"Skyline_Training","SKYBOXT1"},{"Skyline_WeighIn","SKYBOXW1"},{"Skyline_Probe","SKYBOXP1"},{"Skyline_Color","SKYBOXC1"}};
+        string stem=Path.GetFileNameWithoutExtension(args[0]);
         // Follow the NnnnXXXX_Z00 menu convention without changing model paths.
         var slots=new Dictionary<string,string> {
-            {"SKYBOXA1","N861SKYA_Z00"}, {"SKYBOXT1","N862SKYT_Z00"}, {"SKYBOXW1","N863SKYW_Z00"},
+            {"SKYBOXN1","N864SKYN_Z00"}, {"SKYBOXA1","N861SKYA_Z00"}, {"SKYBOXT1","N862SKYT_Z00"}, {"SKYBOXW1","N863SKYW_Z00"},
             {"SKYBOXP1","N865SKYP_Z00"}, {"SKYBOXC1","N866SKYC_Z00"}
         };
+        for (int i=1;i<=17;i++)
+        {
+            string code="SKYRP"+i.ToString("D3");
+            ids.Add("Skyline_Pose"+i.ToString("D2"),code);
+            slots.Add(code,"N"+(870+i)+"SKYR_Z00");
+        }
+        string key=ids[stem];
         string slot=slots[key];
         var data=new Dictionary<string,byte[]>(StringComparer.OrdinalIgnoreCase);
         var icon=File.ReadAllBytes(args[2]);
@@ -119,7 +126,7 @@ static class SkylineScript
 
     public static byte[] Compile(string model)
     {
-        if (!BitConverter.IsLittleEndian || !Regex.IsMatch(model,@"^data/bgmodel/SKYBOX[ATWPC]1\.tso$"))
+        if (!BitConverter.IsLittleEndian || !Regex.IsMatch(model,@"^data/bgmodel/(?:SKYBOX[ANTWPC]1|SKYRP0(?:0[1-9]|1[0-7]))\.tso$"))
             throw new InvalidDataException("Invalid model for Skyline TBN");
         var p=new Program();
         p.Emit(0x42424242,0x3f800000,0,1,8,0,0,0,9);
