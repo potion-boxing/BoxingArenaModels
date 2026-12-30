@@ -1,3 +1,6 @@
+#if HS1 || HS2 || COM3D2
+#define STUDIO_ROOM
+#endif
 using UnityEngine;
 using System.Collections.Generic;
 using Object=UnityEngine.Object;
@@ -9,20 +12,31 @@ namespace Potion.Boxing
     public sealed class PhotoLights
     {
         public static readonly string[] Names={"Default","Match","Entrance","Training","Cinematic","Custom"};
+#if STUDIO_ROOM
+        readonly RingOnly dim=new RingOnly();
+        bool ownSun;
+        static System.Type Actor { get { return StudioCore.ActorType; } }
+        public bool Enabled;
+        public bool CanDim { get { return dim.Available; } }
+        int MapMask { get { return 1<<room.gameObject.layer; } }
+#else
         static readonly string[] Maps={"Arena","Training","WeighIn"};
         static readonly System.Type Actor=System.Type.GetType("ChaControl, Assembly-CSharp");
         public bool Enabled=true;
+        public bool CanDim { get { return Ready && Map=="Arena" && room.Find("Ring"); } }
+        int MapMask { get { return 1<<11; } }
+#endif
         public int Preset { get; private set; }
         public string Map { get; private set; }
         public float MapPower=1, SpotPower=1.45f, ActorPower=.96f, Pitch=24, Yaw=311;
         public Color Tint=Color.white;
         public bool RingOnly;
-        public bool CanDim { get { return Ready && Map=="Arena" && room.Find("Ring"); } }
         float lastPower;
         Color lastTint;
         Quaternion lastAngle;
         public bool Ready { get { return room && room.gameObject.activeInHierarchy && sun; } }
-        public bool HasActors { get { return actorMask!=0; } }
+        public bool HasActors { get; private set; }
+        public bool SharedLayer { get { return HasActors && actorMask==0; } }
         public Light Key { get; private set; }
         public Light Spot { get; private set; }
         public Light East { get; private set; }
@@ -33,8 +47,10 @@ namespace Potion.Boxing
         Quaternion originalAngle;
         int actorMask;
         bool applied, manual;
+#if !STUDIO_ROOM
         readonly Dictionary<Renderer,MaterialPropertyBlock> saved=new Dictionary<Renderer,MaterialPropertyBlock>();
 
+#endif
         public void Select(int mode)
         {
             Preset=mode;
@@ -64,6 +80,33 @@ namespace Potion.Boxing
             return light;
         }
 
+#if STUDIO_ROOM
+        // StudioNEOV2 packages contain their own directional light next to the map.
+        // Background items without a map light use a private one while enabled.
+        void Bind()
+        {
+            Transform current=StudioCore.Room;
+            if (!current || !current.gameObject.activeInHierarchy) current=null;
+            if (current!=room || Map!=null && (!current || Map!=StudioCore.MapName || !sun)) Clear();
+            if (!current) return;
+            dim.Bind(StudioCore.Arena);
+            if (!Ready)
+            {
+                room=current;
+                Map=StudioCore.MapName;
+#if HS2
+                Transform source=room.parent ? room.parent.Find("Directional Light_01") : null;
+                if(source && room.Find("Skyline Boxing | potion-boxing | "+Map))
+                    sun=source.GetComponent<Light>();
+#endif
+                ownSun=!sun;
+                if(ownSun) sun=Make(room,"map",LightType.Directional);
+                if(!manual){Select(Map=="Training"?3:0);manual=false;}
+            }
+            if (!dim.Available) RingOnly=false;
+            dim.Set(RingOnly);
+        }
+#else
         void Discover()
         {
             foreach (var light in Object.FindObjectsOfType<Light>())
@@ -86,15 +129,24 @@ namespace Potion.Boxing
             }
         }
 
+#endif
         void ScanActors()
         {
             actorMask=0;
             existing=0;
+            HasActors=false;
             if (Actor==null) return;
             foreach (Component actor in Object.FindObjectsOfType(Actor))
+            {
+#if COM3D2
+                if (!PhotoRig.Visible(actor)) continue;
+#endif
                 foreach (var r in actor.GetComponentsInChildren<SkinnedMeshRenderer>())
                     if (r.enabled) actorMask|=1<<r.gameObject.layer;
-            actorMask&=~((1<<11)|(1<<5));
+            }
+            HasActors=actorMask!=0;
+            // Never add a second directional light to layers shared by actors and the map.
+            actorMask&=~(MapMask|(1<<5));
             if (actorMask==0) return;
             foreach (var light in Object.FindObjectsOfType<Light>())
                 if (light!=Key && light.isActiveAndEnabled && light.type==LightType.Directional &&
@@ -108,12 +160,13 @@ namespace Potion.Boxing
             lamp.transform.localRotation=Quaternion.Euler(90,0,0);
             lamp.range=22.68f*Mathf.Abs(room.lossyScale.x);
             lamp.spotAngle=RingOnly ? 72 : 136;
-            lamp.cullingMask=1<<11;
+            lamp.cullingMask=MapMask;
             lamp.color=Tint;
             lamp.intensity=SpotPower;
             lamp.enabled=SpotPower>0;
         }
 
+#if !STUDIO_ROOM
         void House(bool dim)
         {
             if (!dim)
@@ -147,8 +200,23 @@ namespace Potion.Boxing
             }
         }
 
+#endif
         public void Tick(float now)
         {
+#if STUDIO_ROOM
+            Bind();
+            if (!Ready || !Enabled) { Restore();return; }
+            if (ownSun)
+            {
+                sun.cullingMask=MapMask;
+                sun.enabled=true;
+            }
+            if (!applied || now>=next)
+            {
+                next=now+.5f;
+                ScanActors();
+            }
+#else
             if (!Ready && (applied || Map!=null)) Clear();
             if(now>=next)
             {
@@ -158,6 +226,7 @@ namespace Potion.Boxing
             }
             if(!Ready) return;
             if(!Enabled){ Restore();return; }
+#endif
             if(!applied)
             {
                 lastPower=-1;
@@ -171,8 +240,10 @@ namespace Potion.Boxing
             if (!Key) Key=Make(room,"character",LightType.Directional);
             if (!Spot) Spot=Make(room,"main",LightType.Spot);
             if (Map=="Training" && !East) East=Make(room,"east",LightType.Spot);
+#if !STUDIO_ROOM
             if (Map!="Arena" || !room.Find("Ring")) RingOnly=false;
             House(RingOnly);
+#endif
             var angle=Quaternion.Euler(Pitch,Yaw,0);
             if(lastTint!=Tint) sun.color=lastTint=Tint;
             if(lastPower!=MapPower) sun.intensity=lastPower=MapPower;
@@ -182,15 +253,24 @@ namespace Potion.Boxing
             Key.intensity=Mathf.Max(0,ActorPower-existing);
             Key.transform.localRotation=sun.transform.localRotation;
             Key.enabled=actorMask!=0 && Key.intensity>.001f;
-            Pool(Spot,Map=="Arena"?Vector3.up:Map=="Training"?
-                new Vector3(-5.65f,1,14.15f):new Vector3(0,.16f,2.5f));
+#if COM3D25 || HS1
+            const float stand=.20f;
+#else
+            const float stand=.16f;
+#endif
+            Pool(Spot,Map=="WeighIn"?new Vector3(0,stand,2.5f):Map=="Training"?
+                new Vector3(-5.65f,1,14.15f):Vector3.up);
             if(East) Pool(East,new Vector3(5.65f,1,14.15f));
         }
 
         void Restore()
         {
             if(!applied) return;
+#if STUDIO_ROOM
+            if (ownSun && sun) sun.enabled=false;
+#else
             House(false);
+#endif
             if(sun)
             {
                 if(Mathf.Approximately(sun.intensity,lastPower)) sun.intensity=originalPower;
@@ -202,14 +282,28 @@ namespace Potion.Boxing
             if(East) East.enabled=false;
             applied=false;
         }
+        static void Release(Light lamp)
+        {
+            if (!lamp) return;
+            if (Application.isPlaying) Object.Destroy(lamp.gameObject);
+            else Object.DestroyImmediate(lamp.gameObject);
+        }
+
         public void Clear()
         {
             Restore();
-            foreach(var lamp in new[]{Key,Spot,East}) if(lamp) Object.Destroy(lamp.gameObject);
+#if STUDIO_ROOM
+            if (ownSun) Release(sun);
+            dim.Clear();
+            RingOnly=false;
+            ownSun=false;
+#endif
+            foreach(var lamp in new[]{Key,Spot,East}) Release(lamp);
             Key=Spot=East=sun=null;
             room=null;
             Map=null;
             actorMask=0;
+            HasActors=false;
             next=0;
         }
     }

@@ -82,6 +82,9 @@ static class Check25
             Require(active.Credits.Contains("potion-boxing"),"credit");
             foreach(var r in active.Root.GetComponentsInChildren<Renderer>())
                 Require(r.sharedMaterial.mainTexture && r.sharedMaterial.shader.isSupported,"material");
+            StudioCore.SetRoom(active.Root.transform,active.Name);
+            VerifyRingOnly.CheckPhoto(active.Root.transform,active.Name);
+            StudioCore.SetRoom(null,null);
             if (active.Name=="Arena") VerifyRingOnly.Test(active.Root.transform);
             CheckFoot(active.Root,-.10f);
             CheckFoot(active.Root,.10f);

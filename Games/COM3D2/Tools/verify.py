@@ -78,6 +78,7 @@ if __name__=='__main__':
             {
                 var room=set.Root.transform;
                 StudioCore.SetRoom(room,name);
+                VerifyRingOnly.CheckPhoto(room,name);
                 Check(!room.Find("SkylineRopes_Main"),"static set without rope module");
                 if (name=="Arena")
                 {

@@ -52,7 +52,7 @@ COM3D2/
 | 3 | Weigh-In | 계체장 | 計量会場 | 称重区 | 過磅區 | Wiegen |
 | Backspace | Remove set | 배경 제거 | 背景を外す | 移除背景 | 移除背景 | Kulisse entfernen |
 | R | Rope controls | 로프 조작창 | ロープ操作 | 围绳面板 | 圍繩面板 | Ringseile |
-| L | Entrance lights | 입장 조명 | 入場照明 | 入场灯光 | 入場燈光 | Einzugslicht |
+| L | Lighting | 조명 | 照明 | 灯光 | 燈光 | Beleuchtung |
 | B | Broadcast | 중계 화면 | 中継画面 | 转播画面 | 轉播畫面 | Übertragung |
 | K | Crowd | 관중 | 観客 | 观众 | 觀眾 | Publikum |
 | 5 | Ceiling | 천장 | 天井 | 天花板 | 天花板 | Decke |
@@ -63,6 +63,8 @@ COM3D2/
 | 9 | Reset placement | 배치 초기화 | 配置をリセット | 重置位置和比例 | 重設位置與比例 | Position und Größe zurücksetzen |
 
 ## English
+
+On any map, open **Ctrl + Shift + L → Photo**, turn on **Photo lights** and choose Default / Match / Entrance / Training / Cinematic. Moving a slider switches to Custom. Turn Photo lights off to restore the previous lighting. In Arena, use **Ring only** independently or switch to **Entrances** for the walkway lights.
 
 Use **Ctrl + Shift + K** to show or hide the crowd. On the first launch after updating, the old C shortcut moves to K unless K already removes the background.
 
@@ -81,6 +83,8 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 **Ctrl + Shift + R** opens the panel in Arena and Training Room. Drag a rope in either practice ring. Use **West / East** to select a ring for FK edits. **Auto contact** reacts to characters on both rings. In **Drag rope**, left-drag the turquoise marker. From straight ahead, drag right to push out or left to pull in. You can press or release Shift mid-drag. With Shift held, drag up to push out or down to pull in. Esc cancels. Use **FK bones** for individual joints. **Save ring pose** stores one manual preset per ring. **Load ring pose** recalls it.
 
 ## 한국어
+
+세 맵에서 **Ctrl + Shift + L → Photo**를 열고 **Photo lights**를 켠 뒤 Default / Match / Entrance / Training / Cinematic 중 하나를 선택합니다. 슬라이더를 움직이면 Custom으로 전환됩니다. Photo lights를 끄면 이전 조명으로 돌아갑니다. 아레나의 **Ring only**는 따로 켤 수 있습니다. 입장로 조명은 **Entrances**에서 조절합니다.
 
 **Ctrl + Shift + K**로 관중을 표시하거나 숨깁니다. 업데이트 후 첫 실행 시 기존 C가 K로 바뀝니다. 배경 제거에 K를 사용 중이면 기존 설정을 유지합니다.
 
@@ -102,6 +106,8 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ## 日本語
 
+どのマップでも **Ctrl + Shift + L → Photo** で **Photo lights** をオンにし、Default / Match / Entrance / Training / Cinematic から選びます。スライダーを動かすと Custom に切り替わります。オフにすると元の照明に戻ります。アリーナの **Ring only** は独立して使えます。入場照明は **Entrances** で調整します。
+
 **Ctrl + Shift + K** で観客の表示を切り替えます。更新後の初回起動時に C から K に変わります。背景の削除に K を割り当てている場合は変更されません。
 
 初回起動後にゲームを終了し、`BepInEx/config/potion.boxing.skyline.com3d2.cfg` の `[Shortcuts]` (`RemoveBackground`, `ToggleCrowd`) で Ctrl + Shift と組み合わせるキーを変更できます。None で無効になります。
@@ -119,6 +125,8 @@ COM3D2 2.0（Unity 5.6.4）を終了し、BepInEx 5 を導入します。旧版�
 **Ctrl + Shift + R** でロープを操作します。練習場ではどちらのリングでもロープを直接ドラッグできます。FKの調整は **West / East** でリングを選びます。**Auto contact** は両方のリングで有効です。**Drag rope** で水色の印を左ドラッグします。正面では右に引くと外側、左に引くと内側に動きます。ドラッグ中でも Shift を切り替えられます。押したまま上に引くと外側、下に引くと内側に動きます。Esc で取り消します。**FK bones** で個別に調整し、**Save ring pose / Load ring pose** で各リングに手動ポーズを1つ保存・復元できます。
 
 ## 简体中文
+
+在任意地图按 **Ctrl + Shift + L → Photo**，打开 **Photo lights** 并选择 Default / Match / Entrance / Training / Cinematic。拖动滑块会切换到 Custom。关闭后恢复原有灯光。主场馆的 **Ring only** 可单独开关。入场灯光在 **Entrances** 中调节。
 
 按 **Ctrl + Shift + K** 显示或隐藏观众。更新后首次启动时，原来的 C 会改为 K。如果已用 K 移除背景，则保留原设置。
 
@@ -138,6 +146,8 @@ COM3D2 2.0（Unity 5.6.4）を終了し、BepInEx 5 を導入します。旧版�
 
 ## 繁體中文
 
+在任一地圖按 **Ctrl + Shift + L → Photo**，開啟 **Photo lights** 並選擇 Default / Match / Entrance / Training / Cinematic。拖曳滑桿會切換到 Custom。關閉後恢復原有燈光。主場館的 **Ring only** 可單獨開關。入場燈光在 **Entrances** 中調整。
+
 按 **Ctrl + Shift + K** 顯示或隱藏觀眾。更新後首次啟動時，原本的 C 會改為 K。若已用 K 移除背景，則保留原設定。
 
 首次啟動後關閉遊戲，在 `BepInEx/config/potion.boxing.skyline.com3d2.cfg` 的 `[Shortcuts]` (`RemoveBackground`, `ToggleCrowd`) 下變更與 Ctrl + Shift 搭配的按鍵。設為 None 即可停用。
@@ -155,6 +165,8 @@ COM3D2 2.0（Unity 5.6.4）を終了し、BepInEx 5 を導入します。旧版�
 按 **Ctrl + Shift + R** 開啟圍繩面板。兩座訓練拳台的圍繩都能直接拖曳。調整 FK 時，用 **West / East** 選擇拳台。**Auto contact** 對兩座拳台都有效。選擇 **Drag rope**，用滑鼠左鍵拖曳淺綠色標記。正對圍繩時，往右拖可推向台外，往左拖可拉向台內。拖曳時可隨時按下或放開 Shift。按住時，往上拖到拳台外側，往下拖到內側，按 Esc 取消。**FK bones** 可調整個別骨骼。使用 **Save ring pose / Load ring pose** 可為每座拳台儲存或讀取一組手動姿勢。
 
 ## Deutsch
+
+Öffne auf einer beliebigen Karte **Ctrl + Shift + L → Photo**, aktiviere **Photo lights** und wähle eine der Vorlagen Default / Match / Entrance / Training / Cinematic. Ein Reglerwechsel aktiviert Custom. Schalte Photo lights aus, um das vorige Licht wiederherzustellen. In der Arena funktioniert **Ring only** unabhängig davon. Die Einzugslichter findest du unter **Entrances**.
 
 Mit **Strg + Umschalt + K** blendest du das Publikum ein oder aus. Beim ersten Start nach dem Update wechselt C zu K, sofern K nicht schon den Hintergrund entfernt.
 
