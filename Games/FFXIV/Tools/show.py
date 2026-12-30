@@ -61,7 +61,7 @@ def panels():
     return mesh
 
 
-def beams():
+def beams(aim=None):
     mesh = Quads()
 
     def lamp(slot, src, ground, radius):
@@ -78,7 +78,7 @@ def beams():
 
     for i,s in enumerate((-1,1)):
         lamp(i,np.array([11.31*s,5.9,18.91*s]), np.array([13*s,-.96,13*s]),1.42)
-        lamp(2,np.array([4.77*s,12.91,7.73*s]), np.array([1.62*s,.012,1.62*s]),1.32)
+        lamp(2,np.array([4.77*s,12.91,7.73*s]), np.array([1.62*s,.012,1.62*s] if aim is None else [aim[0],.012,aim[1]]),1.32)
     return mesh
 
 
