@@ -127,6 +127,38 @@ int main() {
     padded.pitch = 4;
     CHECK(!fallback.read(&padded, false) && padded.unlocks == 3);
     puts("D16 padded rows and failed readback OK");
+    // Begin with a successful actor, then fail on the next actor's far pass.
+    struct Fault {
+        int failure, half = 0, submitted = 0;
+        HRESULT SetViewport(const D3DVIEWPORT9 *v) {
+            half = v->Y != 0;
+            return half && failure == 1 ? E_FAIL : S_OK;
+        }
+        HRESULT Clear(DWORD, const D3DRECT *, DWORD, D3DCOLOR, float, DWORD) { return S_OK; }
+        HRESULT SetRenderState(D3DRENDERSTATETYPE, DWORD) { return failure == 2 ? E_FAIL : S_OK; }
+        bool submit(Fault *device, UINT) const {
+            ++device->submitted;
+            return !(half && failure == 3);
+        }
+    };
+    for (int failure : {1, 2, 3}) {
+        Frame test;
+        CHECK(test.allocate(d));
+        test.code = 2;
+        test.rows[0] = test.rows[5] = test.rows[10] = test.rows[15] = 1;
+        Fault mock{0};
+        test.replayPair(&mock, mock, 4);
+        CHECK(test.draws == 1 && mock.submitted == 2);
+        mock.failure = failure;
+        test.replayPair(&mock, mock, 4);
+        CHECK(mock.submitted == (failure == 3 ? 4 : 3));
+        mock.failure = 0;
+        test.replayPair(&mock, mock, 4);
+        CHECK(test.draws == 1 && !test.finish(.05f) && !test.tracked && test.contacts == 0);
+        test.replayPair(&mock, mock, 4);
+        CHECK(test.draws == 1 && test.capture == Frame::Capture::Complete);
+    }
+    puts("Far viewport, ZFUNC and submission failure recovery OK");
     // Force both lockable formats even on devices that prefer floating-point depth.
     for (auto format : {D3DFMT_D16_LOCKABLE, D3DFMT_D32F_LOCKABLE}) {
         Ref<IDirect3DSurface9> surface;
@@ -176,6 +208,14 @@ int main() {
     CHECK(SUCCEEDED(d->CreateVertexBuffer(8 * sizeof(Vertex), 0, 0, D3DPOOL_MANAGED, &vb, nullptr)));
     d->SetStreamSource(0, vb, 0, sizeof(Vertex));
     d->SetFVF(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1);
+    Ref<IDirect3DIndexBuffer9> strip;
+    const WORD order[] = {0, 1, 2, 3};
+    CHECK(SUCCEEDED(
+        d->CreateIndexBuffer(sizeof(order), 0, D3DFMT_INDEX16, D3DPOOL_MANAGED, &strip.p, nullptr)));
+    void *indices = nullptr;
+    CHECK(SUCCEEDED(strip.p->Lock(0, 0, &indices, 0)));
+    std::memcpy(indices, order, sizeof(order));
+    CHECK(SUCCEEDED(strip.p->Unlock()));
     IDirect3DTexture9 *white = nullptr;
     CHECK(SUCCEEDED(d->CreateTexture(1, 1, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &white, nullptr)));
     D3DLOCKED_RECT l;
@@ -245,7 +285,13 @@ int main() {
             DWORD beforeDepth = 0, afterDepth = 0;
             CHECK(SUCCEEDED(d->GetViewport(&beforeView)));
             CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZFUNC, &beforeDepth)));
-            CHECK(!process(d, {5, 4, 4, 0, false}));
+            if (pass % 2) {
+                CHECK(SUCCEEDED(d->SetIndices(strip.p)));
+                CHECK(!process(d, {5, 4, 0, 4, true}));
+                CHECK(SUCCEEDED(d->SetIndices(nullptr)));
+            } else {
+                CHECK(!process(d, {5, 4, 4, 0, false}));
+            }
             CHECK(SUCCEEDED(d->GetViewport(&afterView)));
             CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZFUNC, &afterDepth)));
             CHECK(beforeDepth == afterDepth && !memcmp(&beforeView, &afterView, sizeof(beforeView)));
@@ -447,6 +493,7 @@ int main() {
     rt->Release();
     read->Release();
     white->Release();
+    strip.reset();
     vb->Release();
     skinVS->Release();
     d->Release();
