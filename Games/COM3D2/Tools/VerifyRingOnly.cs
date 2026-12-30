@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static class VerifyRingOnly
 {
-    public static void CheckPhoto(Transform room,string map)
+    public static void CheckPhoto(Transform room,string map,bool accessory=false)
     {
         var photo=new PhotoLights();
         var originalSun=room.parent ? room.parent.Find("Directional Light_01") : null;
@@ -23,6 +23,8 @@ public static class VerifyRingOnly
         {
             photo.Select(i);
             photo.Tick(1+i);
+            if (accessory && (photo.Spot.transform.localPosition+room.localPosition-7*Vector3.up).sqrMagnitude>.00001f)
+                throw new System.Exception("Accessory light misses shooting mark "+map);
             if (!photo.Spot.enabled || Mathf.Abs(photo.Spot.range-22.68f*room.lossyScale.x)>.001f ||
                 photo.Spot.cullingMask!=(1<<room.gameObject.layer) ||
                 photo.Spot.intensity!=photo.SpotPower || (photo.East!=null)!=(map=="Training") ||

@@ -74,6 +74,7 @@ static class VerifyExtraItems
                 Require((room.localPosition-new Vector3(0,y,-2.5f)).sqrMagnitude<.00001f,"podium");
                 Require(!room.Find("SkylineRopes_West") && !room.Find("SkylineRopes_Main"),"unexpected ropes");
             }
+            VerifyRingOnly.CheckPhoto(room,name,true);
             item.enabled=false;
             items.Scan(new[]{item});
             Require(!StudioCore.Room && !StudioCore.Arena,"remove");
