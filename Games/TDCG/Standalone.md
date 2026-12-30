@@ -6,8 +6,8 @@
 
 | Top rope | Standard installation | With automatic rope contact |
 |---|---|---|
-| 130 cm | `SkylineBoxing-XP5-Standard-1.1.0.zip` | `SkylineBoxing-XP5-Standard-Live-1.1.0.zip` |
-| 160 cm | `SkylineBoxing-XP5-Tall-1.1.0.zip` | `SkylineBoxing-XP5-Tall-Live-1.1.0.zip` |
+| 130 cm | `SkylineBoxing-XP5-Standard-1.1.0.zip` | `SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip` |
+| 160 cm | `SkylineBoxing-XP5-Tall-1.1.0.zip` | `SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip` |
 
 ## ZIP contents
 

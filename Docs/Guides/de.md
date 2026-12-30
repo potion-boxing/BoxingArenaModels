@@ -6,13 +6,17 @@ Für Screenshots und Videos habe ich drei Boxszenen gebaut. Zur Auswahl stehen d
 
 ## Downloads
 
-**[Skyline Boxing 1.5.0 für Koikatsu Studio herunterladen (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.5.0/SkylineBoxing-KK-Studio-1.5.0.zip)** · [Installation und Tastenkürzel](../../Games/Koikatsu/README.md#deutsch)
+**[Skyline Boxing 1.6.0 für Koikatsu Studio herunterladen (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.6.0/SkylineBoxing-KK-Studio-1.6.0.zip)** · [Installation und Tastenkürzel](../../Games/Koikatsu/README.md#deutsch)
 
-**[Skyline Boxing 1.4.0 für Honey Select 2 StudioNEOV2 herunterladen (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.4.0/SkylineBoxing-HS2-Studio-1.4.0.zip)** · [Installation und Tastenkürzel](../../Games/HoneySelect2/README.md#deutsch)
+**[Honey Select StudioNEO 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs1-v1.0.0/SkylineBoxing-HS1-StudioNEO-1.0.0.zip)**
 
-**[Skyline Boxing 1.2.1 für COM3D2 herunterladen (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.2.1/SkylineBoxing-COM3D2-1.2.1.zip)** · [Installation und Tastenkürzel](../../Games/COM3D2/README.md#deutsch)
+**[Skyline Boxing 1.5.0 für Honey Select 2 StudioNEOV2 herunterladen (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.5.0/SkylineBoxing-HS2-Studio-1.5.0.zip)** · [Installation und Tastenkürzel](../../Games/HoneySelect2/README.md#deutsch)
 
-**[Skyline Boxing 1.2.1 für COM3D2.5 herunterladen (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.2.1/SkylineBoxing-COM3D25-1.2.1.zip)** · [Installation und Tastenkürzel](../../Games/COM3D25/README.md#deutsch)
+**[Skyline Boxing 1.3.0 für COM3D2 herunterladen (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.3.0/SkylineBoxing-COM3D2-1.3.0.zip)** · [Installation und Tastenkürzel](../../Games/COM3D2/README.md#deutsch)
+
+**[Skyline Boxing 1.3.0 für COM3D2.5 herunterladen (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.3.0/SkylineBoxing-COM3D25-1.3.0.zip)** · [Installation und Tastenkürzel](../../Games/COM3D25/README.md#deutsch)
+
+[3D Custom Girl XP5 1.1.0 · Standard / Tall · Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0)
 
 [MikuMikuDance 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) · [DAZ Studio 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip) · [FFXIV GPose 0.4.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.4.0/SkylineBoxing-FFXIV-GPose-0.4.0.zip)
 

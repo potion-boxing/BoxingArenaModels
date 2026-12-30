@@ -2,14 +2,14 @@
 
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
-**Ctrl + Shift** · **R** Ropes · **L** Lighting · **B** Broadcast · v1.5.0
+**Ctrl + Shift** · **R** Ropes · **L** Lighting · **B** Broadcast · v1.6.0
 
 ### ZIP contents
 
 ```text
-SkylineBoxing-KK-Studio-1.5.0.zip
+SkylineBoxing-KK-Studio-1.6.0.zip
 ├── mods/
-│   └── SkylineBoxing-KK-Studio-1.5.0.zipmod
+│   └── SkylineBoxing-KK-Studio-1.6.0.zipmod
 ├── BepInEx/
 │   └── plugins/
 │       └── SkylineBoxing/
@@ -27,7 +27,7 @@ SkylineBoxing-KK-Studio-1.5.0.zip
 Koikatsu/
 ├── CharaStudio.exe
 ├── mods/
-│   └── SkylineBoxing-KK-Studio-1.5.0.zipmod
+│   └── SkylineBoxing-KK-Studio-1.6.0.zipmod
 ├── BepInEx/
 │   └── plugins/
 │       └── SkylineBoxing/
