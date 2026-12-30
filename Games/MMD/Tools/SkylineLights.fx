@@ -1,6 +1,26 @@
 // Skyline Boxing / potion-boxing. Optional MME object shader for PMX.
 float4x4 World : WORLD;
+#ifdef SKYLINE_FEED
+float3 Eye : CONTROLOBJECT < string name="Skyline_Arena.pmx"; string item="FeedCamera"; >;
+float3 Aim : CONTROLOBJECT < string name="Skyline_Arena.pmx"; string item="FeedAim"; >;
+
+// Left-handed camera, 16:9, vertical FOV 42 degrees. Neither the scene
+// camera nor the scene aspect ratio participates in this projection.
+float4 feedClip(float3 worldPos) {
+    float3 z = Aim-Eye;
+    z = dot(z,z)>0.000001 ? normalize(z) : float3(0,0,1);
+    float3 up = abs(z.y)>0.9999 ? float3(0,0,1) : float3(0,1,0);
+    float3 x = normalize(cross(up,z));
+    float3 y = cross(z,x);
+    float3 v = worldPos-Eye;
+    float depth = dot(v,z);
+    const float nearPlane=0.1, farPlane=3000.0;
+    return float4(dot(v,x)*2.605089*9.0/16.0, dot(v,y)*2.605089,
+                  (depth-nearPlane)*farPlane/(farPlane-nearPlane), depth);
+}
+#else
 float4x4 WVP : WORLDVIEWPROJECTION;
+#endif
 float4 Diffuse : DIFFUSE < string Object="Geometry"; >;
 float3 Ambient : AMBIENT < string Object="Geometry"; >;
 float3 Sun : DIFFUSE < string Object="Light"; >;
@@ -38,8 +58,12 @@ struct Output {
 
 Output VS(float4 p : POSITION, float3 n : NORMAL, float2 uv : TEXCOORD0) {
     Output o;
-    o.clipPos = mul(p,WVP);
     o.pos = mul(p,World).xyz;
+#ifdef SKYLINE_FEED
+    o.clipPos = feedClip(o.pos);
+#else
+    o.clipPos = mul(p,WVP);
+#endif
     o.normal = mul(n,(float3x3)World);
     o.uv = uv;
     return o;

@@ -28,9 +28,9 @@ for title in ('Arena','Training','WeighIn'):
     assert faces == meta['triangles'] and materials == meta['materials']
     assert set(meta['textures']) <= images, set(meta['textures']) - images
     arm, = [o for o in bpy.context.scene.objects if o.type=='ARMATURE']
-    assert len(arm.data.bones)==1+meta['ropeControls']+(4 if title=='Arena' else 0)
+    assert len(arm.data.bones)==1+meta['ropeControls']+(6 if title=='Arena' else 0)
     if title=='Arena':
-        for key in ('BlueLamp','BlueAim','RedLamp','RedAim'):
+        for key in ('BlueLamp','BlueAim','RedLamp','RedAim','FeedCamera','FeedAim'):
             assert not any(arm.pose.bones[key].lock_location)
     # Imported PMX uses Blender metres with Z up. Check the bare mat, print
     # and both sides of the standing area on each ring.

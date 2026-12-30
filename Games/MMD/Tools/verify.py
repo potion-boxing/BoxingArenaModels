@@ -23,7 +23,7 @@ def check(title):
     assert all((folder/t).is_file() for t in m.textures)
     assert len(m.materials)==len(batches)
     ncontrols = {'Arena':80,'Training':160,'WeighIn':0}[title]
-    assert len(m.bones)==1+ncontrols+(4 if title=="Arena" else 0) and record['ropeControls']==ncontrols
+    assert len(m.bones)==1+ncontrols+(6 if title=="Arena" else 0) and record['ropeControls']==ncontrols
     assert len({b.name for b in m.bones})==len(m.bones)
     assert [ref for slot in m.display_slots for ref in slot.references if ref[0]==0] == [
         (0,i) for i in range(len(m.bones))]

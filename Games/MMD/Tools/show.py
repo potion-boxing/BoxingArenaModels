@@ -5,6 +5,7 @@ import numpy as np
 
 BONES = [('BlueLamp', (113.1,59,-189.1)), ('BlueAim', (90,13,-90)),
          ('RedLamp', (-113.1,59,189.1)), ('RedAim', (-90,13,90))]
+CAMERA = [('FeedCamera', (0,28,-51)), ('FeedAim', (0,10,0))]
 SLIDERS = [side+key for side in ('Blue','Red')
            for key in ('Dim','Boost','Wide','CutR','CutG','CutB')]
 
@@ -44,5 +45,13 @@ def accessory():
 
 
 def files():
-    return {'SkylineScreens.x': accessory().encode('ascii'),
-            'SkylineLights.fx': Path(__file__).with_name('SkylineLights.fx').read_bytes()}
+    # Retain the original accessory and AVI workflow. MME automatically loads
+    # the matching .fx for the new accessory; the other shader runs offscreen.
+    mesh = accessory()
+    panel = mesh.replace('TextureFilename { "screen.bmp"; }', '')
+    lights = Path(__file__).with_name('SkylineLights.fx').read_text('ascii')
+    return {'SkylineScreens.x': mesh.encode('ascii'),
+            'SkylineLights.fx': lights.encode('ascii'),
+            'SkylineBroadcast.x': panel.encode('ascii'),
+            'SkylineBroadcast.fx': Path(__file__).with_name('SkylineBroadcast.fx').read_bytes(),
+            'SkylineFeed.fx': ('#define SKYLINE_FEED\n'+lights).encode('ascii')}

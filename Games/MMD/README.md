@@ -29,6 +29,8 @@ In bone mode, choose a side in the display frames. Select `Main+X_1_3` and use M
 
 ### Arena monitors and entrance lights
 
+**Separate camera (MME preview)** — Load the new `Skyline_Arena.pmx` and just one monitor accessory. For the live angle, attach `SkylineBroadcast.x` to `Root` with position and rotation 0, scale 1. Keep the FX files beside it. Under **Broadcast**, move and keyframe `FeedCamera` and `FeedAim` to position and aim the shot. Hide the accessory to switch off the panels. The feed uses its own shader, so character materials can look different. If a model is missing, check its assignment to `SkylineFeed.fx` in **Effect Mapping → SkylineFeed**. Leave the screens hidden in this tab.
+
 Load `SkylineScreens.x` from **Accessories** and attach it to the arena’s `Root` at zero translation and rotation, scale 1. In **Background → Screen capture**, select **Mode 1** to mirror the main view on all eight panels. If a panel is in shot, it can repeat inside itself. For a separate angle, render it first, load that 16:9 AVI as the background, turn off background AVI display and select **Mode 3**. Hide the accessory to restore the original boards.
 
 For spotlights, keep the filename `Skyline_Arena.pmx`. In MikuMikuEffect (MME), assign `SkylineLights.fx` under **Effect Mapping → Main** to the arena and any performers to be lit. Leave the screens alone. This replaces the selected objects’ main shaders, including any custom toon or sphere effects.
@@ -48,6 +50,8 @@ ZIP을 전부 풀고 모델 조작 패널의 불러오기 버튼으로 원하는
 
 ### 아레나 전광판과 입장 조명
 
+**별도 중계 카메라(MME 시험판)** — 새 `Skyline_Arena.pmx`를 불러오고 전광판 액세서리는 한 가지만 사용합니다. 실시간 중계는 `SkylineBroadcast.x`를 `Root`에 연결하고 위치와 회전은 0, 배율은 1로 맞춥니다. FX 파일은 같은 폴더에 둡니다. **Broadcast**의 `FeedCamera`는 카메라 위치, `FeedAim`은 바라볼 지점입니다. 두 본을 옮기고 키프레임을 등록합니다. 액세서리를 숨기면 중계 화면이 사라집니다. 별도 셰이더를 사용하므로 인물의 재질이 다르게 보일 수 있습니다. 인물이 빠지면 **Effect Mapping → SkylineFeed**에서 해당 모델에 `SkylineFeed.fx`를 지정하고 전광판은 이 탭에서 숨겨 둡니다.
+
 액세서리에서 `SkylineScreens.x`를 불러와 아레나의 `Root`에 연결합니다. 위치와 회전은 0, 배율은 1입니다. **배경 → 스크린 캡처 → 모드 1**을 선택하면 전광판 8개에 현재 화면이 나옵니다. 전광판이 카메라에 잡히면 화면이 반복될 수 있습니다. 다른 각도를 쓰려면 미리 촬영한 16:9 AVI를 배경으로 불러온 뒤 배경 AVI 표시를 끄고 **모드 3**을 선택합니다. 액세서리를 숨기면 원래 전광판으로 돌아갑니다.
 
 입장 조명은 MikuMikuEffect(MME)가 필요합니다. `Skyline_Arena.pmx` 파일명을 유지하고 **Effect Mapping → Main**에서 아레나와 조명을 받을 캐릭터에만 `SkylineLights.fx`를 지정합니다. 해당 모델의 기존 메인 셰이더가 교체됩니다.
@@ -65,6 +69,8 @@ ZIP をすべて展開し、モデル操作パネルの「読込」からステ�
 `Main / West / East` はリング、`±X / ±Z` は方向です。最初の数字は下から数えた段（1～4）、次は操作点（1～5）です。中央の 3 に合わせて 2 と 4 を半分ほど動かすと、広くしなります。縦のベルトは 2 と 4 に追従します。キャラクターとの接触は手動で合わせてください。
 
 ### アリーナのスクリーンと入場照明
+
+**独立カメラ（MME 試験版）** — 新しい `Skyline_Arena.pmx` を読み込み、スクリーン用アクセサリは一つだけ使います。生中継には `SkylineBroadcast.x` を `Root` に接続し、位置と回転を 0、倍率を 1 にします。FX は同じフォルダーに置きます。**Broadcast** の `FeedCamera` で位置、`FeedAim` で注視点を決めて登録します。アクセサリを非表示にすると元の看板に戻ります。専用シェーダーのため質感が異なる場合があります。人物が映らない場合は **Effect Mapping → SkylineFeed** で人物に `SkylineFeed.fx` を割り当て、このタブではスクリーンを非表示にします。
 
 アクセサリ操作で `SkylineScreens.x` を読み込み、アリーナの `Root` に付けます。位置と回転は 0、倍率は 1 です。「背景」→「スクリーン用キャプチャ」でモード 1 を選ぶと、8 面に現在の映像が映ります。画面内にスクリーンが入ると映像が繰り返し映ります。別アングルを使う場合は、事前に出力した 16:9 の AVI を背景に読み込み、背景 AVI の表示を切ってモード 3 にします。アクセサリを非表示にすると元の看板に戻ります。
 
@@ -84,6 +90,8 @@ ZIP をすべて展開し、モデル操作パネルの「読込」からステ�
 
 ### 主场馆的屏幕和入场灯光
 
+**独立机位（MME 试用版）** — 载入新版 `Skyline_Arena.pmx`，两种屏幕配件只选一种。实时转播请将 `SkylineBroadcast.x` 绑定到 `Root`，位置和旋转设为 0，缩放设为 1。FX 文件留在同一目录。移动 **Broadcast** 中的 `FeedCamera` 和 `FeedAim` 来调整机位和目标，分别注册关键帧。隐藏配件即可恢复原来的看板。转播使用独立着色器，人物材质可能有差异。若人物未显示，在 **Effect Mapping → SkylineFeed** 中为其指定 `SkylineFeed.fx`，并在此页隐藏屏幕。
+
 在饰品面板载入 `SkylineScreens.x`，绑定到场馆的 `Root`，位置和旋转设为 0，缩放设为 1。在背景菜单的屏幕捕捉中选择模式 1，八块屏幕会同步显示当前画面。屏幕入镜时可能出现画面嵌套。若要播放另一个机位的画面，先把它导出为 16:9 AVI，载入背景 AVI 后关闭背景视频显示，再选模式 3。隐藏饰品即可恢复原来的看板。
 
 灯光需要 MikuMikuEffect（MME）。保留文件名 `Skyline_Arena.pmx`，在 **Effect Mapping → Main** 中只给场馆和需要照明的角色指定 `SkylineLights.fx`。这会替换所选模型的主着色器。
@@ -102,6 +110,8 @@ ZIP をすべて展開し、モデル操作パネルの「読込」からステ�
 
 ### 主場館的螢幕和進場燈光
 
+**獨立機位（MME 試用版）** — 載入新版 `Skyline_Arena.pmx`，兩種螢幕配件只選一種。即時轉播請將 `SkylineBroadcast.x` 連到 `Root`，位置和旋轉設為 0，縮放設為 1。FX 檔案留在同一資料夾。移動 **Broadcast** 中的 `FeedCamera` 和 `FeedAim` 調整機位和目標，分別登錄關鍵影格。隱藏配件即可恢復原本的看板。轉播使用獨立著色器，人物材質可能有差異。若人物未顯示，在 **Effect Mapping → SkylineFeed** 中為其指定 `SkylineFeed.fx`，並在此頁隱藏螢幕。
+
 在配件面板載入 `SkylineScreens.x`，連到場館的 `Root`，位置和旋轉設為 0，縮放設為 1。在背景選單的螢幕擷取中選擇模式 1，八面螢幕會同步顯示目前畫面。螢幕入鏡時可能出現重複的畫面。若要播放另一個角度，先將該鏡頭匯出成 16:9 AVI，載入背景 AVI 後關閉背景影片顯示，再選模式 3。隱藏配件即可恢復原本的看板。
 
 燈光需要 MikuMikuEffect（MME）。保留檔名 `Skyline_Arena.pmx`，在 **Effect Mapping → Main** 中只為場館和需要照明的角色指定 `SkylineLights.fx`。這會取代所選模型的主著色器。
@@ -119,6 +129,8 @@ Wähle in der Knochensteuerung `Main+X_1_3` und verschiebe den Knochen entlang d
 `Main / West / East` bezeichnet den Ring, `±X / ±Z` die Seite. Die erste Ziffer zählt die Seile von unten (1–4), die zweite die Griffpunkte (1–5). Für einen breiteren Bogen verschiebe 2 und 4 halb so weit wie 3. Die Verbindungsbänder folgen 2 und 4. Passe den Kontakt mit der Figur von Hand an.
 
 ### Bildschirme und Einlauflicht in der Arena
+
+**Separate Kamera (MME-Vorschau)** — Lade die neue `Skyline_Arena.pmx` und nur eines der beiden Monitorobjekte. Für die Liveansicht verbindest du `SkylineBroadcast.x` mit `Root` (Position und Drehung 0, Skalierung 1). Lass die FX-Dateien im selben Ordner. Verschiebe unter **Broadcast** die Knochen `FeedCamera` und `FeedAim` für Position und Blickziel. Registriere beide als Keyframes. Blende das Zubehör aus, um die Tafeln wieder zu sehen. Der eigene Shader kann Materialien anders darstellen. Fehlt eine Figur, weise ihr unter **Effect Mapping → SkylineFeed** die Datei `SkylineFeed.fx` zu. Lass die Monitore in diesem Reiter ausgeblendet.
 
 Lade `SkylineScreens.x` als Zubehör und verbinde es mit `Root` der Arena. Belasse Position und Drehung bei 0 und die Skalierung bei 1. Wähle im Hintergrundmenü für die Bildschirmaufnahme Modus 1. Alle acht Bildschirme zeigen die aktuelle Ansicht. Kommt ein Bildschirm ins Bild, kann sich sein Inhalt wiederholen. Für eine zweite Perspektive lade eine vorab gerenderte 16:9-AVI als Hintergrund, schalte die Hintergrundanzeige der AVI aus und wähle Modus 3. Blende das Zubehör für die ursprünglichen Tafeln aus.
 

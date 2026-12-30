@@ -53,8 +53,8 @@ def check_show(model,folder):
     source = (folder/'SkylineLights.fx').read_bytes()
     fx = source.decode('ascii')
     controls = re.findall(r'CONTROLOBJECT < string name="Skyline_Arena\.pmx"; string item="(\w+)";',fx)
-    assert len(controls)==len(set(controls))==17
-    names = ["Root"]+[b.name for b in model.bones[-4:]]+[m.name for m in model.morphs[:-1]]
+    assert len(controls)==len(set(controls))==19
+    names = ["Root"]+[b.name for b in model.bones[-6:]]+[m.name for m in model.morphs[:-1]]
     assert sorted(controls)==sorted(names)
     assert list(model.display_slots[1].references)==[(1,i) for i in range(13)]
     dim = model.morphs[-1]
@@ -81,4 +81,17 @@ def check_show(model,folder):
     if sys.platform=='win32':
         verifier = Path(__file__).resolve().parents[2]/'TDCG/Tools/verify_effect.py'
         runpy.run_path(str(verifier))['compile_effect'](source)
+    assert [(b.name,b.parent_index) for b in model.bones[-2:]]==[('FeedCamera',0),('FeedAim',0)]
+    assert model.display_slots[-1].name=='Broadcast'
+    assert list(model.display_slots[-1].references)==[(0,85),(0,86)]
+    panel=(folder/'SkylineBroadcast.x').read_text('ascii')
+    assert panel==(folder/'SkylineScreens.x').read_text('ascii').replace('TextureFilename { "screen.bmp"; }','')
+    fx_panel=(folder/'SkylineBroadcast.fx').read_bytes()
+    fx_camera=(folder/'SkylineFeed.fx').read_bytes()
+    assert b'self=hide;SkylineBroadcast*.x=hide;SkylineScreens*.x=hide;*=SkylineFeed.fx;' in fx_panel
+    assert b'OFFSCREENRENDERTARGET' in fx_panel and fx_camera.startswith(b'#define SKYLINE_FEED')
+    assert b'item="FeedCamera"' in fx_camera and b'item="FeedAim"' in fx_camera
+    if sys.platform=='win32':
+        for effect in (fx_panel,fx_camera):
+            runpy.run_path(str(verifier))['compile_effect'](effect)
     print('Verified 8 screen panels, 4 lamp/aim bones, 12 sliders',flush=True)

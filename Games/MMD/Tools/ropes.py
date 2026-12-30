@@ -37,6 +37,9 @@ class RopeRig:
             first = len(self.bones)
             self.bones.extend(show.BONES)
             self.frames.append(('EntranceLights', range(first,len(self.bones))))
+            first = len(self.bones)
+            self.bones.extend(show.CAMERA)
+            self.frames.append(('Broadcast', range(first,len(self.bones))))
             self.sliders = show.SLIDERS
             self.frames[1] = ('Expression', range(len(self.sliders)+1))
 
