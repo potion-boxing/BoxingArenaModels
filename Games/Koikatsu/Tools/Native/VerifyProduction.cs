@@ -14,6 +14,9 @@ public static class VerifyProduction
 #if COM3D2
         var actor=new GameObject("Walk test").AddComponent<Maid>();
         var chest=new GameObject("Bip01 Spine1a").transform;
+#elif HS1
+        var actor=new GameObject("Walk test").AddComponent<Animator>();
+        var chest=new GameObject(along>0 ? "cf_J_Spine03" : "cm_J_Spine03").transform;
 #elif HS2
         var actor=new GameObject("Walk test").AddComponent<AIChara.ChaControl>();
         var chest=new GameObject(along>0 ? "cf_J_Spine03" : "cm_J_Spine03").transform;

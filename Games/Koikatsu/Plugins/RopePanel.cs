@@ -121,7 +121,7 @@ namespace Potion.Boxing
                 float scale=Mathf.Min(1,Screen.width/352f,Screen.height/562f);
                 RopeDrag.Hit hit;
                 int target;
-#if SKYLINE_KK || HS2 || COM3D2
+#if SKYLINE_KK || HS1 || HS2 || COM3D2
                 if (StudioWindow.Blocks(new Vector2(mouse.x,Screen.height-mouse.y))) return;
 #endif
                 if (!window.Contains(new Vector2(mouse.x,Screen.height-mouse.y)/scale) &&
@@ -163,7 +163,7 @@ namespace Potion.Boxing
             {
 #if SKYLINE_KK
                 var go = StudioCore.Ring(i);
-#elif COM3D2
+#elif HS1 || COM3D2
                 var marker=StudioCore.Room ? StudioCore.Room.Find("SkylineRopes_"+RopeRig.Rings[i]) : null;
                 var go=marker ? marker.gameObject : null;
 #else
@@ -272,7 +272,7 @@ namespace Potion.Boxing
             Camera cam = View();
             Vector2 mouse = new Vector2(e.mousePosition.x,Screen.height-e.mousePosition.y);
             bool blocked = window.Contains(e.mousePosition/scale) || GUIUtility.hotControl != 0;
-#if SKYLINE_KK || HS2 || COM3D2
+#if SKYLINE_KK || HS1 || HS2 || COM3D2
             blocked |= StudioWindow.Blocks(e.mousePosition);
 #endif
             if (e.isMouse && e.button == 0 && Pointer(cam,e.type,mouse,e.shift,blocked))

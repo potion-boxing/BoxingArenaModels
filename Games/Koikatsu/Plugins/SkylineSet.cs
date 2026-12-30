@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-#if COM3D2
+#if HS1 || COM3D2
 using InvalidDataException = System.IO.IOException;
 #endif
 using System.Text;
@@ -98,7 +98,12 @@ namespace Potion.Boxing
             {
                 if (Name == "Arena") offset = Vector3.down;
                 if (Name == "Training") offset = new Vector3(5.65f, -1f, -14.15f);
+#if HS1
+                // Stand on the scale, 4 cm above the podium.
+                if (Name == "WeighIn") offset = new Vector3(0, -.20f, -2.50f);
+#else
                 if (Name == "WeighIn") offset = new Vector3(0, -.16f, -2.50f);
+#endif
             }
             Root.transform.localScale = Vector3.one * scale;
             Root.transform.localPosition = offset * scale;
@@ -272,7 +277,11 @@ namespace Potion.Boxing
                 mesh.colors32=colors;
             }
             mesh.triangles = indices;
+#if HS1
+            if (pvc) mesh.tangents=LegacyTangents.Build(p,normals,uv,indices);
+#else
             if (pvc) mesh.RecalculateTangents();
+#endif
             mesh.RecalculateBounds();
             // Runtime skinning needs the vertices until the bind poses are installed.
             if (!Application.isEditor && !keepReadable) mesh.UploadMeshData(true);
