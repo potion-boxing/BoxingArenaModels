@@ -2,7 +2,7 @@
 
 The [Koikatsu Studio zipmod](Koikatsu/README.md) contains all three sets for Sideloader. The optional BepInEx 5 plug-in bends ropes when characters lean on them and lets you pose them manually in the main and practice rings. The [Honey Select 2 plug-in](HoneySelect2/README.md) loads the three sets in StudioNEOV2 with keyboard shortcuts. The [COM3D2 plug-in](COM3D2/README.md) loads the same three sets for photo sessions with BepInEx 5. For Blender, see the [shared scenes](../README.md).
 
-- [Koikatsu](Koikatsu/README.md)
+- [Koikatsu](Koikatsu/README.md) · [CharaStudio 1.5.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.5.0/SkylineBoxing-KK-Studio-1.5.0.zip)
 - [Honey Select 2](HoneySelect2/README.md) · [StudioNEOV2 1.3.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.3.0/SkylineBoxing-HS2-Studio-1.3.0.zip)
 - [COM3D2](COM3D2/README.md) · [Custom Order Maid 3D 2 1.2.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.2.1/SkylineBoxing-COM3D2-1.2.1.zip)
 - [COM3D2.5](COM3D25/README.md) · [Custom Order Maid 3D 2.5 1.2.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.2.1/SkylineBoxing-COM3D25-1.2.1.zip)

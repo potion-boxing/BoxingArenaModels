@@ -60,7 +60,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 `Koikatsu/` stands for the folder that already contains `CharaStudio.exe`. Merge `mods` and `BepInEx` into the existing folders of the same names. Skip any extra wrapper folder.
 
-Close CharaStudio. If Skyline Boxing is already installed, remove its old `.zipmod` files from `mods/` and delete only `BepInEx/plugins/SkylineRopes/`. Keep your other mods. Make sure BepInEx 5 and KK Sideloader are installed. Extract the full ZIP beside `CharaStudio.exe`. Leave the `.zipmod` packed. Pick **Skyline Boxing** in the Studio map list.
+Close CharaStudio. If Skyline Boxing is already installed, remove its old `.zipmod` files from `mods/` and delete only `BepInEx/plugins/SkylineBoxing/` and `BepInEx/plugins/SkylineRopes/`. Keep your other mods. Make sure BepInEx 5 and KK Sideloader are installed. Extract the full ZIP beside `CharaStudio.exe`. Leave the `.zipmod` packed. Pick **Skyline Boxing** in the Studio map list.
 
 | Map | Character at the origin | Adjustable rings |
 |---|---|---|
@@ -118,7 +118,7 @@ The plug-in provides its own FK controls. It does not register Studio item FK ha
 
 ### 설치
 
-스튜디오를 종료합니다. 이전 버전이 있다면 `mods/`에서 Skyline Boxing의 `.zipmod` 파일을 삭제하고 `BepInEx/plugins/SkylineRopes/` 폴더도 삭제합니다. 다른 모드는 그대로 둡니다. BepInEx 5와 KK Sideloader가 설치되어 있는지 확인한 뒤 `CharaStudio.exe`가 있는 폴더에 전체 ZIP을 풉니다. `.zipmod`는 압축을 풀지 않습니다. 스튜디오 맵 목록에서 **Skyline Boxing**을 선택합니다.
+스튜디오를 종료합니다. 이전 버전이 있다면 `mods/`에서 Skyline Boxing의 `.zipmod` 파일을 삭제하고 `BepInEx/plugins/SkylineBoxing/`와 `BepInEx/plugins/SkylineRopes/` 폴더도 삭제합니다. 다른 모드는 그대로 둡니다. BepInEx 5와 KK Sideloader가 설치되어 있는지 확인한 뒤 `CharaStudio.exe`가 있는 폴더에 전체 ZIP을 풉니다. `.zipmod`는 압축을 풀지 않습니다. 스튜디오 맵 목록에서 **Skyline Boxing**을 선택합니다.
 
 ### 캐릭터가 로프에 기댈 때
 
@@ -172,7 +172,7 @@ Unity 5.6.2에서 테스트용 골격으로 로프의 접촉 반응을 확인했
 
 `Koikatsu/` は `CharaStudio.exe` がすでにあるフォルダーを指します。新しいフォルダーを挟まず、`mods` と `BepInEx` をそれぞれ既存の同名フォルダーに統合してください。
 
-スタジオを終了します。旧版がある場合は、`mods/` 内の Skyline Boxing の `.zipmod` と `BepInEx/plugins/SkylineRopes/` フォルダーだけを削除します。BepInEx 5 と KK Sideloader が入っていることを確認し、`CharaStudio.exe` と同じフォルダーに ZIP を展開します。`.zipmod` は展開しません。
+スタジオを終了します。旧版がある場合は、`mods/` 内の Skyline Boxing の `.zipmod` と `BepInEx/plugins/SkylineBoxing/` と `BepInEx/plugins/SkylineRopes/` フォルダーだけを削除します。BepInEx 5 と KK Sideloader が入っていることを確認し、`CharaStudio.exe` と同じフォルダーに ZIP を展開します。`.zipmod` は展開しません。
 
 Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちらのリングでもロープを直接ドラッグできます。FKの調整は **West / East** でリングを選びます。
 
@@ -211,7 +211,7 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 
 `Koikatsu/` 指已有 `CharaStudio.exe` 的游戏目录。将 `mods` 和 `BepInEx` 分别合并到已有的同名文件夹中，不要多套一层文件夹。
 
-关闭工作室。如果安装过旧版，只删除 `mods/` 中 Skyline Boxing 的 `.zipmod` 文件和 `BepInEx/plugins/SkylineRopes/` 文件夹。确认已安装 BepInEx 5 和 KK Sideloader，再将完整 ZIP 解压到 `CharaStudio.exe` 所在的文件夹。请勿解压 `.zipmod`。
+关闭工作室。如果安装过旧版，只删除 `mods/` 中 Skyline Boxing 的 `.zipmod` 文件和 `BepInEx/plugins/SkylineBoxing/` 和 `BepInEx/plugins/SkylineRopes/` 文件夹。确认已安装 BepInEx 5 和 KK Sideloader，再将完整 ZIP 解压到 `CharaStudio.exe` 所在的文件夹。请勿解压 `.zipmod`。
 
 打开 Skyline Boxing 的 Arena 或 Training Room。两个训练拳台的围绳都可以直接拖动。调整 FK 时，用 **West / East** 选择拳台。
 
@@ -248,7 +248,7 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 
 `Koikatsu/` 指原本就有 `CharaStudio.exe` 的遊戲資料夾。請將 `mods` 和 `BepInEx` 分別合併到現有的同名資料夾，避免多包一層資料夾。
 
-關閉工作室。若裝過舊版，只刪除 `mods/` 中 Skyline Boxing 的 `.zipmod` 檔案和 `BepInEx/plugins/SkylineRopes/` 資料夾。確認已安裝 BepInEx 5 和 KK Sideloader，再將完整 ZIP 解壓縮至 `CharaStudio.exe` 所在的資料夾。請勿解壓縮 `.zipmod`。
+關閉工作室。若裝過舊版，只刪除 `mods/` 中 Skyline Boxing 的 `.zipmod` 檔案和 `BepInEx/plugins/SkylineBoxing/` 和 `BepInEx/plugins/SkylineRopes/` 資料夾。確認已安裝 BepInEx 5 和 KK Sideloader，再將完整 ZIP 解壓縮至 `CharaStudio.exe` 所在的資料夾。請勿解壓縮 `.zipmod`。
 
 開啟 Skyline Boxing 的 Arena 或 Training Room。兩座訓練拳台的圍繩都能直接拖曳。調整 FK 時，用 **West / East** 選擇拳台。
 
@@ -285,7 +285,7 @@ Aktiviere unter **Strg + Umschalt + B** den **Live feed** für alle acht Bildsch
 
 `Koikatsu/` steht für den Ordner, in dem `CharaStudio.exe` bereits liegt. Führe `mods` und `BepInEx` mit den vorhandenen Ordnern zusammen. Lege keinen zusätzlichen Unterordner an.
 
-Schließe CharaStudio. Entferne bei einer früheren Installation nur die `.zipmod`-Dateien von Skyline Boxing aus `mods/` und den Ordner `BepInEx/plugins/SkylineRopes/`. Prüfe, ob BepInEx 5 und KK Sideloader installiert sind. Entpacke das vollständige ZIP im Ordner mit `CharaStudio.exe`. Lass die `.zipmod` gepackt. Öffne unter Skyline Boxing die Arena oder den Training Room. In beiden Trainingsringen kannst du die Seile direkt ziehen. Für FK wählst du den Ring mit **West / East** aus.
+Schließe CharaStudio. Entferne bei einer früheren Installation nur die `.zipmod`-Dateien von Skyline Boxing aus `mods/` und den Ordner `BepInEx/plugins/SkylineBoxing/` und `BepInEx/plugins/SkylineRopes/`. Prüfe, ob BepInEx 5 und KK Sideloader installiert sind. Entpacke das vollständige ZIP im Ordner mit `CharaStudio.exe`. Lass die `.zipmod` gepackt. Öffne unter Skyline Boxing die Arena oder den Training Room. In beiden Trainingsringen kannst du die Seile direkt ziehen. Für FK wählst du den Ring mit **West / East** aus.
 
 **Auto contact** ist standardmäßig aktiv, auch bei ausgeblendetem Bedienfeld. Lehne die Figur an die Seile oder lege einen Arm darauf. Sobald die Figur die Seile nicht mehr berührt, kehren sie zur manuellen Pose zurück.
 

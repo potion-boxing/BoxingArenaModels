@@ -6,7 +6,7 @@
 
 ## 下載
 
-**[下載戀活！工作室（CharaStudio）版 Skyline Boxing 1.4.0（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.4.0/SkylineBoxing-KK-Studio-1.4.0.zip)** · [安裝方式與快速鍵](../../Games/Koikatsu/README.md#繁體中文)
+**[下載戀活！工作室（CharaStudio）版 Skyline Boxing 1.5.0（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.5.0/SkylineBoxing-KK-Studio-1.5.0.zip)** · [安裝方式與快速鍵](../../Games/Koikatsu/README.md#繁體中文)
 
 **[下載 Honey Select 2（StudioNEOV2）版 Skyline Boxing 1.3.0（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.3.0/SkylineBoxing-HS2-Studio-1.3.0.zip)** · [安裝方式與快速鍵](../../Games/HoneySelect2/README.md#繁體中文)
 
