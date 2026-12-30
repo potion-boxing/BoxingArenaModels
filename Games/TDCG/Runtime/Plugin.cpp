@@ -1,5 +1,6 @@
 #include "Broadcast.hpp"
 #include "Studio.hpp"
+#include "MeshProbe.hpp"
 #include <reshade.hpp>
 #include <cstdio>
 #include <string_view>
@@ -10,6 +11,7 @@ using namespace reshade;
 using namespace reshade::api;
 namespace {
 skyline::Frame frame;
+skyline::MeshProbe probe;
 skyline::Studio studio;
 skyline::Broadcast feed;
 bool broadcast = false;
@@ -39,12 +41,14 @@ int classify(IDirect3DVertexShader9 *vs) {
         return 0;
     std::string_view code(data.data(), bytes);
     int kind = 0;
-    for (auto name : {"SkylineContactAS", "SkylineContactAH", "SkylineContactTS", "SkylineContactTH"})
+    for (auto name :
+         {"SkylineContactAS", "SkylineContactAH", "SkylineContactTS", "SkylineContactTH"})
         if (code.find(name) != code.npos)
             kind = (name[14] == 'A' ? 2 : 4) + (name[15] == 'H');
     // The studio controls are referenced even when the contact array is optimized out.
     if (!kind)
-        for (auto name : {"SkylineStudioAS", "SkylineStudioAH", "SkylineStudioTS", "SkylineStudioTH"})
+        for (auto name :
+             {"SkylineStudioAS", "SkylineStudioAH", "SkylineStudioTS", "SkylineStudioTH"})
             if (code.find(name) != code.npos)
                 kind = (name[13] == 'A' ? 2 : 4) + (name[14] == 'H');
     if (code.find("SkylineStudioWS") != code.npos || code.find("SkylineStudioWH") != code.npos)
@@ -76,6 +80,7 @@ void reset() {
     frame.release();
     detection = {};
     previousMap = -1;
+    probe.clear();
     owner = nullptr;
     primitive = 0;
     kinds.clear();
@@ -87,12 +92,22 @@ bool process(skyline::Device *d, skyline::Draw call) {
         return false;
     ++detection.triangles;
     skyline::Ref<IDirect3DVertexShader9> vs;
-    if (FAILED(d->GetVertexShader(&vs.p)) || !vs.p)
+    if (FAILED(d->GetVertexShader(&vs.p)))
         return false;
-    ++detection.shaders;
+    detection.shaders += vs.p != nullptr;
     int type = classify(vs.p);
     detection.live += type >= 2;
     detection.bodies += type == 1;
+    skyline::LivePass replacement;
+    if (type < 2) {
+        const unsigned code = probe.identify(d, call);
+        if (code) {
+            if (code == 1 || !replacement.bind(probe, d, vs.p, code))
+                return false;
+            type = code;
+        } else if (!vs.p)
+            return false;
+    }
     if (type < 2 && !frame.solver.scene && !frame.code && !feed.map)
         return false;
     if (type < 2 && type != 1 && !skin(d))
@@ -113,7 +128,7 @@ bool process(skyline::Device *d, skyline::Draw call) {
                 feed.arena(d, call, type, frame.solver);
             }
             // With contact disabled the stock draw can run until a studio control changes.
-            if (enabled || r.changed())
+            if (enabled || r.changed() || replacement.device)
                 skip = frame.background(d, call, type);
             else if (SUCCEEDED(d->GetVertexShaderConstantF(0, frame.rows, 4))) {
                 frame.code = type;
@@ -137,7 +152,8 @@ void states(command_list *cmd, uint32_t count, const dynamic_state *keys, const 
         return;
     auto *d = reinterpret_cast<skyline::Device *>(cmd->get_device()->get_native());
     if (d != owner) {
-        reset();
+        if (owner)
+            reset();
         owner = d;
     }
     for (uint32_t i = 0; i < count; i++)
@@ -279,13 +295,15 @@ void end(effect_runtime *rt) {
     controls(rt, map, dt);
     bool read = frame.finish(dt);
     if (!last || report || toggle || (map && map != previousMap) || now / 5000 != last / 5000) {
-        char msg[240];
+        char msg[400];
         std::snprintf(msg, sizeof(msg),
                       "Skyline Contact | enabled=%d map=%d skin=%d draws=%d depth=%d contacts=%d "
-                      "feed=%d actors=%d triangles=%u vs=%u live=%u bones=%u",
-                      int(enabled), map, skinCount, count, int(read), frame.contacts, int(broadcast),
-                      feed.actors, detection.triangles, detection.shaders, detection.live,
-                      detection.bodies);
+                      "feed=%d actors=%d triangles=%u vs=%u live=%u bones=%u "
+                      "candidate=%u sampled=%u mesh=%u ropes=%u bound=%u",
+                      int(enabled), map, skinCount, count, int(read), frame.contacts,
+                      int(broadcast), feed.actors, detection.triangles, detection.shaders,
+                      detection.live, detection.bodies, probe.candidates, probe.samples,
+                      probe.matched, probe.ropes, probe.bound);
         reshade::log::message(reshade::log::level::info, msg);
     }
     if (!enabled && (!map || studio.rigs[map - 2].spot != 2))
@@ -298,6 +316,7 @@ void end(effect_runtime *rt) {
     // The D3D9 driver may reuse a released shader address across frames.
     // Keep the cache within each frame, including when no map was recognized.
     kinds.clear();
+    probe.finish(map);
     previousMap = map;
     detection = {};
     last = now;
@@ -311,19 +330,64 @@ void gone(device *dev) {
     if (dev->get_native() == reinterpret_cast<uintptr_t>(owner))
         reset();
 }
+// D3D9 write-only buffers cannot be read back with D3DLOCK_READONLY.
+// Snapshot just the first vertex while the game still owns an upload.
+void created(device *dev, const resource_desc &desc, const subresource_data *, resource_usage,
+             resource res) {
+    if (dev->get_api() != device_api::d3d9 || desc.type != resource_type::buffer ||
+        (desc.usage & resource_usage::vertex_buffer) == resource_usage::undefined ||
+        desc.buffer.size < 128 || desc.buffer.size > 65536u * 128)
+        return;
+    std::lock_guard<std::mutex> lock(probe.guard);
+    if (probe.sizes.size() < 16384)
+        probe.sizes[res.handle] = desc.buffer.size;
+}
+void mapped(device *dev, resource res, uint64_t offset, uint64_t bytes, map_access access,
+            void **data) {
+    if (dev->get_api() != device_api::d3d9 || access == map_access::read_only || offset)
+        return;
+    std::lock_guard<std::mutex> lock(probe.guard);
+    auto size = probe.sizes.find(res.handle);
+    if (size == probe.sizes.end())
+        return;
+    probe.forget(res.handle);
+    if (!data || !*data || probe.uploads.size() >= 512)
+        return;
+    if (!bytes || bytes > size->second)
+        bytes = size->second;
+    if (bytes >= sizeof(skyline::MeshProbe::Prefix))
+        probe.uploads[res.handle] = {*data, size_t(bytes)};
+}
+void unmapped(device *dev, resource res) {
+    if (dev->get_api() != device_api::d3d9)
+        return;
+    std::lock_guard<std::mutex> lock(probe.guard);
+    probe.unmap(res.handle);
+}
+void released(device *dev, resource res) {
+    if (dev->get_api() != device_api::d3d9)
+        return;
+    std::lock_guard<std::mutex> lock(probe.guard);
+    probe.forget(res.handle);
+    probe.sizes.erase(res.handle);
+}
 void pipeline_gone(device *dev, pipeline object) {
     if (dev->get_native() == reinterpret_cast<uintptr_t>(owner))
         kinds.erase(reinterpret_cast<IDirect3DVertexShader9 *>(object.handle));
 }
 } // namespace
 #ifndef SKYLINE_TEST
-#define BIND(action)                                                                                   \
-    action<addon_event::bind_pipeline_states>(states);                                                 \
-    action<addon_event::draw>(draw);                                                                   \
-    action<addon_event::draw_indexed>(indexed);                                                        \
-    action<addon_event::reshade_present>(end);                                                         \
-    action<addon_event::destroy_pipeline>(pipeline_gone);                                              \
-    action<addon_event::destroy_swapchain>(lost);                                                      \
+#define BIND(action)                                                                               \
+    action<addon_event::bind_pipeline_states>(states);                                             \
+    action<addon_event::init_resource>(created);                                                   \
+    action<addon_event::map_buffer_region>(mapped);                                                \
+    action<addon_event::unmap_buffer_region>(unmapped);                                            \
+    action<addon_event::destroy_resource>(released);                                               \
+    action<addon_event::draw>(draw);                                                               \
+    action<addon_event::draw_indexed>(indexed);                                                    \
+    action<addon_event::reshade_present>(end);                                                     \
+    action<addon_event::destroy_pipeline>(pipeline_gone);                                          \
+    action<addon_event::destroy_swapchain>(lost);                                                  \
     action<addon_event::destroy_device>(gone)
 extern "C" __declspec(dllexport) bool AddonInit(HMODULE mod, HMODULE host) {
     if (!reshade::register_addon(mod, host))

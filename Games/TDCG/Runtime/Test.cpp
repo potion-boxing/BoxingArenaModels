@@ -327,6 +327,75 @@ int main() {
         CHECK(brightness[3] < brightness[2] * .4f);
         CHECK(brightness[4] > brightness[3] + 40);
         CHECK(height[5] == height[1] && brightness[5] == brightness[1]);
+        // Simulate XP5 using its own bone shader for a Live strip. The first vertex
+        // matches the exporter. Degenerate connectors isolate the measured quad.
+        reset();
+        broadcast = code < 4;
+        const auto key =
+            std::find_if(std::begin(meshes), std::end(meshes), [code](const MeshKey &m) {
+                return m.rope && m.mask == (1u << code) && m.count == 6622;
+            });
+        CHECK(key != std::end(meshes));
+        Ref<IDirect3DVertexBuffer9> stock;
+        CHECK(SUCCEEDED(d->CreateVertexBuffer(key->count * sizeof(Vertex), 0, 0, D3DPOOL_MANAGED,
+                                              &stock.p, nullptr)));
+        CHECK(SUCCEEDED(stock.p->Lock(0, 0, (void **)&v, 0)));
+        auto sample = key->sample;
+        v[0] = v[1] = {sample[0], sample[1], sample[2], 0, 1, 0, sample[3] + 1, sample[4]};
+        for (int i = 0; i < 4; ++i)
+            v[3 + i] = {cx + (i < 2 ? -2 : 2), y + (i % 2 ? .4f : -.4f), 30.75f, 0, 1, 0, uv, 0};
+        v[2] = v[3];
+        std::fill(v + 7, v + key->count, v[6]);
+        CHECK(SUCCEEDED(stock.p->Unlock()));
+        d->SetStreamSource(0, stock.p, 0, sizeof(Vertex));
+        Draw stripDraw{5, key->count, 0, 0, false};
+        CHECK(probe.identify(d, stripDraw) == 0);
+        CHECK(SUCCEEDED(stock.p->Lock(0, 0, (void **)&v, 0)));
+        v[0].u = v[1].u = sample[3];
+        CHECK(SUCCEEDED(stock.p->Unlock()));
+        float center[2]{};
+        for (int pass = 0; pass < 2; ++pass) {
+            CHECK(SUCCEEDED(d->BeginScene()));
+            d->SetStreamSource(0, stock.p, 0, sizeof(Vertex));
+            d->SetTexture(0, white);
+            d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+            d->SetVertexShader(skinVS);
+            d->SetPixelShader(nullptr);
+            d->SetVertexShaderConstantF(0, matrix, 4);
+            d->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1, 0);
+            CHECK(process(d, stripDraw) && frame.code == code && probe.bound == 1);
+            Ref<IDirect3DVertexShader9> restoredVS;
+            Ref<IDirect3DPixelShader9> restoredPS;
+            CHECK(SUCCEEDED(d->GetVertexShader(&restoredVS.p)) && restoredVS.p == skinVS);
+            CHECK(SUCCEEDED(d->GetPixelShader(&restoredPS.p)) && !restoredPS.p);
+            float restored[16];
+            d->GetVertexShaderConstantF(0, restored, 4);
+            CHECK(!std::memcmp(matrix, restored, sizeof(matrix)));
+            d->SetStreamSource(0, vb, 0, sizeof(Vertex));
+            CHECK(!process(d, {5, 4, 4, 0, false}));
+            if (broadcast) {
+                CHECK(feed.hasArena && feed.actors == 1 && feed.shown == (pass == 1));
+                feed.finish();
+            }
+            d->EndScene();
+            CHECK(frame.finish(.05f) && frame.contacts == 4);
+            probe.finish(code);
+            CHECK(SUCCEEDED(d->GetRenderTargetData(rt, read)));
+            CHECK(SUCCEEDED(read->LockRect(&l, nullptr, D3DLOCK_READONLY)));
+            int pixels = 0;
+            for (int row = 0; row < 240; ++row)
+                for (int col = 0; col < 320; ++col)
+                    if (((DWORD *)((BYTE *)l.pBits + row * l.Pitch))[col] & 0xffffff) {
+                        center[pass] += col;
+                        ++pixels;
+                    }
+            read->UnlockRect();
+            CHECK(pixels > 20);
+            center[pass] /= pixels;
+        }
+        printf("Mesh fallback %d: %.1f px, feed=%d\n", code, center[1] - center[0], feed.live);
+        CHECK(center[1] - center[0] > 8);
+        broadcast = false;
         effect->Release();
     }
     reset();

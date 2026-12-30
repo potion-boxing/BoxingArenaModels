@@ -1,0 +1,256 @@
+#pragma once
+#include "Capture.hpp"
+#include <unordered_map>
+#include <string_view>
+#include <vector>
+#include <mutex>
+
+namespace skyline {
+struct MeshKey {
+    unsigned count, mask, rope;
+    float sample[5];
+};
+#include "MeshData.inc"
+
+// Look up a named matrix in the shader's optional D3D9 constant table.
+// Some game shaders keep LocalBone at c0 and the camera much later.
+inline int cameraRegister(IDirect3DVertexShader9 *vs) {
+    UINT bytes = 0;
+    if (!vs || FAILED(vs->GetFunction(nullptr, &bytes)) || bytes < 32 || bytes > 1048576)
+        return -1;
+    std::vector<DWORD> code((bytes + 3) / 4);
+    if (FAILED(vs->GetFunction(code.data(), &bytes)))
+        return -1;
+    for (size_t i = 1; i + 8 < code.size(); ++i) {
+        if (code[i] != 0x42415443 || (code[i - 1] & 0xffff) != D3DSIO_COMMENT)
+            continue;
+        size_t words = (code[i - 1] >> 16) & 0x7fff;
+        if (words < 8 || words > code.size() - i)
+            continue;
+        const DWORD *t = &code[i + 1];
+        const size_t size = (words - 1) * 4;
+        if (t[4] % 4 || t[4] > size || t[3] > (size - t[4]) / 20)
+            continue;
+        for (unsigned j = 0; j < t[3]; ++j) {
+            const auto *entry = t + t[4] / 4 + 5 * j;
+            if (entry[0] >= size || (entry[1] & 65535) != 2 || (entry[2] & 65535) != 4)
+                continue;
+            const char *name = reinterpret_cast<const char *>(t) + entry[0];
+            auto end = static_cast<const char *>(std::memchr(name, 0, size - entry[0]));
+            if (!end)
+                continue;
+            std::string_view key(name, end - name);
+            if (key == "wvp" || key == "WVP" || key == "WorldViewProjection" ||
+                key == "ViewProjection" || key == "matWorldViewProj" || key == "WorldViewProj")
+                return int(entry[1] >> 16);
+        }
+    }
+    return -1;
+}
+
+struct MeshProbe {
+    std::mutex guard;
+    std::unordered_map<uintptr_t, uint64_t> sizes;
+    struct Prefix {
+        BYTE data[128];
+    };
+    struct Upload {
+        const void *ptr;
+        size_t bytes;
+    };
+    std::unordered_map<uintptr_t, Upload> uploads;
+    std::unordered_map<uintptr_t, Prefix> prefixes;
+    std::unordered_map<IDirect3DVertexShader9 *, int> cameras;
+    Ref<IDirect3DVertexShader9> shaders[2];
+    Ref<IDirect3DPixelShader9> paint;
+    unsigned candidates = 0, samples = 0, matched = 0, bound = 0, ropes = 0, mask = 0;
+    int last = 0;
+    void finish(int map) {
+        last = map;
+        mask = candidates = samples = matched = bound = ropes = 0;
+        cameras.clear();
+    }
+    void clear() {
+        finish(0);
+        {
+            std::lock_guard<std::mutex> lock(guard);
+            uploads.clear();
+            prefixes.clear();
+            sizes.clear();
+        }
+        for (auto &s : shaders)
+            s.reset();
+        paint.reset();
+    }
+    void forget(uintptr_t key) {
+        uploads.erase(key);
+        prefixes.erase(key);
+    }
+    void unmap(uintptr_t key) {
+        auto it = uploads.find(key);
+        if (it == uploads.end())
+            return;
+        if (prefixes.size() < 4096 && it->second.bytes >= sizeof(Prefix))
+            std::memcpy(prefixes[key].data, it->second.ptr, sizeof(Prefix));
+        uploads.erase(it);
+    }
+    // 0 is unrelated, 1 is a shared mesh awaiting another strip, 2..6 are map IDs.
+    // Keep ambiguous scenery out of the character depth capture.
+    unsigned identify(Device *d, Draw call) {
+        if (call.topology != D3DPT_TRIANGLESTRIP || call.base < 0)
+            return 0;
+        auto it = std::lower_bound(std::begin(meshes), std::end(meshes), call.n,
+                                   [](const MeshKey &a, unsigned n) { return a.count < n; });
+        if (it == std::end(meshes) || it->count != call.n)
+            return 0;
+        ++candidates;
+        Ref<IDirect3DVertexBuffer9> vb;
+        UINT offset = 0, stride = 0;
+        if (FAILED(d->GetStreamSource(0, &vb.p, &offset, &stride)) || !vb.p || stride < 20 ||
+            stride > 128)
+            return 0;
+        D3DVERTEXBUFFER_DESC desc{};
+        if (FAILED(vb.p->GetDesc(&desc)))
+            return 0;
+        const uint64_t start =
+            offset + uint64_t(stride) * (call.indexed ? unsigned(call.base) : call.first);
+        if (start + uint64_t(stride) * call.n > desc.Size)
+            return 0;
+        Prefix first{};
+        bool cached = false;
+        if (!start) {
+            std::lock_guard<std::mutex> lock(guard);
+            auto saved = prefixes.find(reinterpret_cast<uintptr_t>(vb.p));
+            if (saved != prefixes.end()) {
+                first = saved->second;
+                cached = true;
+            }
+        }
+        if (!cached) {
+            if (desc.Usage & D3DUSAGE_WRITEONLY)
+                return 0;
+            void *data = nullptr;
+            if (FAILED(vb.p->Lock(UINT(start), stride, &data, D3DLOCK_READONLY)))
+                return 0;
+            std::memcpy(first.data, data, stride);
+            if (FAILED(vb.p->Unlock()))
+                return 0;
+        }
+        Ref<IDirect3DVertexDeclaration9> decl;
+        D3DVERTEXELEMENT9 items[MAXD3DDECLLENGTH + 1];
+        UINT n = MAXD3DDECLLENGTH + 1;
+        if (FAILED(d->GetVertexDeclaration(&decl.p)) || !decl.p ||
+            FAILED(decl.p->GetDeclaration(items, &n)))
+            return 0;
+        float v[5];
+        bool pos = false, uv = false;
+        for (UINT j = 0; j < n; ++j) {
+            auto &e = items[j];
+            if (e.Stream || e.UsageIndex)
+                continue;
+            if (e.Usage == D3DDECLUSAGE_POSITION && e.Type == D3DDECLTYPE_FLOAT3 &&
+                e.Offset + 12u <= stride) {
+                std::memcpy(v, first.data + e.Offset, 12);
+                pos = true;
+            }
+            if (e.Usage == D3DDECLUSAGE_TEXCOORD && e.Type == D3DDECLTYPE_FLOAT2 &&
+                e.Offset + 8u <= stride) {
+                std::memcpy(v + 3, first.data + e.Offset, 8);
+                uv = true;
+            }
+        }
+        if (!pos || !uv)
+            return 0;
+        ++samples;
+        unsigned hits = 0;
+        bool rope = false;
+        for (; it != std::end(meshes) && it->count == call.n; ++it) {
+            bool same = true;
+            for (int j = 0; j < 5; ++j)
+                same &= std::abs(v[j] - it->sample[j]) < .001f;
+            if (same) {
+                hits |= it->mask;
+                rope |= it->rope != 0;
+            }
+        }
+        if (!hits)
+            return 0;
+        ++matched;
+        ropes += rope;
+        mask = (mask & hits) ? mask & hits : hits;
+        if (mask & (mask - 1))
+            return (mask & (1u << last)) ? last : 1;
+        for (unsigned i = 2; i <= 6; ++i)
+            if (mask == (1u << i))
+                return i;
+        return 1;
+    }
+    bool matrix(Device *d, IDirect3DVertexShader9 *vs, float *rows) {
+        if (vs) {
+            auto [it, added] = cameras.emplace(vs, -1);
+            if (added)
+                it->second = cameraRegister(vs);
+            int reg = it->second;
+            if (reg < 0)
+                reg = 0;
+            if (reg > 252 || FAILED(d->GetVertexShaderConstantF(reg, rows, 4)))
+                return false;
+        } else {
+            D3DMATRIX m{}, v{}, p{};
+            if (FAILED(d->GetTransform(D3DTS_WORLD, &m)) ||
+                FAILED(d->GetTransform(D3DTS_VIEW, &v)) ||
+                FAILED(d->GetTransform(D3DTS_PROJECTION, &p)))
+                return false;
+            for (auto b : {v, p}) {
+                D3DMATRIX a = m;
+                m = {};
+                for (int i = 0; i < 4; ++i)
+                    for (int j = 0; j < 4; ++j)
+                        for (int k = 0; k < 4; ++k)
+                            m.m[i][j] += a.m[i][k] * b.m[k][j];
+            }
+            for (int i = 0; i < 16; ++i)
+                rows[i] = m.m[i % 4][i / 4];
+        }
+        for (int i = 0; i < 16; ++i)
+            if (!std::isfinite(rows[i]))
+                return false;
+        Inverse inverse;
+        return inverse.set(rows);
+    }
+};
+
+// Scope the replacement to one verified Skyline draw, including failed setup.
+struct LivePass {
+    Device *device = nullptr;
+    IDirect3DVertexShader9 *original = nullptr;
+    Ref<IDirect3DPixelShader9> pixel;
+    float rows[16]{};
+    bool bind(MeshProbe &probe, Device *d, IDirect3DVertexShader9 *vs, int code) {
+        float camera[16];
+        if (!probe.matrix(d, vs, camera))
+            return false;
+        auto &shader = probe.shaders[code & 1];
+        if (!shader.p && FAILED(d->CreateVertexShader(code & 1 ? vsTall : vsStandard, &shader.p)))
+            return false;
+        if (!probe.paint.p && FAILED(d->CreatePixelShader(psLive, &probe.paint.p)))
+            return false;
+        if (FAILED(d->GetPixelShader(&pixel.p)) || FAILED(d->GetVertexShaderConstantF(0, rows, 4)))
+            return false;
+        device = d;
+        original = vs;
+        if (FAILED(d->SetVertexShader(shader.p)) || FAILED(d->SetPixelShader(probe.paint.p)) ||
+            FAILED(d->SetVertexShaderConstantF(0, camera, 4)))
+            return false;
+        ++probe.bound;
+        return true;
+    }
+    ~LivePass() {
+        if (!device)
+            return;
+        device->SetVertexShaderConstantF(0, rows, 4);
+        device->SetPixelShader(pixel.p);
+        device->SetVertexShader(original);
+    }
+};
+} // namespace skyline

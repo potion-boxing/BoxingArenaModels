@@ -3,12 +3,17 @@
 Use the ReShade 6.9.1 headers (API 21), Zig 0.14.1, Windows x86 Direct3D 9 and the June 2010 DirectX runtime. Build PackBackground.exe and the verified XP5 previews as described in ../Tools/README.md. Run from the repository root. Keep SDK headers outside the repository.
 
 ```powershell
-$flags = @('-target','x86-windows-gnu','-std=c++17','-O2','-I.work/sdk691','-fms-extensions','-Wno-ignored-attributes')
-zig c++ @flags -shared Games/TDCG/Runtime/Plugin.cpp -o .work/SkylineContact.addon32 -luser32
+$flags = @('-target','x86-windows-gnu','-std=c++17','-O2','-I.work/sdk691','-I.work','-fms-extensions','-Wno-ignored-attributes')
 python -B Games/TDCG/Runtime/maps.py .work/PackBackground.exe .work/tdcg/preview
+python -B Games/TDCG/Runtime/mesh_keys.py .work/tdcg .work/MeshData.inc
+zig c++ @flags -shared Games/TDCG/Runtime/Plugin.cpp -o .work/SkylineContact.addon32 -luser32
 zig c++ @flags Games/TDCG/Runtime/Test.cpp -o .work/Test.exe -luser32 -ld3d9
 .work/Test.exe
 ```
+
+The build uses Windows D3DCompiler 47 to compile replacement shaders and reads the generated TSO files to index triangle strips by length, first position and UV. Regenerate the local include after any mesh or shader change. Only the add-on is needed at runtime.
+
+When the original Live shader is absent, the add-on narrows the possible maps using matching strips. Shared ropes alone cannot distinguish the west ring from the arena. The fallback requires stream 0 with float3 positions and float2 UVs, in the exported strip order. It uses a named camera matrix when available, otherwise c0 or fixed-function transforms. Changed layouts, bone transforms and texture bindings require in-game verification. In ReShade.log, compare candidate, sampled, mesh, ropes and bound. A successful fallback can have live=0 and a nonzero map.
 
 Test.cpp reads .work/tdcg/ContactStandard and .work/tdcg/ContactTall shader sources from maps.py. Its hidden D3D9 device exercises character depth replay, projection, state restoration, four independent tiers, and the actual rendered displacement. ReShade and XP5 integration still require an in-game check. Do not infer that XP5 supplies the same vertex declarations or shader names from the standalone test.
 
