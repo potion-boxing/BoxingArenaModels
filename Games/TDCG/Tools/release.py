@@ -9,7 +9,7 @@ from zipfile import ZIP_STORED, ZipFile
 from build import CREDIT, FOCUS, GAME, ROOT, STAGE
 from rope_presets import POSES, SIZES
 
-VERSION = '1.1.0'
+VERSION = '1.2.0'
 SOURCES = 'SkylineBoxing-XP5-Sources/'
 
 
