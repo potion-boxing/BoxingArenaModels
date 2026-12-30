@@ -10,7 +10,9 @@ Für Screenshots und Videos habe ich drei Boxszenen gebaut. Zur Auswahl stehen d
 
 **[Skyline Boxing 1.2.0 für Honey Select 2 StudioNEOV2 herunterladen (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.2.0/SkylineBoxing-HS2-Studio-1.2.0.zip)** · [Installation und Tastenkürzel](../../Games/HoneySelect2/README.md#deutsch)
 
-**[Skyline Boxing 1.1.0 für COM3D2 herunterladen (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.1.0/SkylineBoxing-COM3D2-1.1.0.zip)** · [Installation und Tastenkürzel](../../Games/COM3D2/README.md#deutsch)
+**[Skyline Boxing 1.1.1 für COM3D2 herunterladen (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.1.1/SkylineBoxing-COM3D2-1.1.1.zip)** · [Installation und Tastenkürzel](../../Games/COM3D2/README.md#deutsch)
+
+[MikuMikuDance 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.0.0/SkylineBoxing-MMD-1.0.0.zip) · [DAZ Studio 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.0.0/SkylineBoxing-DAZStudio-Show-1.0.0.zip) · [FFXIV GPose 0.3.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.3.0/SkylineBoxing-FFXIV-GPose-0.3.0.zip)
 
 Das ZIP-Archiv enthält alle drei Schauplätze und ein Plug-in für die Ringseile. Damit kannst du die Seile mit der Maus ziehen. Lehnt sich eine Figur dagegen, geben sie von selbst nach.
 
