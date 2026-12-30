@@ -14,6 +14,8 @@ def customize(photo, output):
             ImageOps.exif_transpose(im).convert('RGB'), (768, 432), method=Image.Resampling.LANCZOS
         ).convert('RGBA')
     source = Path(__file__).with_name('SkylineBoxing-FFXIV-Arena.pmp')
+    if not source.exists():
+        source = source.with_name('SkylineBoxing-FFXIV-Housing-Arena.pmp')
     with ZipFile(source) as original:
         key = 'screens/3.tex'
         header = original.read(key)[:80]

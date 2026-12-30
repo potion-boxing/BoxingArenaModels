@@ -1,6 +1,7 @@
 """Read the final ZIP independently. Check face orientation, side isolation and post anchors."""
 
 import json
+import sys
 from io import BytesIO
 from itertools import product
 from pathlib import Path
@@ -95,6 +96,16 @@ def check_redirections(archive, title):
             used.update(option['Files'].values())
     assets = {n for n in archive.namelist() if n.endswith(('.mdl', '.tex', '.mtrl'))}
     assert used == assets, (used - assets, assets - used)
+    info = json.loads(archive.read('SkylineSource.json'))
+    if 'housingModel' in info:
+        slot = {'Arena': '0756', 'Training': '0758', 'WeighIn': '0759'}[title]
+        assert info['housingModel'] == f'bgcommon/hou/indoor/general/{slot}/bgparts/fun_b0_m{slot}.mdl'
+        assert info['housingModel'] in selected
+        prefix = info['housingModel'].split('/bgparts/')[0] + '/'
+        assert all(key.startswith(prefix) for key in selected)
+        if title == 'Arena':
+            assert selected[prefix + 'texture/screens.tex'] == 'screens/1.tex'
+        return
     body = {'Arena': 269, 'Training': 268, 'WeighIn': 267}[title]
     assert f'chara/weapon/w9001/obj/body/b{body:04d}/model/w9001b{body:04d}.mdl' in selected
     print(title, len(used), 'assets referenced,', len(groups), 'groups')
@@ -143,8 +154,10 @@ def check(archive, title):
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Assertions required')
-    with ZipFile(OUT / 'SkylineBoxing-FFXIV-GPose.zip') as bundle:
+    bundle_path = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT / 'SkylineBoxing-FFXIV-GPose.zip'
+    with ZipFile(bundle_path) as bundle:
+        prefix = 'Housing-' if 'SkylineBoxing-FFXIV-Housing-Arena.pmp' in bundle.namelist() else ''
         for title in ('Arena', 'Training', 'WeighIn'):
-            with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-{title}.pmp'))) as archive:
+            with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-{prefix}{title}.pmp'))) as archive:
                 check_redirections(archive, title)
                 check(archive, title)

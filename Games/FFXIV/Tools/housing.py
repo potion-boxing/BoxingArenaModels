@@ -1,19 +1,41 @@
-"""Build one standalone housing test. Never include it in the GPose release ZIP."""
+"""Build housing sets separately from the weapon-based GPose bundle."""
 
+import argparse
 import runpy
-from tempfile import TemporaryDirectory
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
-from build import OUT, ROOT, build
+from build import GAME, HOUSING, HOUSING_VERSION, OUT, ROOT, build
 
 
-if __name__ == '__main__':
+def export(probe):
     if not __debug__:
         raise RuntimeError('Assertions required')
     OUT.mkdir(parents=True, exist_ok=True)
     reader = runpy.run_path(str(ROOT / 'Common/Tools/Unity/skymap.py'))['pack_map']
     with TemporaryDirectory(dir=OUT) as tmp:
         folder = Path(tmp)
-        info = reader('Arena', True, split_arena=True, output=folder)
-        package = build('Arena', folder, info, housing=True)
-        package.replace(OUT / package.name)
+        packages = []
+        for title in (['Arena'] if probe else HOUSING):
+            info = reader(title, True, split_arena=title == 'Arena', output=folder)
+            packages.append(build(title, folder, info, housing=True, probe=probe))
+        if not probe:
+            bundle = folder / f'SkylineBoxing-FFXIV-Housing-{HOUSING_VERSION}.zip'
+            with ZipFile(bundle, 'w') as z:
+                for p in packages:
+                    z.write(p, p.name)
+                z.write(GAME / 'Housing.md', 'README.md')
+                z.write(GAME / 'Tools/screen.py', 'screen.py')
+                z.write(ROOT / 'LICENSE', 'LICENSE.txt')
+            with ZipFile(bundle) as z:
+                assert z.testzip() is None
+            packages.append(bundle)
+        for p in packages:
+            p.replace(OUT / p.name)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--probe', action='store_true', help='Build the original static 0756 test only')
+    export(parser.parse_args().probe)

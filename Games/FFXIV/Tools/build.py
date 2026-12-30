@@ -29,6 +29,14 @@ SETS = {
 }
 
 
+HOUSING = {
+    'Arena': ('0756', 'Level Checker Replica'),
+    'Training': ('0758', 'Fat Cat Bank'),
+    'WeighIn': ('0759', 'Tree Slice Tower'),
+}
+HOUSING_VERSION = '0.2.0'
+
+
 def encode(data):
     return json.dumps(data, ensure_ascii=False, indent=2).encode()
 
@@ -54,15 +62,15 @@ def checked_model(parts, materials):
     return model
 
 
-def build(title, folder, info, *, housing=False):
+def build(title, folder, info, *, housing=False, probe=False):
     body, prop = SETS[title]
     focus = placement['FOCUS'][title]
     prefix = f'chara/weapon/w9001/obj/body/b{body:04d}'
+    if probe and (not housing or title != 'Arena'):
+        raise ValueError('Probe requires housing Arena')
     if housing:
-        if title != 'Arena':
-            raise ValueError('The housing probe has a single test slot')
-        prefix = 'bgcommon/hou/indoor/general/0756'
-        prop = 'Level Checker Replica'
+        furnishing, prop = HOUSING[title]
+        prefix = f'bgcommon/hou/indoor/general/{furnishing}'
     files, textures, materials, parts = {}, {}, [], []
 
     def texture(image):
@@ -226,10 +234,11 @@ def build(title, folder, info, *, housing=False):
         textures=len(textures),
     )
     if housing:
-        # One direct replacement, with no dependency on option groups or Live.
-        target = prefix + '/bgparts/fun_b0_m0756.mdl'
+        target = f'{prefix}/bgparts/fun_b0_m{furnishing}.mdl'
         meta.pop('body')
-        meta.update(housingModel=target, ropeOptions=[], ropeSpans=[])
+        meta['housingModel'] = target
+    if probe:
+        meta.update(ropeOptions=[], ropeSpans=[])
         spans.clear()
         blackout.clear()
     elif title == 'Arena':
@@ -262,7 +271,10 @@ def build(title, folder, info, *, housing=False):
                 texture(solid((0, 0, 0))),
             )
             name = f'mt_w9001b{body:04d}_{label}.mtrl'
-            files[prefix + '/material/v0001/' + name] = mtrl(paths, True, True)
+            if housing:
+                name = f'{prefix}/material/skyline_{label}.mtrl'
+            key = name if housing else prefix + '/material/v0001/' + name
+            files[key] = mtrl(paths, True, True)
             parts.append(mesh.part(len(materials)))
             materials.append(name)
         assert len(materials) <= 10
@@ -286,11 +298,21 @@ def build(title, folder, info, *, housing=False):
         'Website': 'https://github.com/potion-boxing/BoxingArenaModels',
         'ModTags': ['Prop'],
     }
-    if housing:
+    label = title
+    if probe:
+        label = 'Housing-0756-Test'
         direct.update(
             Name='Skyline Boxing - Housing Test 0756',
             Description='Static Arena replaces Level Checker Replica. Disable other mods for this furnishing.',
             Version='0.1.0',
+            ModTags=['Housing'],
+        )
+    elif housing:
+        label = 'Housing-' + title
+        direct.update(
+            Name='Skyline Boxing - Housing ' + title,
+            Description=f'Replaces {prop} ({furnishing}). Disable other replacements for this furnishing.',
+            Version=HOUSING_VERSION,
             ModTags=['Housing'],
         )
     mapping = {p: 'files/' + p.rsplit('/', 1)[1] for p in files}
@@ -301,7 +323,6 @@ def build(title, folder, info, *, housing=False):
         'FileSwaps': {},
         'Manipulations': [],
     }
-    label = 'Housing-0756-Test' if housing else title
     package = folder / f'SkylineBoxing-FFXIV-{label}.pmp'
     with ZipFile(package, 'w', ZIP_DEFLATED) as z:
         for key, data in files.items():
@@ -327,11 +348,11 @@ def build(title, folder, info, *, housing=False):
                 'Type': 'Single',
                 'DefaultSettings': 0,
                 'Priority': 0,
-                'Description': 'Choose a rope shape, then respawn the prop.',
+                'Description': 'Reload the furnishing after changing.' if housing else 'Choose a rope shape, then respawn the prop.',
                 'Options': options,
             }
             z.writestr('group_001_rope_pose.json', encode(group))
-        if title == 'Arena' and not housing:
+        if title == 'Arena' and not probe:
 
             def select(index, label, choices):
                 options = []
@@ -351,9 +372,9 @@ def build(title, folder, info, *, housing=False):
                 group = {
                     'Name': label.title(),
                     'Type': 'Single',
-                    'DefaultSettings': 0,
+                    'DefaultSettings': 1 if housing and label == 'screens' else 0,
                     'Priority': 0,
-                    'Description': 'Static effects. Respawn the prop after changing.',
+                    'Description': 'Static effects. Reload the furnishing.' if housing else 'Static effects. Respawn the prop after changing.',
                     'Options': options,
                 }
                 z.writestr(f'group_{index:03d}_{label}.json', encode(group))

@@ -23,7 +23,8 @@ def decode(archive, title, dim):
     info = json.loads(archive.read('SkylineSource.json'))
     if 'sourceTriangles' in info:
         for name in ('group_002_lighting.json', 'group_003_screens.json'):
-            files.update(json.loads(archive.read(name))['Options'][0]['Files'])
+            group = json.loads(archive.read(name))
+            files.update(group['Options'][group['DefaultSettings']]['Files'])
         files.update(json.loads(archive.read('group_004_ring_only.json'))['Options'][int(dim)]['Files'])
     if info['ropeOptions']:
         group = json.loads(archive.read('group_001_rope_pose.json'))
@@ -137,6 +138,14 @@ def preview(title, archive, shot=None, path=None, dim=False):
 
 if __name__ == '__main__':
     if '--housing' in sys.argv:
+        for title in CAMERAS:
+            with ZipFile(OUT / f'SkylineBoxing-FFXIV-Housing-{title}.pmp') as prop:
+                preview(title, prop, path=OUT / f'Housing-{title}.png')
+                if title == 'Arena':
+                    for dim in (False, True):
+                        preview(title, prop, ((13, 6, 0), (3.91, 7.75, 0), 1.05),
+                                OUT / f'Housing-screen-{int(dim)}.png', dim)
+    elif '--probe' in sys.argv:
         with ZipFile(OUT / 'SkylineBoxing-FFXIV-Housing-0756-Test.pmp') as prop:
             preview('Arena', prop, path=OUT / 'Housing-0756.png')
     elif '--' in sys.argv:

@@ -37,14 +37,25 @@ At scale 1 the standing surface must match the prop origin within 1 mm at all fi
 The offline checks cover the package and its geometry. In-game Brio spawning, collection routing, frame rate and shader appearance still require a client test.
 
 [Independent camera test (한국어)](IndependentFeed.md) covers the offline two-camera check and GPose integration limits.
+## Housing sets
+
+See [Housing installation and controls](../Housing.md). Build independently from the GPose weapon package. Check all three PMP files, their option combinations and the two screen previews.
+
+```powershell
+python -B Games/FFXIV/Tools/housing.py
+dotnet run --project Games/FFXIV/Tools/Verify -- --housing
+python -B Games/FFXIV/Tools/check_presets.py Games/FFXIV/Builds/SkylineBoxing-FFXIV-Housing-0.2.0.zip
+blender -b --factory-startup --python-exit-code 1 --python Games/FFXIV/Tools/preview.py -- --housing
+```
+
 ## Separate housing test for Arena
 
 Run these commands from the repository root. This test is deliberately outside the GPose release.
 
 ```powershell
-python -B Games/FFXIV/Tools/housing.py
-dotnet run --project Games/FFXIV/Tools/Verify -- --housing
-blender -b --factory-startup --python-exit-code 1 --python Games/FFXIV/Tools/preview.py -- --housing
+python -B Games/FFXIV/Tools/housing.py --probe
+dotnet run --project Games/FFXIV/Tools/Verify -- --probe
+blender -b --factory-startup --python-exit-code 1 --python Games/FFXIV/Tools/preview.py -- --probe
 ```
 
 Import only `SkylineBoxing-FFXIV-Housing-0756-Test.pmp` into Penumbra. Disable Punching Bag and any other replacements for **Level Checker Replica** (item 24504, indoor model 0756) in the active housing collection first. Enable the test and re-enter the room with the furnishing placed. Check from a distance. The canvas is at the furnishing origin. Disable the test and re-enter to restore the original view.

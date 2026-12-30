@@ -16,10 +16,12 @@ static string NameAt(byte[] buf, uint start)
 }
 
 var paths = new HashSet<string>();
-bool housing = args.Contains("--housing");
-foreach (var title in housing ? new[] { "Housing-0756-Test" } : new[] { "Arena", "Training", "WeighIn" })
+bool probe = args.Contains("--probe");
+bool housing = probe || args.Contains("--housing");
+foreach (var title in probe ? new[] { "Housing-0756-Test" } : new[] { "Arena", "Training", "WeighIn" })
 {
-    using var zip = ZipFile.OpenRead($"Games/FFXIV/Builds/SkylineBoxing-FFXIV-{title}.pmp");
+    string labelPrefix = housing && !probe ? "Housing-" : "";
+    using var zip = ZipFile.OpenRead($"Games/FFXIV/Builds/SkylineBoxing-FFXIV-{labelPrefix}{title}.pmp");
     byte[] Read(string name)
     {
         using var src = zip.GetEntry(name)!.Open();
@@ -51,13 +53,14 @@ foreach (var title in housing ? new[] { "Housing-0756-Test" } : new[] { "Arena",
     }
 
     int body = housing ? 0 : source.GetProperty("body").GetInt32();
-    string dir = $"chara/weapon/w9001/obj/body/b{body:D4}";
-    string target = housing ? "bgcommon/hou/indoor/general/0756/bgparts/fun_b0_m0756.mdl" : $"{dir}/model/w9001b{body:D4}.mdl";
+    string slot = title switch { "Training" => "0758", "WeighIn" => "0759", _ => "0756" };
+    string dir = housing ? $"bgcommon/hou/indoor/general/{slot}" : $"chara/weapon/w9001/obj/body/b{body:D4}";
+    string target = housing ? $"{dir}/bgparts/fun_b0_m{slot}.mdl" : $"{dir}/model/w9001b{body:D4}.mdl";
     if (housing)
     {
         Check(source.GetProperty("housingModel").GetString() == target, "housing target");
-        Check(files.Keys.All(k => k.StartsWith("bgcommon/hou/indoor/general/0756/")), "external dependency");
-        Check(zip.Entries.All(e => !e.FullName.StartsWith("group_")), "unexpected groups");
+        Check(files.Keys.All(k => k.StartsWith(dir + "/")), "external dependency");
+        if (probe) Check(zip.Entries.All(e => !e.FullName.StartsWith("group_")), "unexpected groups");
     }
     var poses = source.GetProperty("ropeOptions").EnumerateArray().Select(x => x.GetString()).ToArray();
     Check(poses.Length == (title == "Arena" ? 6 : title == "Training" ? 13 : 0), "pose count");
@@ -99,8 +102,9 @@ foreach (var title in housing ? new[] { "Housing-0756-Test" } : new[] { "Arena",
         {
             string key = $"{dir}/texture/{label}.tex";
             var group = JsonDocument.Parse(Read($"group_{index:D3}_{label}.json")).RootElement;
+            int selected = housing && label == "screens" ? 1 : 0;
             Check(group.GetProperty("Type").GetString() == "Single" &&
-                  group.GetProperty("DefaultSettings").GetInt32() == 0 && !files.ContainsKey(key), label);
+                  group.GetProperty("DefaultSettings").GetInt32() == selected && !files.ContainsKey(key), label);
             var options = group.GetProperty("Options");
             Check(options.GetArrayLength() == count, label);
             var entries = new HashSet<string>();
@@ -114,7 +118,7 @@ foreach (var title in housing ? new[] { "Housing-0756-Test" } : new[] { "Arena",
                 Check(tex.Header.Width == width && tex.Header.Height == height &&
                       tex.ImageData.Length == width * height * 4, entry);
             }
-            files[key] = options[0].GetProperty("Files").GetProperty(key).GetString()!;
+            files[key] = options[selected].GetProperty("Files").GetProperty(key).GetString()!;
             Console.WriteLine($"{label}: {entries.Count} independent options");
         }
     }
