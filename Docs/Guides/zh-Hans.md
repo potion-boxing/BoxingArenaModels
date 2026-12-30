@@ -20,6 +20,27 @@
 
 **XP5** · 只需安装一个 ZIP。Standard 的最上层围绳高 130 厘米，Tall 为 160 厘米。如需围绳自动接触和大屏直播，请选择 Live Studio，并安装支持完整附加组件功能的 32 位 ReShade。
 
+## 各平台功能对照
+
+所有版本均包含主场馆、训练室和称重台。主场馆和训练室可调节围绳，看台暗化和大屏转播仅限主场馆。— 表示不支持。
+
+| 平台 | 围绳调节 | 自动接触 | 灯光 | 看台暗化 | 场内大屏 | 场景缩放 |
+|---|---|---|---|---|---|---|
+| Koikatsu Studio | 拖动 · FK · Free | 支持 | 预设 · Spot | Ring only | 实时转播 | 0.1–20× |
+| Honey Select StudioNEO | 拖动 · FK · Free | 支持 | 预设 · Spot | Ring only | 实时转播 | 0.1–20× |
+| Honey Select 2 StudioNEOV2 | 拖动 · FK · Free | 支持 | 预设 · Spot | Ring only | 实时转播 | 0.1–20× |
+| COM3D2 | 拖动 · FK · Free | 支持 | 预设 · Spot | Ring only | 实时转播 | 0.1–20× |
+| COM3D2.5 | 拖动 · FK · Free | 支持 | 预设 · Spot | Ring only | 实时转播 | 0.1–20× |
+| 3D Custom Girl XP5 | 固定姿势 × 17 | — | — | Arena Night | — | — |
+| XP5 Live Studio | 拖动 · Free | 支持 | 预设 · Spot | Arena Night · Ctrl + Shift + D | 实时转播 | 0.1–20× |
+| MikuMikuDance | 骨骼 | MME · Fighter.pmx | MME | `RingOnly` | 实时转播 (MME) | `scale_stage.py` |
+| DAZ Studio | 拖动 · Free | `Ropes_Contact` | 预设 · Spot | `RingOnly_On` / `RingOnly_Off` | 第二视口 | Scale |
+| FFXIV GPose | 预设 · `studio.py` | — | 贴图 | Ring only | 静态图 | Brio |
+
+- **MMD** · 自动接触和实时转播需要 MME。无需 MME 也可以用 `RingOnly` 调暗看台。
+- **DAZ Studio** · 选择人物后运行 `Ropes_Contact`。如需同时转播，请运行 `Show_LiveContact`。
+- **FFXIV** · 用 `studio.py` 调整围绳后另存为新 PMP。实时画面仅在外部编辑器中预览。
+
 ## Blender 与 glTF
 
 用 **Blender** 的话，直接打开 `.blend` 文件即可。三个场景都已布置好相机和灯光。如果用的是其他支持 glTF 的软件，请导入 `.glb` 文件，再自行设置相机和灯光。

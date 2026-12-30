@@ -20,6 +20,27 @@ Für Screenshots und Videos habe ich drei Boxszenen gebaut. Zur Auswahl stehen d
 
 **XP5** · Installiere nur eine ZIP-Datei. Das oberste Seil liegt bei Standard auf 130 cm und bei Tall auf 160 cm. Für automatischen Seilkontakt und Liveübertragung wähle Live Studio. Dafür brauchst du die 32-Bit-Version von ReShade mit vollständiger Add-on-Unterstützung.
 
+## Funktionen nach Plattform
+
+Alle Versionen enthalten Arena, Trainingsraum und Wiegebühne. Die Seile lassen sich in der Arena und im Trainingsraum einstellen. Tribünen und Videowände gibt es nur in der Arena. Ein Strich bedeutet, dass die Funktion fehlt.
+
+| Plattform | Seile | Auto-Kontakt | Licht | Tribüne abdunkeln | Videowände | Maßstab |
+|---|---|---|---|---|---|---|
+| Koikatsu Studio | Ziehen · FK · Free | Ja | Vorgaben · Spot | Ring only | Livebild | 0.1–20× |
+| Honey Select StudioNEO | Ziehen · FK · Free | Ja | Vorgaben · Spot | Ring only | Livebild | 0.1–20× |
+| Honey Select 2 StudioNEOV2 | Ziehen · FK · Free | Ja | Vorgaben · Spot | Ring only | Livebild | 0.1–20× |
+| COM3D2 | Ziehen · FK · Free | Ja | Vorgaben · Spot | Ring only | Livebild | 0.1–20× |
+| COM3D2.5 | Ziehen · FK · Free | Ja | Vorgaben · Spot | Ring only | Livebild | 0.1–20× |
+| 3D Custom Girl XP5 | Feste Posen × 17 | — | — | Arena Night | — | — |
+| XP5 Live Studio | Ziehen · Free | Ja | Vorgaben · Spot | Arena Night · Ctrl + Shift + D | Livebild | 0.1–20× |
+| MikuMikuDance | Bones | MME · Fighter.pmx | MME | `RingOnly` | Livebild (MME) | `scale_stage.py` |
+| DAZ Studio | Ziehen · Free | `Ropes_Contact` | Vorgaben · Spot | `RingOnly_On` / `RingOnly_Off` | Zweite Ansicht | Scale |
+| FFXIV GPose | Vorgaben · `studio.py` | — | Texturen | Ring only | Standbild | Brio |
+
+- **MMD** · Für Seilkontakt und Livebild brauchst du MME. Mit `RingOnly` kannst du die Tribünen auch ohne MME abdunkeln.
+- **DAZ Studio** · Wähle eine Figur aus und starte `Ropes_Contact`. Für die gleichzeitige Übertragung auf die Videowände starte `Show_LiveContact`.
+- **FFXIV** · Passe die Seile in `studio.py` an und speichere eine neue PMP. Das Livebild ist nur in der Vorschau des externen Editors sichtbar.
+
 ## Blender und glTF
 
 In **Blender** öffnest du die `.blend`-Datei. Kamera und Licht sind in allen drei Szenen eingerichtet. Für andere Programme mit glTF-Import gibt es die `.glb`-Dateien. Dort richtest du Kamera und Licht selbst ein.

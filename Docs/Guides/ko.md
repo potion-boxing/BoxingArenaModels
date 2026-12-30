@@ -20,6 +20,27 @@
 
 **XP5** · ZIP 하나만 설치합니다. 맨 위 로프 높이는 단신용(Standard)이 130cm, 장신용(Tall)이 160cm입니다. 로프 자동 접촉과 전광판 중계를 사용하려면 Live Studio를 선택합니다. 이 버전에는 애드온을 완전히 지원하는 32비트 ReShade가 필요합니다.
 
+## 게임별 지원 기능
+
+모든 버전에 메인 아레나, 훈련실, 계체장이 들어 있습니다. 로프는 아레나와 훈련실에서 조절할 수 있고, 관중석 암전과 전광판은 아레나에서 사용합니다. — 표시는 지원하지 않는 기능입니다.
+
+| 게임 및 프로그램 | 로프 조절 | 자동 접촉 | 조명 | 관중석 암전 | 전광판 | 맵 배율 |
+|---|---|---|---|---|---|---|
+| Koikatsu Studio | 드래그 · FK · Free | 지원 | 프리셋 · Spot | Ring only | 실시간 중계 | 0.1–20× |
+| Honey Select StudioNEO | 드래그 · FK · Free | 지원 | 프리셋 · Spot | Ring only | 실시간 중계 | 0.1–20× |
+| Honey Select 2 StudioNEOV2 | 드래그 · FK · Free | 지원 | 프리셋 · Spot | Ring only | 실시간 중계 | 0.1–20× |
+| COM3D2 | 드래그 · FK · Free | 지원 | 프리셋 · Spot | Ring only | 실시간 중계 | 0.1–20× |
+| COM3D2.5 | 드래그 · FK · Free | 지원 | 프리셋 · Spot | Ring only | 실시간 중계 | 0.1–20× |
+| 3D Custom Girl XP5 | 고정 포즈 × 17 | — | — | Arena Night | — | — |
+| XP5 Live Studio | 드래그 · Free | 지원 | 프리셋 · Spot | Arena Night · Ctrl + Shift + D | 실시간 중계 | 0.1–20× |
+| MikuMikuDance | 본 조절 | MME · Fighter.pmx | MME | `RingOnly` | 실시간 중계 (MME) | `scale_stage.py` |
+| DAZ Studio | 드래그 · Free | `Ropes_Contact` | 프리셋 · Spot | `RingOnly_On` / `RingOnly_Off` | 두 번째 뷰포트 | Scale |
+| FFXIV GPose | 프리셋 · `studio.py` | — | 텍스처 | Ring only | 정지 이미지 | Brio |
+
+- **MMD** · 자동 접촉과 실시간 중계에는 MME가 필요합니다. 관중석은 MME 없이도 `RingOnly`로 어둡게 할 수 있습니다.
+- **DAZ Studio** · 캐릭터를 선택하고 `Ropes_Contact`를 실행합니다. 전광판 중계도 함께 쓰려면 `Show_LiveContact`를 실행합니다.
+- **FFXIV** · `studio.py`에서 로프를 조절한 뒤 새 PMP로 저장합니다. 실시간 중계는 외부 편집기의 미리보기에서만 볼 수 있습니다.
+
 ## Blender 및 glTF
 
 **Blender**에서는 `.blend` 파일을 열면 됩니다. 세 맵에는 카메라와 조명을 미리 배치해 뒀습니다. glTF를 지원하는 다른 프로그램에서는 `.glb` 파일을 불러온 뒤 카메라와 조명을 직접 배치하세요.

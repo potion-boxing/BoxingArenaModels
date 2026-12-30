@@ -20,6 +20,27 @@ I built an arena, a training room and a weigh-in stage for boxing screenshots an
 
 **XP5** · Pick one ZIP. Standard puts the top rope at 130 cm and Tall at 160 cm. Choose Live Studio for automatic rope contact and live screens. It requires 32-bit ReShade with full add-on support.
 
+## Features by platform
+
+All editions include Arena, Training Room and Weigh-In. Rope controls apply to the main and training rings. The stands and screens are in Arena. A dash means the feature is unavailable.
+
+| Platform | Rope controls | Auto contact | Lighting | Dim stands | Arena screens | Stage scale |
+|---|---|---|---|---|---|---|
+| Koikatsu Studio | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
+| Honey Select StudioNEO | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
+| Honey Select 2 StudioNEOV2 | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
+| COM3D2 | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
+| COM3D2.5 | Drag · FK · Free | Yes | Presets · Spot | Ring only | Live | 0.1–20× |
+| 3D Custom Girl XP5 | Fixed poses × 17 | — | — | Arena Night | — | — |
+| XP5 Live Studio | Drag · Free | Yes | Presets · Spot | Arena Night · Ctrl + Shift + D | Live | 0.1–20× |
+| MikuMikuDance | Bones | MME · Fighter.pmx | MME | `RingOnly` | Live (MME) | `scale_stage.py` |
+| DAZ Studio | Drag · Free | `Ropes_Contact` | Presets · Spot | `RingOnly_On` / `RingOnly_Off` | Second viewport | Scale |
+| FFXIV GPose | Presets · `studio.py` | — | Textures | Ring only | Still image | Brio |
+
+- **MMD** · MME provides contact and camera effects. `RingOnly` also works without MME.
+- **DAZ Studio** · Run `Ropes_Contact` for one figure or `Show_LiveContact` to update the screens at the same time.
+- **FFXIV** · Edit ropes in `studio.py` and export a new PMP. Only the external preview has a moving camera feed.
+
 ## Blender and glTF
 
 **Blender and other 3D apps** · Open the `.blend` file in Blender. Each of the three full scenes has a camera and lights set up. If your app imports glTF, use the `.glb` file and set up your own camera and lighting.

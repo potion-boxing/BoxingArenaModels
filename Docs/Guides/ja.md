@@ -20,6 +20,27 @@
 
 **XP5** · ZIP を1つだけ選んでください。最上段のロープの高さは Standard が130 cm、Tall が160 cmです。ロープの自動接触と画面中継を使う場合は Live Studio を選び、アドオンを完全にサポートする32ビット版 ReShade を導入してください。
 
+## 対応機能一覧
+
+全バージョンにアリーナ、練習場、計量会場が含まれます。ロープ操作はアリーナと練習場、客席の暗転と中継はアリーナで使えます。— は非対応です。
+
+| ソフト | ロープ操作 | 自動接触 | 照明 | 客席の暗転 | 場内モニター | ステージ倍率 |
+|---|---|---|---|---|---|---|
+| Koikatsu Studio | ドラッグ · FK · Free | 対応 | プリセット · Spot | Ring only | ライブ映像 | 0.1–20× |
+| Honey Select StudioNEO | ドラッグ · FK · Free | 対応 | プリセット · Spot | Ring only | ライブ映像 | 0.1–20× |
+| Honey Select 2 StudioNEOV2 | ドラッグ · FK · Free | 対応 | プリセット · Spot | Ring only | ライブ映像 | 0.1–20× |
+| COM3D2 | ドラッグ · FK · Free | 対応 | プリセット · Spot | Ring only | ライブ映像 | 0.1–20× |
+| COM3D2.5 | ドラッグ · FK · Free | 対応 | プリセット · Spot | Ring only | ライブ映像 | 0.1–20× |
+| 3D Custom Girl XP5 | 固定ポーズ × 17 | — | — | Arena Night | — | — |
+| XP5 Live Studio | ドラッグ · Free | 対応 | プリセット · Spot | Arena Night · Ctrl + Shift + D | ライブ映像 | 0.1–20× |
+| MikuMikuDance | ボーン | MME · Fighter.pmx | MME | `RingOnly` | ライブ映像 (MME) | `scale_stage.py` |
+| DAZ Studio | ドラッグ · Free | `Ropes_Contact` | プリセット · Spot | `RingOnly_On` / `RingOnly_Off` | 第2ビューポート | Scale |
+| FFXIV GPose | プリセット · `studio.py` | — | テクスチャ | Ring only | 静止画 | Brio |
+
+- **MMD** · 自動接触と中継には MME が必要です。客席の暗転は MME なしでも `RingOnly` で操作できます。
+- **DAZ Studio** · フィギュアを選んで `Ropes_Contact` を実行します。中継も同時に使う場合は `Show_LiveContact` を実行します。
+- **FFXIV** · `studio.py` でロープを調整し、新しい PMP に保存します。ライブ映像は外部エディターのプレビューでのみ表示されます。
+
 ## Blender と glTF
 
 **Blender** では `.blend` を開いてください。3つのマップにはカメラと照明を配置してあります。ほかの glTF 対応ソフトでは `.glb` を読み込み、カメラと照明を設定してください。
