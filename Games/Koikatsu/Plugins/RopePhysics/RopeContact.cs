@@ -61,6 +61,12 @@ namespace Potion.Boxing
                 float f = Mathf.InverseLerp(Vector3.Dot(a,axis),Vector3.Dot(b,axis),along);
                 Vector3 d = center-Vector3.Lerp(a,b,f);
                 float x = Vector3.Dot(d,n), y = d.y;
+#if HS2
+                // The broad phase also sees limbs on the far side of the rope.
+                // Require contact with the posed line before resolving outward
+                // or downward. Testing each axis separately admits diagonal gaps.
+                if (x*x+y*y >= r*r) continue;
+#endif
                 bool down = arm && Mathf.Abs(x)<r && y>=-r && y<r &&
                     (y>=Mathf.Abs(x) || Mathf.Abs(x)<r*.65f);
                 float force;

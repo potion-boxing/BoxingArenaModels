@@ -48,6 +48,7 @@ if __name__=='__main__':
     for source in sources+[native/'VerifyProduction.cs',game.parent/'COM3D2/Tools/VerifyRingOnly.cs']:
         (assets/source.name).write_text(define+source.read_text(encoding='utf8'),encoding='utf8')
     if not com:
+        shutil.copyfile(game/'Tools/VerifyClearance.cs',assets/'VerifyClearance.cs')
         shutil.copyfile(game/'Tools/VerifyMapList.cs',assets/'VerifyMapList.cs')
         loader=assets/'SkylineSet.cs'
         loader.write_text(loader.read_text(encoding='utf8').replace('using System;', 'using System;\nusing InvalidDataException = System.IO.IOException;',1),encoding='utf8')
@@ -143,6 +144,7 @@ if __name__=='__main__':
                     foreach (float scale in new float[]{1f,10f})
                     {
                         set.Place(true,scale);
+                        VerifyClearance.Run(rig,scale);
                         var panel=gameObject.AddComponent<RopePanel>();
                         panel.SceneryLayer=11;
                         panel.Toggle();

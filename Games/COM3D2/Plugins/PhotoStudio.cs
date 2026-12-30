@@ -1,4 +1,5 @@
 using BepInEx;
+using BepInEx.Configuration;
 using System;
 using System.IO;
 using UnityEngine;
@@ -13,8 +14,14 @@ namespace Potion.Boxing
         SkylineSet active;
         const float DefaultScale=1f;
         PhotoSets sets;
+        ConfigEntry<KeyCode> removeBackground, toggleCrowd;
+
         void Awake()
         {
+            removeBackground=Config.Bind<KeyCode>("Shortcuts","RemoveBackground",KeyCode.Backspace,
+                "Ctrl + Shift + this key removes the Skyline background. None disables the shortcut.");
+            toggleCrowd=Config.Bind<KeyCode>("Shortcuts","ToggleCrowd",KeyCode.C,
+                "Ctrl + Shift + this key toggles the arena crowd. None disables the shortcut.");
             sets=new PhotoSets(Path.GetDirectoryName(Info.Location));
             PhotoHooks.Install(delegate(string name) { Show(name); return active==null ? null : active.Root; },Clear);
         }
@@ -79,13 +86,13 @@ namespace Potion.Boxing
             sets.Poll();
             if (!(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) ||
                 !(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))) return;
-            if (Input.GetKeyDown(KeyCode.Alpha0)) PhotoHooks.Shortcut(null);
+            if (removeBackground.Value!=KeyCode.None && Input.GetKeyDown(removeBackground.Value)) PhotoHooks.Shortcut(null);
             else if (Input.GetKeyDown(KeyCode.Alpha1)) PhotoHooks.Shortcut("Arena");
             else if (Input.GetKeyDown(KeyCode.Alpha2)) PhotoHooks.Shortcut("Training");
             else if (Input.GetKeyDown(KeyCode.Alpha3)) PhotoHooks.Shortcut("WeighIn");
             else if (active != null && active.Root)
             {
-                if (Input.GetKeyDown(KeyCode.Alpha4)) active.Toggle("Crowd");
+                if (toggleCrowd.Value!=KeyCode.None && Input.GetKeyDown(toggleCrowd.Value)) active.Toggle("Crowd");
                 else if (Input.GetKeyDown(KeyCode.Alpha5)) active.Toggle("Ceiling");
                 else if (Input.GetKeyDown(KeyCode.Alpha6)) active.Toggle("Walls");
                 else if (Input.GetKeyDown(KeyCode.Alpha7)) focus = !focus;

@@ -169,7 +169,19 @@ namespace Potion.Boxing
                 }
                 Transform mid=spine ? spine : chest;
                 Limb(contact,ring,hips,mid,inside,.155f*scale,false);
-                Limb(contact,ring,mid,chest,inside,.175f*scale,false);
+                float torso=.175f*scale;
+#if HS2
+                // Shoulder capsules cover the lateral extent separately. Estimate
+                // front-to-back depth from upper arm joints, not height alone.
+                if (shoulder[0] && shoulder[1])
+                {
+                    float width=Vector3.Distance(ring.InverseTransformPoint(shoulder[0].position),
+                                                 ring.InverseTransformPoint(shoulder[1].position));
+                    if (width>.2f*scale)
+                        torso=Mathf.Clamp(width*.34f,.12f*scale,torso);
+                }
+#endif
+                Limb(contact,ring,mid,chest,inside,torso,false);
                 Limb(contact,ring,chest,neck,inside,.13f*scale,false);
                 if (head) contact.Sample(ring.InverseTransformPoint(head.position),.11f*scale,inside,false);
                 for (int i=0; i<2; ++i)
