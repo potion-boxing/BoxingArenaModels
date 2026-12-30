@@ -28,6 +28,7 @@ struct Broadcast {
     Ref<IDirect3DSurface9> depth;
     int back = 0, live = 0, map = 0, actors = 0;
     bool started = false, shown = false, hasArena = false;
+    unsigned panelAttempts = 0, sceneDraws = 0, skippedDepth = 0;
     float main[16]{};
     // Side camera at the positive X edge looking down towards the canvas.
     // D3D9 HLSL column registers; 84 units horizontally at 16:9.
@@ -69,6 +70,7 @@ struct Broadcast {
         depth.reset();
         back = live = map = actors = 0;
         started = shown = hasArena = false;
+        panelAttempts = sceneDraws = skippedDepth = 0;
     }
     bool alloc(Device *d) {
         for (auto &t : picture)
@@ -96,11 +98,14 @@ struct Broadcast {
     bool replay(Device *d, Draw call, int reg, const float *motion) {
         Ref<IDirect3DSurface9> target;
         D3DVIEWPORT9 small{0, 0, W, H, 0, 1};
-        ReplayState state(d, std::array{D3DRS_SCISSORTESTENABLE, D3DRS_STENCILENABLE});
+        ReplayState state(d, std::array{D3DRS_SCISSORTESTENABLE, D3DRS_STENCILENABLE,
+                                        D3DRS_COLORWRITEENABLE, D3DRS_ZENABLE, D3DRS_ZWRITEENABLE,
+                                        D3DRS_ZFUNC, D3DRS_DEPTHBIAS, D3DRS_SLOPESCALEDEPTHBIAS});
         float old[128];
         if (!alloc(d) || FAILED(picture[back].p->GetSurfaceLevel(0, &target.p)) ||
             (motion && FAILED(d->GetVertexShaderConstantF(200, old, 32))) ||
-            !state.bind(target.p, depth.p, {FALSE, FALSE}))
+            !state.bind(target.p, depth.p,
+                        {FALSE, FALSE, 15, D3DZB_TRUE, TRUE, D3DCMP_LESSEQUAL, 0, 0}))
             return false;
         bool ok =
             SUCCEEDED(d->SetViewport(&small)) &&
@@ -125,13 +130,23 @@ struct Broadcast {
             for (int c = 0; c < 4; c++)
                 projection.m[r][c] = main[4 * c + r];
         }
+        // The first visible mesh can inherit a clipped viewport or a restricted color mask.
+        d->SetRenderState(D3DRS_COLORWRITEENABLE, 15);
+        d->SetRenderState(D3DRS_SCISSORTESTENABLE, FALSE);
+        d->SetRenderState(D3DRS_CLIPPLANEENABLE, 0);
+        d->SetRenderState(D3DRS_DEPTHBIAS, 0);
+        d->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, 0);
+        d->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
         d->SetVertexShader(nullptr);
         d->SetPixelShader(nullptr);
         d->SetFVF(D3DFVF_XYZ | D3DFVF_TEX1);
         d->SetTransform(D3DTS_WORLD, &identity);
         d->SetTransform(D3DTS_VIEW, &identity);
         d->SetTransform(D3DTS_PROJECTION, &projection);
-        d->SetTexture(0, picture[1 - back].p);
+        if (FAILED(d->SetTexture(0, picture[1 - back].p))) {
+            state.p->Apply();
+            return false;
+        }
         d->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
         d->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
         d->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
@@ -173,11 +188,17 @@ struct Broadcast {
             clear();
             map = code;
         }
+        // A depth prepass is not the camera view. Wait for the color pass.
+        DWORD mask = 0;
+        if (FAILED(d->GetRenderState(D3DRS_COLORWRITEENABLE, &mask)) || !(mask & 7)) {
+            ++skippedDepth;
+            return;
+        }
         if (FAILED(d->GetVertexShaderConstantF(0, main, 4)))
             return;
-        if (!shown && live == map) {
-            shown = true;
-            panels(d);
+        if (!shown && live == map && panelAttempts < 3) {
+            ++panelAttempts;
+            shown = panels(d);
         }
         if (!capture) {
             hasArena = true;
@@ -186,7 +207,10 @@ struct Broadcast {
         float motion[128]{};
         if (solver.scene == map)
             std::memcpy(motion, solver.motion, sizeof(motion));
-        hasArena |= replay(d, call, 0, motion);
+        if (replay(d, call, 0, motion)) {
+            ++sceneDraws;
+            hasArena = true;
+        }
     }
     void actor(Device *d, Draw call) {
         if (!capture || !map)
@@ -205,6 +229,7 @@ struct Broadcast {
             back = 1 - back;
         }
         started = shown = hasArena = false;
+        panelAttempts = sceneDraws = skippedDepth = 0;
         actors = 0;
     }
 };

@@ -19,6 +19,7 @@ skyline::Device *owner = nullptr;
 bool busy = false, enabled = true;
 unsigned primitive = 0;
 DWORD last = 0;
+unsigned feedCheck = 0;
 int skinCount = 0;
 struct Detection {
     unsigned triangles = 0, shaders = 0, live = 0, bodies = 0;
@@ -86,6 +87,7 @@ void reset() {
     kinds.clear();
     skinCount = 0;
     last = 0;
+    feedCheck = 0;
 }
 bool process(skyline::Device *d, skyline::Draw call) {
     if (busy || !call.supported())
@@ -302,22 +304,29 @@ void end(effect_runtime *rt) {
     if (report)
         enabled = !enabled;
     bool toggle = rt->is_key_down(VK_CONTROL) && rt->is_key_pressed(VK_F11);
-    if (toggle)
+    if (toggle) {
         broadcast = !broadcast;
+        // The toggle frame still carries the previous state. Log again once a
+        // capture and a display frame have had a chance to run.
+        feedCheck = broadcast ? 3 : 0;
+    }
+    const bool checkFeed = feedCheck && --feedCheck == 0;
     int count = frame.draws, map = frame.code;
     float dt = last ? std::min(.1f, (now - last) * .001f) : .016f;
     controls(rt, map, dt);
     bool read = frame.finish(dt);
-    if (!last || report || toggle || (map && map != previousMap) || now / 5000 != last / 5000) {
+    if (!last || report || toggle || checkFeed || (map && map != previousMap) || now / 5000 != last / 5000) {
         char msg[400];
         std::snprintf(msg, sizeof(msg),
                       "Skyline Contact | enabled=%d map=%d skin=%d draws=%d depth=%d contacts=%d "
                       "feed=%d actors=%d triangles=%u vs=%u live=%u bones=%u "
-                      "candidate=%u sampled=%u mesh=%u ropes=%u bound=%u paintSwap=%u paintMissing=%u",
+                      "candidate=%u sampled=%u mesh=%u ropes=%u bound=%u paintSwap=%u paintMissing=%u "
+                      "camera=%d sceneDraws=%u depthOnly=%u panelTries=%u displayed=%d",
                       int(enabled), map, skinCount, count, int(read), frame.contacts,
                       int(broadcast), feed.actors, detection.triangles, detection.shaders,
                       detection.live, detection.bodies, probe.candidates, probe.samples,
-                      probe.matched, probe.ropes, probe.bound, probe.redirected, probe.missing);
+                      probe.matched, probe.ropes, probe.bound, probe.redirected, probe.missing,
+                      feed.live, feed.sceneDraws, feed.skippedDepth, feed.panelAttempts, int(feed.shown));
         reshade::log::message(reshade::log::level::info, msg);
     }
     if (!enabled && (!map || studio.rigs[map - 2].spot != 2))

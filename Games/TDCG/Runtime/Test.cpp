@@ -513,7 +513,22 @@ int main() {
         CHECK(SUCCEEDED(arena->Begin(&passes, 0)));
         CHECK(SUCCEEDED(arena->BeginPass(0)));
         d->SetVertexShaderConstantF(0, screen, 4);
+        // Depth-only passes can leave color writes disabled and a small scissor rectangle.
+        RECT cut{0, 0, 8, 8};
+        d->SetScissorRect(&cut);
+        d->SetRenderState(D3DRS_SCISSORTESTENABLE, TRUE);
+        d->SetRenderState(D3DRS_COLORWRITEENABLE, 0);
         CHECK(process(d, {5, 4, 0, 0, false}) == enabled);
+        CHECK(!feed.shown && !feed.hasArena && feed.skippedDepth == 1);
+        DWORD colors = 15, scissor = 0;
+        d->GetRenderState(D3DRS_COLORWRITEENABLE, &colors);
+        d->GetRenderState(D3DRS_SCISSORTESTENABLE, &scissor);
+        CHECK(!colors && scissor);
+        d->SetRenderState(D3DRS_COLORWRITEENABLE, 15);
+        CHECK(process(d, {5, 4, 0, 0, false}) == enabled);
+        d->GetRenderState(D3DRS_SCISSORTESTENABLE, &scissor);
+        CHECK(scissor && feed.sceneDraws == 1 && feed.panelAttempts == unsigned(i > 0));
+        d->SetRenderState(D3DRS_SCISSORTESTENABLE, FALSE);
         CHECK(feed.hasArena && feed.shown == (i > 0));
         if (!enabled)
             CHECK(SUCCEEDED(d->DrawPrimitive(D3DPT_TRIANGLESTRIP, 0, 2)));
