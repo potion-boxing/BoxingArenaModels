@@ -15,18 +15,23 @@
         if (name=="Show_Live") {
             // Observe actual display pixels after redraw; drive only the second pane.
             require(code.indexOf("processEvents();") >= 0,"Missing capture loop");
+            // Replay the first captured image exactly to isolate duplicate updates from viewport redraws.
+            code = code.replace("var frame = feed.captureImage();",
+                                "var frame = count==0 ? (frozen=feed.captureImage()) : count<3 ? frozen : feed.captureImage();");
             code = code.replace("processEvents();","processEvents();observe(count,path);");
         }
         eval(code);
     }
-    var lastRevision=0, cache="";
+    var lastRevision=0, cache="", frozen=null;
     function observe(count,path) {
         cache=path;
         require(count<=9,"Feed did not stop");
+        if (count==1) lastRevision=surface.getColorMap().getRevision();
         if (count%3) return;
         require(first.getCamera()==front,"First pane changed camera");
         var texture=surface.getColorMap();
-        require(texture && texture.getRevision()>lastRevision,"Screen texture stalled");
+        if (count==3) require(texture.getRevision()==lastRevision,"Repeated frame refreshed");
+        else require(texture && texture.getRevision()>lastRevision,"Screen texture stalled");
         lastRevision=texture.getRevision();
         first.captureImage().save(dir+"main"+count+".png");
         second.captureImage().save(dir+"feed"+count+".png");
