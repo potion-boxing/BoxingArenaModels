@@ -586,15 +586,15 @@ int main() {
                 Ref<IDirect3DVertexBuffer9> vertices;
                 Ref<IDirect3DTexture9> texture;
             };
-            std::array<PanelPart, 32> parts{};
+            std::array<PanelPart, 192> parts{};
             UINT count = 0;
             CHECK(fread(&count, 4, 1, file) == 1 && count && count <= parts.size());
             for (UINT i = 0; i < count; ++i) {
                 auto &part = parts[i];
                 UINT w, h;
                 CHECK(fread(&part.count, 4, 1, file) == 1 && part.count >= 3 && part.count < 65536);
-                CHECK(fread(&w, 4, 1, file) == 1 && fread(&h, 4, 1, file) == 1 && w <= 512 &&
-                      h <= 512);
+                CHECK(fread(&w, 4, 1, file) == 1 && fread(&h, 4, 1, file) == 1 && w <= 2048 &&
+                      h <= 2048);
                 CHECK(SUCCEEDED(d->CreateTexture(w, h, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED,
                                                  &part.texture.p, nullptr)));
                 CHECK(SUCCEEDED(part.texture.p->LockRect(0, &l, nullptr, 0)));
@@ -613,6 +613,62 @@ int main() {
             feed.map = feed.live = code;
             feed.capture = false;
             CHECK(feed.alloc(d));
+            if (!*night) {
+                // Side camera with the complete exported arena and a one-sided actor proxy.
+                Ref<IDirect3DSurface9> copy;
+                CHECK(SUCCEEDED(d->CreateOffscreenPlainSurface(feed.W, feed.H, D3DFMT_A8R8G8B8,
+                                                              D3DPOOL_SYSTEMMEM, &copy.p, nullptr)));
+                for (int pass = 0; pass < 4; ++pass) {
+                    const DWORD cull = (pass & 1) ? D3DCULL_CW : D3DCULL_CCW;
+                    studio.select(code).dim = pass / 2;
+                    feed.capture = true;
+                    feed.camera(1);
+                    probe.finish(code);
+                    CHECK(SUCCEEDED(d->BeginScene()));
+                    d->SetRenderState(D3DRS_CULLMODE, cull);
+                    d->SetVertexShader(skinVS);
+                    d->SetVertexShaderConstantF(0, screen, 4);
+                    d->SetPixelShader(nullptr);
+                    for (UINT k = 0; k < count; ++k) {
+                        auto &part = parts[k];
+                        d->SetStreamSource(0, part.vertices.p, 0, sizeof(Vertex));
+                        d->SetTexture(0, part.texture.p);
+                        if (!process(d, {5, part.count, 0, 0, false}))
+                            CHECK(SUCCEEDED(d->DrawPrimitive(D3DPT_TRIANGLESTRIP, 0, part.count - 2)));
+                    }
+                    d->SetStreamSource(0, vb, 0, sizeof(Vertex));
+                    d->SetPixelShader(red);
+                    CHECK(!process(d, {5, 4, 4, 0, false}));
+                    CHECK(SUCCEEDED(d->EndScene()));
+                    DWORD restoredCull = 0;
+                    CHECK(SUCCEEDED(d->GetRenderState(D3DRS_CULLMODE, &restoredCull)));
+                    CHECK(restoredCull == cull);
+                    CHECK(feed.sceneDraws == count && feed.actors == 1);
+                    Ref<IDirect3DSurface9> src;
+                    CHECK(SUCCEEDED(feed.picture[feed.back].p->GetSurfaceLevel(0, &src.p)));
+                    CHECK(SUCCEEDED(d->GetRenderTargetData(src.p, copy.p)));
+                    CHECK(SUCCEEDED(copy.p->LockRect(&l, nullptr, D3DLOCK_READONLY)));
+                    int actorPixels = 0, logoPixels = 0;
+                    for (UINT row = 0; row < feed.H; ++row) {
+                        auto line = (DWORD *)((BYTE *)l.pBits + row * l.Pitch);
+                        for (UINT x = 0; x < feed.W; ++x) {
+                            DWORD rgb = line[x] & 0xffffff;
+                            actorPixels += rgb == 0xff0000;
+                            // Fixture texture is uploaded as BGRA. Count ink, not the dark apron.
+                            logoPixels += x > 230 && x < 410 && row > 202 && row < 271 &&
+                                          rgb == 0x4d331c;
+                        }
+                    }
+                    copy.p->UnlockRect();
+                    printf("Arena %d dim %d cull %lu: logo %d actor %d\n", code, pass / 2,
+                           cull, logoPixels, actorPixels);
+                    CHECK(logoPixels > 300 && actorPixels > 3000);
+                    feed.finish();
+                }
+                studio.select(code) = {};
+                feed.capture = false;
+                d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+            }
             for (int face = 0; face < 8; ++face) {
                 bool wall = face >= 4;
                 float a = (face + (wall ? .5f : 0.f)) * 1.57079633f;
@@ -647,7 +703,8 @@ int main() {
                     d->SetVertexShader(skinVS);
                     d->SetPixelShader(nullptr);
                     d->SetVertexShaderConstantF(0, camera, 4);
-                    d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+                    const DWORD panelCull = rgb == 0xff11cc44u ? D3DCULL_CW : D3DCULL_CCW;
+                    d->SetRenderState(D3DRS_CULLMODE, panelCull);
                     d->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
                     d->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
                     probe.finish(code);
@@ -655,10 +712,15 @@ int main() {
                         auto &part = parts[i];
                         d->SetStreamSource(0, part.vertices.p, 0, sizeof(Vertex));
                         d->SetTexture(0, part.texture.p);
-                        CHECK(process(d, {5, part.count, 0, 0, false}));
+                        const bool replaced = process(d, {5, part.count, 0, 0, false});
+                        if (probe.panelDraw)
+                            CHECK(replaced);
                     }
                     d->EndScene();
-                    CHECK(feed.shown && feed.panelAttempts == count);
+                    DWORD restored = 0;
+                    CHECK(SUCCEEDED(d->GetRenderState(D3DRS_CULLMODE, &restored)));
+                    CHECK(restored == panelCull);
+                    CHECK(feed.shown && feed.panelAttempts == 6);
                     feed.finish();
                     CHECK(SUCCEEDED(d->GetRenderTargetData(rt, read)));
                     CHECK(SUCCEEDED(read->LockRect(&l, nullptr, D3DLOCK_READONLY)));

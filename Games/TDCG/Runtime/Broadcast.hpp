@@ -98,14 +98,16 @@ struct Broadcast {
     bool replay(Device *d, Draw call, int reg, const float *motion) {
         Ref<IDirect3DSurface9> target;
         D3DVIEWPORT9 small{0, 0, W, H, 0, 1};
-        ReplayState state(d, std::array{D3DRS_SCISSORTESTENABLE, D3DRS_STENCILENABLE,
+        // A side view can reverse winding relative to XP5's main camera.
+        // Keep one-sided decals and character surfaces in the feed.
+        ReplayState state(d, std::array{D3DRS_CULLMODE, D3DRS_SCISSORTESTENABLE, D3DRS_STENCILENABLE,
                                         D3DRS_COLORWRITEENABLE, D3DRS_ZENABLE, D3DRS_ZWRITEENABLE,
                                         D3DRS_ZFUNC, D3DRS_DEPTHBIAS, D3DRS_SLOPESCALEDEPTHBIAS});
         float old[128];
         if (!alloc(d) || FAILED(picture[back].p->GetSurfaceLevel(0, &target.p)) ||
             (motion && FAILED(d->GetVertexShaderConstantF(200, old, 32))) ||
             !state.bind(target.p, depth.p,
-                        {FALSE, FALSE, 15, D3DZB_TRUE, TRUE, D3DCMP_LESSEQUAL, 0, 0}))
+                        {D3DCULL_NONE, FALSE, FALSE, 15, D3DZB_TRUE, TRUE, D3DCMP_LESSEQUAL, 0, 0}))
             return false;
         bool ok =
             SUCCEEDED(d->SetViewport(&small)) &&

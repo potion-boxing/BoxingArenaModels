@@ -295,22 +295,27 @@ struct LivePass {
     }
     // Bind the previous complete frame only after capturing the side view.
     Ref<IDirect3DBaseTexture9> savedRelay;
+    DWORD panelCull = D3DCULL_NONE;
     bool relayBound = false;
     bool showPanel(MeshProbe &probe, IDirect3DTexture9 *picture) {
         if (!picture || (!probe.panel.p &&
                          FAILED(device->CreatePixelShader(psPanel, &probe.panel.p))))
             return false;
-        if (FAILED(device->GetTexture(1, &savedRelay.p)) ||
+        if (FAILED(device->GetRenderState(D3DRS_CULLMODE, &panelCull)) ||
+            FAILED(device->GetTexture(1, &savedRelay.p)) ||
             FAILED(device->SetTexture(1, picture)))
             return false;
         relayBound = true;
-        return SUCCEEDED(device->SetPixelShader(probe.panel.p));
+        return SUCCEEDED(device->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE)) &&
+               SUCCEEDED(device->SetPixelShader(probe.panel.p));
     }
     ~LivePass() {
         if (!device)
             return;
-        if (relayBound)
+        if (relayBound) {
+            device->SetRenderState(D3DRS_CULLMODE, panelCull);
             device->SetTexture(1, savedRelay.p);
+        }
         if (haveAddress) {
             device->SetSamplerState(0, D3DSAMP_ADDRESSU, addressU);
             device->SetSamplerState(0, D3DSAMP_ADDRESSV, addressV);

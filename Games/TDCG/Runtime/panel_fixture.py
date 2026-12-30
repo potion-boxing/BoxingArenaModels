@@ -1,4 +1,4 @@
-"""Extract the original display and decal strips for the D3D9 panel regression."""
+"""Extract the full Arena and the legacy night panels for D3D9 replay tests."""
 from pathlib import Path
 import struct
 import sys
@@ -40,15 +40,16 @@ def extract(path, out):
             lines = [string() for _ in range(number())]
             colors[name] = next(l.split(' = ')[1] for l in lines if 'texture ColorTex =' in l)
         keys = list(strips(path))
+        full = path.stem == "Skyline_Arena"
         assert number() == len(keys)
         with out.open('wb') as dest:
-            dest.write(struct.pack('<I', sum(k[2] for k in keys)))
+            dest.write(struct.pack('<I', len(keys) if full else sum(k[2] for k in keys)))
             for count, _, panel, *_ in keys:
                 name = string()
                 f.seek(84, 1)
                 assert number() == count
                 vertices = f.read(count*44)
-                if panel:
+                if full or panel:
                     w, h, pixels = textures[colors[name]]
                     dest.write(struct.pack('<3I', count, w, h))
                     dest.write(pixels)
