@@ -18,7 +18,10 @@ namespace Potion.Boxing
         public static void PlaceBackground(SkylineSet set, string name, bool focus, float scale)
         {
             set.Place(focus, scale);
-#if COM3D25
+#if CM3D2
+            if (focus && name == "Venue")
+                set.Root.transform.localPosition = Vector3.up * (.01f * scale);
+#elif COM3D25
             // The empty venue floor is 1 cm below the source origin.
             if (focus && name=="Venue")
                 set.Root.transform.localPosition=Vector3.up*(.01f*scale);
@@ -45,7 +48,7 @@ namespace Potion.Boxing
             if (kind == "Training" || kind == "WeighIn") return StudioSet.Load(path, kind, layer);
             var set = StudioSet.Load(path, "Arena", layer);
             var root = set.Root.transform;
-            if (!root.Find("Ring")) { set.Dispose(); throw new InvalidOperationException("Install the matching COM3D2 Arena.skymap"); }
+            if (!root.Find("Ring")) { set.Dispose(); throw new InvalidOperationException("Install the matching Arena.skymap"); }
             foreach (Transform group in root)
             {
                 bool ring = group.name == "Ring" || group.name.StartsWith("Rope_Main_", StringComparison.Ordinal);

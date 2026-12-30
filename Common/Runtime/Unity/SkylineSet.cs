@@ -277,7 +277,7 @@ namespace Potion.Boxing
                 mesh.colors32 = colors;
             }
             mesh.triangles = indices;
-#if HS1
+#if HS1 || CM3D2
             if (pvc) mesh.tangents=LegacyTangents.Build(p,normals,uv,indices);
 #else
             if (pvc) mesh.RecalculateTangents();

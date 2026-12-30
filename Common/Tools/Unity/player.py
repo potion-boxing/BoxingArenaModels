@@ -75,6 +75,8 @@ def _verify(unity, game, stage, plugin, filename, modules, symbol, checks, unpac
 
     def install(source, folder=assets):
         defines = '#define ' + symbol + '\n'
+        if game.name == 'CM3D2':
+            defines += '#define CM3D2\n'
         if source.name == 'PhotoHooks.cs':
             defines += '#define SKYLINE_TEST\n'
         (folder / source.name).write_text(defines + source.read_text('utf8'), encoding='utf8')
@@ -87,7 +89,7 @@ def _verify(unity, game, stage, plugin, filename, modules, symbol, checks, unpac
             studio.qa / 'VerifyContact.cs',
             studio.qa / 'VerifyRingOnly.cs',
             studio.qa / 'VerifyStudioMaps.cs',
-            game / 'Tools/VerifyMaps.cs',
+            (game.parent / 'COM3D2' if game.name == 'CM3D2' else game) / 'Tools/VerifyMaps.cs',
         ]
     ):
         install(source)

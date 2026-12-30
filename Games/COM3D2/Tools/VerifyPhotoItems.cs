@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 
+#if !CM3D2
 // Stand-ins for the two host APIs used by the background picker.
 class PhotoBGData
 {
@@ -25,6 +26,7 @@ class BgMgr
     }
 }
 
+#endif
 static class VerifyPhotoItems
 {
     static void Require(bool value, string label)
@@ -37,6 +39,26 @@ static class VerifyPhotoItems
         var items = new PhotoSets(path);
         var ropes = new RoomRopes();
         ropes.Start(host);
+#if CM3D2
+        foreach (var layout in new[] { "Arena", "Venue", "Ring", "Training", "WeighIn" })
+        {
+            using (var set = PhotoSets.Load(path, layout, 11))
+            {
+                PhotoSets.PlaceBackground(set, layout, true, 2f);
+                var room = set.Root.transform;
+                items.Background(room, layout);
+                Require(StudioCore.Room == room && StudioCore.MapName == layout, "overlay");
+                Require((bool)StudioCore.Arena == (layout == "Arena" || layout == "Venue"), "broadcast");
+                if (layout == "Venue") Require(!room.Find("Ring").gameObject.activeSelf, "no ring");
+                if (layout == "Ring") Require(!room.Find("Crowd").gameObject.activeSelf, "no venue");
+                if (layout == "Ring" || layout == "Arena")
+                    Require(room.Find("SkylineRopes_Main") && room.localPosition.y == -2f, "ring at origin");
+                items.Background(null, null);
+                Require(!StudioCore.Room && !StudioCore.Arena, "clear overlay");
+            }
+        }
+        Debug.Log("SKYLINE CM3D2 PASS five overlay layouts and cleanup");
+#else
         var manager = new BgMgr();
         var seed = new PhotoBGData { category = "Studio", name = "Base" };
         PhotoBGData.bg_data_.Add(seed);
@@ -61,6 +83,7 @@ static class VerifyPhotoItems
         UnityEngine.Object.Destroy(manager.Parent);
         PhotoHooks.Uninstall();
         Debug.Log("SKYLINE PHOTO PASS mock registry, switch, release");
+#endif
         foreach (string kind in new[] { "venue", "ring", "arena" })
         {
             string key = "skyline_boxing_" + kind;

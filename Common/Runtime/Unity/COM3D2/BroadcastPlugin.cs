@@ -5,8 +5,13 @@ namespace Potion.Boxing
 {
     [BepInPlugin("potion.boxing.skyline.broadcast", "Skyline Broadcast", StudioCore.Version)]
     [BepInDependency(StudioCore.Id, StudioCore.Version)]
+#if CM3D2
+    [BepInProcess("CM3D2x64.exe")]
+    [BepInProcess("CM3D2x86.exe")]
+#else
     [BepInProcess("COM3D2x64.exe")]
     [BepInProcess("COM3D2OHx64.exe")]
+#endif
     public sealed class BroadcastPlugin : BaseUnityPlugin
     {
         readonly StudioWindow panel = new StudioWindow(714482, "Skyline   /   Broadcast", 740, 400);

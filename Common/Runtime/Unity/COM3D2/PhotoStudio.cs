@@ -6,9 +6,15 @@ using UnityEngine;
 
 namespace Potion.Boxing
 {
+#if CM3D2
+    [BepInPlugin(StudioCore.Id, "Skyline Core for CM3D2", StudioCore.Version)]
+    [BepInProcess("CM3D2x64.exe")]
+    [BepInProcess("CM3D2x86.exe")]
+#else
     [BepInPlugin(StudioCore.Id, "Skyline Core for COM3D2", StudioCore.Version)]
     [BepInProcess("COM3D2x64.exe")]
     [BepInProcess("COM3D2OHx64.exe")]
+#endif
     public sealed class PhotoStudio : BaseUnityPlugin
     {
         SkylineSet active;
@@ -22,6 +28,7 @@ namespace Potion.Boxing
                 "Ctrl + Shift + this key removes the Skyline background. None disables the shortcut.");
             toggleCrowd = Config.Bind<KeyCode>("Shortcuts", "ToggleCrowd", KeyCode.K,
                 "Ctrl + Shift + this key toggles the arena crowd. None disables the shortcut.");
+#if !CM3D2
             // BepInEx persists defaults too. Migrate once so a later explicit C survives.
             var migrated = Config.Bind<bool>("Migration", "CrowdKey121", false,
                 "Tracks the one-time change of the default crowd shortcut from C to K.");
@@ -31,8 +38,11 @@ namespace Potion.Boxing
                     toggleCrowd.Value = KeyCode.K;
                 migrated.Value = true;
             }
+#endif
             sets = new PhotoSets(Path.GetDirectoryName(Info.Location));
+#if !CM3D2
             PhotoHooks.Install(delegate (string name) { Show(name); return active == null ? null : active.Root; }, Clear);
+#endif
         }
         string layout;
         float scale = DefaultScale;
@@ -44,6 +54,24 @@ namespace Potion.Boxing
             if (active != null) active.Dispose();
             active = null;
         }
+
+#if CM3D2
+        // Original Maid uses a separate overlay. Never replace or delete the host background.
+        void Shortcut(string name)
+        {
+            if (name == null) Clear();
+            else Show(name);
+        }
+
+        void OnLevelWasLoaded(int level) { OnStageExit(); }
+        void OnDisable() { OnStageExit(); }
+        void OnStageExit()
+        {
+            Clear();
+            if (sets != null) sets.Clear();
+        }
+#else
+        void Shortcut(string name) { PhotoHooks.Shortcut(name); }
 
         void OnDestroy()
         {
@@ -63,6 +91,7 @@ namespace Potion.Boxing
             sets.Clear();
         }
 
+#endif
         void Show(string name)
         {
             SkylineSet next = null;
@@ -71,7 +100,7 @@ namespace Potion.Boxing
                 int layer = LayerMask.NameToLayer("Map");
                 if (layer < 0 || (Camera.main && (Camera.main.cullingMask & (1 << layer)) == 0))
                     layer = 0;
-                if (name == "Venue" || name == "Arena")
+                if (name == "Venue" || name == "Arena" || name == "Ring")
                     next = PhotoSets.Load(Path.GetDirectoryName(Info.Location), name, layer);
                 else
                     next = StudioSet.Load(Path.GetDirectoryName(Info.Location), name, layer);
@@ -95,10 +124,14 @@ namespace Potion.Boxing
             sets.Poll();
             if (!(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) ||
                 !(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))) return;
-            if (removeBackground.Value != KeyCode.None && Input.GetKeyDown(removeBackground.Value)) PhotoHooks.Shortcut(null);
-            else if (Input.GetKeyDown(KeyCode.Alpha1)) PhotoHooks.Shortcut("Arena");
-            else if (Input.GetKeyDown(KeyCode.Alpha2)) PhotoHooks.Shortcut("Training");
-            else if (Input.GetKeyDown(KeyCode.Alpha3)) PhotoHooks.Shortcut("WeighIn");
+            if (removeBackground.Value != KeyCode.None && Input.GetKeyDown(removeBackground.Value)) Shortcut(null);
+            else if (Input.GetKeyDown(KeyCode.Alpha1)) Shortcut("Arena");
+            else if (Input.GetKeyDown(KeyCode.Alpha2)) Shortcut("Training");
+            else if (Input.GetKeyDown(KeyCode.Alpha3)) Shortcut("WeighIn");
+#if CM3D2
+            else if (Input.GetKeyDown(KeyCode.V)) Shortcut("Venue");
+            else if (Input.GetKeyDown(KeyCode.I)) Shortcut("Ring");
+#endif
             else if (active != null && active.Root)
             {
                 if (toggleCrowd.Value != KeyCode.None && Input.GetKeyDown(toggleCrowd.Value)) active.Toggle("Crowd");

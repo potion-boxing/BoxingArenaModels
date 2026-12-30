@@ -11,8 +11,13 @@ namespace Potion.Boxing
 #elif HS2
     [BepInProcess("StudioNEOV2.exe")]
 #elif COM3D2
+#if CM3D2
+    [BepInProcess("CM3D2x64.exe")]
+    [BepInProcess("CM3D2x86.exe")]
+#else
     [BepInProcess("COM3D2x64.exe")]
     [BepInProcess("COM3D2OHx64.exe")]
+#endif
 #else
     [BepInProcess("CharaStudio.exe")]
 #endif

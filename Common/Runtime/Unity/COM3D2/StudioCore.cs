@@ -7,8 +7,13 @@ namespace Potion.Boxing
     // Studio adapters own map discovery and actor selection. Optional modules only read this state.
     public static class StudioCore
     {
+#if CM3D2
+        public const string Id = "potion.boxing.skyline.cm3d2";
+        public const string Version = "1.0.0";
+#else
         public const string Id = "potion.boxing.skyline.com3d2";
         public const string Version = "1.3.0";
+#endif
         static readonly Type actorType = PhotoRig.ActorType;
         public static Type ActorType { get { return actorType; } }
         public static event Action<Transform, string> RoomChanged;
