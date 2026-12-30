@@ -4,147 +4,208 @@
 namespace skyline {
 // Only replay calls actually submitted by XP5. The feed never samples the main colour buffer.
 struct Broadcast {
-    DWORD W=640,H=360;
-    int fps=0;
-    float elapsed=0;
-    bool capture=true;
-    void quality(){
+    DWORD W = 640, H = 360;
+    int fps = 0;
+    float elapsed = 0;
+    bool capture = true;
+    void quality() {
         clear();
-        W=W==640?960:W==960?1280:640;
-        H=W*9/16;
+        W = W == 640 ? 960 : W == 960 ? 1280 : 640;
+        H = W * 9 / 16;
     }
-    void schedule(float dt){
-        if(!fps || !live){capture=true;elapsed=0;return;}
-        elapsed+=dt;
-        capture=elapsed>=1.f/fps;
-        if(capture)elapsed=std::fmod(elapsed,1.f/fps);
+    void schedule(float dt) {
+        if (!fps || !live) {
+            capture = true;
+            elapsed = 0;
+            return;
+        }
+        elapsed += dt;
+        capture = elapsed >= 1.f / fps;
+        if (capture)
+            elapsed = std::fmod(elapsed, 1.f / fps);
     }
     Ref<IDirect3DTexture9> picture[2];
     Ref<IDirect3DSurface9> depth;
-    int back=0, live=0, map=0, actors=0;
-    bool started=false, shown=false, hasArena=false;
+    int back = 0, live = 0, map = 0, actors = 0;
+    bool started = false, shown = false, hasArena = false;
     float main[16]{};
     // Side camera at the positive X edge looking down towards the canvas.
     // D3D9 HLSL column registers; 84 units horizontally at 16:9.
-    float yaw=0,pitch=.3844f,zoom=1,scale=1;
-    bool custom=false,orbit=false;
-    float side[16]={
-        0,0,1.f/42,0,
-        -.375f/23.625f,.927f/23.625f,0,-8*.927f/23.625f,
-        -.927f/320,-.375f/320,0,53.f/320,
-        0,0,0,1};
-    void camera(float factor){
-        scale=factor;
-        if(custom)return;
-        float a=std::sin(yaw),b=std::cos(yaw),u=std::sin(pitch),v=std::cos(pitch);
-        float w=zoom/42/scale,h=zoom/23.625f/scale,d=1.f/320/scale;
-        float matrix[]={-a*w,0,b*w,0, -u*b*h,v*h,-u*a*h,-8*v*h*scale,
-                        -v*b*d,-u*d,-v*a*d,53.f/320, 0,0,0,1};
-        std::memcpy(side,matrix,sizeof(side));
+    float yaw = 0, pitch = .3844f, zoom = 1, scale = 1;
+    bool custom = false, orbit = false;
+    float side[16] = {0,
+                      0,
+                      1.f / 42,
+                      0,
+                      -.375f / 23.625f,
+                      .927f / 23.625f,
+                      0,
+                      -8 * .927f / 23.625f,
+                      -.927f / 320,
+                      -.375f / 320,
+                      0,
+                      53.f / 320,
+                      0,
+                      0,
+                      0,
+                      1};
+    void camera(float factor) {
+        scale = factor;
+        if (custom)
+            return;
+        float a = std::sin(yaw), b = std::cos(yaw), u = std::sin(pitch), v = std::cos(pitch);
+        float w = zoom / 42 / scale, h = zoom / 23.625f / scale, d = 1.f / 320 / scale;
+        float matrix[] = {-a * w,     0,      b * w,      0,
+                          -u * b * h, v * h,  -u * a * h, -8 * v * h * scale,
+                          -v * b * d, -u * d, -v * a * d, 53.f / 320,
+                          0,          0,      0,          1};
+        std::memcpy(side, matrix, sizeof(side));
     }
-    void clear(){
-        for(auto &t:picture)t.reset();
-        capture=true;elapsed=0;
-        depth.reset();back=live=map=actors=0;
-        started=shown=hasArena=false;
+    void clear() {
+        for (auto &t : picture)
+            t.reset();
+        capture = true;
+        elapsed = 0;
+        depth.reset();
+        back = live = map = actors = 0;
+        started = shown = hasArena = false;
     }
-    bool alloc(Device *d){
-        for(auto &t:picture)
-            if(!t.p && FAILED(d->CreateTexture(W,H,1,D3DUSAGE_RENDERTARGET,D3DFMT_A8R8G8B8,D3DPOOL_DEFAULT,&t.p,nullptr)))return false;
-        return depth.p || SUCCEEDED(d->CreateDepthStencilSurface(W,H,D3DFMT_D16,D3DMULTISAMPLE_NONE,0,FALSE,&depth.p,nullptr));
+    bool alloc(Device *d) {
+        for (auto &t : picture)
+            if (!t.p && FAILED(d->CreateTexture(W, H, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8,
+                                                D3DPOOL_DEFAULT, &t.p, nullptr)))
+                return false;
+        return depth.p || SUCCEEDED(d->CreateDepthStencilSurface(W, H, D3DFMT_D16, D3DMULTISAMPLE_NONE,
+                                                                 0, FALSE, &depth.p, nullptr));
     }
     // A character can use its own registers. Only a unique matching camera matrix is eligible.
-    int matching(Device *d){
-        float constants[256*4];
-        if(FAILED(d->GetVertexShaderConstantF(0,constants,256)))return -1;
-        int at=-1;
-        for(int i=0;i<=252;i++){
-            if(std::memcmp(constants+4*i,main,sizeof(main)))continue;
-            if(at>=0)return -1;
-            at=i;
+    int matching(Device *d) {
+        float constants[256 * 4];
+        if (FAILED(d->GetVertexShaderConstantF(0, constants, 256)))
+            return -1;
+        int at = -1;
+        for (int i = 0; i <= 252; i++) {
+            if (std::memcmp(constants + 4 * i, main, sizeof(main)))
+                continue;
+            if (at >= 0)
+                return -1;
+            at = i;
         }
         return at;
     }
-    bool replay(Device *d,Draw call,int reg,const float *motion){
+    bool replay(Device *d, Draw call, int reg, const float *motion) {
         Ref<IDirect3DSurface9> target;
-        D3DVIEWPORT9 small{0,0,W,H,0,1};
-        ReplayState state(d,std::array{D3DRS_SCISSORTESTENABLE,D3DRS_STENCILENABLE});
+        D3DVIEWPORT9 small{0, 0, W, H, 0, 1};
+        ReplayState state(d, std::array{D3DRS_SCISSORTESTENABLE, D3DRS_STENCILENABLE});
         float old[128];
-        if(!alloc(d) || FAILED(picture[back].p->GetSurfaceLevel(0,&target.p)) ||
-           (motion && FAILED(d->GetVertexShaderConstantF(200,old,32))) ||
-           !state.bind(target.p,depth.p,{FALSE,FALSE}))return false;
-        bool ok=SUCCEEDED(d->SetViewport(&small)) &&
-            (started || SUCCEEDED(d->Clear(0,nullptr,D3DCLEAR_TARGET|D3DCLEAR_ZBUFFER,0xff080f18,1,0))) &&
-            SUCCEEDED(d->SetVertexShaderConstantF(reg,side,4)) &&
-            (!motion || SUCCEEDED(d->SetVertexShaderConstantF(200,motion,32))) && call.replay(d);
-        if(motion)d->SetVertexShaderConstantF(200,old,32);
-        d->SetVertexShaderConstantF(reg,main,4);
-        started|=ok;
+        if (!alloc(d) || FAILED(picture[back].p->GetSurfaceLevel(0, &target.p)) ||
+            (motion && FAILED(d->GetVertexShaderConstantF(200, old, 32))) ||
+            !state.bind(target.p, depth.p, {FALSE, FALSE}))
+            return false;
+        bool ok =
+            SUCCEEDED(d->SetViewport(&small)) &&
+            (started ||
+             SUCCEEDED(d->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xff080f18, 1, 0))) &&
+            SUCCEEDED(d->SetVertexShaderConstantF(reg, side, 4)) &&
+            (!motion || SUCCEEDED(d->SetVertexShaderConstantF(200, motion, 32))) && call.replay(d);
+        if (motion)
+            d->SetVertexShaderConstantF(200, old, 32);
+        d->SetVertexShaderConstantF(reg, main, 4);
+        started |= ok;
         return ok;
     }
     // Same panel centres as the Unity room, in decimetres relative to the mat.
-    bool panels(Device *d){
+    bool panels(Device *d) {
         Ref<IDirect3DStateBlock9> state;
-        if(FAILED(d->CreateStateBlock(D3DSBT_ALL,&state.p)))return false;
-        D3DMATRIX identity{},projection{};
-        for(int r=0;r<4;r++){
-            identity.m[r][r]=1;
-            for(int c=0;c<4;c++)projection.m[r][c]=main[4*c+r];
+        if (FAILED(d->CreateStateBlock(D3DSBT_ALL, &state.p)))
+            return false;
+        D3DMATRIX identity{}, projection{};
+        for (int r = 0; r < 4; r++) {
+            identity.m[r][r] = 1;
+            for (int c = 0; c < 4; c++)
+                projection.m[r][c] = main[4 * c + r];
         }
-        d->SetVertexShader(nullptr);d->SetPixelShader(nullptr);
-        d->SetFVF(D3DFVF_XYZ|D3DFVF_TEX1);
-        d->SetTransform(D3DTS_WORLD,&identity);d->SetTransform(D3DTS_VIEW,&identity);
-        d->SetTransform(D3DTS_PROJECTION,&projection);
-        d->SetTexture(0,picture[1-back].p);
-        d->SetTextureStageState(0,D3DTSS_COLOROP,D3DTOP_SELECTARG1);
-        d->SetTextureStageState(0,D3DTSS_COLORARG1,D3DTA_TEXTURE);
-        d->SetTextureStageState(0,D3DTSS_ALPHAOP,D3DTOP_SELECTARG1);
-        d->SetTextureStageState(0,D3DTSS_ALPHAARG1,D3DTA_TEXTURE);
-        d->SetTextureStageState(0,D3DTSS_TEXCOORDINDEX,0);
-        d->SetTextureStageState(0,D3DTSS_TEXTURETRANSFORMFLAGS,D3DTTFF_DISABLE);
-        d->SetTextureStageState(1,D3DTSS_COLOROP,D3DTOP_DISABLE);
-        d->SetSamplerState(0,D3DSAMP_MINFILTER,D3DTEXF_LINEAR);
-        d->SetSamplerState(0,D3DSAMP_MAGFILTER,D3DTEXF_LINEAR);
-        for(auto key:{D3DRS_LIGHTING,D3DRS_FOGENABLE,D3DRS_ALPHATESTENABLE,D3DRS_ALPHABLENDENABLE,
-                      D3DRS_STENCILENABLE,D3DRS_VERTEXBLEND,D3DRS_INDEXEDVERTEXBLENDENABLE})d->SetRenderState(key,0);
-        d->SetRenderState(D3DRS_CULLMODE,D3DCULL_NONE);
-        d->SetRenderState(D3DRS_ZENABLE,D3DZB_TRUE);
-        d->SetRenderState(D3DRS_ZWRITEENABLE,TRUE);
-        d->SetRenderState(D3DRS_ZFUNC,D3DCMP_LESSEQUAL);
-        struct V{float x,y,z,u,v;};
-        bool ok=true;
-        for(int i=0;i<8;i++){
-            bool wall=i>=4;
-            float a=(i+(wall?.5f:0.f))*1.57079633f;
-            float x=std::sin(a),z=std::cos(a);
-            float width=wall?126:73.2f,r=wall?272.9f:39.1f,y=wall?114.2f:77.5f;
+        d->SetVertexShader(nullptr);
+        d->SetPixelShader(nullptr);
+        d->SetFVF(D3DFVF_XYZ | D3DFVF_TEX1);
+        d->SetTransform(D3DTS_WORLD, &identity);
+        d->SetTransform(D3DTS_VIEW, &identity);
+        d->SetTransform(D3DTS_PROJECTION, &projection);
+        d->SetTexture(0, picture[1 - back].p);
+        d->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+        d->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        d->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+        d->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+        d->SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 0);
+        d->SetTextureStageState(0, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
+        d->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+        d->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+        d->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+        for (auto key : {D3DRS_LIGHTING, D3DRS_FOGENABLE, D3DRS_ALPHATESTENABLE, D3DRS_ALPHABLENDENABLE,
+                         D3DRS_STENCILENABLE, D3DRS_VERTEXBLEND, D3DRS_INDEXEDVERTEXBLENDENABLE})
+            d->SetRenderState(key, 0);
+        d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+        d->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
+        d->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+        d->SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+        struct V {
+            float x, y, z, u, v;
+        };
+        bool ok = true;
+        for (int i = 0; i < 8; i++) {
+            bool wall = i >= 4;
+            float a = (i + (wall ? .5f : 0.f)) * 1.57079633f;
+            float x = std::sin(a), z = std::cos(a);
+            float width = wall ? 126 : 73.2f, r = wall ? 272.9f : 39.1f, y = wall ? 114.2f : 77.5f;
             V vertices[4];
-            for(int j=0;j<4;j++){
-                float u=j/2,v=j%2,h=(u-.5f)*width*(wall?1:-1);
-                vertices[j]={scale*(r*x+h*z),scale*(y+(.5f-v)*width*9/16),scale*(r*z-h*x),u,v};
+            for (int j = 0; j < 4; j++) {
+                float u = j / 2, v = j % 2, h = (u - .5f) * width * (wall ? 1 : -1);
+                vertices[j] = {scale * (r * x + h * z), scale * (y + (.5f - v) * width * 9 / 16),
+                               scale * (r * z - h * x), u, v};
             }
-            if(FAILED(d->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP,2,vertices,sizeof(V))))ok=false;
+            if (FAILED(d->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(V))))
+                ok = false;
         }
         return SUCCEEDED(state.p->Apply()) && ok;
     }
-    void arena(Device *d,Draw call,int code,const Solver &solver){
-        if(map!=code){clear();map=code;}
-        if(FAILED(d->GetVertexShaderConstantF(0,main,4)))return;
-        if(!shown && live==map){shown=true;panels(d);}
-        if(!capture){hasArena=true;return;}
+    void arena(Device *d, Draw call, int code, const Solver &solver) {
+        if (map != code) {
+            clear();
+            map = code;
+        }
+        if (FAILED(d->GetVertexShaderConstantF(0, main, 4)))
+            return;
+        if (!shown && live == map) {
+            shown = true;
+            panels(d);
+        }
+        if (!capture) {
+            hasArena = true;
+            return;
+        }
         float motion[128]{};
-        if(solver.scene==map)std::memcpy(motion,solver.motion,sizeof(motion));
-        hasArena|=replay(d,call,0,motion);
+        if (solver.scene == map)
+            std::memcpy(motion, solver.motion, sizeof(motion));
+        hasArena |= replay(d, call, 0, motion);
     }
-    void actor(Device *d,Draw call){
-        if(!capture || !map)return;
-        int reg=matching(d);
-        if(reg>=0 && replay(d,call,reg,nullptr))actors++;
+    void actor(Device *d, Draw call) {
+        if (!capture || !map)
+            return;
+        int reg = matching(d);
+        if (reg >= 0 && replay(d, call, reg, nullptr))
+            actors++;
     }
-    void finish(){
-        if(!hasArena){clear();return;}
-        if(capture){live=map;back=1-back;}
-        started=shown=hasArena=false;actors=0;
+    void finish() {
+        if (!hasArena) {
+            clear();
+            return;
+        }
+        if (capture) {
+            live = map;
+            back = 1 - back;
+        }
+        started = shown = hasArena = false;
+        actors = 0;
     }
 };
-}
+} // namespace skyline
