@@ -61,6 +61,7 @@ struct MeshProbe {
     std::unordered_map<uintptr_t, Upload> uploads;
     std::unordered_map<uintptr_t, Prefix> prefixes;
     std::unordered_map<IDirect3DVertexShader9 *, int> cameras;
+    std::unordered_map<IDirect3DPixelShader9 *, bool> inkShaders;
     Ref<IDirect3DVertexShader9> shaders[2];
     Ref<IDirect3DPixelShader9> paint, panel;
     unsigned candidates = 0, samples = 0, matched = 0, bound = 0, ropes = 0, mask = 0;
@@ -72,6 +73,7 @@ struct MeshProbe {
         redirected = missing = 0;
         mask = candidates = samples = matched = bound = ropes = 0;
         cameras.clear();
+        inkShaders.clear();
     }
     void clear() {
         finish(0);
@@ -191,6 +193,26 @@ struct MeshProbe {
             if (mask == (1u << i))
                 return i;
         return 1;
+    }
+    // The XP5 outline shader paints an expanded shell with PenColor. Replaying
+    // both sides of it writes depth in front of the actual textured surface.
+    bool inkPass(Device *d) {
+        Ref<IDirect3DPixelShader9> ps;
+        if (FAILED(d->GetPixelShader(&ps.p)) || !ps.p)
+            return false;
+        auto [it, added] = inkShaders.emplace(ps.p, false);
+        if (!added)
+            return it->second;
+        UINT bytes = 0;
+        if (FAILED(ps.p->GetFunction(nullptr, &bytes)) || !bytes || bytes > 1048576)
+            return false;
+        std::vector<char> data(bytes);
+        if (FAILED(ps.p->GetFunction(data.data(), &bytes)))
+            return false;
+        std::string_view code(data.data(), bytes);
+        it->second = code.find("PenColor", 0, sizeof("PenColor")) != code.npos &&
+                     code.find("ColorTex") == code.npos;
+        return it->second;
     }
     int cameraSlot(IDirect3DVertexShader9 *vs) {
         auto [it, added] = cameras.emplace(vs, -1);

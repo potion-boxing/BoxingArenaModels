@@ -27,7 +27,7 @@ struct Broadcast {
     Ref<IDirect3DTexture9> picture[2];
     Ref<IDirect3DSurface9> depth;
     int back = 0, live = 0, map = 0, actors = 0;
-    unsigned actorNamed = 0, actorFailed = 0, actorMiss = 0;
+    unsigned actorNamed = 0, actorFailed = 0, actorMiss = 0, inkSkipped = 0;
     bool started = false, shown = false, hasArena = false;
     unsigned panelAttempts = 0, sceneDraws = 0, skippedDepth = 0;
     float main[16]{};
@@ -71,7 +71,7 @@ struct Broadcast {
         depth.reset();
         back = live = map = actors = 0;
         started = shown = hasArena = false;
-        actorNamed = actorFailed = actorMiss = 0;
+        actorNamed = actorFailed = actorMiss = inkSkipped = 0;
         panelAttempts = sceneDraws = skippedDepth = 0;
     }
     bool alloc(Device *d) {
@@ -221,6 +221,10 @@ struct Broadcast {
     void actor(Device *d, Draw call, MeshProbe &probe, IDirect3DVertexShader9 *vs) {
         if (!capture || !map)
             return;
+        if (probe.inkPass(d)) {
+            ++inkSkipped;
+            return;
+        }
         // Unused registers can still contain a copy of the arena WVP.
         int reg = probe.cameraSlot(vs);
         if (reg >= 0 && reg <= 252)
@@ -246,7 +250,7 @@ struct Broadcast {
             back = 1 - back;
         }
         started = shown = hasArena = false;
-        actorNamed = actorFailed = actorMiss = 0;
+        actorNamed = actorFailed = actorMiss = inkSkipped = 0;
         panelAttempts = sceneDraws = skippedDepth = 0;
         actors = 0;
     }

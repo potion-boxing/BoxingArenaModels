@@ -606,7 +606,7 @@ int main() {
     const char *skinned =
         "float4x4 LocalBoneMats[2]:register(c8); float4x4 wvp:register(c24);"
         "float4 main(float3 p:POSITION,out float2 uv:TEXCOORD0):POSITION {"
-        "float4 v=float4(p,1);uv=float2(.5,.5);"
+        "float4 v=float4(p,1);uv=float2(.5,saturate(p.y/16));"
         "return mul(lerp(mul(v,LocalBoneMats[0]),mul(v,LocalBoneMats[1]),saturate(p.y/16)),wvp);}";
     const char *diffuse =
         "sampler2D ColorTex:register(s1);float4 main(float2 uv:TEXCOORD0):COLOR {"
@@ -621,11 +621,30 @@ int main() {
                             &bytes, nullptr, nullptr)));
     CHECK(SUCCEEDED(d->CreatePixelShader((DWORD *)bytes->GetBufferPointer(), &actorPS.p)));
     bytes->Release();
-    Ref<IDirect3DTexture9> ink;
-    CHECK(SUCCEEDED(d->CreateTexture(1, 1, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &ink.p, nullptr)));
-    CHECK(SUCCEEDED(ink.p->LockRect(0, &l, nullptr, 0)));
-    *(DWORD *)l.pBits = 0xffff0000;
-    ink.p->UnlockRect(0);
+    // XP5 draws an expanded shell with a solid pen color ahead of the textured surface.
+    const char *outline =
+        "float4x4 LocalBoneMats[2]:register(c8);float4x4 wvp:register(c24);"
+        "float Thickness:register(c28);float4 main(float3 p:POSITION):POSITION {"
+        "float4 v=float4(p,1);"
+        "float4 q=lerp(mul(v,LocalBoneMats[0]),mul(v,LocalBoneMats[1]),saturate(p.y/16));"
+        "q.x+=Thickness;return mul(q,wvp);}";
+    const char *pen = "float4 PenColor:register(c0);float4 main():COLOR{return PenColor;}";
+    Ref<IDirect3DVertexShader9> outlineVS;
+    Ref<IDirect3DPixelShader9> outlinePS;
+    CHECK(SUCCEEDED(compile(outline, strlen(outline), nullptr, nullptr, "main", "vs_3_0", 0,
+                            &shader, nullptr, nullptr)));
+    CHECK(SUCCEEDED(d->CreateVertexShader((DWORD *)shader->GetBufferPointer(), &outlineVS.p)));
+    shader->Release();
+    CHECK(SUCCEEDED(compile(pen, strlen(pen), nullptr, nullptr, "main", "ps_3_0", 0,
+                            &bytes, nullptr, nullptr)));
+    CHECK(SUCCEEDED(d->CreatePixelShader((DWORD *)bytes->GetBufferPointer(), &outlinePS.p)));
+    bytes->Release();
+    Ref<IDirect3DTexture9> costume;
+    CHECK(SUCCEEDED(d->CreateTexture(1, 2, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &costume.p, nullptr)));
+    CHECK(SUCCEEDED(costume.p->LockRect(0, &l, nullptr, 0)));
+    *(DWORD *)l.pBits = 0xffffcc33;
+    *(DWORD *)((BYTE *)l.pBits + l.Pitch) = 0xffffc8ad;
+    costume.p->UnlockRect(0);
     float bones[] = {1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1,
                      1,0,0,0, 0,1,0,0, 0,0,1,2, 0,0,0,1};
     // Use the exported TSO strips, including the original raised logo and stripe layers.
@@ -692,10 +711,14 @@ int main() {
                             CHECK(SUCCEEDED(d->DrawPrimitive(D3DPT_TRIANGLESTRIP, 0, part.count - 2)));
                     }
                     d->SetStreamSource(0, vb, 0, sizeof(Vertex));
-                    d->SetVertexShader(actorVS.p);
-                    d->SetPixelShader(actorPS.p);
+                    d->SetVertexShader(outlineVS.p);
+                    d->SetPixelShader(outlinePS.p);
+                    const float thickness[4] = {.15f}, black[4] = {0, 0, 0, 1};
+                    d->SetVertexShaderConstantF(28, thickness, 1);
+                    d->SetPixelShaderConstantF(0, black, 1);
+                    d->SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
                     d->SetTexture(0, white);
-                    d->SetTexture(1, ink.p);
+                    d->SetTexture(1, costume.p);
                     d->SetVertexShaderConstantF(8, bones, 8);
                     float actorCamera[16];
                     std::memcpy(actorCamera, screen, sizeof(screen));
@@ -706,7 +729,12 @@ int main() {
                     // The old register scan either rejected the draw or selected stale c0.
                     CHECK(feed.matching(d) != 24);
                     CHECK(!process(d, {5, 4, 4, 0, false}));
-                    CHECK(feed.actorNamed == 1 && !feed.actorFailed && !feed.actorMiss);
+                    d->SetRenderState(D3DRS_CULLMODE, cull);
+                    d->SetVertexShader(actorVS.p);
+                    d->SetPixelShader(actorPS.p);
+                    CHECK(!process(d, {5, 4, 4, 0, false}));
+                    CHECK(feed.actorNamed == 1 && feed.actors == 1 && feed.inkSkipped == 1);
+                    CHECK(!feed.actorFailed && !feed.actorMiss);
                     float restoredCamera[16];
                     d->GetVertexShaderConstantF(24, restoredCamera, 4);
                     CHECK(!std::memcmp(restoredCamera, actorCamera, sizeof(actorCamera)));
@@ -719,26 +747,27 @@ int main() {
                     DWORD restoredCull = 0;
                     CHECK(SUCCEEDED(d->GetRenderState(D3DRS_CULLMODE, &restoredCull)));
                     CHECK(restoredCull == cull);
-                    CHECK(feed.sceneDraws == count && feed.actors == 1);
+                    CHECK(feed.sceneDraws == count);
                     Ref<IDirect3DSurface9> src;
                     CHECK(SUCCEEDED(feed.picture[feed.back].p->GetSurfaceLevel(0, &src.p)));
                     CHECK(SUCCEEDED(d->GetRenderTargetData(src.p, copy.p)));
                     CHECK(SUCCEEDED(copy.p->LockRect(&l, nullptr, D3DLOCK_READONLY)));
-                    int actorPixels = 0, logoPixels = 0;
+                    int gold = 0, skin = 0, logoPixels = 0;
                     for (UINT row = 0; row < feed.H; ++row) {
                         auto line = (DWORD *)((BYTE *)l.pBits + row * l.Pitch);
                         for (UINT x = 0; x < feed.W; ++x) {
                             DWORD rgb = line[x] & 0xffffff;
-                            actorPixels += rgb == 0xff0000;
+                            gold += rgb == 0xffcc33;
+                            skin += rgb == 0xffc8ad;
                             // Fixture texture is uploaded as BGRA. Count ink, not the dark apron.
                             logoPixels += x > 230 && x < 410 && row > 202 && row < 271 &&
                                           rgb == 0x4d331c;
                         }
                     }
                     copy.p->UnlockRect();
-                    printf("Arena %d dim %d cull %lu: logo %d actor %d\n", code, pass / 2,
-                           cull, logoPixels, actorPixels);
-                    CHECK(logoPixels > 300 && actorPixels > 3000);
+                    printf("Arena %d dim %d cull %lu: logo %d gold %d skin %d\n", code, pass / 2,
+                           cull, logoPixels, gold, skin);
+                    CHECK(logoPixels > 300 && gold > 500 && skin > 500);
                     feed.finish();
                 }
                 studio.select(code) = {};
