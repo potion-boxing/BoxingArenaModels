@@ -119,6 +119,10 @@ def broadcast(z):
     for action in ("Setup", "Frame", "Animation", "Off"):
         script = z.read(base + "Show_" + action + ".dsa").decode("ascii")
         assert '@ACTION@' not in script and f'var action = "{action}";' in script
+    live = z.read(base + "Show_Live.dsa").decode("ascii")
+    assert all(token in live for token in ("getViewport(1)", "feed.captureImage()", "texture.refresh()",
+                                           "surface.setColorMap(original)", "finishBackgroundProgress()"))
+    assert "setCamera(" not in live and "setLayout(" not in live
     lines = z.read(base + "Arena/Screens.obj").decode().splitlines()
     assert z.read(base + "Arena/Screens.mtl").startswith(b"newmtl Feed")
     points = np.array([l.split()[1:] for l in lines if l.startswith("v ")], float)
@@ -134,7 +138,7 @@ def broadcast(z):
         expected = (393,775,732) if i<4 else (2727,1142,1260)
         assert np.allclose([np.linalg.norm(center[[0,2]]), center[1], np.linalg.norm(b-a)], expected)
         assert np.isclose(np.linalg.norm(d-a)*16/9, expected[2])
-    print("8 aligned 16:9 displays, 4 show scripts")
+    print("8 aligned 16:9 displays, 5 show scripts")
 
 
 if __name__ == "__main__":

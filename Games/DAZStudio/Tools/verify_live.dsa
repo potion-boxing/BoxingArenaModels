@@ -1,0 +1,64 @@
+// DAZ Studio version 4.x filetype DAZ Script
+// Run only in a disposable -instanceName SkylineFeedQA -noDefaultScene instance.
+(function(){
+    if (App.instanceName() != "SkylineFeedQA" || Scene.getNumNodes() != 0) return;
+    var dir = getScriptFileName().replace(/\\/g,"/").replace(/[^\/]+$/, "");
+    var log = new DzFile(dir+"feedcheck.log");
+    if (!log.open(DzFile.WriteOnly)) return;
+    function require(ok, text) { if (!ok) throw new Error(text); }
+    function run(name) {
+        var path = dir+"SkylineBoxing/"+name+".dsa";
+        var file = new DzFile(path);
+        require(file.open(DzFile.ReadOnly), "Missing "+path);
+        var code = file.read().replace(/getScriptFileName\(\)/g,JSON.stringify(path));
+        file.close();
+        if (name=="Show_Live") {
+            // Observe actual display pixels after redraw; drive only the second pane.
+            require(code.indexOf("processEvents();") >= 0,"Missing capture loop");
+            code = code.replace("processEvents();","processEvents();observe(count,path);");
+        }
+        eval(code);
+    }
+    var lastRevision=0, cache="";
+    function observe(count,path) {
+        cache=path;
+        require(count<=9,"Feed did not stop");
+        if (count%3) return;
+        require(first.getCamera()==front,"First pane changed camera");
+        var texture=surface.getColorMap();
+        require(texture && texture.getRevision()>lastRevision,"Screen texture stalled");
+        lastRevision=texture.getRevision();
+        first.captureImage().save(dir+"main"+count+".png");
+        second.captureImage().save(dir+"feed"+count+".png");
+        log.writeLine("frame "+count+" revision "+lastRevision+" source "+second.getCamera().name);
+        if (count==3) second.setCamera(Scene.findNodeByLabel("Skyline Corner"));
+        if (count==6) second.setCamera(wide);
+        if (count==9) screens.setVisible(false);
+    }
+    try {
+        run("Skyline_Arena"); run("Show_Setup");
+        var mgr=MainWindow.getViewportMgr();
+        mgr.setLayout(mgr.TOP_BOTTOM); sleep(300);
+        var first=mgr.getViewport(0).get3DViewport(), second=mgr.getViewport(1).get3DViewport();
+        if (typeof second.setFloorStyle=="function") second.setFloorStyle(second.NoFloor);
+        var front=new DzBasicCamera();
+        Scene.addNode(front);
+        front.setLocalPos(new DzVec3(0,775,1140));
+        front.getFocalLengthControl().setValue(28);
+        first.setCamera(front);
+        var wide=Scene.findNodeByLabel("Skyline Wide");
+        second.setCamera(wide); sleep(500);
+        var screens=Scene.findNodeByLabel("Skyline Screens");
+        var surface=screens.getObject().getCurrentShape().getMaterial(0);
+        var original=surface.getColorMap();
+        run("Show_Live");
+        require(cache && !new DzFile(cache).exists(),"Frame cache not removed");
+        require(!screens.isVisible() && surface.getColorMap()==original,"Screen state");
+        require(!backgroundProgressIsActive() && second.getCamera()==wide,"Cleanup");
+        log.writeLine("PASS");
+    } catch(e) {
+        log.writeLine("ERROR "+e+" line "+e.lineNumber);
+    }
+    log.close();
+    App.delayedExit(0);
+})();

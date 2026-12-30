@@ -20,6 +20,8 @@ Select Skyline Wide, Ringside or Corner in Scene and run **Show_Frame.dsa** to r
 
 After loading the Arena, run **RingOnly_On.dsa** to darken the stands. **RingOnly_Off.dsa** restores their previous colours. The scripts leave the ring, ropes, figures and lights alone. Run Show_Setup.dsa if you also want spotlights.
 
+For a live preview after **Show_Setup.dsa**, split the viewport into two stacked panes. Keep your shot above and select a different camera (e.g. Skyline Wide) below. Use Texture Shaded in both panes. Run **Show_Live.dsa**. Eight screens follow the lower pane’s central 16:9 area. Keep screens out of the lower shot to avoid nested images. Hide **Skyline Screens** in Scene to stop and restore the previous map. Stop before saving or rendering.
+
 ## 한국어
 
 ZIP을 모두 푼 뒤 `SkylineBoxing` 폴더의 `.dsa` 파일 하나를 DAZ Studio 뷰포트로 끌어 놓습니다. 기존 캐릭터는 움직이지 않습니다. 발바닥을 원점에 맞추면 Arena는 메인 링 중앙, Training은 서쪽 링 중앙, WeighIn은 계체대 위에 섭니다.
@@ -33,6 +35,8 @@ Scene에서 맵을 선택한 뒤 **Parameters → Skyline Ropes**에서 링(Main
 Scene에서 Skyline Wide, Ringside, Corner 중 하나를 선택하고 **Show_Frame.dsa**를 실행하면 해당 시점의 현재 프레임이 전광판 8면에 표시됩니다. Ring Target을 옮겨 구도를 바꾸고 **Show_Off.dsa**로 화면을 끕니다. 애니메이션은 뷰포트를 최종 촬영 카메라로 맞춘 뒤 **Show_Animation.dsa**를 실행합니다. 재생 구간을 프레임당 두 번 렌더링합니다. 스크립트 옆에 생성되는 `Broadcast_*` 폴더에는 전광판 이미지(`feed_*`)와 최종 촬영본(`shot_*`)이 저장되므로 그대로 둡니다.
 
 아레나를 불러온 뒤 **RingOnly_On.dsa**를 실행하면 관중석이 어두워집니다. **RingOnly_Off.dsa**로 이전 색상을 복원합니다. 링과 로프, 캐릭터, 조명 설정은 유지됩니다. 스포트라이트도 필요하면 Show_Setup.dsa를 실행합니다.
+
+**Show_Setup.dsa** 실행 후 뷰포트를 위아래 두 칸으로 나눕니다. 위쪽에는 촬영 구도를 유지하고 아래쪽에는 Skyline Wide 등 다른 카메라를 선택합니다. 두 뷰를 Texture Shaded로 설정한 뒤 **Show_Live.dsa**를 실행하면 아래 화면의 중앙 16:9 영역이 전광판 8면에 실시간으로 나옵니다. 화면 안에 화면이 반복되면 아래쪽 구도에서 전광판을 제외합니다. 저장하거나 렌더링하기 전에 Scene에서 **Skyline Screens**를 숨겨 중계를 끝내고 이전 텍스처를 복원합니다.
 
 ## 日本語
 
@@ -48,6 +52,8 @@ Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Fra
 
 アリーナを読み込み、**RingOnly_On.dsa** で客席を暗くします。**RingOnly_Off.dsa** で元の色に戻します。リング、ロープ、人物、照明の設定は変わりません。
 
+**Show_Setup.dsa** の実行後、ビューを上下に分割します。上は撮影用に残し、下に Skyline Wide など別のカメラを指定します。両方を Texture Shaded にして **Show_Live.dsa** を実行すると、下の中央 16:9 が 8 面に映ります。映像の繰り返しを避けるには下の画角からスクリーンを外します。保存やレンダリングの前に Scene の **Skyline Screens** を非表示にすると、中継が終了して元のテクスチャに戻ります。
+
 ## 简体中文
 
 完整解压 ZIP，将 `SkylineBoxing` 文件夹中的一个 `.dsa` 文件拖到视口中。脚本不会移动现有角色。将脚底对准原点，角色就会站在主擂台中央（Arena）、西侧训练擂台中央（Training）或称重台上（WeighIn）。
@@ -61,6 +67,8 @@ Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Fra
 在 Scene 中选择 Skyline Wide、Ringside 或 Corner，运行 **Show_Frame.dsa** 将当前帧显示在八块屏幕上。移动 Ring Target 调整构图，用 **Show_Off.dsa** 关闭画面。制作动画时，将视口切换至最终拍摄相机，运行 **Show_Animation.dsa**。播放范围内的每帧会渲染两次。请保留脚本旁的 `Broadcast_*` 文件夹，其中包含屏幕贴图（`feed_*`）及成片序列（`shot_*`）。
 
 载入主赛场后，运行 **RingOnly_On.dsa** 调暗观众席，运行 **RingOnly_Off.dsa** 恢复原色。拳台、围绳、角色和灯光保持不变。
+
+运行 **Show_Setup.dsa** 后将视口上下分屏。上方保留拍摄视角，下方选择另一台相机，例如 Skyline Wide。两边都选 Texture Shaded，再运行 **Show_Live.dsa**，八块屏幕会实时显示下方视口中央的 16:9 画面。为避免画面嵌套，请勿让下方相机拍到屏幕。保存或渲染前，在 Scene 中隐藏 **Skyline Screens** 即可停止直播并恢复原贴图。
 
 ## 繁體中文
 
@@ -76,6 +84,8 @@ Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Fra
 
 載入主場館後，執行 **RingOnly_On.dsa** 調暗觀眾席，執行 **RingOnly_Off.dsa** 恢復原色。拳台、圍繩、角色和燈光保持不變。
 
+執行 **Show_Setup.dsa** 後將檢視區上下分割。上方保留拍攝視角，下方選擇另一台攝影機，例如 Skyline Wide。兩邊都選 Texture Shaded，再執行 **Show_Live.dsa**，八面螢幕就會即時顯示下方檢視區中央的 16:9 畫面。請避免讓下方攝影機拍到螢幕，以免畫面反覆出現。儲存或算圖前，在 Scene 隱藏 **Skyline Screens** 即可停止轉播並還原貼圖。
+
 ## Deutsch
 
 Entpacke das gesamte ZIP-Archiv. Ziehe eine `.dsa`-Datei aus `SkylineBoxing` in den Ansichtsbereich. Vorhandene Figuren bleiben an ihrem Platz. Liegen die Fußsohlen am Ursprung, steht die Figur in der Mitte des Hauptrings (Arena), im Zentrum des westlichen Trainingsrings (Training) oder auf dem Wiegepodest (WeighIn).
@@ -89,3 +99,5 @@ Lade die Arena und starte **Show_Setup.dsa**. Verschiebe Blue Target und Red Tar
 Wähle in Scene Skyline Wide, Ringside oder Corner und starte **Show_Frame.dsa**. Das aktuelle Bild erscheint auf allen acht Bildschirmen. Mit Ring Target änderst du den Bildausschnitt, mit **Show_Off.dsa** blendest du das Bild aus. Für Animationen stellst du im Ansichtsfenster die Aufnahmekamera ein und startest **Show_Animation.dsa**. Jedes Bild im Wiedergabebereich wird zweimal gerendert. Lass den Ordner `Broadcast_*` neben den Skripten liegen. Er enthält die Bildschirmtexturen (`feed_*`) und die fertigen Bilder (`shot_*`).
 
 Starte nach dem Laden der Arena **RingOnly_On.dsa**, um die Tribünen abzudunkeln. **RingOnly_Off.dsa** stellt die bisherigen Farben wieder her. Ring, Seile, Figuren und Licht bleiben unverändert.
+
+Teile nach **Show_Setup.dsa** die Ansicht horizontal. Behalte oben deine Aufnahme und wähle unten eine andere Kamera, etwa Skyline Wide. Stelle beide Ansichten auf Texture Shaded und starte **Show_Live.dsa**. Alle acht Tafeln zeigen live den mittleren 16:9-Ausschnitt der unteren Ansicht. Halte die Tafeln aus diesem Bild, um Wiederholungen zu vermeiden. Blende vor dem Speichern oder Rendern **Skyline Screens** unter Scene aus. Das beendet die Übertragung und stellt die vorige Textur wieder her.

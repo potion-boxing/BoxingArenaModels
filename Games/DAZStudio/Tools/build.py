@@ -150,6 +150,7 @@ def show(root):
     for label, enabled in (("On", "true"), ("Off", "false")):
         (root / ("RingOnly_" + label + ".dsa")).write_text(
             blackout.replace("@ENABLED@", enabled), encoding="ascii")
+    (root / "Show_Live.dsa").write_bytes((GAME / "Tools/live.dsa").read_bytes())
     template = (GAME / "Tools/show.dsa").read_text("utf-8-sig")
     for action in ("Setup", "Frame", "Animation", "Off"):
         (root / ("Show_" + action + ".dsa")).write_text(
