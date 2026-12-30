@@ -60,6 +60,7 @@ DAZ Studio 4.24에서 두 번째 뷰포트의 카메라를 전광판 8면에 연
 두 뷰를 찾고 [Dz3DViewport.captureImage](https://docs.daz3d.com/public/software/dazstudio/4/referenceguide/scripting/api_reference/object_index/3dviewport_dz)로
 두 번째 뷰의 프레임을 읽습니다. 중앙을 16:9로 잘라 최대 640×360의 임시 JPEG 한 장에 덮어 쓰고
 [DzTexture.refresh](https://docs.daz3d.com/public/software/dazstudio/4/referenceguide/scripting/api_reference/object_index/texture_dz)로 갱신합니다.
+DAZ Studio에서 이미지 바이트 변환을 지원하면 직전 JPEG와 내용이 같은 프레임은 파일 쓰기와 텍스처 갱신을 건너뜁니다.
 약 100ms 간격을 목표로 하며 실제 속도는 장면과 GPU에 따라 달라집니다.
 이 스크립트는 뷰포트 배치나 사용자의 카메라를 바꾸지 않습니다.
 

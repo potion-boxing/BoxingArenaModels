@@ -1,0 +1,20 @@
+    if(title=="WeighIn") throw new Error("Select Arena or Training for ropes.");
+    var props=[], object=stage.getObject(), axes=[[1,0],[0,-1],[-1,0],[0,1]];
+    function getProp(key) {
+        var mod=object.findModifier(key);
+        if (!mod) throw new Error("Missing "+key+". Reload the set using its DSA loader.");
+        return mod.getValueChannel();
+    }
+    function register(ring,side,level,k) {
+        var id=ring+"_"+side+"_"+level+"_"+k;
+        var key="Skyline_"+id+"_";
+        var out=getProp(key+"0"),up=getProp(key+"1");
+        var dx=axes[side][0], dz=axes[side][1], span=k-147;
+        props.push({out:out,up:up,id:id,dx:dx,dz:dz,span:span,
+            x:(ring=="East"?1130:0)+(dx?dx*307.5:span),
+            y:10+30*level,z:dz?dz*307.5:span,
+            rest:out.getValue(),lift:up.getValue()});
+    }
+    for(var r=0;r<(title=="Arena"?1:2);++r)
+        for(var s=0;s<4;++s) for(var h=1;h<=4;++h) for(var k=0;k<=294;k+=147)
+            register(title=="Arena"?"Main":r?"East":"West",s,h,k);

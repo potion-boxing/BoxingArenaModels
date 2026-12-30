@@ -1,6 +1,6 @@
 // DAZ Studio version 4.x filetype DAZ Script
 // potion-boxing/BoxingArenaModels
-(function(){
+(function(canContinue, beforeCapture){
     var arena = Scene.findNodeByLabel("Skyline Arena");
     var boards = arena && arena.findNodeChildByLabel("Skyline Screens", false);
     if (!boards) throw new Error("Load Skyline_Arena.dsa and run Show_Setup.dsa.");
@@ -24,30 +24,47 @@
     if (cache.exists()) throw new Error("The capture file is already in use.");
     var texture = null;
     var count = 0;
+    var previousFrame = null;
+    function frameKey(image) {
+        // Compare the complete encoded texture, including small distant motion.
+        // Older DAZ versions without byte conversion keep the original refresh path.
+        if (typeof image.toByteArray != "function") return null;
+        var bytes = image.toByteArray("JPG");
+        if (!bytes || !bytes.size || typeof bytes.toBase64 != "function") return null;
+        var encoded = bytes.toBase64();
+        return typeof encoded.convertToString == "function" ? encoded.convertToString() : null;
+    }
+    function publish(image) {
+        var key = frameKey(image);
+        if (texture && key !== null && key === previousFrame) return;
+        if (!image.save(path)) throw new Error("Cannot write the live texture to DAZ Studio's temp folder.");
+        if (!texture) {
+            texture = App.getImageMgr().getImage(path);
+            if (!texture) throw new Error("Cannot load the live texture.");
+            surface.setColorMap(texture);
+            boards.setVisible(true);
+        } else {
+            texture.refresh();
+        }
+        previousFrame = key;
+    }
     function mounted() {
         return Scene.findNodeByLabel("Skyline Arena") == arena &&
             arena.findNodeChildByLabel("Skyline Screens", false) == boards;
     }
     startBackgroundProgress("Skyline Live - hide Skyline Screens to stop", 0, true);
     try {
-        while (!App.isClosing() && mounted() && independent() && !backgroundProgressIsCancelled() &&
+        while (!App.isClosing() && mounted() && (!canContinue || canContinue()) && independent() && !backgroundProgressIsCancelled() &&
                (!texture || boards.isVisible()) && !App.getRenderMgr().isRendering()) {
             var start = Date.now();
+            if (beforeCapture) beforeCapture();
             var frame = feed.captureImage();
             var unit = Math.floor(Math.min(frame.width/16, frame.height/9));
             if (unit < 4) throw new Error("Enlarge the second viewport.");
             var crop = frame.copy(Math.floor((frame.width-unit*16)/2), Math.floor((frame.height-unit*9)/2),
                                   unit*16, unit*9);
             var image = unit > 40 ? crop.scale(640,360) : crop;
-            if (!image.save(path)) throw new Error("Cannot write the live texture to DAZ Studio's temp folder.");
-            if (!texture) {
-                texture = App.getImageMgr().getImage(path);
-                if (!texture) throw new Error("Cannot load the live texture.");
-                surface.setColorMap(texture);
-                boards.setVisible(true);
-            } else {
-                texture.refresh();
-            }
+            publish(image);
             ++count;
             sleep(Math.max(16, 100-(Date.now()-start)));
             processEvents();
@@ -64,4 +81,4 @@
         if (cache.exists() && !cache.remove()) print("Skyline: texture retained until DAZ Studio exits.");
         print("Skyline live frames: " + count);
     }
-})();
+})(/* @HOOKS@ */);

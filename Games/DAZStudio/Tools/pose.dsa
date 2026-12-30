@@ -1,0 +1,36 @@
+    if(action=="Ropes_Save" || action=="Ropes_Load") {
+        var path=getScriptFileName().replace(/\\/g,"/").replace(/[^\/]+$/,"")+
+                 "Skyline_"+title+".pose.json";
+        var file=new DzFile(path), saved=[];
+        if(action=="Ropes_Save") {
+            for(i=0;i<props.length;i++)saved.push([props[i].id,props[i].rest,props[i].lift]);
+            if(!file.open(DzFile.WriteOnly)) throw new Error("Cannot write "+path);
+            try {file.writeLine(JSON.stringify(saved));} finally {file.close();}
+        } else {
+            if(!file.open(DzFile.ReadOnly)) throw new Error("No saved pose at "+path);
+            try {saved=JSON.parse(file.read());} finally {file.close();}
+            if(!saved || saved.length!=props.length) throw new Error("Wrong number of handles.");
+            for(i=0;i<props.length;i++) {
+                var row=saved[i];
+                if(!row || row[0]!=props[i].id || typeof row[1]!="number" || typeof row[2]!="number" ||
+                   !isFinite(row[1]) || !isFinite(row[2]))throw new Error("Invalid pose.");
+                if(Math.abs(row[1])>props[i].out.getMax() || Math.abs(row[2])>props[i].up.getMax())
+                    throw new Error("Pose exceeds limits. Run Ropes_Free first.");
+            }
+            for(i=0;i<props.length;i++){
+                props[i].out.setValue(saved[i][1]);
+                props[i].up.setValue(saved[i][2]);
+            }
+        }
+        return;
+    }
+    function limit(prop) {
+        if(action=="Ropes_Reset") {prop.setValue(0);return;}
+        var free=action=="Ropes_Free", cap=free?10:1;
+        prop.setMin(-cap); prop.setMax(cap); prop.setIsClamped(true);
+        prop.setValue(Math.max(-cap,Math.min(cap,prop.getValue())));
+    }
+    if(action=="Ropes_Free" || action=="Ropes_Normal" || action=="Ropes_Reset"){
+        for(i=0;i<props.length;++i){limit(props[i].out);limit(props[i].up);}
+        return;
+    }
