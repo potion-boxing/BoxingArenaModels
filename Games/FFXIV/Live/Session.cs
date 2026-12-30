@@ -3,6 +3,12 @@ using System.Runtime.InteropServices;
 
 namespace SkylineLive;
 
+internal static class MaterialName
+{
+    public static bool Matches(ReadOnlySpan<byte> name, ReadOnlySpan<byte> suffix) =>
+        name.Length >= suffix.Length && System.Text.Ascii.EqualsIgnoreCase(name[^suffix.Length..], suffix);
+}
+
 internal readonly record struct Stage(Vector3 Origin, Quaternion Rotation, Vector3 Scale);
 
 internal interface IActorSource

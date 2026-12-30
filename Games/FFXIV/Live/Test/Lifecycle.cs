@@ -31,6 +31,10 @@ static class Lifecycle
     }
     public static void Run()
     {
+        if (!MaterialName.Matches("folder/Mt_SKYRod.MTRL"u8, "_skyrod.mtrl"u8)
+            || MaterialName.Matches("rod"u8, "_skyrod.mtrl"u8)
+            || MaterialName.Matches("_skyrod.mtrl.bak"u8, "_skyrod.mtrl"u8))
+            throw new Exception("material name");
         var scene = new FakeScene();
         var actors = new FakeActors();
         var session = new LiveSession(scene, actors);

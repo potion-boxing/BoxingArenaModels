@@ -60,7 +60,7 @@ internal sealed unsafe class PropScene : ILiveScene
         piece->UpdateTransforms(false);
     }
 
-    static bool Matches(Weapon* w, ReadOnlySpan<byte> suffix) => Material(w).EndsWith(suffix);
+    static bool Matches(Weapon* w, ReadOnlySpan<byte> suffix) => MaterialName.Matches(Material(w), suffix);
 
     public bool TryGetStage(string mode, out Stage frame)
     {
@@ -96,7 +96,7 @@ internal sealed unsafe class PropScene : ILiveScene
             if (created == Ring.Count && i == check)
             {
                 var material = Material(p);
-                if (!material.IsEmpty && !material.EndsWith("_skyrod.mtrl"u8))
+                if (!material.IsEmpty && !MaterialName.Matches(material, "_skyrod.mtrl"u8))
                     throw new InvalidOperationException("Segment material changed. Check Penumbra.");
             }
             if (cache.Changed(i, frame, rods[i]))
@@ -112,7 +112,7 @@ internal sealed unsafe class PropScene : ILiveScene
             {
                 var name = Material((Weapon*)pieces[i]);
                 if (name.IsEmpty && Environment.TickCount64 < deadline) return;
-                if (!name.EndsWith("_skyrod.mtrl"u8))
+                if (!MaterialName.Matches(name, "_skyrod.mtrl"u8))
                     throw new InvalidOperationException("Live segment material not loaded.");
             }
         }
