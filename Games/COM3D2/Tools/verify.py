@@ -37,7 +37,7 @@ if __name__=='__main__':
             if key.startswith('Mod/SkylineBoxing/'): z.extract(key,work/'Extracted')
     (assets/'Editor').mkdir(exist_ok=True)
     define='#define COM3D2\n'
-    for source in sources+[game/'Tools/VerifyProduction.cs']:
+    for source in sources+[game/'Tools/VerifyProduction.cs',game/'Tools/VerifyShadows.cs']:
         (assets/source.name).write_text(define+source.read_text(encoding='utf8'),encoding='utf8')
     editor=(native/'BuildStudioTest.cs').read_text(encoding='utf8').replace('/.work/kk/Native562/', '/.work/'+work.name+'/'+project.name+'/')
     editor=editor.replace('const string path =', 'PlayerSettings.productName="Skyline'+plugin+'Test"; GameObject.CreatePrimitive(PrimitiveType.Cube).SetActive(false); const string path =')
@@ -91,6 +91,8 @@ if __name__=='__main__':
                     yield return null;
                 }
                 else Check(!StudioCore.Arena,"arena-only effects");
+                if (name!="WeighIn") VerifyShadows.Run(cam,keyLight,Vector3.zero,name);
+                if (name=="Training") VerifyShadows.Run(cam,keyLight,Vector3.right*11.3f,"East");
                 var ropes=new RoomRopes();
                 ropes.Start(gameObject);
                 ropes.Stop();
@@ -167,7 +169,7 @@ if __name__=='__main__':
         }''')
     (assets/'PhotoHooks.cs').write_text('#define SKYLINE_TEST\n'+(game/'Plugins/PhotoHooks.cs').read_text(encoding='utf8'),encoding='utf8')
     shutil.copyfile(game/'Tools/VerifyPhotoItems.cs',assets/'VerifyPhotoItems.cs')
-    qa=qa.replace("102,75,28","104,75,28").replace("int i=0;\n        foreach (string name",
+    qa=qa.replace("102,75,28","109,77,28").replace("int i=0;\n        foreach (string name",
         "VerifyPhotoItems.Run(Root,gameObject); yield return null; int i=0;\n        foreach (string name")
     qa=qa.replace('Studio.CameraControl','UltimateOrbitCamera').replace('HS2 CAMERA','COM3D2 CAMERA')
     (assets/'VerifyStudioMaps.cs').write_text(qa,encoding='utf8')

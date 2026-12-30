@@ -8,7 +8,7 @@ namespace Potion.Boxing
     public static class StudioCore
     {
         public const string Id = "potion.boxing.skyline.com3d2";
-        public const string Version = "1.1.0";
+        public const string Version = "1.1.1";
         static readonly Type actorType = PhotoRig.ActorType;
         public static event Action<Transform,string> RoomChanged;
         public static Transform Room { get; private set; }

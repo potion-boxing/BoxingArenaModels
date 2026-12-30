@@ -151,6 +151,11 @@ def pack_map(title, rigged=False, split_arena=False):
                 'Platform','Trim','Logos','Posts','RedPad','BluePad','NeutralPads','Turnbuckles',
                 'RopeBends','RedStairs','0000_StairsBlue_01','0001_StairsWhite_01'}:
             group = 'Ring'
+        # COM3D2 uses external studio lights. Separate overhead scenery before
+        # batching so it cannot eclipse the subjects or disable prop shadows.
+        if split_arena and (name == 'Window skyline' or name.endswith('_MidnightSkyline')
+                            or name.partition('_')[2].startswith(('CrownAndScoreboards', 'Scoreboard_', 'Screen_', 'Light', 'FollowSpot'))):
+            group = 'Backdrop'
         kinds[group] += 1
         counts[0] += 1
         basis = world[:3, :3]

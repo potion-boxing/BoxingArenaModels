@@ -1,9 +1,9 @@
-# Skyline Boxing for Custom Order Maid 3D 2 · 1.1.0
+# Skyline Boxing for Custom Order Maid 3D 2 · 1.1.1
 
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
 ```text
-SkylineBoxing-COM3D2-1.1.0.zip
+SkylineBoxing-COM3D2-1.1.1.zip
 ├── BepInEx/plugins/SkylineBoxingCOM3D2/
 │   ├── SkylineCore.dll
 │   ├── SkylineRopes.dll
