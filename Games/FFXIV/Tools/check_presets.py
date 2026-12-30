@@ -1,0 +1,100 @@
+"""Read the final ZIP independently. Check face orientation, side isolation and post anchors."""
+from io import BytesIO
+import json
+from pathlib import Path
+from struct import unpack_from
+from zipfile import ZipFile
+
+import numpy as np
+
+OUT = Path(__file__).resolve().parents[1]/'Builds'
+
+
+def model(raw):
+    stack, _, count, _, vo, io = unpack_from('<IIHHI8xI',raw,4)
+    meshes = 68 + stack + 8 + unpack_from('<I',raw,68+stack+4)[0] + 56 + 180
+    sections = []
+    for i in range(count):
+        n, size, _, first, off = unpack_from('<H2xIH6xII',raw,meshes+i*36)
+        rows = np.frombuffer(raw,'u1',n*40,vo+off).reshape(n,40)
+        v = rows[:,:24].view('<f4').astype('f8')
+        f = np.frombuffer(raw,'<u2',size,io+first*2).reshape(-1,3)
+        a,b,c = v[f.T,:3]
+        cross = np.cross(b-a,c-a)
+        assert (np.sum(cross*v[f,3:6].mean(1),axis=1)>0).all(), i
+        assert np.allclose(np.linalg.norm(v[:,3:6],axis=1),1,atol=.002)
+        sections.append(v[:,:3])
+    return np.vstack(sections)
+
+
+def check_show(archive):
+    def images(group):
+        options = json.loads(archive.read(group))['Options']
+        for opt in options:
+            raw = archive.read(next(iter(opt['Files'].values())))
+            w,h = unpack_from('<HH',raw,8)
+            yield np.frombuffer(raw,'u1',offset=80).reshape(h,w,4)
+
+    masks = list(images('group_002_lighting.json'))
+    assert len(masks)==5
+    for pixels,active in zip(masks, [(),(0,),(1,),(0,1),(0,1,2)]):
+        for half in np.split(pixels[:,:,3],2):
+            for i,tile in enumerate(np.split(half,4,axis=1)):
+                assert (tile>127).any()==(i in active)
+    off,side,high,custom = images('group_003_screens.json')
+    assert not off[:,:,3].any() and np.array_equal(side,custom)
+    assert not np.array_equal(side,high)
+    for still in (side,high):
+        assert still.shape==(432,768,4) and (still[:,:,3]==255).all() and still[:,:,:3].std()>15
+    meta = json.loads(archive.read('SkylineSource.json'))
+    assert meta['triangles']==meta['sourceTriangles']+8*2+4*10
+    print('Arena lighting masks and stills passed')
+
+
+def check(archive,title):
+    if title=='Arena':
+        check_show(archive)
+    if title == 'WeighIn':
+        files = json.loads(archive.read('default_mod.json'))['Files']
+        model(archive.read(next(v for k,v in files.items() if k.endswith('.mdl'))))
+        print(title,'normals passed')
+        return
+    group = json.loads(archive.read('group_001_rope_pose.json'))
+    for i,option in enumerate(group['Options']):
+        name = option['Name']
+        pos = model(archive.read(next(iter(option['Files'].values()))))
+        if not i:
+            assert name=='Straight'
+            base = pos
+            continue
+        delta = pos-base
+        changed = np.linalg.norm(delta,axis=1)>1e-5
+        axis = 0 if name.endswith('X') else 2
+        sign = 1 if name[-2]=='+' else -1
+        centres = [11.3] if 'East' in name else [0,11.3] if 'Both' in name else [0]
+        covered = np.zeros(len(pos),bool)
+        for centre in centres:
+            local = base-[centre,0,0]
+            along = abs(local[:,2-axis])
+            side = abs(local[:,axis]*sign-3.075)<.03
+            allowed = side & (along<2.9399) & (base[:,1]>.37) & (base[:,1]<1.33)
+            moved = allowed & changed
+            assert moved.sum()>3000
+            assert abs(delta[moved,2-axis]).max()<1e-6
+            assert (delta[moved,axis]*sign>0).all()
+            assert abs(delta[moved,1].min()-(-.24 if 'Press' in name else -.045))<.002
+            for y in (.4,.7,1.,1.3):
+                assert (moved & (abs(base[:,1]-y)<.026) & (along<.06)).any()
+            assert (moved & (abs(along-1.025)<.023) & (abs(base[:,1]-.85)<.15)).any()
+            covered |= allowed
+        assert not changed[~covered].any()
+        print(title,name,changed.sum(),'vertices moved')
+
+
+if __name__=='__main__':
+    if not __debug__:
+        raise RuntimeError('Assertions required')
+    with ZipFile(OUT/'SkylineBoxing-FFXIV-GPose.zip') as bundle:
+        for title in ('Arena','Training','WeighIn'):
+            with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-{title}.pmp'))) as archive:
+                check(archive,title)

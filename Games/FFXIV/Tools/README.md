@@ -1,0 +1,35 @@
+# Building the GPose sets
+
+Run from the repository root with Python 3.11 or later, Blender 5.1 on PATH (or the default Windows install), NumPy, Pillow and the .NET 10 SDK.
+
+```powershell
+python -B Games/FFXIV/Tools/build.py
+python -B Games/FFXIV/Tools/check_presets.py
+dotnet run --project Games/FFXIV/Tools/Verify
+```
+
+The converter reads the three shared GLBs through the existing scene reader. It restores the right-handed, Y-up basis and source winding, keeps metre units, and shifts the origin to the shooting surface. Masked textures retain their alpha. Flat colours share a 16 by 16 swatch sheet. Repeated textures use vertex tints. The exporter computes packed bitangents from UV derivatives and uses an orthogonal axis for constant UVs. Each mesh uses 16-bit indices. Each set has one rigid LOD.
+
+The Arena build uses Blender in the background to render two static, unlit views from a temporary undecorated model. The final model keeps all source triangles, packs three non-tiling textures together, and adds eight outward or inward facing screen quads plus four masked spotlight effects. Lighting and Screens each replace a single dedicated diffuse TEX via a separate Penumbra group. Custom initially mirrors Ringside. The bundled screen.py replaces only that entry in a new package. Normal and Off use transparent masks to reveal the original scenery.
+
+The three PMP archives and the combined ZIP go in `Games/FFXIV/Builds/`. Each PMP contains Penumbra metadata, a default file map, a rigid MDL for each pose, shared MTRL and TEX files, the license and `SkylineSource.json` with the original source metadata. Preserve these credits when editing.
+
+The [single selection group](https://github.com/xivdev/Penumbra/blob/testing/Penumbra/Mods/Groups/SingleModGroup.cs) maps one model at a time. Arena has six choices and Training has thirteen. Weigh-In uses its default model. Ropes and spacer ties follow a smooth displacement with fixed ends. The inverse transpose of the warp updates normals. For imported faces with conflicting average normals, the exporter duplicates just the affected triangle corners and assigns the geometric normal without changing winding. The final ZIP check verifies positive face alignment, isolated movement, post attachment and four levels for every bent side.
+
+The builder compares the final vertex streams and indices with the staged geometry. The independent Lumina check follows each model's material and texture references and rejects conflicting resource paths. The [Brio catalog](https://github.com/Etheirys/Brio/blob/main/Brio/Resources/Embedded/Data/Props.json) supplies the slot names. The [Penumbra importer](https://github.com/xivdev/Penumbra/blob/testing/Penumbra/Import/Models/Import/ModelImporter.cs) limits material slots to ten.
+
+For an in-game check, spawn each prop with and without its collection enabled. Check the ring logo, signage cutouts, rope colours, camera clipping, scale and frame rate. The game supplies the lighting and bg.shpk shader. Original animated screens, collision, live rope controls and physical interactions are outside this static export.
+
+## Check the exported props
+
+After the two build commands above, run this check with Blender 5.1 from the repository root.
+
+```powershell
+blender -b --factory-startup --python-exit-code 1 --python Games/FFXIV/Tools/preview.py
+```
+
+The check opens each PMP inside the final ZIP. It reads the MDL vertex buffers, material references and diffuse TEX files, then casts rays through the decoded triangles. It writes three unlit `*-albedo.png` previews under `Games/FFXIV/Builds/`. Inspect the ring logos, rope colours, entrances and podium backdrop. The previews use nearest sampling and omit game lighting, shader effects and backface culling. Fine patterns may appear jagged.
+
+At scale 1 the standing surface must match the prop origin within 1 mm at all five probes. The layered ring print stays within 0.9 mm of the mat. The weigh-in podium uses a 0.20 m source height, measured at the top surface. All five podium probes must agree within 1 mm.
+
+The offline checks cover the package and its geometry. In-game Brio spawning, collection routing, frame rate and shader appearance still require a client test.
