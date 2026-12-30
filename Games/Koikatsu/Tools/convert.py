@@ -2,16 +2,17 @@
 
 Run with Python 3 and NumPy. No game assets or Blender installation required.
 """
-from collections import defaultdict
-from pathlib import Path
+
 import json
 import sys
+from collections import defaultdict
+from pathlib import Path
 
 GAME = Path(__file__).resolve().parents[1]
 ROOT = GAME.parents[1]
 OUT = GAME / 'Builds/stage/BepInEx/plugins/SkylineBoxing'
 sys.path.insert(0, str(ROOT / 'Common/Tools'))
-from Unity import skymap
+from Unity import skymap  # noqa: E402 - shared tools path is configured above
 
 SETS = skymap.SETS
 
@@ -22,8 +23,7 @@ def save(*data):
 
 def pack_map(title, rigged=False, split_arena=False, adjust_print=None):
     # Keep the original callable and writer hook for existing exporters.
-    return save(*skymap.decode_map(title, rigged, split_arena, adjust_print,
-                                   source_root=ROOT, expected=SETS))
+    return save(*skymap.decode_map(title, rigged, split_arena, adjust_print, source_root=ROOT, expected=SETS))
 
 
 def audit_capture():
@@ -44,13 +44,17 @@ def audit_capture():
             assert key not in keys, key
             keys.add(key)
             seen[i].append(row['name'])
-    excluded = {i for i, item in enumerate(items)
-                if item['path'].startswith('TrainingRoom/GloveCabinets/') or item['mesh'].startswith('GloveShared')}
+    excluded = {
+        i
+        for i, item in enumerate(items)
+        if item['path'].startswith('TrainingRoom/GloveCabinets/') or item['mesh'].startswith('GloveShared')
+    }
     assert set(seen) == set(range(len(items))) - excluded
     for i, parts in seen.items():
         if items[i]['mesh'] in ('GlassHall', 'TrainingStructure', 'WeighIn'):
-            assert len(parts) == 3 and all(any(p.endswith(s) for p in parts)
-                                           for s in ('Ceiling', 'Walls', 'Floor'))
+            assert len(parts) == 3 and all(
+                any(p.endswith(s) for p in parts) for s in ('Ceiling', 'Walls', 'Floor')
+            )
         else:
             assert len(parts) == 1, parts
     print('PASS Unity capture:', len(seen), 'renderers, no missing or duplicate placements')
@@ -66,4 +70,6 @@ if __name__ == '__main__':
         OUT = ROOT / '.work/kk/RigStage'
     OUT.mkdir(parents=True, exist_ok=True)
     report = {name: pack_map(name, rigged, split_arena=rigged and name == "Arena") for name in SETS}
-    ((OUT if rigged else GAME / 'Builds') / 'audit.json').write_text(json.dumps(report, indent=2), encoding='utf8')
+    ((OUT if rigged else GAME / 'Builds') / 'audit.json').write_text(
+        json.dumps(report, indent=2), encoding='utf8'
+    )

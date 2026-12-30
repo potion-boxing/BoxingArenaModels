@@ -64,6 +64,6 @@ Unity Standard uses a palette for vertex colors, with a single averaged color on
 
 ## Repeat the editor test
 
-Create a separate empty Unity 2022.3 project with image conversion enabled. Copy `Plugins/SkylineSet.cs` and `Tools/TestSkyline.cs` into its `Assets/Editor` folder. Set `SKYLINE_STAGE` to the absolute path of `Builds/stage/BepInEx/plugins/SkylineBoxing` and `SKYLINE_QA` to a writable output folder. Launch the editor with `-batchmode -quit -projectPath <test-project> -executeMethod TestSkyline.Run -logFile <log-path>` and graphics enabled.
+Create a separate empty Unity 2022.3 project with image conversion enabled. From the repository root, copy `Common/Runtime/Unity/SkylineSet.cs` and `Games/Koikatsu/Tools/TestSkyline.cs` into its `Assets/Editor` folder. Set `SKYLINE_STAGE` to the absolute path of `Builds/stage/BepInEx/plugins/SkylineBoxing` and `SKYLINE_QA` to a writable output folder. Launch the editor with `-batchmode -quit -projectPath <test-project> -executeMethod TestSkyline.Run -logFile <log-path>` and graphics enabled.
 
 Unity 2022.3.22f1 loaded Arena, Training, WeighIn and Arena again. The test checked texture decoding, material availability, layer, mesh size, triangle counts, focus, scale, toggling and cleanup. Six views were rendered. This runs the map reader source. Loading the DLL in CharaStudio, shortcuts, game lighting, character scale and performance still require the game.

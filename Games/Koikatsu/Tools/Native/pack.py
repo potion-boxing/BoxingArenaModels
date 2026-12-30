@@ -1,12 +1,13 @@
 """Package native KK Studio scenes without editor manifests or plugin binaries."""
+
 import csv
-from pathlib import Path
 import hashlib
 import io
 import json
 import struct
-import zipfile
 import xml.etree.ElementTree as ET
+import zipfile
+from pathlib import Path
 
 GAME = Path(__file__).resolve().parents[2]
 ROOT = GAME.parents[1]
@@ -35,10 +36,15 @@ def pack():
     listing.write('Map\t\t\t\t\t\t  Colliders\r\n')
     rows = csv.writer(listing)
     rows.writerow(['ID', 'Name', 'Bundle Path', 'File Path', 'Manifest', 'Bundle Path', 'File Path'])
-    files = {'LICENSE.txt': ROOT / 'LICENSE', 'h/list/potion_skyline.unity3d': BUNDLES / 'h/list/potion_skyline.unity3d'}
+    files = {
+        'LICENSE.txt': ROOT / 'LICENSE',
+        'h/list/potion_skyline.unity3d': BUNDLES / 'h/list/potion_skyline.unity3d',
+    }
     for key, (name, label) in enumerate(names.items(), 58210):
         ab = 'map/scene/potion_skyline_' + name.lower() + '.unity3d'
-        rows.writerow([key, 'Skyline Boxing - ' + label, ab, 'Skyline' + name, '', 'h/list/', 'map_col_' + str(key)])
+        rows.writerow(
+            [key, 'Skyline Boxing - ' + label, ab, 'Skyline' + name, '', 'h/list/', 'map_col_' + str(key)]
+        )
         files[ab] = BUNDLES / ab
         credits = BUNDLES / (name + '.json')
         data = json.loads(credits.read_text('utf-8-sig'))
@@ -46,7 +52,7 @@ def pack():
         assert data['sha256'] == hashlib.sha256(glb).hexdigest()
         with (STAGE / (name + '.skymap')).open('rb') as stream:
             assert stream.read(8) == b'SKYKK002'
-            length, = struct.unpack('<I', stream.read(4))
+            (length,) = struct.unpack('<I', stream.read(4))
             assert json.loads(stream.read(length)) == data
         files['Credits/' + name + '.json'] = credits
     temp = OUTPUT.with_suffix('.partial')
@@ -68,7 +74,7 @@ def pack():
             assert 'abdata/' + row[2] in z.namelist() and row[6].endswith(row[0])
         for key in z.namelist():
             if key.endswith('.unity3d'):
-                assert z.read(key) == (BUNDLES / key[len('abdata/'):]).read_bytes()
+                assert z.read(key) == (BUNDLES / key[len('abdata/') :]).read_bytes()
     temp.replace(OUTPUT)
     print('SKYLINE ZIP PASS', OUTPUT, OUTPUT.stat().st_size, hashlib.sha256(OUTPUT.read_bytes()).hexdigest())
 
@@ -78,8 +84,10 @@ def controls():
     temp = target.with_suffix('.zip.partial')
     files = {
         'mods/' + OUTPUT.name: OUTPUT,
-        **{f'BepInEx/plugins/SkylineBoxing/Skyline{name}.dll': BUNDLES.parent / f'Skyline{name}.dll'
-           for name in ('Core','Ropes','Lighting','Broadcast')},
+        **{
+            f'BepInEx/plugins/SkylineBoxing/Skyline{name}.dll': BUNDLES.parent / f'Skyline{name}.dll'
+            for name in ('Core', 'Ropes', 'Lighting', 'Broadcast')
+        },
         'SkylineRopes-LICENSE.txt': ROOT / 'LICENSE',
     }
     # Replace repository-only links with the license bundled beside the guide.
@@ -101,6 +109,7 @@ def controls():
 
 if __name__ == '__main__':
     import sys
+
     pack()
     if '--controls' in sys.argv:
         controls()
