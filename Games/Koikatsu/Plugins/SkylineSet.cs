@@ -82,6 +82,14 @@ namespace Potion.Boxing
             catch { result.Dispose(); throw; }
         }
 
+#if HS2
+        // Studio owns the loaded scene. This view is never disposed by the plug-in.
+        public static SkylineSet View(GameObject room, string name)
+        {
+            return new SkylineSet {Root=room, Name=name};
+        }
+#endif
+
         public void Place(bool focus, float scale)
         {
             // Shift only the scenery. The studio camera and characters are untouched.

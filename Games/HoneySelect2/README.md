@@ -1,17 +1,16 @@
-# Skyline Boxing for Honey Select 2 · StudioNEOV2 · 1.3.1
+# Skyline Boxing for Honey Select 2 · StudioNEOV2 · 1.4.0
 
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
 ```text
-SkylineBoxing-HS2-Studio-1.3.1.zip
+SkylineBoxing-HS2-Studio-1.4.0.zip
 ├── BepInEx/plugins/SkylineBoxingHS2/
 │   ├── SkylineCore.dll
 │   ├── SkylineRopes.dll
 │   ├── SkylineLighting.dll
-│   ├── SkylineBroadcast.dll
-│   ├── Arena.skymap
-│   ├── Training.skymap
-│   └── WeighIn.skymap
+│   └── SkylineBroadcast.dll
+├── mods/
+│   └── SkylineBoxing-HS2-Studio-1.4.0.zipmod
 ├── SkylineBoxingHS2-README.md
 └── SkylineBoxingHS2-LICENSE.txt
 ```
@@ -25,10 +24,9 @@ HoneySelect2/
 │           ├── SkylineCore.dll
 │           ├── SkylineRopes.dll
 │           ├── SkylineLighting.dll
-│           ├── SkylineBroadcast.dll
-│           ├── Arena.skymap
-│           ├── Training.skymap
-│           └── WeighIn.skymap
+│           └── SkylineBroadcast.dll
+├── mods/
+│   └── SkylineBoxing-HS2-Studio-1.4.0.zipmod
 ├── SkylineBoxingHS2-README.md
 └── SkylineBoxingHS2-LICENSE.txt
 ```
@@ -52,9 +50,11 @@ HoneySelect2/
 
 ## English
 
-Close Studio. If you already have Skyline Boxing, remove only `BepInEx/plugins/SkylineBoxingHS2/`. Keep BepInEx 5 and your other plug-ins. Install BepInEx 5 if needed, then extract the full ZIP beside `StudioNEOV2.exe`. Choose **Skyline Boxing** in the Studio map list or use **Ctrl + Shift + 1 / 2 / 3** on the number row. The default scale is 10×. Hold **Ctrl + Shift** and press **− / =** to resize, **8** for 1× or 10×, or **9** to reset to 10×. The plug-in adds these entries at runtime. Select the set again after loading a scene.
+Close Studio. Install BepInEx 5 and HS2 Sideloader. Remove the previous `BepInEx/plugins/SkylineBoxingHS2/` and any older Skyline Boxing HS2 ZIPMOD in `mods/`. Extract the full ZIP beside `StudioNEOV2.exe`. Leave the .zipmod intact. Select **Skyline Boxing** from the map list or press **Ctrl + Shift + 1 / 2 / 3**. The map starts at 10×. Hold **Ctrl + Shift** and press **− / =** to resize, **8** for 1× or 10×, or **9** to reset.
 
 Keep **SkylineCore.dll** and the three map files. You can remove **SkylineRopes.dll**, **SkylineLighting.dll** or **SkylineBroadcast.dll** if you do not use that feature. Use only DLLs from this game’s ZIP.
+├── mods/
+│   └── SkylineBoxing-HS2-Studio-1.4.0.zipmod
 
 In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose an entrance, then cycle through characters with **Next target**. Auto follows the first character detected on that walkway. RGB is per entrance. Intensity, radius and range affect both. Turn on **Ring only** to dim the audience and venue while keeping the ring lit. Turn it off to restore the original brightness.
 
@@ -64,7 +64,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ## 한국어
 
-스튜디오를 종료합니다. 이전 버전이 있다면 `BepInEx/plugins/SkylineBoxingHS2/` 폴더만 삭제합니다. BepInEx 5와 다른 플러그인은 그대로 둡니다. BepInEx 5가 없다면 먼저 설치한 뒤 `StudioNEOV2.exe`가 있는 폴더에 전체 ZIP을 풉니다. 스튜디오 맵 목록에서 **Skyline Boxing** 항목을 선택하거나 키보드 윗줄의 **Ctrl + Shift + 1 / 2 / 3**으로 불러옵니다. 기본 배율은 10배입니다. **Ctrl + Shift**를 누른 채 **− / =**로 크기를 조절하고 **8**로 1배와 10배를 전환합니다. **9**를 누르면 위치와 배율이 초기화됩니다. 플러그인이 실행 중에만 목록에 추가하므로 저장한 씬을 열면 맵을 다시 선택합니다.
+스튜디오를 종료하고 BepInEx 5와 HS2 Sideloader가 설치되어 있는지 확인합니다. 이전 버전의 `BepInEx/plugins/SkylineBoxingHS2/` 폴더와 `mods/` 안의 기존 Skyline Boxing HS2 ZIPMOD만 삭제합니다. `StudioNEOV2.exe`가 있는 폴더에 전체 ZIP을 풉니다. .zipmod는 그대로 둡니다. 맵 목록에서 **Skyline Boxing**을 선택하거나 **Ctrl + Shift + 1 / 2 / 3**을 누릅니다. 기본 배율은 10배입니다. **Ctrl + Shift**를 누른 채 **− / =**로 크기를 조절하고 **8**로 1배와 10배를 전환합니다. **9**는 배치를 초기화합니다.
 
 **SkylineCore.dll**과 맵 파일 세 개는 필수입니다. 로프·조명·중계 중 쓰지 않는 기능은 해당 DLL만 삭제할 수 있습니다. 파일명이 같아도 다른 게임용 DLL과 섞지 마십시오.
 
@@ -78,7 +78,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ## 日本語
 
-BepInEx 5 が必要です。スタジオを終了します。旧版がある場合は `BepInEx/plugins/SkylineBoxingHS2/` だけを削除し、BepInEx と他のプラグインは残します。`StudioNEOV2.exe` と同じフォルダーに ZIP を展開して既存の BepInEx フォルダーに統合します。マップ一覧の **Skyline Boxing** から選ぶか、キーボード上段の **Ctrl + Shift + 1 / 2 / 3** で開きます。初期倍率は10倍です。**Ctrl + Shift** を押しながら **− / =** で拡大縮小、**8** で1倍と10倍の切り替え、**9** で初期化できます。プラグインが実行時に追加するため、シーンを開いた後にマップを選び直してください。
+スタジオを終了し、BepInEx 5 と HS2 Sideloader を用意します。旧版の `BepInEx/plugins/SkylineBoxingHS2/` と `mods/` 内の古い Skyline Boxing HS2 の ZIPMOD だけを削除します。ZIP を `StudioNEOV2.exe` と同じフォルダーに展開します。.zipmod は展開しません。マップ一覧で **Skyline Boxing** を選ぶか、**Ctrl + Shift + 1 / 2 / 3** を押します。初期倍率は10倍です。**Ctrl + Shift** を押しながら **− / =** で拡大縮小、**8** で1倍と10倍の切り替え、**9** でリセットできます。
 
 **SkylineCore.dll** と3つのマップは必須です。ロープ・照明・中継は不要な機能の DLL を外せます。同名でも他のゲーム用の DLL は使えません。
 
@@ -90,7 +90,7 @@ BepInEx 5 が必要です。スタジオを終了します。旧版がある場�
 
 ## 简体中文
 
-需要 BepInEx 5。关闭工作室。如果装过旧版，只删除 `BepInEx/plugins/SkylineBoxingHS2/` 文件夹，保留 BepInEx 和其他插件。将完整 ZIP 解压到 `StudioNEOV2.exe` 所在目录，合并同名的 BepInEx 文件夹。从地图列表中选择 **Skyline Boxing**，也可以按 **Ctrl + Shift + 1 / 2 / 3**。默认倍率为10倍。按住 **Ctrl + Shift**，用 **− / =** 调整大小，**8** 切换1倍和10倍，**9** 重置。插件仅在运行时添加这些地图，打开场景后请重新选择。
+关闭工作室，确认已安装 BepInEx 5 和 HS2 Sideloader。删除旧版 `BepInEx/plugins/SkylineBoxingHS2/` 和 `mods/` 中旧的 Skyline Boxing HS2 ZIPMOD。将 ZIP 解压到 `StudioNEOV2.exe` 所在目录，保留 .zipmod 原样。在地图列表中选择 **Skyline Boxing**，或按 **Ctrl + Shift + 1 / 2 / 3**。默认倍率为10倍。按住 **Ctrl + Shift**，用 **− / =** 调整大小，**8** 切换1倍和10倍，**9** 重置。
 
 请保留 **SkylineCore.dll** 和三个地图文件。围绳、灯光、转播功能可按需删除对应的 DLL。请勿混用其他游戏的同名 DLL。
 
@@ -102,7 +102,7 @@ BepInEx 5 が必要です。スタジオを終了します。旧版がある場�
 
 ## 繁體中文
 
-需要 BepInEx 5。關閉工作室。若裝過舊版，只刪除 `BepInEx/plugins/SkylineBoxingHS2/` 資料夾，保留 BepInEx 和其他外掛。將完整 ZIP 解壓縮到 `StudioNEOV2.exe` 所在的資料夾，合併同名的 BepInEx 資料夾。從地圖清單選擇 **Skyline Boxing**，也可以按 **Ctrl + Shift + 1 / 2 / 3**。預設倍率為10倍。按住 **Ctrl + Shift**，用 **− / =** 調整大小，**8** 切換1倍和10倍，**9** 重設。外掛僅在執行時加入這些地圖，開啟場景後請重新選擇。
+關閉工作室，確認已安裝 BepInEx 5 和 HS2 Sideloader。刪除舊版 `BepInEx/plugins/SkylineBoxingHS2/` 和 `mods/` 中舊的 Skyline Boxing HS2 ZIPMOD。將 ZIP 解壓縮到 `StudioNEOV2.exe` 所在資料夾，保留 .zipmod 原樣。從地圖清單選擇 **Skyline Boxing**，或按 **Ctrl + Shift + 1 / 2 / 3**。預設倍率為10倍。按住 **Ctrl + Shift**，用 **− / =** 調整大小，**8** 切換1倍和10倍，**9** 重設。
 
 請保留 **SkylineCore.dll** 和三個地圖檔。圍繩、燈光、轉播功能可依需求刪除對應的 DLL。請勿混用其他遊戲的同名 DLL。
 
@@ -114,7 +114,7 @@ BepInEx 5 が必要です。スタジオを終了します。旧版がある場�
 
 ## Deutsch
 
-Installiere BepInEx 5 und schließe das Studio. Entferne bei einer früheren Installation nur den Ordner `BepInEx/plugins/SkylineBoxingHS2/`. Behalte BepInEx und alle anderen Plug-ins. Entpacke das vollständige ZIP im Ordner mit `StudioNEOV2.exe` und führe die beiden BepInEx-Ordner zusammen. Wähle **Skyline Boxing** in der Kartenliste oder drücke **Strg + Umschalt + 1 / 2 / 3**. Die Karte startet in zehnfacher Größe. Halte **Strg + Umschalt** gedrückt und passe die Größe mit **− / =** an. Mit **8** wechselst du zwischen 1× und 10×. Mit **9** setzt du die Platzierung zurück. Das Plug-in ergänzt die Liste zur Laufzeit. Wähle die Karte nach dem Laden einer Szene erneut aus.
+Schließe Studio und installiere BepInEx 5 und HS2 Sideloader. Entferne den alten Ordner `BepInEx/plugins/SkylineBoxingHS2/` und ältere Skyline Boxing HS2-ZIPMODs aus `mods/`. Entpacke die ZIP neben `StudioNEOV2.exe`. Lass die .zipmod-Datei gepackt. Wähle **Skyline Boxing** in der Kartenliste oder drücke **Strg + Umschalt + 1 / 2 / 3**. Die Karte startet in zehnfacher Größe. Halte **Strg + Umschalt** gedrückt und passe die Größe mit **− / =** an. **8** wechselt zwischen einfacher und zehnfacher Größe. **9** setzt die Platzierung zurück.
 
 **SkylineCore.dll** und die drei Kartendateien sind erforderlich. Die DLLs für Seile, Licht und Übertragung sind optional. Verwende nur die DLLs aus dem ZIP für dieses Spiel.
 

@@ -4,64 +4,58 @@ using Potion.Boxing;
 using UnityEngine;
 using Object=UnityEngine.Object;
 
-// Studio contract doubles, compiled only in the isolated regression player.
 namespace Studio
 {
-    public class ListNode : MonoBehaviour
+    public class Map : MonoBehaviour
     {
-        public bool select {get;set;}
-        public Action click;
-        public void SetButtonAction(Action action) { click=action; }
+        public GameObject MapRoot {get;set;}
+        public int no {get;set;}
+        public bool isLoading {get;set;}
     }
-    public class MapList : MonoBehaviour
+    public class Info : MonoBehaviour
     {
-        public bool isInit=true;
-        public int select=-1;
-        public Dictionary<int,ListNode> dicNode=new Dictionary<int,ListNode>();
-        public void AddNode(int id,string label)
-        {
-            var node=new GameObject(label).AddComponent<ListNode>();
-            node.transform.SetParent(transform,false);
-            dicNode.Add(id,node);
-        }
+        public class Entry { public string bundlePath; }
+        public Dictionary<int,Entry> dicMapLoadInfo=new Dictionary<int,Entry>();
     }
-    public class Map : MonoBehaviour { public GameObject MapRoot {get;set;} }
+    public class Studio : MonoBehaviour
+    {
+        public int requested;
+        public void AddMap(int id,bool close,bool wait,bool coroutine) { requested=id; }
+    }
 }
 public static class VerifyMapList
 {
     public static void Run()
     {
-        var menu=new GameObject("Maps").AddComponent<Studio.MapList>();
-        var map=menu.gameObject.AddComponent<Studio.Map>();
-        map.MapRoot=new GameObject("Original");
-        map.MapRoot.transform.position=new Vector3(8,3,0);
-        menu.AddNode(1700380000,"Existing");
-        StudioMaps maps=null;
-        var names=new HashSet<string>();
-        Transform active=null;
-        maps=new StudioMaps(delegate(string key) {
-            maps.Detach();
-            names.Add(key);
-            active=new GameObject(key).transform;
-            maps.Attach(key,active);
-        },delegate {maps.Detach();});
-        maps.Register(menu);
-        maps.Register(menu);
-        if (menu.dicNode.Count!=4) throw new Exception("Duplicate or missing Studio map");
-        foreach (var item in menu.dicNode.Values)
-        {
-            if (item.click==null) continue;
-            item.click();
-            if (!item.select || active.position!=map.MapRoot.transform.position || map.MapRoot.activeSelf)
-                throw new Exception("Selection or placement");
-        }
-        menu.select=1700380000;
+        var host=new GameObject("Studio");
+        var map=host.AddComponent<Studio.Map>();
+        var studio=host.AddComponent<Studio.Studio>();
+        var info=host.AddComponent<Studio.Info>();
+        info.dicMapLoadInfo[851]=new Studio.Info.Entry{bundlePath="other.unity3d"};
+        info.dicMapLoadInfo[12345]=new Studio.Info.Entry{bundlePath="map/scene/skyline_boxing_arena.unity3d"};
+        map.no=851;
+        map.MapRoot=host;
+        SkylineSet active=null;
+        var maps=new StudioMaps(delegate(SkylineSet set){active=set;});
+        if (maps.Select(-1) || maps.Select(1) || !maps.Select(0) || studio.requested!=12345)
+            throw new Exception("Sideloader remap");
+        var room=new GameObject("Skyline_Arena");
+        room.transform.SetParent(host.transform,false);
+        var credit=new GameObject("Skyline Boxing | potion-boxing | Arena");
+        credit.transform.SetParent(room.transform,false);
+        credit.SetActive(false);
+        map.isLoading=true;
         maps.Sync();
-        if (!map.MapRoot.activeSelf || names.Count!=3) throw new Exception("Restore");
-        maps.Dispose();
-        if (menu.dicNode.Count!=1) throw new Exception("List cleanup");
-        Object.DestroyImmediate(map.MapRoot);
-        Object.DestroyImmediate(menu.gameObject);
-        Debug.Log("SKYLINE HS2 MAP LIST PASS 3 entries, collision, re-open, switch, restore");
+        if(active!=null) throw new Exception("premature bind");
+        map.isLoading=false;
+        map.no=12345;
+        maps.Sync();
+        if(active==null || active.Root!=room || !maps.Select(-1) || studio.requested!=851)
+            throw new Exception("bind / restore");
+        Object.DestroyImmediate(room);
+        maps.Sync();
+        if(active!=null || !host.activeSelf) throw new Exception("stale Studio binding");
+        Object.DestroyImmediate(host);
+        Debug.Log("SKYLINE HS2 NATIVE MAP PASS");
     }
 }

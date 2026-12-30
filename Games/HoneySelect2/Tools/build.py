@@ -47,15 +47,15 @@ def compile_modules(output,refs):
     return dlls
 
 
-def build(refs, bep):
+def build(refs, bep, editor, legacy):
     modules = ['','CoreModule','ImageConversionModule','AnimationModule','IMGUIModule',
                'InputModule','JSONSerializeModule','TextRenderingModule','PhysicsModule']
     libs = [refs / ('UnityEngine'+('.'+m if m else '')+'.dll') for m in modules]
     dlls = compile_modules(stage,[f for f in libs if f.is_file()]+[bep])
-    package(game,stage,dlls,'SkylineBoxingHS2','SkylineBoxing-HS2-Studio-1.3.1.zip')
+    package(game,stage,dlls,'SkylineBoxingHS2','SkylineBoxing-HS2-Studio-1.4.0.zip', native_editor=editor, legacy=legacy)
 
 
-def package(game, stage, dlls, plugin, filename, extras=None, source_root=root, counts=None):
+def package(game, stage, dlls, plugin, filename, extras=None, source_root=root, counts=None, native_editor=None, legacy=False):
     converter = runpy.run_path(str(kk/'Tools/convert.py'))
     pack = converter['pack_map']
     pack.__globals__['OUT'] = stage
@@ -77,10 +77,21 @@ def package(game, stage, dlls, plugin, filename, extras=None, source_root=root, 
         assert credit['project']=='potion-boxing/BoxingArenaModels'
         assert credit['sha256']==hashlib.sha256((source_root/'Common/Models/GLB'/('Skyline_'+name+'.glb')).read_bytes()).hexdigest()
         assert info['mapSHA256']==hashlib.sha256(path.read_bytes()).hexdigest()
-        files.append(path)
+        if not native_editor:
+            files.append(path)
+    if native_editor:
+        from native_maps import native_maps
+        archive = native_maps(native_editor,stage,game,legacy)
+        extras={'mods/'+archive.name:archive}
     items = {'BepInEx/plugins/'+plugin+'/'+f.name:f for f in files}
     items.update({plugin+'-README.md':game/'README.md',plugin+'-LICENSE.txt':root/'LICENSE'})
     if extras: items.update(extras)
+    if native_editor and legacy:
+        filename=filename.replace('.zip','-compat-test.zip')
+        note=stage/'SkylineBoxingHS2-README.md'
+        note.write_text('**HS2 compatibility test - Unity 5.6.2f1**\n\n'+
+                        (game/'README.md').read_text('utf8').replace('1.4.0.zip\n','1.4.0-compat-test.zip\n'),encoding='utf8')
+        items[plugin+'-README.md']=note
     output=game/'Builds'/filename
     output.parent.mkdir(exist_ok=True)
     temp=stage/'package.partial'
@@ -101,5 +112,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--refs',type=Path,required=True)
     parser.add_argument('--bep',type=Path,required=True)
+    parser.add_argument('--unity',type=Path,required=True)
+    parser.add_argument('--legacy-test',action='store_true',help='Use 5.6.2f1 for local compatibility tests only')
     args=parser.parse_args()
-    build(args.refs,args.bep)
+    build(args.refs,args.bep,args.unity,args.legacy_test)

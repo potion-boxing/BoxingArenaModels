@@ -2,156 +2,111 @@ using System;
 using System.Collections;
 using System.Reflection;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Potion.Boxing
 {
-    // Extend Studio's existing list without putting plug-in-only IDs into scene saves.
+    // Sideloader owns map IDs and Studio owns the scene, its hierarchy and materials.
     internal sealed class StudioMaps
     {
         static readonly string[] Keys={"Arena","Training","WeighIn"};
-        static readonly string[] Labels={"Skyline Boxing / Arena","Skyline Boxing / Training Room","Skyline Boxing / Weigh-In"};
         const BindingFlags Flags=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
-        readonly Type listType=Type.GetType("Studio.MapList, Assembly-CSharp");
         readonly Type mapType=Type.GetType("Studio.Map, Assembly-CSharp");
-        readonly Action<string> load;
-        readonly Action clear;
-        readonly Component[] entries=new Component[3];
-        readonly int[] ids=new int[3];
-        Component list;
-        FieldInfo selected;
+        readonly Type studioType=Type.GetType("Studio.Studio, Assembly-CSharp");
+        readonly Type infoType=Type.GetType("Studio.Info, Assembly-CSharp");
+        readonly Action<SkylineSet> bind;
+        readonly PropertyInfo root, loading, number;
+        Object map;
+        GameObject last;
+        Transform room;
+        int previous=-1;
         float next;
-        bool failed;
-        int current=-1;
-        GameObject background;
-        Transform mount;
 
-        public StudioMaps(Action<string> show, Action release) { load=show; clear=release; }
+        public StudioMaps(Action<SkylineSet> changed)
+        {
+            bind=changed;
+            if (mapType==null) return;
+            root=mapType.GetProperty("MapRoot",Flags);
+            loading=mapType.GetProperty("isLoading",Flags);
+            number=mapType.GetProperty("no",Flags);
+        }
+
+        bool Ready()
+        {
+            if (root==null || number==null || loading==null) return false;
+            if (!map) map=Object.FindObjectOfType(mapType);
+            return map && !(bool)loading.GetValue(map,null);
+        }
 
         public void Poll()
         {
-            if (failed || Time.unscaledTime<next) return;
-            next=Time.unscaledTime+1;
-            try
-            {
-                if (listType==null) throw new TypeLoadException("Studio.MapList");
-                if (!list) list=UnityEngine.Object.FindObjectOfType(listType) as Component;
-                if (list && list.gameObject.activeInHierarchy) Register(list);
-            }
-            catch (Exception e)
-            {
-                failed=true;
-                Debug.LogWarning("Skyline map list unavailable. Use Ctrl+Shift+1/2/3. "+e);
-            }
-        }
-
-        public void Register(Component menu)
-        {
-            var type=menu.GetType();
-            if (!(bool)type.GetField("isInit",Flags).GetValue(menu)) return;
-            var nodes=(IDictionary)type.GetField("dicNode",Flags).GetValue(menu);
-            var add=type.GetMethod("AddNode",Flags);
-            selected=type.GetField("select",Flags);
-            if (selected==null || add==null || nodes==null) throw new MissingMemberException("Studio map list");
-            list=menu;
-            for (int i=0;i<entries.Length;++i)
-            {
-                if (entries[i] && ReferenceEquals(nodes[ids[i]],entries[i])) continue;
-                int key=1700380000+i;
-                while (nodes.Contains(key)) key+=Keys.Length;
-                add.Invoke(menu,new object[]{key,Labels[i]});
-                var node=(Component)nodes[key];
-                try
-                {
-                    var set=node.GetType().GetMethod("SetButtonAction",Flags);
-                    int slot=i;
-                    Action click=delegate { load(Keys[slot]); };
-                    var action=Delegate.CreateDelegate(set.GetParameters()[0].ParameterType,click.Target,click.Method);
-                    set.Invoke(node,new object[]{action});
-                    entries[i]=node;
-                    ids[i]=key;
-                }
-                catch
-                {
-                    nodes.Remove(key);
-                    if (node) UnityEngine.Object.Destroy(node.gameObject);
-                    throw;
-                }
-            }
-        }
-
-        public void Attach(string key, Transform root)
-        {
-            mount=new GameObject("Skyline map placement").transform;
-            root.SetParent(mount,false);
-            current=Array.IndexOf(Keys,key);
-            if (mapType!=null)
-            {
-                var map=UnityEngine.Object.FindObjectOfType(mapType);
-                var property=mapType.GetProperty("MapRoot",Flags);
-                var original=map && property!=null ? property.GetValue(map,null) as GameObject : null;
-                // Preserve Studio's original map and its scene record for restoration.
-                if (original && original.activeSelf && original!=((Component)map).gameObject)
-                {
-                    background=original;
-                    background.SetActive(false);
-                }
-            }
-            if (list && selected!=null && entries[current])
-            {
-                var nodes=(IDictionary)list.GetType().GetField("dicNode",Flags).GetValue(list);
-                int old=(int)selected.GetValue(list);
-                if (nodes.Contains(old)) Highlight(nodes[old],false);
-                selected.SetValue(list,ids[current]);
-                Highlight(entries[current],true);
-            }
+            if (Time.unscaledTime<next) return;
+            next=Time.unscaledTime+.2f;
             Sync();
-        }
-
-        static void Highlight(object node,bool state)
-        {
-            var p=node.GetType().GetProperty("select",Flags);
-            if (p!=null && p.CanWrite) p.SetValue(node,state,null);
         }
 
         public void Sync()
         {
-            if (current<0) return;
-            if (!mount || (list && entries[current] && selected!=null && (int)selected.GetValue(list)!=ids[current]))
-            {
-                clear();
-                return;
-            }
-            if (!background) return;
-            mount.position=background.transform.position;
-            mount.rotation=background.transform.rotation;
-        }
-
-        public void Detach()
-        {
-            if (current>=0 && list && entries[current] && selected!=null &&
-                (int)selected.GetValue(list)==ids[current])
-            {
-                Highlight(entries[current],false);
-                selected.SetValue(list,-1);
-            }
-            if (background) background.SetActive(true);
-            background=null;
-            if (mount) UnityEngine.Object.Destroy(mount.gameObject);
-            mount=null;
-            current=-1;
-        }
-
-        public void Dispose()
-        {
-            Detach();
-            if (!list || selected==null) return;
-            var nodes=(IDictionary)list.GetType().GetField("dicNode",Flags).GetValue(list);
-            for (int i=0;i<entries.Length;++i)
-                if (entries[i] && ReferenceEquals(nodes[ids[i]],entries[i]))
+            if (!Ready() && map) return;
+            var current=map ? root.GetValue(map,null) as GameObject : null;
+            if (current && current==last && room && room.IsChildOf(current.transform)) return;
+            Transform found=null;
+            string key=null;
+            if (current)
+                foreach (var k in Keys)
                 {
-                    nodes.Remove(ids[i]);
-                    UnityEngine.Object.Destroy(entries[i].gameObject);
+                    var name="Skyline_"+k;
+                    var t=current.transform.Find(name) ?? current.transform.Find("Map/"+name);
+                    if (!t || !t.Find("Skyline Boxing | potion-boxing | "+k)) continue;
+                    found=t;
+                    key=k;
+                    break;
                 }
+            last=current;
+            if (ReferenceEquals(found,room)) return;
+            room=found;
+            if (!room) previous=-1;
+            bind(room ? SkylineSet.View(room.gameObject,key) : null);
+        }
+
+        static object Instance(Type type)
+        {
+            var property=type.GetProperty("Instance",BindingFlags.Static|BindingFlags.Public|BindingFlags.FlattenHierarchy);
+            return property!=null ? property.GetValue(null,null) : Object.FindObjectOfType(type);
+        }
+
+        public bool Select(int slot)
+        {
+            if (!Ready() || infoType==null || studioType==null) return false;
+            Sync();
+            if (slot<0 && !room) return false;
+            var studio=Instance(studioType);
+            var info=Instance(infoType);
+            if (studio==null || info==null) return false;
+            var list=(IDictionary)infoType.GetField("dicMapLoadInfo",Flags).GetValue(info);
+            int id=previous;
+            if (slot>=0)
+            {
+                // Resolve the remapped ID at runtime, even if another mod uses the same CSV number.
+                string slug="skyline_boxing_"+Keys[slot].ToLowerInvariant();
+                id=-1;
+                foreach (DictionaryEntry row in list)
+                {
+                    if (row.Value==null) continue;
+                    var field=row.Value.GetType().GetField("bundlePath",Flags);
+                    if (field!=null && String.Equals(field.GetValue(row.Value) as string,
+                        "map/scene/"+slug+".unity3d",StringComparison.OrdinalIgnoreCase))
+                    { id=(int)row.Key; break; }
+                }
+                if (id<0) return false;
+                if (!room) previous=(int)number.GetValue(map,null);
+            }
+            else if (!list.Contains(id)) id=-1;
+            var add=studioType.GetMethod("AddMap",Flags,null,
+                new Type[]{typeof(int),typeof(bool),typeof(bool),typeof(bool)},null);
+            if (add==null) return false;
+            add.Invoke(studio,new object[]{id,false,true,true});
+            return true;
         }
     }
 }

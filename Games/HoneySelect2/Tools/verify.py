@@ -9,7 +9,7 @@ import zipfile
 com='--com3d2' in sys.argv
 sources=test_sources()
 plugin='SkylineBoxingHS2'
-filename='SkylineBoxing-HS2-Studio-1.3.1.zip'
+filename='SkylineBoxing-HS2-Studio-1.4.0-compat-test.zip'
 if com:
     subprocess.run([sys.executable,game.parent/'COM3D2/Tools/verify.py',sys.argv[1]],check=True)
     sys.exit(0)
@@ -38,11 +38,15 @@ if __name__=='__main__':
     assert ('5.6.4f1' if com else '5.6.2f1') in (project/'ProjectSettings/ProjectVersion.txt').read_text(encoding='utf8')
     shots.mkdir(exist_ok=True)
     with zipfile.ZipFile(game/'Builds'/filename) as z:
-        for name in ('Arena','Training','WeighIn'):
-            z.extract('BepInEx/plugins/'+plugin+'/'+name+'.skymap',work/'Extracted')
-        if com:
-            for key in z.namelist():
-                if key.startswith('Mod/SkylineBoxing/'): z.extract(key,work/'Extracted')
+        mod=next(key for key in z.namelist() if key.endswith('.zipmod'))
+        assert not any(key.endswith('.skymap') for key in z.namelist())
+        with zipfile.ZipFile(z.extract(mod,work/'Extracted')) as maps:
+            rows=maps.read('abdata/studio/info/skyline_boxing/Map_skyline_boxing.csv').decode().splitlines()[2:]
+            assert len(rows)==3
+            for row in rows:
+                path='abdata/'+row.split(',')[2]
+                maps.extract(path,work/'Extracted')
+    env['SKYLINE_TEST_ROOT']=str(work/'Extracted/abdata/map/scene')
     (assets/'Editor').mkdir(exist_ok=True)
     define='#define COM3D2\n' if com else '#define HS2\n'
     for source in sources+[native/'VerifyProduction.cs',game.parent/'COM3D2/Tools/VerifyRingOnly.cs']:
@@ -102,11 +106,19 @@ if __name__=='__main__':
         int i=0;
         foreach (string name in new[]{"Arena","Training","WeighIn"})
         {
-            using (var set=StudioSet.Load(Root,name,11))
+            string slug="skyline_boxing_"+name.ToLowerInvariant();
+            var bundle=AssetBundle.LoadFromFile(Path.Combine(Root,slug+".unity3d"));
+            Check(bundle && bundle.isStreamedSceneAssetBundle,"scene bundle");
+            yield return SceneManager.LoadSceneAsync(slug,LoadSceneMode.Additive);
+            var scene=SceneManager.GetSceneByName(slug);
+            var mapObject=scene.GetRootGameObjects().Single(o=>o.name=="Map");
+            var set=SkylineSet.View(mapObject.transform.Find("Skyline_"+name).gameObject,name);
+            Check(set.Root.transform.localScale==Vector3.one*10,"default scale");
+            set.Place(true,1);
             {
                 var room=set.Root.transform;
                 StudioCore.SetRoom(room,name);
-                Check(!room.Find("SkylineRopes_Main"),"static set without rope module");
+                Check(name!="Arena" || room.Find("SkylineRopes_Main"),"embedded rig");
                 if (name=="Arena")
                 {
                     Check(StudioCore.Arena==room,"arena independent of ropes");
@@ -125,11 +137,24 @@ if __name__=='__main__':
                 ropes.Start(gameObject);
                 ropes.Stop();
                 ropes.Start(gameObject);
-                Check(set.Batches==new[]{109,75,28}[i++] && set.Credits.Contains("potion-boxing"),"metadata");
+                Check(room.GetComponentsInChildren<Renderer>().Length==new[]{109,75,28}[i++],"metadata");
                 Check(room.Find("Skyline Boxing | potion-boxing | "+name),"embedded credit");
                 Check(Mathf.Abs(room.position.y+(name=="WeighIn" ? 0.16f : 1f))<.001f,"floor");
-                foreach(var r in room.GetComponentsInChildren<Renderer>())
-                    Check(r.sharedMaterial.mainTexture && r.sharedMaterial.shader.isSupported,"material");
+                var parts=mapObject.GetComponentsInChildren<Renderer>();
+                foreach(var r in parts)
+                    Check(r.gameObject.layer==11 && r.sharedMaterial.mainTexture && r.sharedMaterial.shader.isSupported,"material");
+                var target=parts.First(r=>r.sharedMaterial.shader.name=="Standard");
+                var original=target.sharedMaterial;
+                var replacement=new Material(original);
+                replacement.shader=Shader.Find("Sprites/Default");
+                target.sharedMaterial=replacement;
+                set.Place(true,10);
+                yield return null;
+                Check(target.sharedMaterial==replacement && replacement.shader.name=="Sprites/Default","shader override");
+                target.sharedMaterial=original;
+                Destroy(replacement);
+                set.Place(true,1);
+                Debug.Log("SKYLINE SHADER OVERRIDE PASS "+name);
                 yield return null;
                 var eye = name=="Training" ? new Vector3(10,3.6f,-8.45f) :
                           name=="WeighIn" ? new Vector3(-3.8f,1.65f,-4.25f) : new Vector3(-6,4,8);
@@ -178,7 +203,9 @@ if __name__=='__main__':
                 Check(set.Toggle("Walls") && set.Toggle("Walls"),"hide walls");
             }
             yield return null;
-            Check(!GameObject.Find("Skyline Boxing - "+name),"unload");
+            yield return SceneManager.UnloadSceneAsync(scene);
+            bundle.Unload(true);
+            Check(!mapObject,"unload");
             Debug.Log("SKYLINE QA PASS "+name);
         }
     }
