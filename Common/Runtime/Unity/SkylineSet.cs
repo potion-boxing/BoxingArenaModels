@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-#if HS1 || COM3D2
+#if HS1 || COM3D2 || (HS2 && UNITY_5_6)
 using InvalidDataException = System.IO.IOException;
 #endif
 using System.Text;

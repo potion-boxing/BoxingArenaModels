@@ -1,5 +1,5 @@
 """Check the installed package against an isolated Unity 2022.3 editor."""
-from build import game,stage,shared,legacy,plugin,filename
+from build import game,stage,studio,plugin,filename
 from pathlib import Path
 import argparse
 import os
@@ -32,7 +32,7 @@ def run(editor):
     if not project.exists(): unity(['-createProject',project],'create')
     assert '2022.3.' in (project/'ProjectSettings/ProjectVersion.txt').read_text('utf8')
     assets.mkdir(exist_ok=True)
-    for src in shared['sources']+[legacy/'VerifyExtraItems.cs',legacy/'VerifyRingOnly.cs',legacy.parent/'Plugins/PhotoHooks.cs',game/'Tools/Check25.cs',game/'Tools/VerifyShadows.cs']:
+    for src in studio.test_sources(studio.maid_modules())+[studio.qa/'VerifyExtraItems.cs',studio.qa/'VerifyRingOnly.cs',studio.maid/'PhotoHooks.cs',game/'Tools/Check25.cs',game/'Tools/VerifyShadows.cs']:
         (assets/src.name).write_text('#define COM3D2\n#define COM3D25\n#define SKYLINE_TEST\n'+src.read_text('utf8'),'utf8')
     unity(['-projectPath',project,'-executeMethod','Check25.Run'],'check')
 

@@ -4,7 +4,7 @@ Extract COM3D2.GameLibs 2.44.1-r.0 from the BepInEx NuGet feed to `.work/com3d2/
 
 ```powershell
 python Games/COM3D2/Tools/build.py --editor .work/com3d2/unity564/Editor --bep .work/kk/bep/BepInEx/core/BepInEx.dll
-python Games/HoneySelect2/Tools/verify.py .work/com3d2/unity564/Editor/Unity.exe --com3d2
+python Games/COM3D2/Tools/verify.py .work/com3d2/unity564/Editor/Unity.exe
 ```
 
 The COM3D2 build uses the shared Studio loader, rope solver and map converter. The COM3D2 compilation symbol selects the photo host, orbit camera and Bip01 bindings. Four DLLs, three maps and the back accessories go into one ZIP under Builds. Game assemblies are not shipped.

@@ -8,6 +8,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $game = Split-Path -Parent $PSScriptRoot
 $root = (Resolve-Path "$game/../..").Path
+$runtime = Join-Path $root 'Common/Runtime/Unity'
+$qa = Join-Path $root 'Common/Tools/Unity'
 $net = Join-Path $Editor 'Data\Mono\lib\mono\2.0'
 $engine = Join-Path $Editor 'Data\Managed\UnityEngine.dll'
 $stage = Join-Path $game 'Builds\stage\BepInEx\plugins\SkylineBoxing'
@@ -20,7 +22,7 @@ if ($Audit) { $arguments += '--audit' }
 if ($LASTEXITCODE) { throw 'Conversion failed' }
 & $compiler -nologo -noconfig -nostdlib -langversion:3 -target:library -optimize+ `
     "-r:$net\mscorlib.dll" "-r:$net\System.dll" "-r:$net\System.Core.dll" "-r:$engine" "-r:$BepInEx" `
-    "-out:$stage\SkylineBoxing.dll" "$game\Plugins\SkylineSet.cs" "$game\Plugins\StudioPlugin.cs"
+    "-out:$stage\SkylineBoxing.dll" "$runtime\SkylineSet.cs" "$game\Plugins\StudioPlugin.cs"
 if ($LASTEXITCODE) { throw 'Plugin compilation failed' }
 $destination = Join-Path $game 'Builds\SkylineBoxing-KK-Studio-0.1.0.zip'
 $temp = "$destination.partial"
