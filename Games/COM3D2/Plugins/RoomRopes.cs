@@ -7,6 +7,8 @@ namespace Potion.Boxing
     {
         GameObject host;
         RopePanel panel;
+        Transform bound;
+        string layout;
 
         public void Start(GameObject owner)
         {
@@ -22,6 +24,10 @@ namespace Potion.Boxing
         }
         void Bind(Transform room,string name)
         {
+            // A venue accessory can change without replacing the ring.
+            if (room && room==bound && name==layout && panel && panel.enabled) return;
+            bound=room;
+            layout=name;
             if (panel)
             {
                 panel.enabled=false;

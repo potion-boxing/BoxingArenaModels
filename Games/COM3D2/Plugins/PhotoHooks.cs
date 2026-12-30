@@ -13,6 +13,13 @@ namespace Potion.Boxing
     {
         const string Full="Skyline Boxing - Arena";
         const string Empty="Skyline Boxing - Venue";
+#if COM3D25
+        static readonly string[] Titles={Full,Empty,"Skyline Boxing - Training","Skyline Boxing - Weigh-In"};
+        static readonly string[] Sets={"Arena","Venue","Training","WeighIn"};
+#else
+        static readonly string[] Titles={Full,Empty};
+        static readonly string[] Sets={"Arena","Venue"};
+#endif
         static Func<string,GameObject> load;
         static Action clear;
         static BgMgr owner;
@@ -56,30 +63,50 @@ namespace Potion.Boxing
             if (data==null || groups==null || data.Count==0) return;
             var group=data.Find(delegate(PhotoBGData d) { return !String.IsNullOrEmpty(d.category) && groups.ContainsKey(d.category); });
             if (group==null) return;
-            foreach (string name in new[]{Full,Empty})
+            foreach (string name in Titles)
             {
                 var row=data.Find(delegate(PhotoBGData d) { return d.create_prefab_name==name; });
                 if (row==null)
                 {
-                    row=new PhotoBGData { name=name, id=name==Full?"931721":"931722", category=group.category, create_prefab_name=name };
+                    row=new PhotoBGData { name=name, id=(931721+Array.IndexOf(Titles,name)).ToString(System.Globalization.CultureInfo.InvariantCulture), category=group.category, create_prefab_name=name };
                     data.Add(row);
                 }
                 if (!groups[group.category].Contains(row)) groups[group.category].Add(row);
             }
         }
 
+        internal static void Shortcut(string name)
+        {
+            int index=Array.IndexOf(Sets,name);
+            if (owner!=null && index>=0)
+            {
+                // Keep the picker and the holder in sync after a keyboard switch.
+                Select(owner,Titles[index]);
+                return;
+            }
+            if (owner!=null)
+            {
+                var manager=owner;
+                manager.DeleteBg();
+                typeof(BgMgr).GetField("m_strBGName",Fields).SetValue(manager,String.Empty);
+            }
+            else if (name==null && clear!=null) clear();
+            if (name!=null && load!=null) load(name);
+        }
+
         internal static void Release(BgMgr __instance)
         {
-            if (owner!=__instance) return;
+            if (owner==null || owner!=__instance) return;
             owner=null;
             clear();
         }
 
         internal static bool Select(BgMgr __instance,string __0)
         {
-            if (__0!=Full && __0!=Empty) { Release(__instance); return true; }
+            int index=Array.IndexOf(Titles,__0);
+            if (index<0) { Release(__instance); return true; }
             __instance.DeleteBg();
-            var room=load(__0==Full?"Arena":"Venue");
+            var room=load(Sets[index]);
             if (!room) return false;
             var holder=new GameObject(__0);
             if (__instance.Parent) holder.transform.SetParent(__instance.Parent.transform,false);

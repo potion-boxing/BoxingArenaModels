@@ -18,6 +18,7 @@ namespace Potion.Boxing
             sets=new PhotoSets(Path.GetDirectoryName(Info.Location));
             PhotoHooks.Install(delegate(string name) { Show(name); return active==null ? null : active.Root; },Clear);
         }
+        string layout;
         float scale = DefaultScale;
         bool focus = true;
 
@@ -30,20 +31,20 @@ namespace Potion.Boxing
 
         void OnDestroy()
         {
-            Clear();
+            PhotoHooks.Shortcut(null);
             PhotoHooks.Uninstall();
         }
         void OnEnable() { UnityEngine.SceneManagement.SceneManager.activeSceneChanged += SceneChanged; }
         void OnDisable()
         {
             UnityEngine.SceneManagement.SceneManager.activeSceneChanged -= SceneChanged;
+            PhotoHooks.Shortcut(null);
             if (sets!=null) sets.Clear();
-            Clear();
         }
         void SceneChanged(UnityEngine.SceneManagement.Scene oldScene, UnityEngine.SceneManagement.Scene newScene)
         {
+            PhotoHooks.Shortcut(null);
             sets.Clear();
-            Clear();
         }
 
         void Show(string name)
@@ -58,7 +59,8 @@ namespace Potion.Boxing
                     next=PhotoSets.Load(Path.GetDirectoryName(Info.Location),name,layer);
                 else
                 next = StudioSet.Load(Path.GetDirectoryName(Info.Location), name, layer);
-                next.Place(focus, scale);
+                PhotoSets.PlaceBackground(next,name,focus,scale);
+                layout=name;
                 Clear();
                 active = next;
                 active.Root.transform.SetParent(transform, true);
@@ -77,10 +79,10 @@ namespace Potion.Boxing
             sets.Poll();
             if (!(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) ||
                 !(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))) return;
-            if (Input.GetKeyDown(KeyCode.Alpha0)) Clear();
-            else if (Input.GetKeyDown(KeyCode.Alpha1)) Show("Arena");
-            else if (Input.GetKeyDown(KeyCode.Alpha2)) Show("Training");
-            else if (Input.GetKeyDown(KeyCode.Alpha3)) Show("WeighIn");
+            if (Input.GetKeyDown(KeyCode.Alpha0)) PhotoHooks.Shortcut(null);
+            else if (Input.GetKeyDown(KeyCode.Alpha1)) PhotoHooks.Shortcut("Arena");
+            else if (Input.GetKeyDown(KeyCode.Alpha2)) PhotoHooks.Shortcut("Training");
+            else if (Input.GetKeyDown(KeyCode.Alpha3)) PhotoHooks.Shortcut("WeighIn");
             else if (active != null && active.Root)
             {
                 if (Input.GetKeyDown(KeyCode.Alpha4)) active.Toggle("Crowd");
@@ -92,7 +94,7 @@ namespace Potion.Boxing
                 else if (Input.GetKeyDown(KeyCode.Alpha8)) scale = scale > 5f ? 1f : 10f;
                 else if (Input.GetKeyDown(KeyCode.Alpha9)) { scale=DefaultScale; focus=true; }
                 else return;
-                active.Place(focus, scale);
+                PhotoSets.PlaceBackground(active,layout,focus,scale);
             }
         }
     }

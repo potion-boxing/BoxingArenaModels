@@ -15,6 +15,18 @@ namespace Potion.Boxing
 
         public PhotoSets(string path) { directory=path; }
 
+        public static void PlaceBackground(SkylineSet set,string name,bool focus,float scale)
+        {
+            set.Place(focus,scale);
+#if COM3D25
+            // The empty venue floor is 1 cm below the source origin.
+            if (focus && name=="Venue")
+                set.Root.transform.localPosition=Vector3.up*(.01f*scale);
+            if (focus && name=="WeighIn")
+                set.Root.transform.localPosition=new Vector3(0,-.20f,-2.50f)*scale;
+#endif
+        }
+
         public static string Kind(string name)
         {
             switch (name)

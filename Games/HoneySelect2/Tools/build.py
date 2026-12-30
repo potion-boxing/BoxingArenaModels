@@ -54,20 +54,27 @@ def build(refs, bep):
     package(game,stage,dlls,'SkylineBoxingHS2','SkylineBoxing-HS2-Studio-1.2.0.zip')
 
 
-def package(game, stage, dlls, plugin, filename, extras=None):
+def package(game, stage, dlls, plugin, filename, extras=None, source_root=root, counts=None):
     converter = runpy.run_path(str(kk/'Tools/convert.py'))
     pack = converter['pack_map']
     pack.__globals__['OUT'] = stage
+    pack.__globals__['ROOT'] = source_root
+    if counts is not None:
+        pack.__globals__['SETS'] = counts
     files = list(dlls)
-    for name in converter['SETS']:
-        info = pack(name, True, split_arena=game.name=='COM3D2')
+    adjust_print = None
+    if game.name == 'COM3D25':
+        adjust_print = runpy.run_path(str(root/'Common/Tools/photo_placement.py'))['reduce_print']
+    for name in counts or converter['SETS']:
+        info = pack(name, True, split_arena=game.name in ('COM3D2','COM3D25'),
+                    adjust_print=adjust_print)
         path = stage/(name+'.skymap')
         with path.open('rb') as stream:
             assert stream.read(8)==b'SKYKK002'
             size, = struct.unpack('<I',stream.read(4))
             credit = json.loads(stream.read(size))
         assert credit['project']=='potion-boxing/BoxingArenaModels'
-        assert credit['sha256']==hashlib.sha256((root/'Common/Models/GLB'/('Skyline_'+name+'.glb')).read_bytes()).hexdigest()
+        assert credit['sha256']==hashlib.sha256((source_root/'Common/Models/GLB'/('Skyline_'+name+'.glb')).read_bytes()).hexdigest()
         assert info['mapSHA256']==hashlib.sha256(path.read_bytes()).hexdigest()
         files.append(path)
     items = {'BepInEx/plugins/'+plugin+'/'+f.name:f for f in files}

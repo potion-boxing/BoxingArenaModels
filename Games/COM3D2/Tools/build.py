@@ -23,10 +23,11 @@ modules={
 sources=[p for group in modules.values() for p in group
          if p.name not in ('PhotoStudio.cs','PhotoHooks.cs') and not p.name.endswith('Plugin.cs')]
 
-def compile_modules(output,refs):
+def compile_modules(output,refs,modern=False):
     output.mkdir(parents=True,exist_ok=True)
     compiler=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
     flags=['-noconfig','-nostdlib','-langversion:3','-define:COM3D2']
+    if modern: flags[-1]='-define:COM3D2,COM3D25'
     dlls=[]
     for name,inputs in modules.items():
         dll=output/('Skyline'+name+'.dll')
