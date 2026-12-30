@@ -3,7 +3,7 @@ using BepInEx;
 namespace Potion.Boxing
 {
     [BepInPlugin("potion.boxing.skyline.ropes", "Skyline Rope Controls", StudioCore.Version)]
-    [BepInDependency(StudioCore.Id,StudioCore.Version)]
+    [BepInDependency(StudioCore.Id, StudioCore.Version)]
 #if HS1
     [BepInProcess("StudioNEO_64.exe")]
     [BepInProcess("StudioNEO_32.exe")]

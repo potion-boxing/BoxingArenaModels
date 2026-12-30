@@ -1,7 +1,7 @@
 # StudioNEOV2 build
 
 Run from the repository root on Windows with Python 3, NumPy and the .NET Framework 4 compiler.
-Point the two arguments at the net45 folder from UnityEngine.Modules 2018.4.11 and BepInEx 5.
+Use the net45 folder from UnityEngine.Modules 2018.4.11 and BepInEx 5.
 
 ```powershell
 python Games/HoneySelect2/Tools/build.py --refs .work/hs2/refs/lib/net45 --bep .work/kk/bep/BepInEx/core/BepInEx.dll --unity .work/kk/unity562/Editor/Unity.exe --unity562

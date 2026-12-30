@@ -7,17 +7,17 @@ namespace Potion.Boxing
     public sealed class PhotoSets
     {
         readonly string directory;
-        readonly Dictionary<Transform,SkylineSet> attached=new Dictionary<Transform,SkylineSet>();
-        readonly List<Transform> expired=new List<Transform>();
+        readonly Dictionary<Transform, SkylineSet> attached = new Dictionary<Transform, SkylineSet>();
+        readonly List<Transform> expired = new List<Transform>();
         Transform background;
         string layout;
         float next;
 
-        public PhotoSets(string path) { directory=path; }
+        public PhotoSets(string path) { directory = path; }
 
-        public static void PlaceBackground(SkylineSet set,string name,bool focus,float scale)
+        public static void PlaceBackground(SkylineSet set, string name, bool focus, float scale)
         {
-            set.Place(focus,scale);
+            set.Place(focus, scale);
 #if COM3D25
             // The empty venue floor is 1 cm below the source origin.
             if (focus && name=="Venue")
@@ -40,47 +40,47 @@ namespace Potion.Boxing
             }
         }
 
-        public static SkylineSet Load(string path,string kind,int layer)
+        public static SkylineSet Load(string path, string kind, int layer)
         {
-            if (kind=="Training" || kind=="WeighIn") return StudioSet.Load(path,kind,layer);
-            var set=StudioSet.Load(path,"Arena",layer);
-            var root=set.Root.transform;
+            if (kind == "Training" || kind == "WeighIn") return StudioSet.Load(path, kind, layer);
+            var set = StudioSet.Load(path, "Arena", layer);
+            var root = set.Root.transform;
             if (!root.Find("Ring")) { set.Dispose(); throw new InvalidOperationException("Install the matching COM3D2 Arena.skymap"); }
             foreach (Transform group in root)
             {
-                bool ring=group.name=="Ring" || group.name.StartsWith("Rope_Main_",StringComparison.Ordinal);
-                if ((ring && kind=="Venue") || (!ring && kind=="Ring")) group.gameObject.SetActive(false);
+                bool ring = group.name == "Ring" || group.name.StartsWith("Rope_Main_", StringComparison.Ordinal);
+                if ((ring && kind == "Venue") || (!ring && kind == "Ring")) group.gameObject.SetActive(false);
             }
             return set;
         }
 
-        public void Background(Transform root,string name)
+        public void Background(Transform root, string name)
         {
-            background=root;
-            layout=name;
+            background = root;
+            layout = name;
             Publish();
         }
 
         void Publish()
         {
-            Transform room=background;
-            string name=layout;
-            Transform venue=name=="Arena" || name=="Venue" ? room : null;
+            Transform room = background;
+            string name = layout;
+            Transform venue = name == "Arena" || name == "Venue" ? room : null;
             foreach (var entry in attached)
             {
-                string kind=Kind(entry.Key.name);
-                if (kind=="Venue" || kind=="Arena") venue=entry.Value.Root.transform;
-                if ((kind!="Venue" && kind!="WeighIn") || !room) { room=entry.Value.Root.transform; name=kind; }
+                string kind = Kind(entry.Key.name);
+                if (kind == "Venue" || kind == "Arena") venue = entry.Value.Root.transform;
+                if ((kind != "Venue" && kind != "WeighIn") || !room) { room = entry.Value.Root.transform; name = kind; }
             }
-            StudioCore.Venue=venue;
-            StudioCore.SetRoom(room,name);
+            StudioCore.Venue = venue;
+            StudioCore.SetRoom(room, name);
         }
 
         public void Poll()
         {
             StudioCore.Poll();
-            if (Time.unscaledTime<next) return;
-            next=Time.unscaledTime+.5f;
+            if (Time.unscaledTime < next) return;
+            next = Time.unscaledTime + .5f;
             Scan(UnityEngine.Object.FindObjectsOfType<SkinnedMeshRenderer>());
         }
 
@@ -88,26 +88,26 @@ namespace Potion.Boxing
         {
             expired.Clear();
             foreach (var entry in attached) expired.Add(entry.Key);
-            bool dirty=false;
+            bool dirty = false;
             foreach (var renderer in renderers)
             {
                 if (!renderer || !renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
-                var anchor=renderer.transform;
-                var kind=Kind(anchor.name);
-                if (kind==null) continue;
+                var anchor = renderer.transform;
+                var kind = Kind(anchor.name);
+                if (kind == null) continue;
                 if (attached.ContainsKey(anchor)) { expired.Remove(anchor); continue; }
-                var item=Load(directory,kind,renderer.gameObject.layer);
-                item.Root.transform.SetParent(anchor,false);
+                var item = Load(directory, kind, renderer.gameObject.layer);
+                item.Root.transform.SetParent(anchor, false);
                 // Anchor the new items at the same shooting surface as their backgrounds.
-                PlaceBackground(item,kind,kind=="Training" || kind=="WeighIn",1);
-                attached.Add(anchor,item);
-                dirty=true;
+                PlaceBackground(item, kind, kind == "Training" || kind == "WeighIn", 1);
+                attached.Add(anchor, item);
+                dirty = true;
             }
             foreach (var anchor in expired)
             {
                 attached[anchor].Dispose();
                 attached.Remove(anchor);
-                dirty=true;
+                dirty = true;
             }
             if (dirty) Publish();
         }
@@ -116,7 +116,7 @@ namespace Potion.Boxing
         {
             foreach (var item in attached.Values) item.Dispose();
             attached.Clear();
-            Background(null,null);
+            Background(null, null);
         }
     }
 }

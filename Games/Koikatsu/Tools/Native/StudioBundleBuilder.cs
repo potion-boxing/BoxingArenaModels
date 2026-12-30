@@ -40,9 +40,9 @@ public static class StudioBundleBuilder
         sun.shadowNormalBias = .8f;
         sun.shadowNearPlane = .1f;
         sun.intensity = 1f;
-        sun.transform.localEulerAngles = new Vector3(57,-29,0);
+        sun.transform.localEulerAngles = new Vector3(57, -29, 0);
         Transform source = Child(sun.transform, "SunShaftSource").transform;
-        source.localPosition = new Vector3(0,0,-100);
+        source.localPosition = new Vector3(0, 0, -100);
         var data = map.AddComponent<SunLightInfo>();
         var serial = new SerializedObject(data);
         serial.FindProperty("_targetLight").objectReferenceValue = sun;
@@ -62,7 +62,7 @@ public static class StudioBundleBuilder
         }
         serial.ApplyModifiedProperties();
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(.4f,.43f,.5f);
+        RenderSettings.ambientLight = new Color(.4f, .43f, .5f);
         RenderSettings.fog = false;
         RenderSettings.skybox = null;
     }
@@ -73,7 +73,7 @@ public static class StudioBundleBuilder
         var map = new GameObject("Map");
         var set = SkylineSet.Load(Path.Combine(Input, name + ".skymap"));
         set.Root.name = "Room";
-        set.Root.transform.SetParent(map.transform,false);
+        set.Root.transform.SetParent(map.transform, false);
         StudioRopes.Build(set.Root.transform, name);
         // Keep Map at identity so Studio can reposition it without losing the focus offset.
         string credit = "Skyline Boxing | potion-boxing | " + name;
@@ -88,7 +88,7 @@ public static class StudioBundleBuilder
                 part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             Material mat = part.sharedMaterial;
             Mesh mesh = part is SkinnedMeshRenderer ? ((SkinnedMeshRenderer)part).sharedMesh : part.GetComponent<MeshFilter>().sharedMesh;
-            foreach (Object obj in new Object[]{mesh, mat, mat.mainTexture, mat.HasProperty("_BumpMap") ? mat.GetTexture("_BumpMap") : null})
+            foreach (Object obj in new Object[] { mesh, mat, mat.mainTexture, mat.HasProperty("_BumpMap") ? mat.GetTexture("_BumpMap") : null })
             {
                 if (!obj || !saved.Add(obj)) continue;
                 if (obj is Texture2D) obj.name = "Skyline " + name + " " + saved.Count;
@@ -99,7 +99,7 @@ public static class StudioBundleBuilder
         AssetDatabase.SaveAssets();
         string scenePath = path + ".unity";
         Require(EditorSceneManager.SaveScene(scene, scenePath), "Cannot save " + name);
-        File.WriteAllText(Path.Combine(Output, name+".json"),set.Credits);
+        File.WriteAllText(Path.Combine(Output, name + ".json"), set.Credits);
         // No camera masking triggers. Supply a valid, inactive map list entry.
         File.WriteAllText(Generated + "map_col_" + id + ".txt", credit + "\t" + credit);
         AssetDatabase.Refresh();
@@ -121,8 +121,8 @@ public static class StudioBundleBuilder
     public static void Build()
     {
         Require(Application.unityVersion == "5.6.2f1", Application.unityVersion);
-        Require(Application.dataPath.Replace('\\','/').EndsWith("/.work/kk/Native562/Assets"), "Use isolated project");
-        Require(LayerMask.NameToLayer("Map")==11, "Missing Koikatsu layer");
+        Require(Application.dataPath.Replace('\\', '/').EndsWith("/.work/kk/Native562/Assets"), "Use isolated project");
+        Require(LayerMask.NameToLayer("Map") == 11, "Missing Koikatsu layer");
         Directory.CreateDirectory(Output);
         Directory.CreateDirectory(Generated);
         AssetDatabase.Refresh();
@@ -131,25 +131,26 @@ public static class StudioBundleBuilder
         for (int i = 0; i < Maps.Length; ++i)
         {
             int id = 58210 + i;
-            string scene = Scene(Maps[i],id);
-            jobs.Add(new AssetBundleBuild {
+            string scene = Scene(Maps[i], id);
+            jobs.Add(new AssetBundleBuild
+            {
                 assetBundleName = "map/scene/potion_skyline_" + Maps[i].ToLowerInvariant() + ".unity3d",
-                assetNames = new[]{scene}
+                assetNames = new[] { scene }
             });
             masks.Add(Generated + "map_col_" + id + ".txt");
         }
-        jobs.Add(new AssetBundleBuild {assetBundleName = "h/list/potion_skyline.unity3d",assetNames = masks.ToArray()});
-        var empty = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        jobs.Add(new AssetBundleBuild { assetBundleName = "h/list/potion_skyline.unity3d", assetNames = masks.ToArray() });
+        var empty = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var manifest = BuildPipeline.BuildAssetBundles(Output, jobs.ToArray(),
             BuildAssetBundleOptions.ForceRebuildAssetBundle | BuildAssetBundleOptions.ChunkBasedCompression | BuildAssetBundleOptions.StrictMode, BuildTarget.StandaloneWindows64);
         Require(manifest != null && manifest.GetAllAssetBundles().Length == 4, "Missing bundle");
         foreach (var job in jobs)
         {
             Require(manifest.GetAllDependencies(job.assetBundleName).Length == 0, "Unexpected dependency");
-            var ab = AssetBundle.LoadFromFile(Path.Combine(Output,job.assetBundleName));
+            var ab = AssetBundle.LoadFromFile(Path.Combine(Output, job.assetBundleName));
             Require(ab, job.assetBundleName);
             if (job.assetBundleName.StartsWith("map/"))
-                Require(ab.isStreamedSceneAssetBundle && ab.GetAllScenePaths().Single().Equals(job.assetNames[0],StringComparison.OrdinalIgnoreCase), "Scene name");
+                Require(ab.isStreamedSceneAssetBundle && ab.GetAllScenePaths().Single().Equals(job.assetNames[0], StringComparison.OrdinalIgnoreCase), "Scene name");
             else
                 foreach (string mask in masks)
                     Require(ab.LoadAsset<TextAsset>(Path.GetFileNameWithoutExtension(mask)), "Missing mask " + mask);
