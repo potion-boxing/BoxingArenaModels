@@ -4,6 +4,8 @@
 
 ## English
 
+In the rope panel, turn on **Free mode** to drag farther up, down or sideways and extend the FK and offset ranges. The posts stay fixed. Each ring has separate normal and free pose slots. Turn it off to return to your normal pose.
+
 On any map, open **Ctrl + Shift + L → Photo**, turn on **Photo lights** and choose Default / Match / Entrance / Training / Cinematic. Moving a slider switches to Custom. Turn Photo lights off to restore the previous lighting. In Arena, use **Ring only** independently or switch to **Entrances** for the walkway lights.
 
 Close StudioNEO. With BepInEx 5 working in the original Honey Select, extract the full ZIP beside `StudioNEO_64.exe` or `StudioNEO_32.exe`. To reinstall, remove only `BepInEx/plugins/SkylineBoxingHS1/` first.
@@ -13,6 +15,8 @@ Open an empty scene. Hold **Ctrl + Shift** and press **1** for the arena, **2** 
 With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **L** opens entrance lights and **B** opens the live feed in the arena.
 
 ## 한국어
+
+로프 패널에서 **Free mode**를 켜면 위아래와 안팎으로 더 멀리 당길 수 있고 FK 각도와 오프셋 범위도 넓어집니다. 양 끝은 기둥에 고정됩니다. 링마다 두 모드의 포즈를 따로 저장하며, 끄면 일반 모드의 포즈로 돌아갑니다.
 
 세 맵에서 **Ctrl + Shift + L → Photo**를 열고 **Photo lights**를 켠 뒤 Default / Match / Entrance / Training / Cinematic 중 하나를 선택합니다. 슬라이더를 움직이면 Custom으로 전환됩니다. Photo lights를 끄면 이전 조명으로 돌아갑니다. 아레나의 **Ring only**는 따로 켤 수 있습니다. 입장로 조명은 **Entrances**에서 조절합니다.
 
@@ -24,6 +28,8 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 ## 日本語
 
+ロープパネルの **Free mode** をオンにすると、上下や内外に大きく引っ張れます。FK とオフセットの調整範囲も広がります。両端は固定です。ポーズはリングごとに通常用と自由操作用に分けて保存され、オフにすると通常のポーズに戻ります。
+
 どのマップでも **Ctrl + Shift + L → Photo** で **Photo lights** をオンにし、Default / Match / Entrance / Training / Cinematic から選びます。スライダーを動かすと Custom に切り替わります。オフにすると元の照明に戻ります。アリーナの **Ring only** は独立して使えます。入場照明は **Entrances** で調整します。
 
 初代 Honey Select で BepInEx 5 が動作することを確認し、StudioNEO を終了します。再インストールの場合は `BepInEx/plugins/SkylineBoxingHS1/` だけを削除し、`StudioNEO_64.exe` または `StudioNEO_32.exe` と同じフォルダーに ZIP を展開します。
@@ -33,6 +39,8 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 同じ組み合わせで **R** を押すと、ドラッグや FK でロープを動かせます。アリーナでは **L** で入場照明、**B** で中継映像を設定できます。
 
 ## 简体中文
+
+在绳索面板中打开 **Free mode**，可向上、下、内、外拉得更远，FK 和偏移量的调节范围也会扩大。绳索两端保持固定。每个擂台的两种模式各自保存姿势，关闭后恢复普通模式的姿势。
 
 在任意地图按 **Ctrl + Shift + L → Photo**，打开 **Photo lights** 并选择 Default / Match / Entrance / Training / Cinematic。拖动滑块会切换到 Custom。关闭后恢复原有灯光。主场馆的 **Ring only** 可单独开关。入场灯光在 **Entrances** 中调节。
 
@@ -44,6 +52,8 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 ## 繁體中文
 
+在繩索面板開啟 **Free mode**，可往上、下、內、外拉得更遠，FK 和偏移量的調整範圍也會擴大。繩索兩端保持固定。每個擂台的兩種模式各自儲存姿勢，關閉後會還原一般模式的姿勢。
+
 在任一地圖按 **Ctrl + Shift + L → Photo**，開啟 **Photo lights** 並選擇 Default / Match / Entrance / Training / Cinematic。拖曳滑桿會切換到 Custom。關閉後恢復原有燈光。主場館的 **Ring only** 可單獨開關。入場燈光在 **Entrances** 中調整。
 
 確認初代 Honey Select 已安裝 BepInEx 5，關閉 StudioNEO。重新安裝時只需先刪除 `BepInEx/plugins/SkylineBoxingHS1/`。將整個 ZIP 解壓縮至 `StudioNEO_64.exe` 或 `StudioNEO_32.exe` 所在的資料夾。
@@ -53,6 +63,8 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 按住相同的組合鍵再按 **R**，即可拖曳圍繩或使用 FK 調整。在競技場按 **L** 調整進場燈光，按 **B** 設定轉播畫面。
 
 ## Deutsch
+
+Im Seilmenü erweitert **Free mode** den Spielraum beim Ziehen sowie für FK und Versatz. Die Enden bleiben an den Pfosten befestigt. Jeder Ring speichert beide Posen getrennt. Beim Ausschalten kehrst du zur normalen Pose zurück.
 
 Öffne auf einer beliebigen Karte **Ctrl + Shift + L → Photo**, aktiviere **Photo lights** und wähle eine der Vorlagen Default / Match / Entrance / Training / Cinematic. Ein Reglerwechsel aktiviert Custom. Schalte Photo lights aus, um das vorige Licht wiederherzustellen. In der Arena funktioniert **Ring only** unabhängig davon. Die Einzugslichter findest du unter **Entrances**.
 

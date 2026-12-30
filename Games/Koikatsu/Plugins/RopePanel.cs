@@ -380,9 +380,9 @@ namespace Potion.Boxing
         void Draw(int id)
         {
             GUI.DrawTexture(new Rect(0,0,window.width,window.height),background);
-            GUI.Label(new Rect(14,7,245,26),"Skyline   /   Ropes",heading);
+            GUI.Label(new Rect(14,7,140,26),"Skyline   /   Ropes",heading);
             if (GUI.Button(new Rect(269,6,61,28),"Hide",button)) visible = false;
-            GUI.DragWindow(new Rect(0,0,260,36));
+            GUI.DragWindow(new Rect(0,0,149,36));
             if (rigs[ring] == null || !rigs[ring].Root)
             {
                 GUI.Label(new Rect(14,48,316,76),message != "" ? message :
@@ -393,6 +393,13 @@ namespace Potion.Boxing
             else if (rigs[1] != null && rigs[2] != null) Row("Ring",RopeRig.Rings,1,2,ref ring,42);
             var rig = rigs[ring];
             if (!rig.Root) return;
+            if (GUI.Button(new Rect(150,6,113,28),rig.Free ? "Free mode ON" : "Free mode OFF",button))
+            {
+                Current.End(true);
+                Current.Forget();
+                rig.SetFree(!rig.Free);
+                message = rig.Free ? "Free pose slot" : "Normal pose slot";
+            }
             Row("Mode",Modes,0,2,ref mode,78);
             GUI.BeginGroup(new Rect(0,38,344,516));
             int bottom;
@@ -438,10 +445,10 @@ namespace Potion.Boxing
             Row("Height",Levels,0,4,ref level,114);
             Row("Bone",RopeRig.Handles,0,3,ref handle,150);
             var p = rig.Get(side,level,handle);
-            float yaw = Slider("FK    Inward   /   Outward",p.z,RopeRig.MaxYaw,188,true);
-            float pitch = Slider("FK    Down   /   Up",p.w,RopeRig.MaxPitch,236,true);
-            float x = Slider("Offset    Inward   /   Outward",p.x,RopeRig.MaxOut,284,false);
-            float y = Slider("Offset    Down   /   Up",p.y,RopeRig.MaxUp,332,false);
+            float yaw = Slider("FK    Inward   /   Outward",p.z,rig.YawRange,188,true);
+            float pitch = Slider("FK    Down   /   Up",p.w,rig.PitchRange,236,true);
+            float x = Slider("Offset    Inward   /   Outward",p.x,rig.OutRange,284,false);
+            float y = Slider("Offset    Down   /   Up",p.y,rig.UpRange,332,false);
             if (x != p.x || y != p.y || yaw != p.z || pitch != p.w)
             {
                 rig.Set(side,level,handle,new Vector4(x,y,yaw,pitch));

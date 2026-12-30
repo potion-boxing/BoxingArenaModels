@@ -97,7 +97,33 @@ static class Check25
                     VerifyShadows.Test(active.Name);
                     StudioRopes.Build(active.Root.transform,active.Name);
                     foreach (var ringName in active.Name=="Arena" ? new[]{"Main"} : new[]{"West","East"})
-                        Require(active.Root.transform.Find("SkylineRopes_"+ringName+"/"+RopeRig.Section(0,3)+"/IK_Center"),ringName);
+                    {
+                        var testRing=active.Root.transform.Find("SkylineRopes_"+ringName);
+                        Require(testRing.Find(RopeRig.Section(0,3)+"/IK_Center"),ringName);
+                        var rig=new RopeRig(testRing);
+                        var pose=new Vector4(1,-1,40,30);
+                        rig.SetFree(true);
+                        var camera=new GameObject("FreeDragCheck").AddComponent<Camera>();
+                        camera.pixelRect=new Rect(0,0,1280,720);
+                        var grip=new RopeDrag.Hit {line=3,index=12};
+                        var center=grip.Point(rig);
+                        camera.transform.position=center-testRing.TransformVector(Vector3.right)*3;
+                        camera.transform.LookAt(center,testRing.up);
+                        var drag=new RopeDrag(rig);
+                        drag.Begin(camera,grip,camera.WorldToScreenPoint(center),false);
+                        drag.Move(camera,camera.WorldToScreenPoint(center+testRing.TransformVector(Vector3.up)));
+                        drag.End(false);
+                        Require(Mathf.Abs(rig.Snapshot(3)[12].y-1)<.001f,"free drag");
+                        drag.Undo();
+                        Require(rig.Snapshot(3)[12].magnitude<.001f,"free undo");
+                        UnityEngine.Object.DestroyImmediate(camera.gameObject);
+                        rig.Set(0,3,1,pose);
+                        rig.SyncTargets();
+                        Require((rig.Get(0,3,1)-pose).magnitude<.001f,"free FK");
+                        rig.SetFree(false);
+                        Require(rig.Get(0,3,1).magnitude<.001f,"restore normal");
+                        Debug.Log("SKYLINE FREE PASS "+ringName);
+                    }
                 }
             }
             Debug.Log("SKYLINE PASS "+entry.name);
