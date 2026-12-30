@@ -9,13 +9,13 @@ using System.Reflection;
 // Stand-ins for the two host APIs used by the background picker.
 class PhotoBGData
 {
-    public string id,category,name,create_prefab_name;
-    public static List<PhotoBGData> bg_data_=new List<PhotoBGData>();
-    public static Dictionary<string,List<PhotoBGData>> category_list_=new Dictionary<string,List<PhotoBGData>>();
+    public string id, category, name, create_prefab_name;
+    public static List<PhotoBGData> bg_data_ = new List<PhotoBGData>();
+    public static Dictionary<string, List<PhotoBGData>> category_list_ = new Dictionary<string, List<PhotoBGData>>();
 }
 class BgMgr
 {
-    public GameObject Parent=new GameObject("Background");
+    public GameObject Parent = new GameObject("Background");
     public GameObject m_goBg;
     public string m_strBGName;
     public void DeleteBg()
@@ -27,109 +27,110 @@ class BgMgr
 
 static class VerifyPhotoItems
 {
-    static void Require(bool value,string label)
+    static void Require(bool value, string label)
     {
-        if (!value) throw new Exception("COM3D2 "+label);
+        if (!value) throw new Exception("COM3D2 " + label);
     }
 
-    public static void Run(string path,GameObject host)
+    public static void Run(string path, GameObject host)
     {
-        var items=new PhotoSets(path);
-        var ropes=new RoomRopes();
+        var items = new PhotoSets(path);
+        var ropes = new RoomRopes();
         ropes.Start(host);
-        var manager=new BgMgr();
-        var seed=new PhotoBGData { category="Studio", name="Base" };
+        var manager = new BgMgr();
+        var seed = new PhotoBGData { category = "Studio", name = "Base" };
         PhotoBGData.bg_data_.Add(seed);
-        PhotoBGData.category_list_.Add(seed.category,new List<PhotoBGData>{seed});
-        SkylineSet active=null;
-        PhotoHooks.Install(delegate(string name) {
-            active=PhotoSets.Load(path,name,11);
-            items.Background(active.Root.transform,name);
-            return active.Root;
-        }, delegate { items.Background(null,null); active.Dispose(); active=null; });
-        PhotoHooks.Register();
-        Require(PhotoBGData.bg_data_.Count==3 && PhotoBGData.category_list_["Studio"].Count==3,"registration");
-        for (int i=1;i<3;++i)
+        PhotoBGData.category_list_.Add(seed.category, new List<PhotoBGData> { seed });
+        SkylineSet active = null;
+        PhotoHooks.Install(delegate (string name)
         {
-            var prefab=PhotoBGData.bg_data_[i].create_prefab_name;
-            Require(!PhotoHooks.Select(manager,prefab) && manager.m_goBg==active.Root.transform.parent.gameObject,"select");
-            Require(StudioCore.Arena && (StudioCore.Room.Find("SkylineRopes_Main")!=null)==(i==1),"background ropes");
+            active = PhotoSets.Load(path, name, 11);
+            items.Background(active.Root.transform, name);
+            return active.Root;
+        }, delegate { items.Background(null, null); active.Dispose(); active = null; });
+        PhotoHooks.Register();
+        Require(PhotoBGData.bg_data_.Count == 3 && PhotoBGData.category_list_["Studio"].Count == 3, "registration");
+        for (int i = 1; i < 3; ++i)
+        {
+            var prefab = PhotoBGData.bg_data_[i].create_prefab_name;
+            Require(!PhotoHooks.Select(manager, prefab) && manager.m_goBg == active.Root.transform.parent.gameObject, "select");
+            Require(StudioCore.Arena && (StudioCore.Room.Find("SkylineRopes_Main") != null) == (i == 1), "background ropes");
         }
-        Require(PhotoHooks.Select(manager,"ordinary") && active==null && !StudioCore.Room,"switch out");
+        Require(PhotoHooks.Select(manager, "ordinary") && active == null && !StudioCore.Room, "switch out");
         manager.DeleteBg();
         UnityEngine.Object.Destroy(manager.Parent);
         PhotoHooks.Uninstall();
         Debug.Log("SKYLINE PHOTO PASS mock registry, switch, release");
-        foreach (string kind in new[]{"venue","ring","arena"})
+        foreach (string kind in new[] { "venue", "ring", "arena" })
         {
-            string key="skyline_boxing_"+kind;
-            var folder=Path.Combine(path,"../../../Mod/SkylineBoxing");
-            string bone=null;
-            using (var r=new BinaryReader(File.OpenRead(Path.Combine(folder,key+".menu"))))
+            string key = "skyline_boxing_" + kind;
+            var folder = Path.Combine(path, "../../../Mod/SkylineBoxing");
+            string bone = null;
+            using (var r = new BinaryReader(File.OpenRead(Path.Combine(folder, key + ".menu"))))
             {
-                Require(r.ReadString()=="CM3D2_MENU" && r.ReadInt32()==1000,"menu header");
+                Require(r.ReadString() == "CM3D2_MENU" && r.ReadInt32() == 1000, "menu header");
                 r.ReadString(); r.ReadString();
-                Require(r.ReadString()=="accsenaka","back slot");
+                Require(r.ReadString() == "accsenaka", "back slot");
                 r.ReadString();
-                int length=r.ReadInt32();
-                Require(length==r.BaseStream.Length-r.BaseStream.Position,"menu size");
-                bool model=false,icon=false;
+                int length = r.ReadInt32();
+                Require(length == r.BaseStream.Length - r.BaseStream.Position, "menu size");
+                bool model = false, icon = false;
                 int count;
-                while ((count=r.ReadByte())!=0)
+                while ((count = r.ReadByte()) != 0)
                 {
-                    string[] args=new string[count];
-                    for(int i=0;i<count;++i) args[i]=r.ReadString();
-                    if(args[0]=="additem") model=args[1]==key+".model" && args[2]=="accSenaka";
-                    if(args[0]=="icons") icon=File.Exists(Path.Combine(folder,args[1]));
+                    string[] args = new string[count];
+                    for (int i = 0; i < count; ++i) args[i] = r.ReadString();
+                    if (args[0] == "additem") model = args[1] == key + ".model" && args[2] == "accSenaka";
+                    if (args[0] == "icons") icon = File.Exists(Path.Combine(folder, args[1]));
                 }
-                Require(model && icon,"item links");
+                Require(model && icon, "item links");
             }
-            using (var r=new BinaryReader(File.OpenRead(Path.Combine(folder,key+".model"))))
+            using (var r = new BinaryReader(File.OpenRead(Path.Combine(folder, key + ".model"))))
             {
-                Require(r.ReadString()=="CM3D2_MESH" && r.ReadInt32()==1000 && r.ReadString()==key,"mesh header");
-                bone=r.ReadString();
-                Require(bone==key+"_anchor","mesh root");
+                Require(r.ReadString() == "CM3D2_MESH" && r.ReadInt32() == 1000 && r.ReadString() == key, "mesh header");
+                bone = r.ReadString();
+                Require(bone == key + "_anchor", "mesh root");
             }
-            var holder=new GameObject(bone);
-            holder.transform.position=new Vector3(7,1,3);
-            var renderer=holder.AddComponent<SkinnedMeshRenderer>();
-            items.Scan(new[]{renderer});
-            var room=StudioCore.Room;
-            Require(room && room.parent==holder.transform,"anchor");
-            Require(room.Find("Ring").gameObject.activeInHierarchy==(kind!="venue"),"platform");
-            Require(room.Find("Walls").gameObject.activeInHierarchy==(kind!="ring"),"walls");
-            Require((StudioCore.Arena!=null)==(kind!="ring"),"production");
-            Require((room.Find("SkylineRopes_Main")!=null)==(kind!="venue"),"rig");
-            Require(room.Find("Rope_Main_0_0").gameObject.activeInHierarchy==(kind!="venue"),"rope mesh");
-            bool shadow=false;
+            var holder = new GameObject(bone);
+            holder.transform.position = new Vector3(7, 1, 3);
+            var renderer = holder.AddComponent<SkinnedMeshRenderer>();
+            items.Scan(new[] { renderer });
+            var room = StudioCore.Room;
+            Require(room && room.parent == holder.transform, "anchor");
+            Require(room.Find("Ring").gameObject.activeInHierarchy == (kind != "venue"), "platform");
+            Require(room.Find("Walls").gameObject.activeInHierarchy == (kind != "ring"), "walls");
+            Require((StudioCore.Arena != null) == (kind != "ring"), "production");
+            Require((room.Find("SkylineRopes_Main") != null) == (kind != "venue"), "rig");
+            Require(room.Find("Rope_Main_0_0").gameObject.activeInHierarchy == (kind != "venue"), "rope mesh");
+            bool shadow = false;
             foreach (var r in room.GetComponentsInChildren<Renderer>())
-                if (r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.On && r.receiveShadows) shadow=true;
-            Require(shadow,"shadow");
-            foreach (string group in new[]{"Backdrop","Ceiling","Walls"})
+                if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On && r.receiveShadows) shadow = true;
+            Require(shadow, "shadow");
+            foreach (string group in new[] { "Backdrop", "Ceiling", "Walls" })
                 foreach (var r in room.Find(group).GetComponentsInChildren<Renderer>(true))
-                    Require(r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.Off,"light obstruction "+group);
-            if (kind!="venue")
+                    Require(r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off, "light obstruction " + group);
+            if (kind != "venue")
             {
-                bool ringShadow=false;
+                bool ringShadow = false;
                 foreach (var r in room.Find("Ring").GetComponentsInChildren<Renderer>())
-                    if (r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.On && r.receiveShadows) ringShadow=true;
-                Require(ringShadow,"ring caster");
+                    if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On && r.receiveShadows) ringShadow = true;
+                Require(ringShadow, "ring caster");
             }
-            if (kind!="venue")
+            if (kind != "venue")
             {
-                var rig=new RopeRig(room.Find("SkylineRopes_Main"));
-                var t=rig.Root.Find(RopeRig.Section(0,3)+"/IK_Center");
-                var start=rig.Point(0,3,1);
-                t.localPosition+=Vector3.right*.23f;
+                var rig = new RopeRig(room.Find("SkylineRopes_Main"));
+                var t = rig.Root.Find(RopeRig.Section(0, 3) + "/IK_Center");
+                var start = rig.Point(0, 3, 1);
+                t.localPosition += Vector3.right * .23f;
                 rig.SyncTargets();
-                Require(Vector3.Distance(start+Vector3.right*.23f,rig.Point(0,3,1))<.001f,"IK");
-                rig.Set(0,3,1,new Vector4(0,0,5,0));
+                Require(Vector3.Distance(start + Vector3.right * .23f, rig.Point(0, 3, 1)) < .001f, "IK");
+                rig.Set(0, 3, 1, new Vector4(0, 0, 5, 0));
                 rig.SyncTargets();
-                Require(Vector3.Distance(t.position,rig.Point(0,3,1))<.001f,"FK sync");
+                Require(Vector3.Distance(t.position, rig.Point(0, 3, 1)) < .001f, "FK sync");
             }
-            renderer.enabled=false;
-            items.Scan(new[]{renderer});
-            Require(!StudioCore.Room && !StudioCore.Arena,"unequip");
+            renderer.enabled = false;
+            items.Scan(new[] { renderer });
+            Require(!StudioCore.Room && !StudioCore.Arena, "unequip");
             UnityEngine.Object.Destroy(holder);
         }
         ropes.Stop();

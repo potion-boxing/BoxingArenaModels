@@ -97,5 +97,3 @@ def package(game, stage, dlls, plugin, filename, extras=None, source_root=root, 
             assert archive.read(key)==path.read_bytes()
     temp.replace(output)
     print(plugin,'PACKAGE PASS',output,hashlib.sha256(output.read_bytes()).hexdigest())
-
-

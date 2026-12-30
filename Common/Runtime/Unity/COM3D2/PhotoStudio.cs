@@ -12,27 +12,27 @@ namespace Potion.Boxing
     public sealed class PhotoStudio : BaseUnityPlugin
     {
         SkylineSet active;
-        const float DefaultScale=1f;
+        const float DefaultScale = 1f;
         PhotoSets sets;
         ConfigEntry<KeyCode> removeBackground, toggleCrowd;
 
         void Awake()
         {
-            removeBackground=Config.Bind<KeyCode>("Shortcuts","RemoveBackground",KeyCode.Backspace,
+            removeBackground = Config.Bind<KeyCode>("Shortcuts", "RemoveBackground", KeyCode.Backspace,
                 "Ctrl + Shift + this key removes the Skyline background. None disables the shortcut.");
-            toggleCrowd=Config.Bind<KeyCode>("Shortcuts","ToggleCrowd",KeyCode.K,
+            toggleCrowd = Config.Bind<KeyCode>("Shortcuts", "ToggleCrowd", KeyCode.K,
                 "Ctrl + Shift + this key toggles the arena crowd. None disables the shortcut.");
             // BepInEx persists defaults too. Migrate once so a later explicit C survives.
-            var migrated=Config.Bind<bool>("Migration","CrowdKey121",false,
+            var migrated = Config.Bind<bool>("Migration", "CrowdKey121", false,
                 "Tracks the one-time change of the default crowd shortcut from C to K.");
             if (!migrated.Value)
             {
-                if (toggleCrowd.Value==KeyCode.C && removeBackground.Value!=KeyCode.K)
-                    toggleCrowd.Value=KeyCode.K;
-                migrated.Value=true;
+                if (toggleCrowd.Value == KeyCode.C && removeBackground.Value != KeyCode.K)
+                    toggleCrowd.Value = KeyCode.K;
+                migrated.Value = true;
             }
-            sets=new PhotoSets(Path.GetDirectoryName(Info.Location));
-            PhotoHooks.Install(delegate(string name) { Show(name); return active==null ? null : active.Root; },Clear);
+            sets = new PhotoSets(Path.GetDirectoryName(Info.Location));
+            PhotoHooks.Install(delegate (string name) { Show(name); return active == null ? null : active.Root; }, Clear);
         }
         string layout;
         float scale = DefaultScale;
@@ -40,9 +40,9 @@ namespace Potion.Boxing
 
         void Clear()
         {
-            if (sets!=null) sets.Background(null,null);
+            if (sets != null) sets.Background(null, null);
             if (active != null) active.Dispose();
-            active=null;
+            active = null;
         }
 
         void OnDestroy()
@@ -55,7 +55,7 @@ namespace Potion.Boxing
         {
             UnityEngine.SceneManagement.SceneManager.activeSceneChanged -= SceneChanged;
             PhotoHooks.Shortcut(null);
-            if (sets!=null) sets.Clear();
+            if (sets != null) sets.Clear();
         }
         void SceneChanged(UnityEngine.SceneManagement.Scene oldScene, UnityEngine.SceneManagement.Scene newScene)
         {
@@ -71,16 +71,16 @@ namespace Potion.Boxing
                 int layer = LayerMask.NameToLayer("Map");
                 if (layer < 0 || (Camera.main && (Camera.main.cullingMask & (1 << layer)) == 0))
                     layer = 0;
-                if (name=="Venue" || name=="Arena")
-                    next=PhotoSets.Load(Path.GetDirectoryName(Info.Location),name,layer);
+                if (name == "Venue" || name == "Arena")
+                    next = PhotoSets.Load(Path.GetDirectoryName(Info.Location), name, layer);
                 else
-                next = StudioSet.Load(Path.GetDirectoryName(Info.Location), name, layer);
-                PhotoSets.PlaceBackground(next,name,focus,scale);
-                layout=name;
+                    next = StudioSet.Load(Path.GetDirectoryName(Info.Location), name, layer);
+                PhotoSets.PlaceBackground(next, name, focus, scale);
+                layout = name;
                 Clear();
                 active = next;
                 active.Root.transform.SetParent(transform, true);
-                sets.Background(active.Root.transform,name);
+                sets.Background(active.Root.transform, name);
                 Logger.LogInfo("Skyline Boxing loaded " + name);
             }
             catch (Exception e)
@@ -95,22 +95,22 @@ namespace Potion.Boxing
             sets.Poll();
             if (!(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) ||
                 !(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))) return;
-            if (removeBackground.Value!=KeyCode.None && Input.GetKeyDown(removeBackground.Value)) PhotoHooks.Shortcut(null);
+            if (removeBackground.Value != KeyCode.None && Input.GetKeyDown(removeBackground.Value)) PhotoHooks.Shortcut(null);
             else if (Input.GetKeyDown(KeyCode.Alpha1)) PhotoHooks.Shortcut("Arena");
             else if (Input.GetKeyDown(KeyCode.Alpha2)) PhotoHooks.Shortcut("Training");
             else if (Input.GetKeyDown(KeyCode.Alpha3)) PhotoHooks.Shortcut("WeighIn");
             else if (active != null && active.Root)
             {
-                if (toggleCrowd.Value!=KeyCode.None && Input.GetKeyDown(toggleCrowd.Value)) active.Toggle("Crowd");
+                if (toggleCrowd.Value != KeyCode.None && Input.GetKeyDown(toggleCrowd.Value)) active.Toggle("Crowd");
                 else if (Input.GetKeyDown(KeyCode.Alpha5)) active.Toggle("Ceiling");
                 else if (Input.GetKeyDown(KeyCode.Alpha6)) active.Toggle("Walls");
                 else if (Input.GetKeyDown(KeyCode.Alpha7)) focus = !focus;
-                else if (Input.GetKeyDown(KeyCode.Minus)) scale = Mathf.Max(.1f, scale/1.1f);
-                else if (Input.GetKeyDown(KeyCode.Equals)) scale = Mathf.Min(20f, scale*1.1f);
+                else if (Input.GetKeyDown(KeyCode.Minus)) scale = Mathf.Max(.1f, scale / 1.1f);
+                else if (Input.GetKeyDown(KeyCode.Equals)) scale = Mathf.Min(20f, scale * 1.1f);
                 else if (Input.GetKeyDown(KeyCode.Alpha8)) scale = scale > 5f ? 1f : 10f;
-                else if (Input.GetKeyDown(KeyCode.Alpha9)) { scale=DefaultScale; focus=true; }
+                else if (Input.GetKeyDown(KeyCode.Alpha9)) { scale = DefaultScale; focus = true; }
                 else return;
-                PhotoSets.PlaceBackground(active,layout,focus,scale);
+                PhotoSets.PlaceBackground(active, layout, focus, scale);
             }
         }
     }

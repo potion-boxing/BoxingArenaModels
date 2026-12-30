@@ -64,7 +64,7 @@ namespace Potion.Boxing
 
         public static SkylineSet Load(string path)
         {
-            return Load(path,false);
+            return Load(path, false);
         }
 
         public static SkylineSet Load(string path, bool runtimeDecals)
@@ -146,7 +146,7 @@ namespace Potion.Boxing
                 {
                     // Unity Standard on desktop reads tangent-space X from alpha.
                     Color32[] pixels = tex.GetPixels32();
-                    for (int j=0; j<pixels.Length; ++j)
+                    for (int j = 0; j < pixels.Length; ++j)
                     {
                         pixels[j].a = pixels[j].r;
                         pixels[j].r = 255;
@@ -177,7 +177,7 @@ namespace Potion.Boxing
                 {
                     int w = Count(r, 256), h = Count(r, 256);
                     image = Own(new Texture2D(w, h, TextureFormat.RGBA32, false));
-                    image.LoadRawTextureData(Bytes(r, w*h*4));
+                    image.LoadRawTextureData(Bytes(r, w * h * 4));
                     image.filterMode = FilterMode.Point;
                     image.Apply(false, !Application.isEditor);
                 }
@@ -191,20 +191,20 @@ namespace Potion.Boxing
                 {
                     if (!white)
                     {
-                        white = Own(new Texture2D(1,1,TextureFormat.RGBA32,false));
-                        white.SetPixel(0,0,Color.white);
+                        white = Own(new Texture2D(1, 1, TextureFormat.RGBA32, false));
+                        white.SetPixel(0, 0, Color.white);
                         white.Apply();
                     }
                     mat.mainTexture = white;
                     if (mat.HasProperty("_BumpMap"))
                     {
-                        mat.SetTexture("_BumpMap",image);
-                        mat.SetFloat("_BumpScale",.85f);
+                        mat.SetTexture("_BumpMap", image);
+                        mat.SetFloat("_BumpScale", .85f);
                         mat.EnableKeyword("_NORMALMAP");
                     }
                 }
                 else mat.mainTexture = image;
-                mat.color = new Color(.86f*tint.r, .86f*tint.g, .86f*tint.b, 1f);
+                mat.color = new Color(.86f * tint.r, .86f * tint.g, .86f * tint.b, 1f);
                 if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic * .65f);
                 if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", Mathf.Clamp(gloss, .05f, .72f));
                 if (cut && !blend && mat.HasProperty("_Cutoff"))
@@ -218,8 +218,8 @@ namespace Potion.Boxing
                 // Give dark sets a minimum exposure without changing studio lighting.
                 // LED and clock faces emit their own colour independently of dark paint.
                 if (mat.HasProperty("_EmissionMap") && (index >= 0 || glow.maxColorComponent == 0)) mat.SetTexture("_EmissionMap", image);
-                if (mat.HasProperty("_EmissionColor")) mat.SetColor("_EmissionColor", new Color(.19f*tint.r + glow.r, .19f*tint.g + glow.g,
-                                                        .19f*tint.b + glow.b, 1));
+                if (mat.HasProperty("_EmissionColor")) mat.SetColor("_EmissionColor", new Color(.19f * tint.r + glow.r, .19f * tint.g + glow.g,
+                                                        .19f * tint.b + glow.b, 1));
                 if (mat.HasProperty("_EmissionColor")) mat.EnableKeyword("_EMISSION");
                 Mesh mesh = ReadMesh(r, group.StartsWith("Rope_", StringComparison.Ordinal), blend, pvc);
                 mesh.name = mat.name;
@@ -244,25 +244,25 @@ namespace Potion.Boxing
         {
             int n = Count(r, 32000), k = Count(r, 3000000);
             if (k % 3 != 0) throw new InvalidDataException("Triangle count");
-            Triangles += k/3;
-            Vector3[] p = new Vector3[n*2], normals = new Vector3[n*2];
-            Vector2[] uv = new Vector2[n*2];
-            int[] indices = new int[k*2];
+            Triangles += k / 3;
+            Vector3[] p = new Vector3[n * 2], normals = new Vector3[n * 2];
+            Vector2[] uv = new Vector2[n * 2];
+            int[] indices = new int[k * 2];
             // The GLBs use double-sided materials. Duplicate backs with opposite normals
             // because Unity 5 Standard culls them and has no material cull switch.
             for (int i = 0; i < n; ++i)
             {
-                p[i+n] = p[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                p[i + n] = p[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                 normals[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
-                normals[i+n] = -normals[i];
-                uv[i+n] = uv[i] = new Vector2(r.ReadSingle(), r.ReadSingle());
+                normals[i + n] = -normals[i];
+                uv[i + n] = uv[i] = new Vector2(r.ReadSingle(), r.ReadSingle());
             }
             for (int i = 0; i < k; ++i)
             {
                 int j = r.ReadUInt16();
                 if (j >= n) throw new InvalidDataException("Mesh index");
                 indices[i] = j;
-                indices[k*2-1-i] = j+n;
+                indices[k * 2 - 1 - i] = j + n;
             }
             Mesh mesh = Own(new Mesh());
             mesh.vertices = p;
@@ -271,10 +271,10 @@ namespace Potion.Boxing
             if (blend)
             {
                 // Sprites/Default already draws both faces. Do not blend twice.
-                Array.Resize(ref indices,k);
+                Array.Resize(ref indices, k);
                 var colors = new Color32[p.Length];
-                for (int i=0; i<colors.Length; ++i) colors[i]=new Color32(255,255,255,255);
-                mesh.colors32=colors;
+                for (int i = 0; i < colors.Length; ++i) colors[i] = new Color32(255, 255, 255, 255);
+                mesh.colors32 = colors;
             }
             mesh.triangles = indices;
 #if HS1

@@ -6,24 +6,24 @@ namespace Potion.Boxing
     // Preserve each renderer's property overrides, including overrides made by Studio.
     public sealed class RingOnly
     {
-        readonly Dictionary<Renderer,MaterialPropertyBlock> saved=new Dictionary<Renderer,MaterialPropertyBlock>();
+        readonly Dictionary<Renderer, MaterialPropertyBlock> saved = new Dictionary<Renderer, MaterialPropertyBlock>();
         Transform arena;
-        public bool Enabled { get { return saved.Count!=0; } }
+        public bool Enabled { get { return saved.Count != 0; } }
         public bool Available { get; private set; }
 
         public void Bind(Transform next)
         {
-            if (arena==next && next) return;
+            if (arena == next && next) return;
             if (!arena && !next && !Available && !Enabled) return;
             Clear();
-            arena=next;
+            arena = next;
             // Earlier HS2 packages batch parts of the ring into the venue.
-            Available=arena && arena.Find("Ring") && arena.Find("Crowd");
+            Available = arena && arena.Find("Ring") && arena.Find("Crowd");
         }
 
         public void Set(bool enabled)
         {
-            if (enabled==Enabled) return;
+            if (enabled == Enabled) return;
             if (!enabled)
             {
                 foreach (var pair in saved)
@@ -34,22 +34,22 @@ namespace Potion.Boxing
             if (!Available || !arena) return;
             foreach (Transform group in arena)
             {
-                if (group.name!="Crowd" && group.name!="Backdrop" && group.name!="Set" &&
-                    group.name!="Ceiling" && group.name!="Walls") continue;
-                float ratio=group.name=="Crowd" ? .018f : .055f;
+                if (group.name != "Crowd" && group.name != "Backdrop" && group.name != "Set" &&
+                    group.name != "Ceiling" && group.name != "Walls") continue;
+                float ratio = group.name == "Crowd" ? .018f : .055f;
                 foreach (var r in group.GetComponentsInChildren<Renderer>(true))
                 {
-                    var mat=r.sharedMaterial;
+                    var mat = r.sharedMaterial;
                     if (!mat || !mat.HasProperty("_Color")) continue;
-                    var original=new MaterialPropertyBlock();
+                    var original = new MaterialPropertyBlock();
                     r.GetPropertyBlock(original);
-                    saved.Add(r,original);
-                    var dim=new MaterialPropertyBlock();
+                    saved.Add(r, original);
+                    var dim = new MaterialPropertyBlock();
                     r.GetPropertyBlock(dim);
-                    Color c=mat.color;
-                    dim.SetColor("_Color",new Color(c.r*ratio,c.g*ratio,c.b*ratio,c.a));
+                    Color c = mat.color;
+                    dim.SetColor("_Color", new Color(c.r * ratio, c.g * ratio, c.b * ratio, c.a));
                     if (mat.HasProperty("_EmissionColor"))
-                        dim.SetColor("_EmissionColor",mat.GetColor("_EmissionColor")*ratio);
+                        dim.SetColor("_EmissionColor", mat.GetColor("_EmissionColor") * ratio);
                     r.SetPropertyBlock(dim);
                 }
             }
@@ -58,8 +58,8 @@ namespace Potion.Boxing
         public void Clear()
         {
             Set(false);
-            arena=null;
-            Available=false;
+            arena = null;
+            Available = false;
         }
     }
 }
