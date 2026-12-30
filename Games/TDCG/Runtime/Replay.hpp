@@ -1,0 +1,101 @@
+#pragma once
+#define NOMINMAX
+#include <windows.h>
+#include <d3d9.h>
+#include <array>
+
+namespace skyline {
+using Device = IDirect3DDevice9;
+template <class T> struct Ref {
+    T *p = nullptr;
+    Ref() = default;
+    Ref(const Ref &) = delete;
+    Ref &operator=(const Ref &) = delete;
+    ~Ref() { reset(); }
+    void reset() {
+        if (p)
+            p->Release();
+        p = nullptr;
+    }
+};
+
+// Both off-screen passes replace the same targets. SetRenderTarget also resets
+// the viewport and scissor, so restore those only after the main target.
+template <size_t N> class ReplayState {
+    Device *device;
+    Ref<IDirect3DSurface9> color, depth;
+    D3DVIEWPORT9 view{};
+    RECT rect{};
+    std::array<D3DRENDERSTATETYPE, N> states;
+    std::array<DWORD, N> previous{};
+    bool detached = false;
+
+  public:
+    ReplayState(Device *d, const std::array<D3DRENDERSTATETYPE, N> &keys) : device(d), states(keys) {}
+    bool bind(IDirect3DSurface9 *target, IDirect3DSurface9 *stencil,
+              const std::array<DWORD, N> &values) {
+        if (detached || FAILED(device->GetRenderTarget(0, &color.p)) ||
+            FAILED(device->GetDepthStencilSurface(&depth.p)) || FAILED(device->GetViewport(&view)) ||
+            FAILED(device->GetScissorRect(&rect)))
+            return false;
+        for (size_t i = 0; i < N; ++i)
+            if (FAILED(device->GetRenderState(states[i], &previous[i])))
+                return false;
+        if (FAILED(device->SetDepthStencilSurface(nullptr)))
+            return false;
+        detached = true;
+        if (FAILED(device->SetRenderTarget(0, target)) ||
+            FAILED(device->SetDepthStencilSurface(stencil)))
+            return false;
+        for (size_t i = 0; i < N; ++i)
+            if (FAILED(device->SetRenderState(states[i], values[i])))
+                return false;
+        return true;
+    }
+    ~ReplayState() {
+        if (!detached)
+            return;
+        device->SetDepthStencilSurface(nullptr);
+        device->SetRenderTarget(0, color.p);
+        device->SetDepthStencilSurface(depth.p);
+        device->SetViewport(&view);
+        device->SetScissorRect(&rect);
+        for (size_t i = 0; i < N; ++i)
+            device->SetRenderState(states[i], previous[i]);
+    }
+};
+struct Draw {
+    unsigned topology, n, first;
+    int base;
+    bool indexed;
+    bool supported() const {
+        return n >= 3 && (topology == D3DPT_TRIANGLELIST || topology == D3DPT_TRIANGLESTRIP);
+    }
+    // Stream 0 is unchanged between near and far passes.
+    bool validate(Device *d, UINT &capacity) const {
+        if (!supported())
+            return false;
+        Ref<IDirect3DVertexBuffer9> vb;
+        UINT off = 0, stride = 0;
+        D3DVERTEXBUFFER_DESC desc{};
+        if (FAILED(d->GetStreamSource(0, &vb.p, &off, &stride)) || !vb.p || !stride ||
+            FAILED(vb.p->GetDesc(&desc)) || off >= desc.Size)
+            return false;
+        capacity = (desc.Size - off) / stride;
+        if (indexed)
+            return base >= 0 && UINT(base) < capacity;
+        return first <= capacity && n <= capacity - first;
+    }
+    bool submit(Device *d, UINT capacity) const {
+        const auto type = D3DPRIMITIVETYPE(topology);
+        const UINT count = type == D3DPT_TRIANGLELIST ? n / 3 : n - 2;
+        if (indexed)
+            return SUCCEEDED(d->DrawIndexedPrimitive(type, base, 0, capacity - base, first, count));
+        return SUCCEEDED(d->DrawPrimitive(type, first, count));
+    }
+    bool replay(Device *d) const {
+        UINT capacity;
+        return validate(d, capacity) && submit(d, capacity);
+    }
+};
+} // namespace skyline
