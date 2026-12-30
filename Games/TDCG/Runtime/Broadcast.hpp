@@ -104,8 +104,14 @@ struct Broadcast {
             if (!t.p && FAILED(d->CreateTexture(W, H, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8,
                                                 D3DPOOL_DEFAULT, &t.p, nullptr)))
                 return false;
-        return depth.p || SUCCEEDED(d->CreateDepthStencilSurface(W, H, D3DFMT_D16, D3DMULTISAMPLE_NONE,
-                                                                 0, FALSE, &depth.p, nullptr));
+        if (depth.p)
+            return true;
+        // The arena spans 320 units. Prefer finer depth for close garment layers.
+        for (auto format : {D3DFMT_D24S8, D3DFMT_D16})
+            if (SUCCEEDED(d->CreateDepthStencilSurface(W, H, format, D3DMULTISAMPLE_NONE,
+                                                       0, FALSE, &depth.p, nullptr)))
+                return true;
+        return false;
     }
     // Without shader metadata accept only a unique matching camera matrix.
     int matching(Device *d) {
@@ -122,15 +128,11 @@ struct Broadcast {
         }
         return at;
     }
-    bool replay(Device *d, Draw call, int reg, const float *motion, bool toon = false) {
+    bool replay(Device *d, Draw call, int reg, const float *motion) {
         Ref<IDirect3DSurface9> target;
         D3DVIEWPORT9 small{0, 0, W, H, 0, 1};
-        // Retain the stock toon pass winding and transparent layer depth policy.
-        // Rendering the reverse side of bangs can paint their dark underside over the face.
-        DWORD cull = D3DCULL_NONE, write = TRUE;
-        if (toon && (FAILED(d->GetRenderState(D3DRS_CULLMODE, &cull)) ||
-                     FAILED(d->GetRenderState(D3DRS_ZWRITEENABLE, &write))))
-            return false;
+        // Main-camera winding and depth-write flags can expose the inside of
+        // clothing. Resolve visibility in the feed's own depth buffer instead.
         ReplayState state(d, std::array{D3DRS_CULLMODE, D3DRS_SCISSORTESTENABLE, D3DRS_STENCILENABLE,
                                         D3DRS_COLORWRITEENABLE, D3DRS_ZENABLE, D3DRS_ZWRITEENABLE,
                                         D3DRS_ZFUNC, D3DRS_DEPTHBIAS, D3DRS_SLOPESCALEDEPTHBIAS});
@@ -140,7 +142,7 @@ struct Broadcast {
         if (!alloc(d) || FAILED(picture[back].p->GetSurfaceLevel(0, &target.p)) ||
             (motion && FAILED(d->GetVertexShaderConstantF(200, old, 32))) ||
             !state.bind(target.p, depth.p,
-                        {cull, FALSE, FALSE, 15, D3DZB_TRUE, write, D3DCMP_LESSEQUAL, 0, 0}))
+                        {D3DCULL_NONE, FALSE, FALSE, 15, D3DZB_TRUE, TRUE, D3DCMP_LESSEQUAL, 0, 0}))
             return false;
         bool ok =
             SUCCEEDED(d->SetViewport(&small)) &&
@@ -291,7 +293,7 @@ struct Broadcast {
                     slots[changed++] = binding;
             }
         }
-        const bool ok = replay(d, call, reg, nullptr, shader.toon);
+        const bool ok = replay(d, call, reg, nullptr);
         toonDraws += ok && shader.toon;
         shaded += ok && changed;
         while (changed) {

@@ -706,11 +706,12 @@ int main() {
                 Ref<IDirect3DSurface9> copy;
                 CHECK(SUCCEEDED(d->CreateOffscreenPlainSurface(feed.W, feed.H, D3DFMT_A8R8G8B8,
                                                               D3DPOOL_SYSTEMMEM, &copy.p, nullptr)));
-                for (int pass = 0; pass < 12; ++pass) {
+                int referenceGold = 0, referenceSkin = 0;
+                for (int pass = 0; pass < 24; ++pass) {
                     const bool ramp = pass >= 8;
                     auto *material = ramp ? toonPS.p : actorPS.p;
-                    const DWORD cull = !ramp && (pass & 1) ? D3DCULL_CW : D3DCULL_CCW;
-                    studio.select(code).dim = (ramp ? pass - 8 : pass / 2);
+                    const DWORD cull = (pass & 1) ? D3DCULL_CW : D3DCULL_CCW;
+                    studio.select(code).dim = ((pass / 2) % 4);
                     feed.capture = true;
                     feed.camera(1);
                     probe.finish(code);
@@ -748,12 +749,31 @@ int main() {
                     d->SetRenderState(D3DRS_CULLMODE, cull);
                     d->SetVertexShader(actorVS.p);
                     d->SetPixelShader(material);
-                    // Main view is front-on. Both normal transforms must face the side camera.
+                    const DWORD write = pass < 16 ? TRUE : FALSE;
+                    CHECK(SUCCEEDED(d->SetRenderState(D3DRS_ZWRITEENABLE, write)));
                     CHECK(SUCCEEDED(d->SetPixelShaderConstantF(4, bones, 8)));
                     CHECK(!process(d, {5, 4, 4, 0, false}));
                     CHECK(feed.actorNamed == 1 && feed.actors == 1 && feed.inkSkipped == 1);
                     CHECK(!feed.actorFailed && !feed.actorMiss);
                     CHECK(feed.shaded == !ramp && feed.toonDraws == ramp);
+                    DWORD restoredWrite = 0;
+                    CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZWRITEENABLE, &restoredWrite)));
+                    CHECK(restoredWrite == write);
+                    if (ramp) {
+                        // Submit an inner surface after the outer costume. It should not
+                        // replace the outer colour, even if XP5 disabled depth writes.
+                        float inner[32];
+                        std::memcpy(inner, bones, sizeof(inner));
+                        inner[3] = inner[19] = -.02f;
+                        CHECK(SUCCEEDED(d->SetVertexShaderConstantF(8, inner, 8)));
+                        CHECK(SUCCEEDED(d->SetTexture(1, white)));
+                        CHECK(SUCCEEDED(d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE)));
+                        CHECK(!process(d, {5, 4, 4, 0, false}));
+                        CHECK(feed.actors == 2 && feed.toonDraws == 2);
+                        d->SetRenderState(D3DRS_CULLMODE, cull);
+                        d->SetVertexShaderConstantF(8, bones, 8);
+                    }
+                    d->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
                     float restoredView[32];
                     CHECK(SUCCEEDED(d->GetPixelShaderConstantF(4, restoredView, 8)));
                     CHECK(!std::memcmp(restoredView, bones, sizeof(bones)));
@@ -787,9 +807,14 @@ int main() {
                         }
                     }
                     copy.p->UnlockRect();
-                    printf("Arena %d dim %d cull %lu: logo %d gold %d skin %d\n", code, (ramp ? pass - 8 : pass / 2),
+                    printf("Arena %d dim %d cull %lu: logo %d gold %d skin %d\n", code, ((pass / 2) % 4),
                            cull, logoPixels, gold, skin);
                     CHECK(logoPixels > 300 && gold > 500 && skin > 500);
+                    if (!pass) {
+                        referenceGold = gold;
+                        referenceSkin = skin;
+                    }
+                    CHECK(gold == referenceGold && skin == referenceSkin);
                     feed.finish();
                 }
                 studio.select(code) = {};
