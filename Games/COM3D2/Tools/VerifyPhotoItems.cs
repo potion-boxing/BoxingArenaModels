@@ -105,6 +105,16 @@ static class VerifyPhotoItems
             foreach (var r in room.GetComponentsInChildren<Renderer>())
                 if (r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.On && r.receiveShadows) shadow=true;
             Require(shadow,"shadow");
+            foreach (string group in new[]{"Backdrop","Ceiling","Walls"})
+                foreach (var r in room.Find(group).GetComponentsInChildren<Renderer>(true))
+                    Require(r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.Off,"light obstruction "+group);
+            if (kind!="venue")
+            {
+                bool ringShadow=false;
+                foreach (var r in room.Find("Ring").GetComponentsInChildren<Renderer>())
+                    if (r.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.On && r.receiveShadows) ringShadow=true;
+                Require(ringShadow,"ring caster");
+            }
             if (kind!="venue")
             {
                 var rig=new RopeRig(room.Find("SkylineRopes_Main"));

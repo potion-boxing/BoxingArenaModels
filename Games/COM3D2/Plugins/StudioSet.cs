@@ -17,6 +17,12 @@ namespace Potion.Boxing
                 credit.transform.SetParent(room, false);
                 foreach (Transform t in room.GetComponentsInChildren<Transform>(true))
                     t.gameObject.layer = layer;
+                // Leave these surfaces visible and receiving shadows. Studio
+                // light must reach the ring through the building and video rig.
+                foreach (Transform group in room)
+                    if (group.name == "Ceiling" || group.name == "Walls" || group.name == "Backdrop")
+                        foreach (var renderer in group.GetComponentsInChildren<Renderer>(true))
+                            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 return scene;
             }
             catch { scene.Dispose(); throw; }
