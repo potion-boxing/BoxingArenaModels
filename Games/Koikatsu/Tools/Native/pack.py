@@ -11,14 +11,14 @@ import xml.etree.ElementTree as ET
 GAME = Path(__file__).resolve().parents[2]
 ROOT = GAME.parents[1]
 BUNDLES = ROOT / '.work/kk/Bundles562'
-OUTPUT = GAME / 'Builds/SkylineBoxing-KK-Studio-1.4.0.zipmod'
+OUTPUT = GAME / 'Builds/SkylineBoxing-KK-Studio-1.5.0.zipmod'
 STAGE = ROOT / '.work/kk/RigStage'
 LIST = 'abdata/studio/info/potion_boxing_skyline/Skyline/Map_Skyline.csv'
 MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
 <manifest schema-ver="1">
   <guid>potion.boxing.skyline</guid>
   <name>Skyline Boxing Studio Maps</name>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
   <author>potion-boxing</author>
   <description>Arena, training room and weigh-in stage for Studio.</description>
   <website>https://github.com/potion-boxing/BoxingArenaModels</website>

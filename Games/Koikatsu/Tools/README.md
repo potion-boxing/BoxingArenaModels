@@ -8,11 +8,11 @@ Run PowerShell 7 from the repository root with Python 3, NumPy, an activated Uni
 ./Games/Koikatsu/Tools/Native/build.ps1 -UnityExe 'D:\Unity562\Editor\Unity.exe' -ModdingTools 'D:\KoikatsuModdingTools' -Python 'C:\Python313\python.exe'
 ```
 
-The build imports the Map layer and Sun tag from TagManager and uses the SunLightInfo and BackGroundParam serialization definitions from the [MIT-licensed tools](https://github.com/IllusionMods/KoikatsuModdingTools/blob/master/LICENSE). It writes the scene bundles, a masking list with no active triggers, matching Studio CSV entries, embedded attribution and a copy of the license into `Builds/SkylineBoxing-KK-Studio-1.4.0.zipmod`. Only the standard game component contract is referenced by the scenes. No test player scripts or DLLs are included. The generated files stay local.
+The build imports the Map layer and Sun tag from TagManager and uses the SunLightInfo and BackGroundParam serialization definitions from the [MIT-licensed tools](https://github.com/IllusionMods/KoikatsuModdingTools/blob/master/LICENSE). It writes the scene bundles, a masking list with no active triggers, matching Studio CSV entries, embedded attribution and a copy of the license into `Builds/SkylineBoxing-KK-Studio-1.5.0.zipmod`. Only the standard game component contract is referenced by the scenes. No test player scripts or DLLs are included. The generated files stay local.
 
 ### Optional Studio modules
 
-Add `-BepInEx 'D:\BepInEx\core\BepInEx.dll'` to compile the four CharaStudio DLLs with the Windows .NET Framework 4 C# compiler and BepInEx 5.4.23.2. The resulting `SkylineBoxing-KK-Studio-1.4.0.zip` includes the zipmod, four DLLs, detailed guide and license. Open `SkylineRopes-README.md` at the top of the ZIP for hotkeys and controls in English, Korean, Japanese, Simplified Chinese, Traditional Chinese and German. It contains no BepInEx runtime.
+Add `-BepInEx 'D:\BepInEx\core\BepInEx.dll'` to compile the four CharaStudio DLLs with the Windows .NET Framework 4 C# compiler and BepInEx 5.4.23.2. The resulting `SkylineBoxing-KK-Studio-1.5.0.zip` includes the zipmod, four DLLs, detailed guide and license. Open `SkylineRopes-README.md` at the top of the ZIP for hotkeys and controls in English, Korean, Japanese, Simplified Chinese, Traditional Chinese and German. It contains no BepInEx runtime.
 
 The native converter uses `--rigged` and stages its inputs separately in `.work/kk/RigStage`. Each ring has 16 skinned strands and four skinned groups of vertical straps. Each strand retains the three FK controls. It has 23 movable skin joints at 24.5 cm intervals and two fixed endpoints. The plug-in projects the posed segments into the active camera, finds the closest point on screen and distributes each pull across the span. The grip stays on the selected span while the mouse moves. The driver combines FK and pull offsets before updating the skin. The straps interpolate between adjacent heights. The maps contain standard Unity transforms and skinned meshes, so the user can load them without the controls installed.
 
@@ -60,7 +60,7 @@ Blender 5.1.1 reopened the editable files and imported the GLBs. All bounds matc
 | Training | 71 | 289,723 | 5 | 39 | (-5.65, 1, 14.15) |
 | WeighIn | 25 | 34,616 | 4 | 28 | (0, 0.16, 2.5) |
 
-Unity Standard uses a palette for vertex colors, with a single averaged color on triangles with gradients. Lighting, reflections and tinted surfaces can differ from Blender. The loader doubles the faces for two-sided visibility and keeps each batch below 65,535 vertices. Each file carries the project credit, source hash, node and mesh names, extras and original image bytes. The table lists static batches. With adjustable ropes, the arena uses 102 batches and the training room uses 75.
+Unity Standard uses a palette for vertex colors, with a single averaged color on triangles with gradients. Lighting, reflections and tinted surfaces can differ from Blender. The loader doubles the faces for two-sided visibility and keeps each batch below 65,535 vertices. Each file carries the project credit, source hash, node and mesh names, extras and original image bytes. The table lists static batches. With adjustable ropes, the arena uses 109 batches and the training room uses 75.
 
 ## Repeat the editor test
 

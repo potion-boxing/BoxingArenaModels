@@ -33,8 +33,13 @@ public static class StudioBundleBuilder
         sun.gameObject.tag = "Sun";
         sun.type = LightType.Directional;
         sun.cullingMask = 1 << 11;
-        sun.shadows = LightShadows.None;
-        sun.intensity = .84f;
+        sun.shadows = LightShadows.Soft;
+        sun.renderMode = LightRenderMode.ForcePixel;
+        sun.shadowStrength = .8f;
+        sun.shadowBias = .002f;
+        sun.shadowNormalBias = .8f;
+        sun.shadowNearPlane = .1f;
+        sun.intensity = 1f;
         sun.transform.localEulerAngles = new Vector3(57,-29,0);
         Transform source = Child(sun.transform, "SunShaftSource").transform;
         source.localPosition = new Vector3(0,0,-100);
@@ -79,6 +84,8 @@ public static class StudioBundleBuilder
         var saved = new HashSet<Object>();
         foreach (var part in set.Root.GetComponentsInChildren<Renderer>())
         {
+            if (part.transform.parent.name == "Ring")
+                part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             Material mat = part.sharedMaterial;
             Mesh mesh = part is SkinnedMeshRenderer ? ((SkinnedMeshRenderer)part).sharedMesh : part.GetComponent<MeshFilter>().sharedMesh;
             foreach (Object obj in new Object[]{mesh, mat, mat.mainTexture, mat.HasProperty("_BumpMap") ? mat.GetTexture("_BumpMap") : null})

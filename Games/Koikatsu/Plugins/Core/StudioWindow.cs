@@ -37,13 +37,17 @@ namespace Potion.Boxing
         }
         public bool Header()
         {
+            return Header(StudioCore.Arena ? "Arena" : "Load Skyline Arena to use this panel.",StudioCore.Arena);
+        }
+        public bool Header(string status,bool ready)
+        {
             GUI.DragWindow(new Rect(0,0,270,24));
             if (GUI.Button(new Rect(276,2,62,21),"Hide")) Open=false;
             Color old=GUI.color;
             GUI.color=new Color(.24f,.84f,.79f);
-            GUI.Label(new Rect(14,28,315,24),StudioCore.Arena ? "Arena" : "Load Skyline Arena to use this panel.");
+            GUI.Label(new Rect(14,28,315,24),status);
             GUI.color=old;
-            return StudioCore.Arena;
+            return ready;
         }
         public static float Slider(int y,string label,float value,float min,float max)
         {

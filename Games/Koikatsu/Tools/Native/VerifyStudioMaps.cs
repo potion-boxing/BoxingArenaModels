@@ -339,7 +339,7 @@ public class VerifyStudioMaps : MonoBehaviour
             var room = map.transform.Find("Room");
             Check(room && Mathf.Abs(room.position.y + (title=="WeighIn" ? .16f : 1f))<.001f,"floor");
             var parts = room.GetComponentsInChildren<Renderer>();
-            Check(parts.Length == new[]{102,75,28}[index],"batch count");
+            Check(parts.Length == new[]{109,75,28}[index],"batch count");
             foreach (var r in parts)
             {
                 var mat = r.sharedMaterial;
@@ -358,6 +358,7 @@ public class VerifyStudioMaps : MonoBehaviour
             yield return null;
             Capture(cam,eye + room.position,look + room.position,title);
             Capture(cam,new Vector3(-2.5f,1.6f,-3.5f),new Vector3(0,1,0),title+"Focus");
+            VerifyPhotoLights.Run(cam,room,title);
             Check(parts.OfType<SkinnedMeshRenderer>().Count()==new[]{20,40,0}[index],"skinned count");
             if (title == "Arena")
             {

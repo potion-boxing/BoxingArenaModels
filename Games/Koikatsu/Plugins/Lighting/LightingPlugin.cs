@@ -15,17 +15,80 @@ namespace Potion.Boxing
 #endif
     public sealed class LightingPlugin : BaseUnityPlugin
     {
+#if SKYLINE_KK
+        readonly StudioWindow panel=new StudioWindow(714481,"Skyline   /   Lighting",380,425);
+        readonly PhotoLights photo=new PhotoLights();
+        static readonly string[] Pages={"Photo","Entrances"};
+        int page;
+#else
         readonly StudioWindow panel=new StudioWindow(714481,"Skyline   /   Lighting",380,330);
+#endif
         readonly EntranceLights rig=new EntranceLights();
         static readonly string[] Entrances={"Blue entrance","Red entrance"};
         int side;
         void Update() { if (StudioCore.Pressed(KeyCode.L)) panel.Open=!panel.Open; }
-        void LateUpdate() { rig.Tick(Time.unscaledDeltaTime); }
-        void OnDisable() { panel.Close(); rig.Clear(); }
+        void LateUpdate()
+        {
+            rig.Tick(Time.unscaledDeltaTime);
+#if SKYLINE_KK
+            photo.Tick(Time.unscaledTime);
+#endif
+        }
+        void OnDisable()
+        {
+            panel.Close();
+            rig.Clear();
+#if SKYLINE_KK
+            photo.Clear();
+#endif
+        }
+#if SKYLINE_KK
+        float Adjust(int y,string name,float value,float max)
+        {
+            float result=StudioWindow.Slider(y,name+"  "+value.ToString("0.##"),value,0,max);
+            if (!Mathf.Approximately(value,result)) photo.Select(5);
+            return result;
+        }
+        void DrawPhoto()
+        {
+            photo.Enabled=GUI.Toggle(new Rect(14,85,145,24),photo.Enabled,"Photo lights");
+            bool active=GUI.enabled;
+            GUI.enabled=active && photo.Enabled && photo.CanDim;
+            photo.RingOnly=GUI.Toggle(new Rect(174,85,150,24),photo.RingOnly,"Ring only");
+            GUI.enabled=active && photo.Enabled;
+            int mode=GUI.SelectionGrid(new Rect(14,113,315,50),photo.Preset,PhotoLights.Names,3);
+            if(mode!=photo.Preset) photo.Select(mode);
+            photo.MapPower=Adjust(170,"Map",photo.MapPower,3);
+            photo.SpotPower=Adjust(196,"Spot",photo.SpotPower,5);
+            photo.ActorPower=Adjust(222,"Actor target",photo.ActorPower,3);
+            photo.Pitch=Adjust(248,"Pitch",photo.Pitch,90);
+            photo.Yaw=Adjust(274,"Yaw",photo.Yaw,360);
+            photo.Tint.r=Adjust(300,"Red",photo.Tint.r,1);
+            photo.Tint.g=Adjust(326,"Green",photo.Tint.g,1);
+            photo.Tint.b=Adjust(352,"Blue",photo.Tint.b,1);
+            GUI.enabled=active;
+            GUI.Label(new Rect(14,386,315,25),!photo.Enabled?"Photo lights off":!photo.HasActors?"No character detected":
+                photo.Key && photo.Key.enabled?"Character fill active":"Using Studio character light");
+        }
+#endif
         void OnGUI() { panel.Draw(Draw); }
         void Draw(int id)
         {
+#if SKYLINE_KK
+            if (!panel.Header(photo.Ready?photo.Map:"Load a Skyline map.",photo.Ready)) return;
+            page=GUI.Toolbar(new Rect(14,52,315,27),page,Pages);
+            if(page==0){ DrawPhoto();return; }
+            if(!StudioCore.Arena){ GUI.Label(new Rect(14,90,314,28),"Entrances require Arena.");return; }
+            GUI.BeginGroup(new Rect(0,34,344,340));
+            DrawEntrance();
+            GUI.EndGroup();
+#else
             if (!panel.Header()) return;
+            DrawEntrance();
+#endif
+        }
+        void DrawEntrance()
+        {
             rig.Enabled=GUI.Toggle(new Rect(15,52,300,24),rig.Enabled,"Entrance lights");
             side=GUI.Toolbar(new Rect(14,80,315,27),side,Entrances);
             var t=rig.Selected[side];

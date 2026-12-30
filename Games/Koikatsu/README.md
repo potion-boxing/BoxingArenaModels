@@ -2,14 +2,14 @@
 
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
-**Ctrl + Shift** · **R** Ropes · **L** Lighting · **B** Broadcast · v1.4.0
+**Ctrl + Shift** · **R** Ropes · **L** Lighting · **B** Broadcast · v1.5.0
 
 ### ZIP contents
 
 ```text
-SkylineBoxing-KK-Studio-1.4.0.zip
+SkylineBoxing-KK-Studio-1.5.0.zip
 ├── mods/
-│   └── SkylineBoxing-KK-Studio-1.4.0.zipmod
+│   └── SkylineBoxing-KK-Studio-1.5.0.zipmod
 ├── BepInEx/
 │   └── plugins/
 │       └── SkylineBoxing/
@@ -27,7 +27,7 @@ SkylineBoxing-KK-Studio-1.4.0.zip
 Koikatsu/
 ├── CharaStudio.exe
 ├── mods/
-│   └── SkylineBoxing-KK-Studio-1.4.0.zipmod
+│   └── SkylineBoxing-KK-Studio-1.5.0.zipmod
 ├── BepInEx/
 │   └── plugins/
 │       └── SkylineBoxing/
@@ -42,6 +42,8 @@ Koikatsu/
 ## English
 
 Keep **SkylineCore.dll**. The other three DLLs are optional. Remove the old SkylineRopes folder before installing.
+
+Open **Ctrl + Shift + L → Photo** on any map. Choose Default, Match, Entrance, Training or Cinematic. Moving a slider switches to Custom. In Arena, turn **Ring only** on to dim the stands and off to restore them. **Photo lights** switches the whole setup off. Actor target adds light only when the existing directional light falls short. Use **Entrances** for the walkway lights.
 
 In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose an entrance, then cycle through characters with **Next target**. Auto follows the first character detected on that walkway. RGB is per entrance. Intensity, radius and range affect both.
 
@@ -97,6 +99,8 @@ The plug-in provides its own FK controls. It does not register Studio item FK ha
 
 **SkylineCore.dll**은 유지하고 나머지 세 DLL은 필요한 기능만 설치합니다. 기존 SkylineRopes 폴더를 먼저 삭제합니다.
 
+세 맵 모두 **Ctrl + Shift + L → Photo**에서 Default, Match, Entrance, Training, Cinematic 중 하나를 고릅니다. 슬라이더를 움직이면 Custom으로 전환됩니다. 아레나에서 **Ring only**를 켜면 관중석이 어두워지고 끄면 원래 밝기로 돌아옵니다. **Photo lights**를 끄면 촬영 조명이 모두 꺼집니다. Actor target은 기존 방향광이 설정값보다 약할 때만 부족한 만큼 보충합니다. 입장로 조명은 **Entrances** 탭에서 조절합니다.
+
 아레나에서 **Ctrl + Shift + L**로 조명 창을 엽니다. 입장로를 고른 뒤 **Next target**으로 캐릭터를 지정합니다. Auto는 해당 입장로에서 감지한 첫 캐릭터를 따라갑니다. 색상은 입장로별로, 밝기·반경·거리는 양쪽에 함께 적용됩니다.
 
 **Ctrl + Shift + B**를 누른 뒤 **Live feed**를 켜면 전광판 8면에 같은 영상이 나옵니다. Auto는 입장 장면을 따라가다가 링 구도 세 개를 번갈아 보여줍니다. **Use current Studio view**는 현재 원근 카메라 구도를 Custom에 임시로 복사합니다. Hide는 창만 닫습니다. 중계를 멈추려면 Live feed를 끕니다.
@@ -147,6 +151,8 @@ Unity 5.6.2에서 테스트용 골격으로 로프의 접촉 반응을 확인했
 
 **SkylineCore.dll** は必須です。他の3つの DLL は必要なものだけ残せます。旧版の SkylineRopes フォルダーは先に削除します。
 
+全マップ共通で **Ctrl + Shift + L → Photo** からプリセットを選べます。スライダーを動かすと Custom に切り替わります。アリーナでは **Ring only** で客席を暗くし、オフにすると元の明るさに戻せます。撮影用照明全体は **Photo lights**、入場口の照明は **Entrances** で切り替えます。
+
 アリーナで **Ctrl + Shift + L** を押し、入場口を選びます。**Next target** で追尾する人物を指定できます。Auto では入場路で最初に検出した人物を追います。色は入場口ごとに、明るさ・半径・距離は両側まとめて調整します。
 
 **Ctrl + Shift + B** で **Live feed** をオンにすると、8面に同じ映像が映ります。Auto は入場を追い、通常はリングの3つの画角を切り替えます。**Use current Studio view** で現在の透視カメラの構図を一時的に Custom に取り込めます。Hide はパネルだけを閉じます。停止は Live feed をオフにします。
@@ -182,6 +188,8 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 
 保留 **SkylineCore.dll**，其余三个 DLL 可按需安装。请先删除旧版 SkylineRopes 文件夹。
 
+在任意地图按 **Ctrl + Shift + L**，在 **Photo** 中选择预设。拖动滑块会切换到 Custom。主赛场的 **Ring only** 可调暗观众席，关闭后恢复原亮度。**Photo lights** 控制整组拍摄灯光。入口灯光在 **Entrances** 中调整。
+
 在主赛场按 **Ctrl + Shift + L** 选择入场通道。用 **Next target** 指定角色。Auto 会跟随通道上最先检测到的角色。两侧颜色可分别设置，亮度、半径和距离共用。
 
 按 **Ctrl + Shift + B** 并开启 **Live feed**，八块屏幕会同步显示画面。Auto 跟拍入场过程，平时轮换三个拳台机位。**Use current Studio view** 将当前透视视角临时复制到 Custom。Hide 只隐藏面板，关闭 Live feed 才会停止转播。
@@ -215,6 +223,8 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 
 保留 **SkylineCore.dll**，其餘三個 DLL 可依需求安裝。請先刪除舊版 SkylineRopes 資料夾。
 
+在任一地圖按 **Ctrl + Shift + L**，在 **Photo** 選擇預設。拖曳滑桿會切換至 Custom。主場館的 **Ring only** 可調暗觀眾席，關閉後恢復原本的亮度。**Photo lights** 控制整組拍攝燈光。入口燈光在 **Entrances** 調整。
+
 在主場館按 **Ctrl + Shift + L** 選擇入場通道。用 **Next target** 指定角色。Auto 會跟隨通道上最先偵測到的角色。兩側顏色可分別設定，亮度、半徑和距離共用。
 
 按 **Ctrl + Shift + B** 並開啟 **Live feed**，八面螢幕會同步顯示畫面。Auto 跟拍入場過程，平時輪替三個拳台鏡位。**Use current Studio view** 會將目前的透視視角暫存到 Custom。Hide 只會隱藏面板，關閉 Live feed 才會停止轉播。
@@ -247,6 +257,8 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 ## Deutsch
 
 **SkylineCore.dll** muss installiert bleiben. Die drei anderen DLLs sind optional. Lösche zuerst den alten Ordner SkylineRopes.
+
+Öffne auf jeder Karte mit **Strg + Umschalt + L** den Reiter **Photo** und wähle eine Vorlage. Sobald du einen Regler bewegst, wechselt die Auswahl zu Custom. **Ring only** dunkelt in der Arena die Tribünen ab. Schalte die Option aus, um die ursprüngliche Helligkeit wiederherzustellen. **Photo lights** schaltet die gesamte Fotobeleuchtung aus. Die Einzüge steuerst du unter **Entrances**.
 
 Öffne in der Arena mit **Strg + Umschalt + L** die Beleuchtung. Wähle einen Eingang und mit **Next target** eine Figur. Auto folgt der ersten erkannten Figur auf dem jeweiligen Weg. Die Farbe gilt pro Eingang, Helligkeit, Radius und Reichweite für beide.
 
