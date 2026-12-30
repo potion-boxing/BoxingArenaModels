@@ -16,7 +16,8 @@ static string NameAt(byte[] buf, uint start)
 }
 
 var paths = new HashSet<string>();
-foreach (var title in new[] { "Arena", "Training", "WeighIn" })
+bool housing = args.Contains("--housing");
+foreach (var title in housing ? new[] { "Housing-0756-Test" } : new[] { "Arena", "Training", "WeighIn" })
 {
     using var zip = ZipFile.OpenRead($"Games/FFXIV/Builds/SkylineBoxing-FFXIV-{title}.pmp");
     byte[] Read(string name)
@@ -49,9 +50,15 @@ foreach (var title in new[] { "Arena", "Training", "WeighIn" })
         return file;
     }
 
-    int body = source.GetProperty("body").GetInt32();
+    int body = housing ? 0 : source.GetProperty("body").GetInt32();
     string dir = $"chara/weapon/w9001/obj/body/b{body:D4}";
-    string target = $"{dir}/model/w9001b{body:D4}.mdl";
+    string target = housing ? "bgcommon/hou/indoor/general/0756/bgparts/fun_b0_m0756.mdl" : $"{dir}/model/w9001b{body:D4}.mdl";
+    if (housing)
+    {
+        Check(source.GetProperty("housingModel").GetString() == target, "housing target");
+        Check(files.Keys.All(k => k.StartsWith("bgcommon/hou/indoor/general/0756/")), "external dependency");
+        Check(zip.Entries.All(e => !e.FullName.StartsWith("group_")), "unexpected groups");
+    }
     var poses = source.GetProperty("ropeOptions").EnumerateArray().Select(x => x.GetString()).ToArray();
     Check(poses.Length == (title == "Arena" ? 6 : title == "Training" ? 13 : 0), "pose count");
     var variants = new List<string>();
@@ -115,7 +122,7 @@ foreach (var title in new[] { "Arena", "Training", "WeighIn" })
     {
         files[target] = variant;
         seen.Clear();
-        var model = Load<MdlFile>($"{dir}/model/w9001b{body:D4}.mdl");
+        var model = Load<MdlFile>(target);
         Check(model.Meshes.Length == source.GetProperty("meshes").GetInt32(), title);
         Check(model.MaterialNameOffsets.Length <= 10, "material slots");
         Check(model.Lods[0].MeshCount == model.Meshes.Length, "LOD");
@@ -132,7 +139,7 @@ foreach (var title in new[] { "Arena", "Training", "WeighIn" })
         Check(triangles == source.GetProperty("triangles").GetInt32(), title);
         foreach (var offset in model.MaterialNameOffsets)
         {
-            string path = dir + "/material/v0001" + NameAt(model.Strings, offset);
+            string path = (housing ? "" : dir + "/material/v0001") + NameAt(model.Strings, offset);
             var mat = Load<MtrlFile>(path);
             Check(NameAt(mat.Strings, mat.FileHeader.ShaderPackageNameOffset) == "bg.shpk", path);
             foreach (var sampler in mat.Samplers)

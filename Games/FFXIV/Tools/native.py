@@ -69,7 +69,9 @@ def mdl(parts, materials):
     names, offsets = bytearray(), bytearray()
     for m in materials:
         offsets += pack('<I', len(names))
-        names += ('/' + m + '\0').encode('ascii')
+        # Furniture embeds full material paths. Weapon models use relative names.
+        path = m if m.startswith('bgcommon/') else '/' + m
+        names += (path + '\0').encode('ascii')
     names += bytes(-len(names) % 4)
     payload = bytearray(pack('<H2xI', nm, len(names))) + names
     vb, ib, meshes, subs = (bytearray() for _ in range(4))

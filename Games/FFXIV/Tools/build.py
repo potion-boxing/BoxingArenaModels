@@ -54,10 +54,15 @@ def checked_model(parts, materials):
     return model
 
 
-def build(title, folder, info):
+def build(title, folder, info, *, housing=False):
     body, prop = SETS[title]
     focus = placement['FOCUS'][title]
     prefix = f'chara/weapon/w9001/obj/body/b{body:04d}'
+    if housing:
+        if title != 'Arena':
+            raise ValueError('The housing probe has a single test slot')
+        prefix = 'bgcommon/hou/indoor/general/0756'
+        prop = 'Level Checker Replica'
     files, textures, materials, parts = {}, {}, [], []
 
     def texture(image):
@@ -181,7 +186,10 @@ def build(title, folder, info):
                     shadow[:, :, :3] = np.rint(shadow[:, :, :3] * ratio)
                     blackout[paths[0]] = tex(shadow)
         name = f'mt_w9001b{body:04d}_sky{len(materials):02d}.mtrl'
-        files[prefix + '/material/v0001/' + name] = mtrl(paths, cut, clamp)
+        if housing:
+            name = f'{prefix}/material/skyline_{len(materials):02d}.mtrl'
+        key = name if housing else prefix + '/material/v0001/' + name
+        files[key] = mtrl(paths, cut, clamp)
         mid = len(materials)
         materials.append(name)
         for v, faces, key, tint, group in pending:
@@ -217,7 +225,14 @@ def build(title, folder, info):
         materials=len(materials),
         textures=len(textures),
     )
-    if title == 'Arena':
+    if housing:
+        # One direct replacement, with no dependency on option groups or Live.
+        target = prefix + '/bgparts/fun_b0_m0756.mdl'
+        meta.pop('body')
+        meta.update(housingModel=target, ropeOptions=[], ropeSpans=[])
+        spans.clear()
+        blackout.clear()
+    elif title == 'Arena':
         # Render the unposed, unlit set before the screen overlays are added.
         with ZipFile(folder / 'seed.pmp', 'w') as seed:
             seed.writestr('default_mod.json', encode({'Files': {k: k for k in [*files, target]}}))
@@ -271,6 +286,13 @@ def build(title, folder, info):
         'Website': 'https://github.com/potion-boxing/BoxingArenaModels',
         'ModTags': ['Prop'],
     }
+    if housing:
+        direct.update(
+            Name='Skyline Boxing - Housing Test 0756',
+            Description='Static Arena replaces Level Checker Replica. Disable other mods for this furnishing.',
+            Version='0.1.0',
+            ModTags=['Housing'],
+        )
     mapping = {p: 'files/' + p.rsplit('/', 1)[1] for p in files}
     assert len(set(mapping.values())) == len(files)
     default = {
@@ -279,7 +301,8 @@ def build(title, folder, info):
         'FileSwaps': {},
         'Manipulations': [],
     }
-    package = folder / f'SkylineBoxing-FFXIV-{title}.pmp'
+    label = 'Housing-0756-Test' if housing else title
+    package = folder / f'SkylineBoxing-FFXIV-{label}.pmp'
     with ZipFile(package, 'w', ZIP_DEFLATED) as z:
         for key, data in files.items():
             z.writestr(mapping[key], data)
@@ -308,7 +331,7 @@ def build(title, folder, info):
                 'Options': options,
             }
             z.writestr('group_001_rope_pose.json', encode(group))
-        if title == 'Arena':
+        if title == 'Arena' and not housing:
 
             def select(index, label, choices):
                 options = []

@@ -29,12 +29,14 @@ def decode(archive, title, dim):
         group = json.loads(archive.read('group_001_rope_pose.json'))
         files.update(group['Options'][group['DefaultSettings']]['Files'])
     assert info['source'] == title and info['project'] == 'potion-boxing/BoxingArenaModels'
-    directory = f"chara/weapon/w9001/obj/body/b{info['body']:04d}"
+    housing = info.get('housingModel')
+    if not housing:
+        directory = f"chara/weapon/w9001/obj/body/b{info['body']:04d}"
 
     def read(path):
         return archive.read(files[path])
 
-    raw = read(directory + f"/model/w9001b{info['body']:04d}.mdl")
+    raw = read(housing or directory + f"/model/w9001b{info['body']:04d}.mdl")
     stack, _, count, materials, vo, io = unpack_from('<IIHHI8xI', raw, 4)
     start = 68 + stack + 8
     names = raw[start : start + unpack_from('<I', raw, start - 4)[0]]
@@ -43,7 +45,7 @@ def decode(archive, title, dim):
     for i in range(materials):
         (offset,) = unpack_from('<I', raw, meshes + count * 52 + i * 4)
         name = names[offset : names.index(0, offset)].decode('ascii')
-        mat = read(directory + '/material/v0001' + name)
+        mat = read(name if housing else directory + '/material/v0001' + name)
         string_start = 16 + 4 * sum(mat[12:15])
         diffuse = string_start + unpack_from('<H', mat, 16)[0]
         tex = read(mat[diffuse : mat.index(0, diffuse)].decode('ascii'))
@@ -134,7 +136,10 @@ def preview(title, archive, shot=None, path=None, dim=False):
 
 
 if __name__ == '__main__':
-    if '--' in sys.argv:
+    if '--housing' in sys.argv:
+        with ZipFile(OUT / 'SkylineBoxing-FFXIV-Housing-0756-Test.pmp') as prop:
+            preview('Arena', prop, path=OUT / 'Housing-0756.png')
+    elif '--' in sys.argv:
         folder = Path(sys.argv[-1])
         with ZipFile(folder / 'seed.pmp') as prop:
             preview('Arena', prop, CAMERAS['Arena'], folder / 'Ringside.png')

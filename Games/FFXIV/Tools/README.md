@@ -37,3 +37,16 @@ At scale 1 the standing surface must match the prop origin within 1 mm at all fi
 The offline checks cover the package and its geometry. In-game Brio spawning, collection routing, frame rate and shader appearance still require a client test.
 
 [Independent camera test (한국어)](IndependentFeed.md) covers the offline two-camera check and GPose integration limits.
+## Separate housing test for Arena
+
+Run these commands from the repository root. This test is deliberately outside the GPose release.
+
+```powershell
+python -B Games/FFXIV/Tools/housing.py
+dotnet run --project Games/FFXIV/Tools/Verify -- --housing
+blender -b --factory-startup --python-exit-code 1 --python Games/FFXIV/Tools/preview.py -- --housing
+```
+
+Import only `SkylineBoxing-FFXIV-Housing-0756-Test.pmp` into Penumbra. Disable Punching Bag and any other replacements for **Level Checker Replica** (item 24504, indoor model 0756) in the active housing collection first. Enable the test and re-enter the room with the furnishing placed. Check from a distance. The canvas is at the furnishing origin. Disable the test and re-enter to restore the original view.
+
+This static probe maps `bgcommon/hou/indoor/general/0756/bgparts/fun_b0_m0756.mdl` directly in Default. It uses full material paths, straight ropes and no Live plugin or option groups. Gigantic Meol is unaffected. A Changed Items entry alone cannot establish visibility. If the arena is missing, capture the Resource Logger lines for `0756` during loading and the result with this mod disabled.
