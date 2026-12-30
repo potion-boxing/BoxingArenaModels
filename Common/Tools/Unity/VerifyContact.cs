@@ -4,9 +4,23 @@ using UnityEngine;
 using Potion.Boxing;
 
 // Test double in the isolated player only. No game components are redistributed.
+#if HS1
+namespace AIChara { public sealed class ChaControl : MonoBehaviour {} }
+
+namespace Studio { public sealed class CameraControl : MonoBehaviour {} }
+#elif HS2
+namespace AIChara { public sealed class ChaControl : MonoBehaviour {} }
+
+namespace Studio { public sealed class CameraControl : MonoBehaviour { public delegate bool NoCtrlFunc(); public NoCtrlFunc noCtrlCondition=delegate { return false; }; public int stops; void OnDisable() { ++stops; } } }
+#elif COM3D2
+public sealed class Maid : MonoBehaviour { public bool Visible {get;set;} void Awake(){ Visible=true; } }
+
+public sealed class UltimateOrbitCamera : MonoBehaviour {}
+#else
 public sealed class ChaControl : MonoBehaviour {}
 
 namespace Studio { public sealed class CameraControl : MonoBehaviour {} }
+#endif
 
 public static class VerifyContact
 {
@@ -18,7 +32,21 @@ public static class VerifyContact
 
     static Transform Child(Transform parent, string name, Vector3 offset)
     {
+#if HS1
+        if (name.StartsWith("cf_",StringComparison.OrdinalIgnoreCase) &&
+            parent.GetComponentInParent<Animator>() != null &&
+            parent.GetComponentInParent<Animator>().transform.parent.name.EndsWith("East"))
+            name="cm_J_"+name.Substring(5);
         var t = new GameObject(name).transform;
+#elif HS2
+        if (name.StartsWith("cf_",StringComparison.OrdinalIgnoreCase) &&
+                parent.GetComponentInParent<AIChara.ChaControl>() != null &&
+                parent.GetComponentInParent<AIChara.ChaControl>().transform.parent.name.EndsWith("East"))
+                name="cm_J_"+name.Substring(5);
+            var t = new GameObject(name).transform;
+#else
+        var t = new GameObject(name).transform;
+#endif
         t.SetParent(parent,false);
         t.localPosition = offset;
         return t;
@@ -44,7 +72,11 @@ public static class VerifyContact
     {
         var actor=Actor(rig);
         var root=rig.Root;
+#if COM3D2
+        var body=actor.Find("BodyTop/Bip01");
+#else
         var body=actor.Find("BodyTop/p_cf_body_bone");
+#endif
         var mat=new Material(VerifyStudioMaps.Skin(room,"Main",0,3).sharedMaterial);
         mat.mainTexture=Texture2D.whiteTexture;
         mat.SetTexture("_EmissionMap",Texture2D.whiteTexture);
@@ -78,8 +110,16 @@ public static class VerifyContact
             root.TransformPoint(new Vector3(3.04f,2.04f,0)),"RopeContact");
         actor.localPosition=Vector3.left*.5f;
         leftArm.SetActive(false);
+#if HS1 || HS2
+        var elbow=Child(body,"cf_J_ArmLow01_L",new Vector3(3.27f,2.325f,.225f));
+        var hand=Child(body,"cf_j_hand_L",new Vector3(3.575f,2.325f,.225f));
+#elif COM3D2
+        var elbow=Child(body,"Bip01 L Forearm",new Vector3(3.27f,2.325f,.225f));
+        var hand=Child(body,"Bip01 L Hand",new Vector3(3.575f,2.325f,.225f));
+#else
         var elbow=Child(body,"cf_j_forearm01_L",new Vector3(3.27f,2.325f,.225f));
         var hand=Child(body,"cf_j_hand_L",new Vector3(3.575f,2.325f,.225f));
+#endif
         Shape(body,mat,new Vector3(.34f,.135f,.13f),new Vector3(3.13f,2.31f,.225f));
         Shape(elbow,joint,Vector3.one*.13f,Vector3.zero);
         Shape(elbow,mat,new Vector3(.34f,.125f,.125f),Vector3.right*.15f);
@@ -101,6 +141,31 @@ public static class VerifyContact
     static Transform Actor(RopeRig rig)
     {
         Transform actor=Child(rig.Root,"QA character",Vector3.zero);
+#if HS1
+        actor.gameObject.AddComponent<Animator>();
+        var body=Child(Child(actor,"BodyTop",Vector3.zero),"p_cf_body_bone",Vector3.zero);
+        var hips=Child(body,"cf_J_Waist01",new Vector3(2.99f,1.90f,0));
+        var spine=Child(hips,"cf_j_spine02",new Vector3(.02f,.21f,0));
+        var chest=Child(spine,"cf_j_spine03",new Vector3(.02f,.21f,0));
+        var neck=Child(chest,"cf_j_neck",new Vector3(-.05f,.1f,0));
+        var head=Child(neck,"cf_j_head",new Vector3(-.06f,.15f,0));
+#elif HS2
+        actor.gameObject.AddComponent<AIChara.ChaControl>();
+        var body=Child(Child(actor,"BodyTop",Vector3.zero),"p_cf_body_bone",Vector3.zero);
+        var hips=Child(body,"cf_J_Waist01",new Vector3(2.99f,1.90f,0));
+        var spine=Child(hips,"cf_j_spine02",new Vector3(.02f,.21f,0));
+        var chest=Child(spine,"cf_j_spine03",new Vector3(.02f,.21f,0));
+        var neck=Child(chest,"cf_j_neck",new Vector3(-.05f,.1f,0));
+        var head=Child(neck,"cf_j_head",new Vector3(-.06f,.15f,0));
+#elif COM3D2
+        actor.gameObject.AddComponent<Maid>();
+        var body=Child(Child(actor,"BodyTop",Vector3.zero),"Bip01",Vector3.zero);
+        var hips=Child(body,"Bip01 Pelvis",new Vector3(2.99f,1.90f,0));
+        var spine=Child(hips,"Bip01 Spine0a",new Vector3(.02f,.21f,0));
+        var chest=Child(spine,"Bip01 Spine1a",new Vector3(.02f,.21f,0));
+        var neck=Child(chest,"Bip01 Neck",new Vector3(-.05f,.1f,0));
+        var head=Child(neck,"Bip01 Head",new Vector3(-.06f,.15f,0));
+#else
         actor.gameObject.AddComponent<ChaControl>();
         var body=Child(Child(actor,"BodyTop",Vector3.zero),"p_cf_body_bone",Vector3.zero);
         var hips=Child(body,"cf_j_hips",new Vector3(2.99f,1.90f,0));
@@ -108,6 +173,7 @@ public static class VerifyContact
         var chest=Child(spine,"cf_j_spine03",new Vector3(.02f,.21f,0));
         var neck=Child(chest,"cf_j_neck",new Vector3(-.05f,.1f,0));
         var head=Child(neck,"cf_j_head",new Vector3(-.06f,.15f,0));
+#endif
         return actor;
     }
 
@@ -151,14 +217,34 @@ public static class VerifyContact
         panel.Refresh();
         Settle(panel);
         Check((rig.Node(3,12)-held).magnitude<.0001f,"overlap does not double the force");
+#if COM3D2
+        
+    actor.GetComponent<Maid>().Visible=false;
+    second.GetComponent<Maid>().Visible=false;
+    Settle(panel);
+    Check((rig.Node(3,12)-top).magnitude<.0001f,"invisible actor");
+    actor.GetComponent<Maid>().Visible=true;
+    second.gameObject.SetActive(false);
+#else
         second.gameObject.SetActive(false);
+#endif
         actor.gameObject.SetActive(false);
         Settle(panel);
         Check((rig.Node(3,12)-top).magnitude<.0001f,"hidden characters");
         actor.localPosition=Vector3.left*.5f;
+#if HS1 || HS2
+        var body=actor.Find("BodyTop/p_cf_body_bone");
+        Child(body,"cf_J_ArmLow01_L",new Vector3(3.35f,2.35f,0));
+        Child(body,"cf_j_hand_L",new Vector3(3.575f,2.35f,0));
+#elif COM3D2
+        var body=actor.Find("BodyTop/Bip01");
+        Child(body,"Bip01 L Forearm",new Vector3(3.35f,2.35f,0));
+        Child(body,"Bip01 L Hand",new Vector3(3.575f,2.35f,0));
+#else
         var body=actor.Find("BodyTop/p_cf_body_bone");
         Child(body,"cf_j_forearm01_L",new Vector3(3.35f,2.35f,0));
         Child(body,"cf_j_hand_L",new Vector3(3.575f,2.35f,0));
+#endif
         actor.gameObject.SetActive(true);
         panel.Refresh();
         Settle(panel);
@@ -180,13 +266,27 @@ public static class VerifyContact
 
         // Recreate a Studio translation across the edge, between two joints.
         var standing=Actor(rig);
+#if COM3D2
+        var skeleton=standing.Find("BodyTop/Bip01");
+#else
         var skeleton=standing.Find("BodyTop/p_cf_body_bone");
+#endif
         foreach (string suffix in new [] {"_L","_R"})
         {
             float z=suffix=="_L" ? -.09f : .09f;
+#if HS1 || HS2
+            Child(skeleton,"cf_J_LegUp00"+suffix,new Vector3(3,1.83f,z));
+            Child(skeleton,"cf_J_LegLow01"+suffix,new Vector3(3,1.45f,z));
+            Child(skeleton,"cf_j_foot"+suffix,new Vector3(3,1.03f,z));
+#elif COM3D2
+            Child(skeleton,"Bip01 "+suffix.Substring(1)+" Thigh",new Vector3(3,1.83f,z));
+            Child(skeleton,"Bip01 "+suffix.Substring(1)+" Calf",new Vector3(3,1.45f,z));
+            Child(skeleton,"Bip01 "+suffix.Substring(1)+" Foot",new Vector3(3,1.03f,z));
+#else
             Child(skeleton,"cf_j_thigh00"+suffix,new Vector3(3,1.83f,z));
             Child(skeleton,"cf_j_leg01"+suffix,new Vector3(3,1.45f,z));
             Child(skeleton,"cf_j_foot"+suffix,new Vector3(3,1.03f,z));
+#endif
         }
         var probe=new GameObject("Moving pose").AddComponent<RopePanel>();
         probe.Refresh();
@@ -242,6 +342,12 @@ public static class VerifyContact
             Check((rig.Node(line,12)-original).magnitude<.0001f,"contact excluded from preset");
             rig.Reset(-1);
         }
+#if HS1
+        Debug.Log("SKYLINE CONTACT PASS "+name+" mock Animator, torso, arm, multiple, disable, manual, 16 spans");
+#elif COM3D2
+        Debug.Log("SKYLINE CONTACT PASS "+name+" mock Maid, torso, arm, multiple, disable, manual, 16 spans");
+#else
         Debug.Log("SKYLINE CONTACT PASS "+name+" mock ChaControl, torso, arm, multiple, disable, manual, 16 spans");
+#endif
     }
 }

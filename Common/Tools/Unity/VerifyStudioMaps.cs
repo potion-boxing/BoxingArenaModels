@@ -7,7 +7,7 @@ using System.Linq;
 using Potion.Boxing;
 
 // Only present in the isolated verification player, never in the mod.
-public class VerifyStudioMaps : MonoBehaviour
+public partial class VerifyStudioMaps : MonoBehaviour
 {
     static string Output;
     static string Root;
@@ -347,6 +347,11 @@ public class VerifyStudioMaps : MonoBehaviour
         cam.cullingMask = 1 << 11;
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(.045f,.07f,.11f);
+#if HS1 || HS2 || COM3D2
+        var maps = TestMaps(cam);
+        while (maps.MoveNext()) yield return maps.Current;
+    }
+#else
         var csv = Directory.GetFiles(Root,"Map_*.csv",SearchOption.AllDirectories).Single();
         var lines = File.ReadAllLines(csv).Skip(2).ToArray();
         Check(lines.Length == 3, "list");
@@ -478,6 +483,7 @@ public class VerifyStudioMaps : MonoBehaviour
         yield return new WaitForSecondsRealtime(1f);
     }
 
+#endif
     public static void Capture(Camera cam, Vector3 eye, Vector3 target, string title)
     {
         cam.transform.position = eye;
@@ -492,6 +498,19 @@ public class VerifyStudioMaps : MonoBehaviour
         var shot = new Texture2D(1280,720,TextureFormat.RGB24,false);
         shot.ReadPixels(new Rect(0,0,1280,720),0,0);
         shot.Apply();
+#if HS1 || HS2 || COM3D2
+        if (title.StartsWith("Logo"))
+        {
+            // A missing decal produces zero transitions, a solid quad only two per row.
+            var pixels=shot.GetPixels32();
+            int transitions=0;
+            int row=shot.width*(shot.height/2);
+            for (int x=1; x<shot.width; ++x)
+                if ((pixels[row+x-1].r<70)!=(pixels[row+x].r<70)) ++transitions;
+            Check(transitions>=8,"missing or opaque logo "+title);
+            Debug.Log("SKYLINE LOGO PASS "+title+" edges "+transitions);
+        }
+#endif
         File.WriteAllBytes(Path.Combine(Output,title+".png"),shot.EncodeToPNG());
         cam.targetTexture = null;
         RenderTexture.active = null;

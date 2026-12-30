@@ -1,14 +1,17 @@
 """Build the COM3D2.5 3.x package using Unity 2022.3 and the modular game references."""
-import argparse
-from pathlib import Path
-import runpy
 import os
 import subprocess
+import sys
+from pathlib import Path
+import argparse
 
 game=Path(__file__).resolve().parents[1]
-legacy=game.parent/'COM3D2'/'Tools'
-shared=runpy.run_path(str(legacy/'build.py'))
 root=game.parents[1]
+sys.path.insert(0,str(root/'Common/Tools'))
+from Unity import studio
+from Unity.items import generate
+
+from photo_placement import reduce_print
 stage=root/'.work/com25/stage'
 plugin='SkylineBoxingCOM3D25'
 filename='SkylineBoxing-COM3D25-1.3.0.zip'
@@ -30,11 +33,11 @@ def build(editor,bep,refs,model_root):
                 ('CoreModule','ImageConversionModule','AnimationModule','IMGUIModule',
                  'InputLegacyModule','JSONSerializeModule','TextRenderingModule','PhysicsModule')]
     libraries+=[unity/'UnityEngine.dll',bep,bep.parent/'0Harmony.dll',assembly]
-    dlls=shared['compile_modules'](stage,libraries,modern=True)
-    items=runpy.run_path(str(legacy/'items.py'))['generate'](stage/'Mod')
+    dlls=studio.compile_modules(stage,libraries,studio.maid_modules(),'COM3D2,COM3D25')
+    items=generate(stage/'Mod')
     # Reject older maps with lobby signs even when built from a separate worktree.
     expected=dict(Arena=(1118,619574), Training=(71,289723), WeighIn=(25,34616))
-    shared['common']['package'](game,stage,dlls,plugin,filename,items,model_root,expected)
+    studio.package(game,stage,dlls,plugin,filename,items,model_root,expected,adjust_print=reduce_print,split_all=True)
 
 
 if __name__=='__main__':

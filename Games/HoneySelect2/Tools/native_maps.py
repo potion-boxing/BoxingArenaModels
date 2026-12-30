@@ -1,6 +1,6 @@
 """Build additive Studio scenes and a Sideloader map list. No game assets required."""
 import os
-from pathlib import Path
+from Unity.studio import runtime
 import subprocess
 import zipfile
 import xml.etree.ElementTree as ET
@@ -9,7 +9,6 @@ KEYS = ('Arena','Training','WeighIn')
 VERSION = '1.5.0'
 
 def native_maps(editor, stage, game, legacy):
-    kk = game.parent/'Koikatsu'
     work = stage.parent
     version = '5.6.2f1' if legacy else '2018.4.11f1'
     project = work/('Native'+version)
@@ -24,11 +23,9 @@ def native_maps(editor, stage, game, legacy):
     assert version in (project/'ProjectSettings/ProjectVersion.txt').read_text()
     scripts = project/'Assets/Editor'
     scripts.mkdir(exist_ok=True)
-    for source in (kk/'Plugins/SkylineSet.cs', kk/'Plugins/RopeRig.cs', kk/'Tools/Native/StudioRopes.cs',
-                   game/'Plugins/StudioSet.cs', game/'Tools/BuildHoneyMaps.cs'):
+    for source in (runtime/'SkylineSet.cs', runtime/'RopeRig.cs', runtime/'StudioRopes.cs',
+                   runtime/'HoneySelect/StudioSet.cs', game/'Tools/BuildHoneyMaps.cs'):
         text = source.read_text('utf8')
-        if legacy and source.name=='SkylineSet.cs':
-            text='using InvalidDataException = System.IO.IOException;\n'+text
         (scripts/source.name).write_text('#define HS2\n'+text,encoding='utf8')
     log = run('buildNative','-projectPath',project,'-executeMethod','BuildHoneyMaps.Build')
     assert 'SKYLINE NATIVE BUNDLES PASS' in log
