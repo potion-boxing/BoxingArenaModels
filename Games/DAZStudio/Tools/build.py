@@ -150,6 +150,17 @@ def show(root):
     for label, enabled in (("On", "true"), ("Off", "false")):
         (root / ("RingOnly_" + label + ".dsa")).write_text(
             blackout.replace("@ENABLED@", enabled), encoding="ascii")
+    studio = (GAME / "Tools/studio.dsa").read_text("ascii")
+    live = (GAME / "Tools/live.dsa").read_text("ascii")
+    for action in ("Photo_Default","Photo_Training","Photo_Cinematic","Photo_Entrance","Photo_Match",
+                   "Photo_Off","Photo_Track","Ropes_Normal","Ropes_Free","Ropes_Drag","Ropes_Fit",
+                   "Ropes_Save","Ropes_Load","Ropes_Contact","Ropes_Reset","Show_LiveContact","Scale_1x","Scale_10x"):
+        script = studio.replace("@ACTION@", action)
+        if action == "Show_LiveContact":
+            combined = live.replace("&& mounted() && independent()", "&& mounted() && active() && independent()")
+            combined = combined.replace("var frame = feed.captureImage();","contact();\n            var frame = feed.captureImage();")
+            script = script.replace("// @LIVE@", combined)
+        (root / (action+".dsa")).write_text(script,encoding="ascii")
     (root / "Show_Live.dsa").write_bytes((GAME / "Tools/live.dsa").read_bytes())
     template = (GAME / "Tools/show.dsa").read_text("utf-8-sig")
     for action in ("Setup", "Frame", "Animation", "Off"):

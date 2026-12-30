@@ -74,3 +74,5 @@ SkylineBoxing 폴더 옆에 verify_live.dsa를 복사합니다. DAZStudio.exe에
 빈 장면인지 확인한 후 두 번째 카메라를 Wide → Corner → Wide로 바꾸고
 첫 번째 카메라가 유지되는지, 갱신 번호가 증가하는지, 숨김 시 상태가 복구되는지 검사합니다.
 feedcheck.log와 main3/6/9.png, feed3/6/9.png를 기록하고 이 전용 인스턴스를 종료합니다.
+
+검증용 새 폴더에 패키지를 풀고 `verify_studio.dsa`를 SkylineBoxing 폴더 옆에 복사합니다. DAZStudio.exe에 `-instanceName SkylineArtistQAE -noDefaultScene -noPrompt`와 검증 스크립트 절대 경로를 전달합니다. 빈 전용 인스턴스에서 실행한 결과는 check.log에 남습니다. 스크립트는 임시 종아리 노드로 접촉과 복귀를 검사하며, 손잡이를 이동해 수동 조작과 저장, 복원을 확인합니다. 전용 인스턴스만 종료합니다. 실제 캐릭터의 피부와 옷, 마우스 입력은 별도 확인이 필요합니다.

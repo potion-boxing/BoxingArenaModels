@@ -1,0 +1,221 @@
+// DAZ Studio version 4.x filetype DAZ Script
+// potion-boxing/BoxingArenaModels
+(function(){
+    var action="@ACTION@", selected=Scene.getPrimarySelection();
+    var labels=["Arena","Training","WeighIn"], stage=null, title="", actor=null;
+    var loaded=0, marked=0;
+    for (var i=0;i<labels.length;i++) {
+        var candidate=Scene.findNodeByLabel("Skyline "+labels[i]);
+        if (!candidate) continue;
+        loaded++; if(candidate.isSelected()) marked++;
+        if (!stage || candidate.isSelected()) {stage=candidate; title=labels[i];}
+    }
+    if(loaded>1 && marked!=1) throw new Error("Select one Skyline set. Ctrl-select the actor last for tracking.");
+    if (!stage) throw new Error("Load a Skyline set first.");
+    if (selected && selected!=stage) actor=selected;
+    if (!actor && marked) {
+        var picks=Scene.getSelectedNodeList();
+        for(i=0;i<picks.length;i++) if(picks[i]!=stage) {
+            if(actor) throw new Error("Select one actor and one set.");
+            actor=picks[i];
+        }
+    }
+    function attach(node,label,x,y,z) {
+        Scene.addNode(node);
+        node.name="Skyline"+label.replace(/ /g,"");
+        node.setLabel("Skyline "+label);
+        stage.addNodeChild(node,false);
+        node.setLocalPos(new DzVec3(x,y,z));
+        return node;
+    }
+    function child(label){return stage.findNodeChildByLabel("Skyline "+label,false);}
+    if(action=="Scale_1x" || action=="Scale_10x"){
+        stage.getScaleControl().setValue(action=="Scale_1x"?1:10);
+        return;
+    }
+    var looks={
+        Photo_Default:[140000,92,255,249,242],
+        Photo_Match:[260000,71,228,242,255],
+        Photo_Entrance:[185000,42,255,216,188],
+        Photo_Training:[215000,108,235,245,255],
+        Photo_Cinematic:[165000,60,255,195,151]
+    };
+    if(action.indexOf("Photo_")==0) {
+        var style=looks[action];
+        if(action=="Photo_Track" && !actor) throw new Error("Select a character bone first.");
+        for(var pair=0;pair<(title=="Training"?2:1);++pair){
+            var base=pair*1130;
+            var label="Photo "+(pair?"East ":"");
+            var aim=child(label+"Target");
+            if(style && !aim) aim=attach(new DzNode(),label+"Target",base,105,0);
+            for(var light=0;light<3;++light) {
+                var name=label+(light+1),lamp=child(name);
+                if(!style) {
+                    if(!lamp) continue;
+                    if(action=="Photo_Off") lamp.setVisible(false);
+                    if(action=="Photo_Track" && lamp!=actor) lamp.setPointAtTarget(actor);
+                    continue;
+                }
+                if(!lamp) lamp=attach(new DzSpotLight(),name,base+[-255,230,40][light],
+                                      [445,310,440][light],[270,260,-290][light]);
+                lamp.setPointAtTarget(aim);
+                lamp.setVisible(true);
+                lamp.getPhotometricModeControl().setValue(true);
+                lamp.getLightFluxControl().setValue(style[0]*[1,action=="Photo_Cinematic"?.15:.50,.72][light]);
+                lamp.getSpreadAngleControl().setValue(style[1]);
+                lamp.getDiffuseColorControl().setColorValue(light==2 ? new Color(175,208,255) :
+                                                          new Color(style[2],style[3],style[4]));
+            }
+        }
+        return;
+    }
+    if(title=="WeighIn") throw new Error("Select Arena or Training for ropes.");
+    var props=[], object=stage.getObject(), axes=[[1,0],[0,-1],[-1,0],[0,1]];
+    function getProp(key) {
+        var mod=object.findModifier(key);
+        if (!mod) throw new Error("Missing "+key+". Reload the set using its DSA loader.");
+        return mod.getValueChannel();
+    }
+    function register(ring,side,level,k) {
+        var id=ring+"_"+side+"_"+level+"_"+k;
+        var key="Skyline_"+id+"_";
+        var out=getProp(key+"0"),up=getProp(key+"1");
+        var dx=axes[side][0], dz=axes[side][1], span=k-147;
+        props.push({out:out,up:up,id:id,dx:dx,dz:dz,span:span,
+            x:(ring=="East"?1130:0)+(dx?dx*307.5:span),
+            y:10+30*level,z:dz?dz*307.5:span,
+            rest:out.getValue(),lift:up.getValue()});
+    }
+    for(var r=0;r<(title=="Arena"?1:2);++r)
+        for(var s=0;s<4;++s) for(var h=1;h<=4;++h) for(var k=0;k<=294;k+=147)
+            register(title=="Arena"?"Main":r?"East":"West",s,h,k);
+    if(action=="Ropes_Save" || action=="Ropes_Load") {
+        var path=getScriptFileName().replace(/\\/g,"/").replace(/[^\/]+$/,"")+
+                 "Skyline_"+title+".pose.json";
+        var file=new DzFile(path), saved=[];
+        if(action=="Ropes_Save") {
+            for(i=0;i<props.length;i++)saved.push([props[i].id,props[i].rest,props[i].lift]);
+            if(!file.open(DzFile.WriteOnly)) throw new Error("Cannot write "+path);
+            try {file.writeLine(JSON.stringify(saved));} finally {file.close();}
+        } else {
+            if(!file.open(DzFile.ReadOnly)) throw new Error("No saved pose at "+path);
+            try {saved=JSON.parse(file.read());} finally {file.close();}
+            if(!saved || saved.length!=props.length) throw new Error("Wrong number of handles.");
+            for(i=0;i<props.length;i++) {
+                var row=saved[i];
+                if(!row || row[0]!=props[i].id || typeof row[1]!="number" || typeof row[2]!="number" ||
+                   !isFinite(row[1]) || !isFinite(row[2]))throw new Error("Invalid pose.");
+                if(Math.abs(row[1])>props[i].out.getMax() || Math.abs(row[2])>props[i].up.getMax())
+                    throw new Error("Pose exceeds limits. Run Ropes_Free first.");
+            }
+            for(i=0;i<props.length;i++){
+                props[i].out.setValue(saved[i][1]);
+                props[i].up.setValue(saved[i][2]);
+            }
+        }
+        return;
+    }
+    function limit(prop) {
+        if(action=="Ropes_Reset") {prop.setValue(0);return;}
+        var free=action=="Ropes_Free", cap=free?10:1;
+        prop.setMin(-cap); prop.setMax(cap); prop.setIsClamped(true);
+        prop.setValue(Math.max(-cap,Math.min(cap,prop.getValue())));
+    }
+    if(action=="Ropes_Free" || action=="Ropes_Normal" || action=="Ropes_Reset"){
+        for(i=0;i<props.length;++i){limit(props[i].out);limit(props[i].up);}
+        return;
+    }
+    var dragging=action=="Ropes_Drag", joints=[], initial=Scene.getTime();
+    function collect(node){
+        var name=String(node.name).toLowerCase();
+        var radius=/hip|pelvis|spine|chest|abdomen/.test(name)?16:
+            /neck|head|thigh|shoulder/.test(name)?10:
+            /shin|calf|hand|forearm|foot|upperarm|ankle/.test(name)?8:0;
+        if(radius) joints.push({node:node,radius:radius});
+        for(var j=0;j<node.getNumNodeChildren();j++) collect(node.getNodeChild(j));
+    }
+    if(!dragging) {
+        if(actor) collect(actor);
+        if(!joints.length) throw new Error("Select a figure with named body bones first.");
+    }
+    function contact() {
+        var inv=stage.getWSTransform().inverse(), points=[];
+        var scale=Math.pow(Math.abs(inv.det3()),1/3);
+        for(var j=0;j<joints.length;j++) {
+            var joint=joints[j], n=joint.node;
+            if(!n) continue;
+            var p=inv.multMatrixVec(n.getWSPos());
+            var radius=joint.radius*scale;
+            points.push([p.x,p.y,p.z,radius]);
+            if(!n.getNumNodeChildren()) continue;
+            var q=inv.multMatrixVec(n.getNodeChild(0).getWSPos());
+            for(var t=1;t<=4;t++) {
+                var f=t/5;
+                points.push([p.x+(q.x-p.x)*f,p.y+(q.y-p.y)*f,p.z+(q.z-p.z)*f,radius]);
+            }
+        }
+        for(var a=0;a<props.length;a++) {
+            var c=props[a], push=0;
+            for(var b=0;b<points.length;b++){
+                var v=points[b],y=v[1]-c.y-12*c.lift,rad=v[3]+2;
+                if(Math.abs(y)>rad) continue;
+                var x=v[0]-c.x,z=v[2]-c.z;
+                var depth=x*c.dx+z*c.dz;
+                if(depth < -rad || depth > rad) continue;
+                var d=c.dx?z:x;
+                var along=d+c.span;
+                if(Math.abs(along)>293 || c.span!=(along>73.5?147:along< -73.5?-147:0))continue;
+                var width=294+(d<0?c.span:-c.span);
+                var w=1-(Math.sqrt(d*d+144)-12)/(Math.sqrt(width*width+144)-12);
+                push=Math.max(push,(depth+Math.sqrt(rad*rad-y*y))/Math.max(.25,w));
+            }
+            var target=push>0?Math.max(c.rest,Math.min(c.out.getMax(),push/35)):c.rest;
+            if(Math.abs(c.out.getValue()-target)>.0001)c.out.setValue(target);
+        }
+    }
+    if(action=="Ropes_Fit"){contact();return;}
+    function drag(){
+        for(var a=0;a<props.length;a++) {
+            var c=props[a], p=c.handle.getLocalPos();
+            var move=((p.x-c.x)*c.dx+(p.z-c.z)*c.dz)/35, lift=(p.y-c.y)/12;
+            if(Math.abs(c.out.getValue()-move)>.0001)c.out.setValue(move);
+            if(Math.abs(c.up.getValue()-lift)>.0001)c.up.setValue(lift);
+        }
+    }
+    if(backgroundProgressIsActive() || App.getRenderMgr().isRendering())
+        throw new Error("Wait for the active task to finish.");
+    function active(){
+        return Scene.findNodeByLabel("Skyline "+title)==stage &&
+            Scene.getTime().valueOf()==initial.valueOf() && stage.isVisible();
+    }
+    if(action=="Show_LiveContact"){
+        if(title!="Arena") throw new Error("Use Arena for live screens.");
+        try {
+            // @LIVE@
+        } finally {restore();}
+        return;
+    }
+    function restore(){
+        if(!dragging && !App.isClosing() && Scene.findNodeByLabel("Skyline "+title)==stage)
+            for(var a=0;a<props.length;++a) {
+                var c=props[a];
+                if(Math.abs(c.out.getValue(initial)-c.rest)>.0001)c.out.setValue(initial,c.rest);
+            }
+    }
+    startBackgroundProgress("Skyline ropes - cancel to stop",0,true);
+    try {
+        if(dragging) for(i=0;i<props.length;i++){
+            var c=props[i];
+            c.handle=attach(new DzNode(),"Pull "+c.id,c.x+c.dx*c.rest*35,c.y+12*c.lift,c.z+c.dz*c.rest*35);
+        }
+        while(!App.isClosing() && active() && !backgroundProgressIsCancelled() && !App.getRenderMgr().isRendering()) {
+            if(dragging) drag(); else contact();
+            sleep(65);processEvents();
+        }
+    } finally {
+        finishBackgroundProgress();
+        if(dragging && !App.isClosing()) for(i=0;i<props.length;i++)
+            if(props[i].handle) Scene.removeNode(props[i].handle);
+        restore();
+    }
+})();
