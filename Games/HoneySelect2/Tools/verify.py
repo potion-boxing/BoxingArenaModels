@@ -9,7 +9,7 @@ import zipfile
 com='--com3d2' in sys.argv
 sources=test_sources()
 plugin='SkylineBoxingHS2'
-filename='SkylineBoxing-HS2-Studio-1.4.0-compat-test.zip'
+filename='SkylineBoxing-HS2-Studio-1.4.0.zip'
 if com:
     subprocess.run([sys.executable,game.parent/'COM3D2/Tools/verify.py',sys.argv[1]],check=True)
     sys.exit(0)

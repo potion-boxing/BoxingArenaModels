@@ -86,12 +86,6 @@ def package(game, stage, dlls, plugin, filename, extras=None, source_root=root, 
     items = {'BepInEx/plugins/'+plugin+'/'+f.name:f for f in files}
     items.update({plugin+'-README.md':game/'README.md',plugin+'-LICENSE.txt':root/'LICENSE'})
     if extras: items.update(extras)
-    if native_editor and legacy:
-        filename=filename.replace('.zip','-compat-test.zip')
-        note=stage/'SkylineBoxingHS2-README.md'
-        note.write_text('**HS2 compatibility test - Unity 5.6.2f1**\n\n'+
-                        (game/'README.md').read_text('utf8').replace('1.4.0.zip\n','1.4.0-compat-test.zip\n'),encoding='utf8')
-        items[plugin+'-README.md']=note
     output=game/'Builds'/filename
     output.parent.mkdir(exist_ok=True)
     temp=stage/'package.partial'
@@ -113,6 +107,6 @@ if __name__=='__main__':
     parser.add_argument('--refs',type=Path,required=True)
     parser.add_argument('--bep',type=Path,required=True)
     parser.add_argument('--unity',type=Path,required=True)
-    parser.add_argument('--legacy-test',action='store_true',help='Use 5.6.2f1 for local compatibility tests only')
+    parser.add_argument('--unity562',action='store_true',help='Build the 1.4.0 scene bundles with Unity 5.6.2f1')
     args=parser.parse_args()
-    build(args.refs,args.bep,args.unity,args.legacy_test)
+    build(args.refs,args.bep,args.unity,args.unity562)
