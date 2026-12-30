@@ -185,7 +185,14 @@ int main(){
             d->SetVertexShader(skinVS);
             d->SetPixelShader(nullptr);
             d->SetVertexShaderConstantF(0,matrix,4);
+            D3DVIEWPORT9 beforeView{},afterView{};
+            DWORD beforeDepth=0,afterDepth=0;
+            CHECK(SUCCEEDED(d->GetViewport(&beforeView)));
+            CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZFUNC,&beforeDepth)));
             CHECK(!process(d,{5,4,4,0,false}));
+            CHECK(SUCCEEDED(d->GetViewport(&afterView)));
+            CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZFUNC,&afterDepth)));
+            CHECK(beforeDepth==afterDepth && !memcmp(&beforeView,&afterView,sizeof(beforeView)));
             CHECK(frame.draws==1);
             d->EndScene();
             CHECK(frame.finish(.05f));

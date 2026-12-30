@@ -53,7 +53,7 @@ void reset(){
     studio.active=-1;feed.clear();frame.release();owner=nullptr;primitive=0;kinds.clear();skinCount=0;last=0;
 }
 bool process(skyline::Device *d,skyline::Draw call){
-    if(busy || call.n<3 || (call.topology!=4 && call.topology!=5))return false;
+    if(busy || !call.supported())return false;
     skyline::Ref<IDirect3DVertexShader9> vs;
     if(FAILED(d->GetVertexShader(&vs.p))||!vs.p)return false;
     int type=classify(vs.p);

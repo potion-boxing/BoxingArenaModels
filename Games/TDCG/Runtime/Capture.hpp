@@ -1,40 +1,9 @@
 #pragma once
-#define NOMINMAX
-#include <windows.h>
-#include <d3d9.h>
+#include "Replay.hpp"
 #include "Contact.hpp"
 #include "DepthSamples.hpp"
 
 namespace skyline {
-using Device=IDirect3DDevice9;
-template<class T> struct Ref {
-    T *p=nullptr;
-    ~Ref(){ reset(); }
-    void reset(){ if(p)p->Release(); p=nullptr; }
-};
-struct Draw {
-    unsigned topology,n,first;
-    int base;
-    bool indexed;
-    bool replay(Device *d)const{
-        if(n<3 || (topology!=4 && topology!=5))return false;
-        UINT count=topology==4?n/3:n-2;
-        auto type=D3DPRIMITIVETYPE(topology);
-        Ref<IDirect3DVertexBuffer9> vb;
-        UINT off=0,stride=0;
-        D3DVERTEXBUFFER_DESC desc{};
-        if(FAILED(d->GetStreamSource(0,&vb.p,&off,&stride))||!vb.p||!stride||
-           FAILED(vb.p->GetDesc(&desc))||off>=desc.Size)return false;
-        int capacity=(desc.Size-off)/stride;
-        if(indexed){
-            if(base<0 || base>=capacity)return false;
-            return SUCCEEDED(d->DrawIndexedPrimitive(type,base,0,capacity-base,first,count));
-        }
-        if(first>unsigned(capacity)||n>unsigned(capacity)-first)return false;
-        return SUCCEEDED(d->DrawPrimitive(type,first,count));
-    }
-};
-
 struct Frame {
     static constexpr int W=240,H=160;
     Ref<IDirect3DSurface9> color,depth;
@@ -59,36 +28,21 @@ struct Frame {
     // Draw only skinned surfaces, retaining the game's pose and vertex shader.
     // Two depths keep the far side of a torso when the camera faces the ring.
     void body(Device *d,Draw call){
-        if(!allocate(d))return;
-        Ref<IDirect3DSurface9> rt,ds;
-        D3DVIEWPORT9 vp{};
-        RECT rect{};
-        if(FAILED(d->GetRenderTarget(0,&rt.p))||FAILED(d->GetDepthStencilSurface(&ds.p))||
-           FAILED(d->GetViewport(&vp))||FAILED(d->GetScissorRect(&rect)))return;
-        const D3DRENDERSTATETYPE states[]={D3DRS_ZENABLE,D3DRS_ZWRITEENABLE,D3DRS_ZFUNC,
+        UINT capacity;
+        if(!call.validate(d,capacity) || !allocate(d))return;
+        ReplayState state(d,std::array{D3DRS_ZENABLE,D3DRS_ZWRITEENABLE,D3DRS_ZFUNC,
             D3DRS_CULLMODE,D3DRS_COLORWRITEENABLE,D3DRS_STENCILENABLE,D3DRS_SCISSORTESTENABLE,
-            D3DRS_DEPTHBIAS,D3DRS_SLOPESCALEDEPTHBIAS};
-        DWORD prev[9],values[]={D3DZB_TRUE,TRUE,D3DCMP_LESSEQUAL,D3DCULL_NONE,0,FALSE,FALSE,0,0};
-        for(int i=0;i<9;i++)if(FAILED(d->GetRenderState(states[i],prev+i)))return;
-        if(FAILED(d->SetDepthStencilSurface(nullptr)))return;
-        if(SUCCEEDED(d->SetRenderTarget(0,color.p)) && SUCCEEDED(d->SetDepthStencilSurface(depth.p))){
-            for(int i=0;i<9;i++)d->SetRenderState(states[i],values[i]);
-            bool ok=true;
-            for(int half=0;half<2;half++){
-                D3DVIEWPORT9 v{0,DWORD(half*H),W,H,0,1};
-                if(FAILED(d->SetViewport(&v)) ||
-                  (!cleared && FAILED(d->Clear(0,nullptr,D3DCLEAR_ZBUFFER,0,half?0.f:1.f,0)))){ok=false;break;}
-                d->SetRenderState(D3DRS_ZFUNC,half?D3DCMP_GREATEREQUAL:D3DCMP_LESSEQUAL);
-                if(!call.replay(d))ok=false;
-            }
-            if(ok){cleared=true;draws++;}
-            for(int i=0;i<9;i++)d->SetRenderState(states[i],prev[i]);
+            D3DRS_DEPTHBIAS,D3DRS_SLOPESCALEDEPTHBIAS});
+        if(!state.bind(color.p,depth.p,{D3DZB_TRUE,TRUE,D3DCMP_LESSEQUAL,D3DCULL_NONE,0,FALSE,FALSE,0,0}))return;
+        bool ok=true;
+        for(int half=0;half<2;++half){
+            D3DVIEWPORT9 view{0,DWORD(half*H),W,H,0,1};
+            if(FAILED(d->SetViewport(&view)) ||
+              (!cleared && FAILED(d->Clear(0,nullptr,D3DCLEAR_ZBUFFER,0,half?0.f:1.f,0))))return;
+            if(half && FAILED(d->SetRenderState(D3DRS_ZFUNC,D3DCMP_GREATEREQUAL)))return;
+            if(!call.submit(d,capacity))ok=false;
         }
-        d->SetDepthStencilSurface(nullptr);
-        d->SetRenderTarget(0,rt.p);
-        d->SetDepthStencilSurface(ds.p);
-        d->SetViewport(&vp);
-        d->SetScissorRect(&rect);
+        if(ok){cleared=true;++draws;}
     }
     bool background(Device *d,Draw call,int map){
         if(FAILED(d->GetVertexShaderConstantF(0,rows,4)))return false;

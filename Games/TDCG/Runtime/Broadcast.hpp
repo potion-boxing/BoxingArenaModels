@@ -66,33 +66,19 @@ struct Broadcast {
         return at;
     }
     bool replay(Device *d,Draw call,int reg,const float *motion){
-        Ref<IDirect3DSurface9> target,rt,ds;
-        D3DVIEWPORT9 view{},small{0,0,W,H,0,1};
-        RECT rect{};
-        DWORD scissor=0,stencil=0;
+        Ref<IDirect3DSurface9> target;
+        D3DVIEWPORT9 small{0,0,W,H,0,1};
+        ReplayState state(d,std::array{D3DRS_SCISSORTESTENABLE,D3DRS_STENCILENABLE});
         float old[128];
         if(!alloc(d) || FAILED(picture[back].p->GetSurfaceLevel(0,&target.p)) ||
-           FAILED(d->GetRenderTarget(0,&rt.p)) || FAILED(d->GetDepthStencilSurface(&ds.p)) ||
-           FAILED(d->GetViewport(&view)) || FAILED(d->GetScissorRect(&rect)) ||
-           FAILED(d->GetRenderState(D3DRS_SCISSORTESTENABLE,&scissor)) ||
-           FAILED(d->GetRenderState(D3DRS_STENCILENABLE,&stencil)) ||
-           (motion && FAILED(d->GetVertexShaderConstantF(200,old,32))))return false;
-        if(FAILED(d->SetDepthStencilSurface(nullptr)))return false;
-        bool ok=SUCCEEDED(d->SetRenderTarget(0,target.p)) && SUCCEEDED(d->SetDepthStencilSurface(depth.p)) &&
-            SUCCEEDED(d->SetViewport(&small)) && SUCCEEDED(d->SetRenderState(D3DRS_SCISSORTESTENABLE,FALSE)) &&
-            SUCCEEDED(d->SetRenderState(D3DRS_STENCILENABLE,FALSE)) &&
+           (motion && FAILED(d->GetVertexShaderConstantF(200,old,32))) ||
+           !state.bind(target.p,depth.p,{FALSE,FALSE}))return false;
+        bool ok=SUCCEEDED(d->SetViewport(&small)) &&
             (started || SUCCEEDED(d->Clear(0,nullptr,D3DCLEAR_TARGET|D3DCLEAR_ZBUFFER,0xff080f18,1,0))) &&
             SUCCEEDED(d->SetVertexShaderConstantF(reg,side,4)) &&
             (!motion || SUCCEEDED(d->SetVertexShaderConstantF(200,motion,32))) && call.replay(d);
         if(motion)d->SetVertexShaderConstantF(200,old,32);
         d->SetVertexShaderConstantF(reg,main,4);
-        d->SetDepthStencilSurface(nullptr);
-        d->SetRenderTarget(0,rt.p);
-        d->SetDepthStencilSurface(ds.p);
-        d->SetViewport(&view);
-        d->SetScissorRect(&rect);
-        d->SetRenderState(D3DRS_SCISSORTESTENABLE,scissor);
-        d->SetRenderState(D3DRS_STENCILENABLE,stencil);
         started|=ok;
         return ok;
     }
