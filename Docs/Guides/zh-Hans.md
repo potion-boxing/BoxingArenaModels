@@ -10,9 +10,9 @@
 
 **[下载 Honey Select 2（StudioNEOV2）版 Skyline Boxing 1.3.0（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.3.0/SkylineBoxing-HS2-Studio-1.3.0.zip)** · [安装方法和快捷键](../../Games/HoneySelect2/README.md#简体中文)
 
-**[下载 COM3D2版 Skyline Boxing 1.2.0（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.2.0/SkylineBoxing-COM3D2-1.2.0.zip)** · [安装方法和快捷键](../../Games/COM3D2/README.md#简体中文)
+**[下载 COM3D2版 Skyline Boxing 1.2.1（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.2.1/SkylineBoxing-COM3D2-1.2.1.zip)** · [安装方法和快捷键](../../Games/COM3D2/README.md#简体中文)
 
-**[下载 COM3D2.5版 Skyline Boxing 1.2.0（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.2.0/SkylineBoxing-COM3D25-1.2.0.zip)** · [安装方法和快捷键](../../Games/COM3D25/README.md#简体中文)
+**[下载 COM3D2.5版 Skyline Boxing 1.2.1（ZIP）](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.2.1/SkylineBoxing-COM3D25-1.2.1.zip)** · [安装方法和快捷键](../../Games/COM3D25/README.md#简体中文)
 
 [MikuMikuDance 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.0.0/SkylineBoxing-MMD-1.0.0.zip) · [DAZ Studio 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.0.0/SkylineBoxing-DAZStudio-Show-1.0.0.zip) · [FFXIV GPose 0.3.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.3.0/SkylineBoxing-FFXIV-GPose-0.3.0.zip)
 
