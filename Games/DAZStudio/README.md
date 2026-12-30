@@ -1,6 +1,25 @@
 # Skyline Boxing for Daz Studio
 
+[English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
+
 ## English
+
+### First installation
+
+1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0), download `SkylineBoxing-DAZStudio-Show-1.1.0.zip`. Skip the source archives.
+2. Close DAZ Studio. Back up saves, settings and any older Skyline files outside the installation folder.
+3. Extract the entire ZIP to its own permanent folder. Keep relative paths intact.
+4. No plug-in is required. Drag `SkylineBoxing/Skyline_Arena.dsa` into the viewport. Select the arena in Scene and check Parameters → Skyline Ropes.
+
+**If something is missing**
+
+If controls are missing, load the DSA instead of the OBJ. For missing textures, restore the original folder and reopen the scene.
+
+**Update or uninstall**
+
+For updates, extract to a new folder and test a copy of the scene. To uninstall, remove the set from the scene first. Keep the old folder while any saved project still uses it. Remove only the unused Skyline folder.
+
+### Controls and details
 
 Extract the whole ZIP. In Daz Studio, drag one script from the `SkylineBoxing` folder into the viewport. Leave the folders next to the scripts in place, even after saving a scene. Daz Studio still needs the textures.
 
@@ -10,7 +29,7 @@ Extract the whole ZIP. In Daz Studio, drag one script from the `SkylineBoxing` f
 | `Skyline_Training.dsa` | West ring, centre of the canvas |
 | `Skyline_WeighIn.dsa` | Top of the weigh-in platform |
 
-Each script adds one prop and leaves existing figures in place. Use the Scene pane to remove the previous set before loading another. Keep the creator markings intact. See the included LICENSE file.
+Each script adds one prop and leaves existing figures in place. Use the Scene pane to remove the previous set before loading another. Keep the creator markings intact. See the [license](https://github.com/potion-boxing/BoxingArenaModels/blob/main/LICENSE).
 
 Select the set in Scene. Open **Parameters → Skyline Ropes**, then choose Main, West or East, a side and a rope (1 bottom, 4 top). Choose Center or either quarter point. **Out** bends outward up to 35 cm and **Up** raises the rope up to 12 cm. Negative values reverse the direction. Return the sliders to zero to reset. Straps follow the ropes. Combine small adjustments to avoid crossing adjacent ropes. Open the DSA, as the OBJ alone has no controls.
 
@@ -31,6 +50,23 @@ For a live preview after **Show_Setup.dsa**, split the viewport into two stacked
 - Select the figure root. `Ropes_Fit` adjusts the current pose once. `Ropes_Contact` follows the figure while you pose it. `Show_LiveContact` also updates the Arena screens with the same two-pane setup as Show_Live. Cancel the task to restore the original pull. Keep the timeline still and stop before saving. Bone names and approximate radii determine contact. Check loose clothing, extreme poses and nonstandard rigs manually.
 
 ## 한국어
+
+### 처음 설치하기
+
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0)에서 `SkylineBoxing-DAZStudio-Show-1.1.0.zip` 파일을 받습니다. Source code는 필요 없습니다.
+2. DAZ Studio 실행을 종료하고 세이브, 설정, 기존 Skyline 파일을 설치 폴더 밖에 복사해 둡니다.
+3. ZIP 전체를 전용 폴더에 풀고 폴더 구조와 위치를 유지합니다.
+4. 플러그인 설치 없이 `SkylineBoxing/Skyline_Arena.dsa` 파일을 뷰포트에 끌어 놓습니다. Scene에서 아레나를 선택하고 Parameters → Skyline Ropes가 보이는지 확인합니다.
+
+**문제가 생기면**
+
+로프 조절이 안 보이면 OBJ 대신 DSA를 엽니다. 텍스처가 사라졌다면 폴더를 원래 위치로 복원한 뒤 장면을 다시 엽니다.
+
+**업데이트와 삭제**
+
+업데이트는 새 폴더에 풀어 장면 사본에서 확인합니다. 삭제하려면 먼저 장면에서 세트를 제거합니다. 기존 작품이 참조하는 폴더는 보관하고 더 이상 쓰지 않는 Skyline 폴더만 지웁니다.
+
+### 조작법과 세부 설정
 
 ZIP을 모두 푼 뒤 `SkylineBoxing` 폴더의 `.dsa` 파일 하나를 DAZ Studio 뷰포트로 끌어 놓습니다. 기존 캐릭터는 움직이지 않습니다. 발바닥을 원점에 맞추면 Arena는 메인 링 중앙, Training은 서쪽 링 중앙, WeighIn은 계체대 위에 섭니다.
 
@@ -57,6 +93,23 @@ Scene에서 Skyline Wide, Ringside, Corner 중 하나를 선택하고 **Show_Fra
 
 ## 日本語
 
+### 初めての導入
+
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0) から `SkylineBoxing-DAZStudio-Show-1.1.0.zip` をダウンロードします。ソースコードは不要です。
+2. DAZ Studio を終了し、セーブデータ、設定、旧版の Skyline ファイルを別の場所にバックアップします。
+3. ZIP 全体を専用フォルダーに展開し、階層と保存場所を維持します。
+4. プラグインは不要です。`SkylineBoxing/Skyline_Arena.dsa` をビューポートにドラッグします。Scene でアリーナを選び、Parameters → Skyline Ropes を確認します。
+
+**うまくいかないとき**
+
+操作項目が出ない場合は OBJ ではなく DSA を開きます。テクスチャがない場合はフォルダーを元の場所に戻し、シーンを開き直します。
+
+**更新と削除**
+
+更新時は別フォルダーに展開し、シーンのコピーで確認します。削除時は先にシーンからセットを外します。他の作品から参照されていない Skyline フォルダーだけを削除します。
+
+### 操作と設定
+
 ZIP をすべて展開し、`SkylineBoxing` フォルダーから使いたい `.dsa` をビューポートにドラッグします。既存のフィギュアは移動しません。足裏を原点に合わせると、Arena はメインリング中央、Training は西側のリング中央、WeighIn は計量台の上に立てます。
 
 別のセットに替えるときは、先に Scene ペインで前のセットを削除してください。保存後もテクスチャの場所は変えないでください。
@@ -72,6 +125,23 @@ Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Fra
 **Show_Setup.dsa** の実行後、ビューを上下に分割します。上は撮影用に残し、下に Skyline Wide など別のカメラを指定します。両方を Texture Shaded にして **Show_Live.dsa** を実行すると、下の中央 16:9 が 8 面に映ります。映像の繰り返しを避けるには下の画角からスクリーンを外します。保存やレンダリングの前に Scene の **Skyline Screens** を非表示にすると、中継が終了して元のテクスチャに戻ります。
 
 ## 简体中文
+
+### 首次安装
+
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0) 下载 `SkylineBoxing-DAZStudio-Show-1.1.0.zip`，无需下载源码。
+2. 关闭 DAZ Studio，将存档、设置和旧版 Skyline 文件备份到安装目录外。
+3. 将整个 ZIP 解压到单独的固定目录，保留目录结构。
+4. 无需插件。把 `SkylineBoxing/Skyline_Arena.dsa` 拖入视口，在 Scene 选中主赛场，确认 Parameters → Skyline Ropes 出现。
+
+**常见问题**
+
+若无控制项，请打开 DSA 而非 OBJ。若缺贴图，请恢复原目录后重新打开场景。
+
+**更新与卸载**
+
+更新时解压到新目录，用场景副本测试。卸载前先从场景移除布景，只删除不再被任何项目引用的 Skyline 目录。
+
+### 操作和设置
 
 完整解压 ZIP，将 `SkylineBoxing` 文件夹中的一个 `.dsa` 文件拖到视口中。脚本不会移动现有角色。将脚底对准原点，角色就会站在主擂台中央（Arena）、西侧训练擂台中央（Training）或称重台上（WeighIn）。
 
@@ -89,6 +159,23 @@ Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Fra
 
 ## 繁體中文
 
+### 首次安裝
+
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0) 下載 `SkylineBoxing-DAZStudio-Show-1.1.0.zip`，無須下載原始碼。
+2. 關閉 DAZ Studio，將存檔、設定和舊版 Skyline 檔案備份到安裝目錄外。
+3. 將完整 ZIP 解壓縮到獨立的固定資料夾，保留資料夾結構。
+4. 無須外掛。將 `SkylineBoxing/Skyline_Arena.dsa` 拖入檢視區，在 Scene 選取主場館，確認 Parameters → Skyline Ropes 出現。
+
+**常見問題**
+
+若無控制項，請開啟 DSA 而非 OBJ。若缺貼圖，請還原原資料夾後重新開啟場景。
+
+**更新與移除**
+
+更新時解壓縮至新資料夾，用場景副本測試。移除前先從場景移除佈景，僅刪除已無任何專案使用的 Skyline 資料夾。
+
+### 操作與設定
+
 完整解壓縮 ZIP，將 `SkylineBoxing` 資料夾中的一個 `.dsa` 檔案拖曳到視窗中。腳本會保留現有角色的位置。將腳底對齊原點，角色就會站在主擂台中央（Arena）、西側訓練擂台中央（Training）或過磅台上（WeighIn）。
 
 切換場景前，請先在 Scene 面板移除原本的場景模型。儲存後請勿移動貼圖資料夾。
@@ -104,6 +191,23 @@ Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Fra
 執行 **Show_Setup.dsa** 後將檢視區上下分割。上方保留拍攝視角，下方選擇另一台攝影機，例如 Skyline Wide。兩邊都選 Texture Shaded，再執行 **Show_Live.dsa**，八面螢幕就會即時顯示下方檢視區中央的 16:9 畫面。請避免讓下方攝影機拍到螢幕，以免畫面反覆出現。儲存或算圖前，在 Scene 隱藏 **Skyline Screens** 即可停止轉播並還原貼圖。
 
 ## Deutsch
+
+### Erste Installation
+
+1. Lade unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0) `SkylineBoxing-DAZStudio-Show-1.1.0.zip` herunter. Den Quellcode brauchst du nicht.
+2. Schließe DAZ Studio. Sichere Spielstände, Einstellungen und vorhandene Skyline-Dateien außerhalb des Installationsordners.
+3. Entpacke die ganze ZIP in einen eigenen, festen Ordner. Behalte die Ordnerstruktur bei.
+4. Du brauchst kein Plug-in. Ziehe `SkylineBoxing/Skyline_Arena.dsa` ins Ansichtsfenster. Wähle die Arena in Scene und prüfe Parameters → Skyline Ropes.
+
+**Fehlersuche**
+
+Fehlen die Regler, öffne die DSA statt der OBJ. Fehlen Texturen, stelle den ursprünglichen Ordner wieder her und öffne die Szene erneut.
+
+**Update und Deinstallation**
+
+Teste Updates in einem neuen Ordner mit einer Szenenkopie. Entferne das Set zuerst aus der Szene. Lösche nur Skyline-Ordner, auf die kein Projekt mehr zugreift.
+
+### Bedienung und Einstellungen
 
 Entpacke das gesamte ZIP-Archiv. Ziehe eine `.dsa`-Datei aus `SkylineBoxing` in den Ansichtsbereich. Vorhandene Figuren bleiben an ihrem Platz. Liegen die Fußsohlen am Ursprung, steht die Figur in der Mitte des Hauptrings (Arena), im Zentrum des westlichen Trainingsrings (Training) oder auf dem Wiegepodest (WeighIn).
 

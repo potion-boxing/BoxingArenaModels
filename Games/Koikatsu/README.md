@@ -41,6 +41,31 @@ Koikatsu/
 
 ## English
 
+### First installation
+
+1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/koikatsu-v1.6.0), download `SkylineBoxing-KK-Studio-1.6.0.zip`. Skip the source archives.
+2. Close CharaStudio. Back up saves, settings and any older Skyline files outside the installation folder.
+3. Use the folder containing `CharaStudio.exe`. If BepInEx 5 works, keep it. Otherwise extract the matching Windows x64 ZIP from [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) here. Launch once and exit. Check for `BepInEx/config/BepInEx.cfg` before continuing. If another loader owns winhttp.dll, check compatibility first.
+4. If Sideloader is missing, install [ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases) for BepInEx 5, then extract the KK package from [BepisPlugins](https://github.com/IllusionMods/BepisPlugins/releases) beside `CharaStudio.exe`. Keep the Skyline .zipmod intact in mods/.
+5. Extract the Skyline ZIP beside `CharaStudio.exe`. Merge matching folders. Check this path relative to the executable
+   - `BepInEx/plugins/SkylineBoxing/SkylineCore.dll`
+   - `mods/SkylineBoxing-KK-Studio-1.6.0.zipmod`
+6. In CharaStudio, open Arena with **Map list → Skyline Boxing**. Press Ctrl + Shift + R. The rope panel should open.
+
+**If something is missing**
+
+If the panel is missing, look for a nested BepInEx/BepInEx folder and check BepInEx/LogOutput.log for Skyline errors. If the map is missing, check Sideloader, the game prefix and duplicate ZIPMODs.
+
+**Update or uninstall**
+
+Close the game and move only these Skyline files or folders out of the game directory. Keep other mods and loaders. For updates, install the new complete ZIP after this step.
+
+- `BepInEx/plugins/SkylineBoxing/`
+- `mods/SkylineBoxing-KK-Studio-1.6.0.zipmod`
+- `BepInEx/plugins/SkylineRopes/ (legacy)`
+
+### Controls and details
+
 In the rope panel, turn on **Free mode** to drag farther up, down or sideways and extend the FK and offset ranges. The posts stay fixed. Each ring has separate normal and free pose slots. Turn it off to return to your normal pose.
 
 Hold **Ctrl + Shift** and press **− / =** on the number row to shrink or enlarge the map (0.1× to 20×). **8** switches between 1× and 10×. **9** resets the map to 1×. Characters stay in place. Reloading the map resets the scale.
@@ -101,6 +126,31 @@ The plug-in provides its own FK controls. It does not register Studio item FK ha
 
 ## 한국어
 
+### 처음 설치하기
+
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/koikatsu-v1.6.0)에서 `SkylineBoxing-KK-Studio-1.6.0.zip` 파일을 받습니다. Source code는 필요 없습니다.
+2. CharaStudio 실행을 종료하고 세이브, 설정, 기존 Skyline 파일을 설치 폴더 밖에 복사해 둡니다.
+3. `CharaStudio.exe` 파일이 있는 폴더가 기준입니다. BepInEx 5가 이미 작동하면 그대로 사용합니다. 처음이라면 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)에서 Windows x64 ZIP을 받아 이 폴더에 풉니다. 게임을 한 번 실행하고 종료한 뒤 `BepInEx/config/BepInEx.cfg` 파일을 확인합니다. 다른 로더의 winhttp.dll은 덮어쓰지 마십시오.
+4. Sideloader가 없다면 BepInEx 5용 [ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases) 설치 후 [BepisPlugins](https://github.com/IllusionMods/BepisPlugins/releases)의 KK 패키지를 `CharaStudio.exe` 옆에 풉니다. Skyline .zipmod는 풀지 않고 mods/에 둡니다.
+5. Skyline ZIP을 `CharaStudio.exe` 옆에 풀고 이름이 같은 폴더끼리 합칩니다. 실행 파일 위치에서 다음 경로를 확인합니다
+   - `BepInEx/plugins/SkylineBoxing/SkylineCore.dll`
+   - `mods/SkylineBoxing-KK-Studio-1.6.0.zipmod`
+6. CharaStudio에서 **맵 목록 → Skyline Boxing** 항목으로 아레나를 불러옵니다. Ctrl + Shift + R로 로프 창이 열리는지 확인합니다.
+
+**문제가 생기면**
+
+창이 열리지 않으면 BepInEx/BepInEx처럼 폴더가 중복됐는지 확인하고 BepInEx/LogOutput.log에서 Skyline 오류를 찾습니다. 맵이 없으면 Sideloader, 게임별 접두사, 중복 ZIPMOD를 확인합니다.
+
+**업데이트와 삭제**
+
+게임 종료 후 아래 Skyline 항목만 게임 폴더 밖으로 옮깁니다. 다른 모드와 로더는 유지합니다. 업데이트할 때는 그다음 새 ZIP 전체를 설치합니다.
+
+- `BepInEx/plugins/SkylineBoxing/`
+- `mods/SkylineBoxing-KK-Studio-1.6.0.zipmod`
+- `BepInEx/plugins/SkylineRopes/ (legacy)`
+
+### 조작법과 세부 설정
+
 로프 패널에서 **Free mode**를 켜면 위아래와 안팎으로 더 멀리 당길 수 있고 FK 각도와 오프셋 범위도 넓어집니다. 양 끝은 기둥에 고정됩니다. 링마다 두 모드의 포즈를 따로 저장하며, 끄면 일반 모드의 포즈로 돌아갑니다.
 
 **Ctrl + Shift**를 누른 채 숫자열의 **− / =**로 맵을 축소하거나 확대합니다(0.1~20배). **8**은 1배와 10배를 전환하고 **9**는 기본 크기로 복원합니다. 캐릭터 위치와 크기는 유지됩니다. 맵을 다시 불러오면 1배로 돌아갑니다.
@@ -157,6 +207,31 @@ Unity 5.6.2에서 테스트용 골격으로 로프의 접촉 반응을 확인했
 
 ## 日本語
 
+### 初めての導入
+
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/koikatsu-v1.6.0) から `SkylineBoxing-KK-Studio-1.6.0.zip` をダウンロードします。ソースコードは不要です。
+2. CharaStudio を終了し、セーブデータ、設定、旧版の Skyline ファイルを別の場所にバックアップします。
+3. `CharaStudio.exe` のあるフォルダーを使います。BepInEx 5 が動いていれば再導入は不要です。初回は [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) の Windows x64 版をここに展開します。一度起動して終了し、`BepInEx/config/BepInEx.cfg` ができたか確認します。別のローダーの winhttp.dll は上書きしないでください。
+4. Sideloader がない場合は BepInEx 5 用の [ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases) を入れ、[BepisPlugins](https://github.com/IllusionMods/BepisPlugins/releases) の KK 版を `CharaStudio.exe` と同じ場所に展開します。Skyline の .zipmod は展開せず mods/ に置きます。
+5. Skyline の ZIP を `CharaStudio.exe` と同じ場所に展開し、同名フォルダーを統合します。実行ファイルから見た確認先は次のとおりです
+   - `BepInEx/plugins/SkylineBoxing/SkylineCore.dll`
+   - `mods/SkylineBoxing-KK-Studio-1.6.0.zipmod`
+6. CharaStudio で **マップ一覧 → Skyline Boxing** を使いアリーナを開きます。Ctrl + Shift + R でロープパネルが開けば成功です。
+
+**うまくいかないとき**
+
+パネルが開かない場合は BepInEx/BepInEx の二重配置と BepInEx/LogOutput.log の Skyline エラーを確認します。マップが出ない場合は Sideloader、ゲームの接頭辞、ZIPMOD の重複を確認します。
+
+**更新と削除**
+
+終了後、以下の Skyline 項目だけをゲーム外に移します。他の MOD やローダーは残します。更新時は続けて新版の ZIP 全体を導入します。
+
+- `BepInEx/plugins/SkylineBoxing/`
+- `mods/SkylineBoxing-KK-Studio-1.6.0.zipmod`
+- `BepInEx/plugins/SkylineRopes/ (legacy)`
+
+### 操作と設定
+
 ロープパネルの **Free mode** をオンにすると、上下や内外に大きく引っ張れます。FK とオフセットの調整範囲も広がります。両端は固定です。ポーズはリングごとに通常用と自由操作用に分けて保存され、オフにすると通常のポーズに戻ります。
 
 **Ctrl + Shift** を押しながら数字列の **− / =** でマップを縮小・拡大します（0.1～20倍）。**8** で1倍と10倍を切り替え、**9** で1倍に戻します。キャラクターの位置と大きさは変わりません。マップを読み直すと1倍に戻ります。
@@ -198,6 +273,31 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 
 ## 简体中文
 
+### 首次安装
+
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/koikatsu-v1.6.0) 下载 `SkylineBoxing-KK-Studio-1.6.0.zip`，无需下载源码。
+2. 关闭 CharaStudio，将存档、设置和旧版 Skyline 文件备份到安装目录外。
+3. 找到 `CharaStudio.exe` 所在目录。已有可用的 BepInEx 5 可直接沿用。首次安装请将 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) 的 Windows x64 版解压至此。启动并退出游戏，确认已生成 `BepInEx/config/BepInEx.cfg`。请勿覆盖其他加载器的 winhttp.dll。
+4. 若缺少 Sideloader，先安装适配 BepInEx 5 的 [ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases)，再将 [BepisPlugins](https://github.com/IllusionMods/BepisPlugins/releases) 的 KK 版解压到 `CharaStudio.exe` 所在目录。Skyline 的 .zipmod 保持原样放入 mods/。
+5. 将 Skyline ZIP 解压到 `CharaStudio.exe` 所在目录，合并同名文件夹。检查以下相对路径
+   - `BepInEx/plugins/SkylineBoxing/SkylineCore.dll`
+   - `mods/SkylineBoxing-KK-Studio-1.6.0.zipmod`
+6. 在 CharaStudio 中用 **地图列表 → Skyline Boxing** 打开主赛场。按 Ctrl + Shift + R 确认围绳面板出现。
+
+**常见问题**
+
+若没有面板，检查是否多了一层 BepInEx/BepInEx，并查看 BepInEx/LogOutput.log 中的 Skyline 错误。若地图缺失，检查 Sideloader、游戏前缀及重复的 ZIPMOD。
+
+**更新与卸载**
+
+退出游戏后，只移出以下 Skyline 项目，保留其他模组和加载器。更新时再安装新版完整 ZIP。
+
+- `BepInEx/plugins/SkylineBoxing/`
+- `mods/SkylineBoxing-KK-Studio-1.6.0.zipmod`
+- `BepInEx/plugins/SkylineRopes/ (legacy)`
+
+### 操作和设置
+
 在绳索面板中打开 **Free mode**，可向上、下、内、外拉得更远，FK 和偏移量的调节范围也会扩大。绳索两端保持固定。每个擂台的两种模式各自保存姿势，关闭后恢复普通模式的姿势。
 
 按住 **Ctrl + Shift**，用数字行的 **− / =** 缩小或放大地图（0.1 至 20 倍）。**8** 在 1 倍和 10 倍之间切换，**9** 恢复原始大小。角色的位置和大小保持不变。重新加载地图后恢复 1 倍。
@@ -236,6 +336,31 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 预设与 Studio 场景分开保存，不包含自动接触效果。
 
 ## 繁體中文
+
+### 首次安裝
+
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/koikatsu-v1.6.0) 下載 `SkylineBoxing-KK-Studio-1.6.0.zip`，無須下載原始碼。
+2. 關閉 CharaStudio，將存檔、設定和舊版 Skyline 檔案備份到安裝目錄外。
+3. 找到 `CharaStudio.exe` 所在資料夾。已有可用的 BepInEx 5 可直接沿用。首次安裝請將 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) 的 Windows x64 版解壓縮至此。啟動並結束遊戲，確認已產生 `BepInEx/config/BepInEx.cfg`。請勿覆寫其他載入器的 winhttp.dll。
+4. 若缺少 Sideloader，先安裝適用於 BepInEx 5 的 [ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases)，再將 [BepisPlugins](https://github.com/IllusionMods/BepisPlugins/releases) 的 KK 版解壓縮至 `CharaStudio.exe` 所在資料夾。Skyline 的 .zipmod 保持原樣放入 mods/。
+5. 將 Skyline ZIP 解壓縮至 `CharaStudio.exe` 所在資料夾，合併同名資料夾。檢查以下相對路徑
+   - `BepInEx/plugins/SkylineBoxing/SkylineCore.dll`
+   - `mods/SkylineBoxing-KK-Studio-1.6.0.zipmod`
+6. 在 CharaStudio 中用 **地圖清單 → Skyline Boxing** 開啟主場館。按 Ctrl + Shift + R 確認圍繩面板出現。
+
+**常見問題**
+
+若沒有面板，檢查是否多了一層 BepInEx/BepInEx，並查看 BepInEx/LogOutput.log 中的 Skyline 錯誤。若地圖未出現，檢查 Sideloader、遊戲前綴及重複的 ZIPMOD。
+
+**更新與移除**
+
+結束遊戲後，僅移出以下 Skyline 項目，保留其他模組和載入器。更新時再安裝新版完整 ZIP。
+
+- `BepInEx/plugins/SkylineBoxing/`
+- `mods/SkylineBoxing-KK-Studio-1.6.0.zipmod`
+- `BepInEx/plugins/SkylineRopes/ (legacy)`
+
+### 操作與設定
 
 在繩索面板開啟 **Free mode**，可往上、下、內、外拉得更遠，FK 和偏移量的調整範圍也會擴大。繩索兩端保持固定。每個擂台的兩種模式各自儲存姿勢，關閉後會還原一般模式的姿勢。
 
@@ -276,6 +401,31 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 
 ## Deutsch
 
+### Erste Installation
+
+1. Lade unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/koikatsu-v1.6.0) `SkylineBoxing-KK-Studio-1.6.0.zip` herunter. Den Quellcode brauchst du nicht.
+2. Schließe CharaStudio. Sichere Spielstände, Einstellungen und vorhandene Skyline-Dateien außerhalb des Installationsordners.
+3. Öffne den Ordner mit `CharaStudio.exe`. Falls BepInEx 5 noch fehlt, entpacke dort die Windows-Version x64 von [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2). Starte und beende das Spiel einmal und prüfe, ob `BepInEx/config/BepInEx.cfg` existiert. Überschreibe keine winhttp.dll eines anderen Loaders.
+4. Fehlt Sideloader, installiere [ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases) für BepInEx 5 und entpacke dann das Paket KK von [BepisPlugins](https://github.com/IllusionMods/BepisPlugins/releases) neben `CharaStudio.exe`. Lass die Skyline-Datei .zipmod in mods/ gepackt.
+5. Entpacke die Skyline-ZIP neben `CharaStudio.exe` und führe gleichnamige Ordner zusammen. Prüfe diesen Pfad im Spielordner
+   - `BepInEx/plugins/SkylineBoxing/SkylineCore.dll`
+   - `mods/SkylineBoxing-KK-Studio-1.6.0.zipmod`
+6. Öffne in CharaStudio die Arena über **Kartenliste → Skyline Boxing**. Mit Strg + Umschalt + R sollte sich das Seilmenü öffnen.
+
+**Fehlersuche**
+
+Fehlt das Menü, prüfe, ob BepInEx/BepInEx doppelt angelegt wurde. Suche in BepInEx/LogOutput.log nach Skyline-Fehlern. Fehlt die Karte, prüfe Sideloader, das Spielkürzel und doppelte ZIPMODs.
+
+**Update und Deinstallation**
+
+Beende das Spiel und verschiebe nur die folgenden Skyline-Dateien und Ordner aus dem Spielordner. Behalte andere Mods und Loader. Für ein Update installiere anschließend die neue vollständige ZIP.
+
+- `BepInEx/plugins/SkylineBoxing/`
+- `mods/SkylineBoxing-KK-Studio-1.6.0.zipmod`
+- `BepInEx/plugins/SkylineRopes/ (legacy)`
+
+### Bedienung und Einstellungen
+
 Im Seilmenü erweitert **Free mode** den Spielraum beim Ziehen sowie für FK und Versatz. Die Enden bleiben an den Pfosten befestigt. Jeder Ring speichert beide Posen getrennt. Beim Ausschalten kehrst du zur normalen Pose zurück.
 
 Halte **Strg + Umschalt** und drücke **− / =** in der Zahlenreihe, um die Karte zu verkleinern oder zu vergrößern (0,1× bis 20×). **8** wechselt zwischen 1× und 10×. **9** oder erneutes Laden setzt die Größe auf 1× zurück. Position und Größe der Figuren bleiben gleich.
@@ -308,4 +458,4 @@ Schließe CharaStudio. Entferne bei einer früheren Installation nur die `.zipmo
 ---
 
 <!-- repository links -->
-[이용 조건](../../LICENSE) · [빌드와 테스트 범위](Tools/README.md) · [이전 단축키 플러그인](LegacyPlugin.md)
+[이용 조건](https://github.com/potion-boxing/BoxingArenaModels/blob/main/LICENSE) · [빌드와 테스트 범위](https://github.com/potion-boxing/BoxingArenaModels/blob/main/Games/Koikatsu/Tools/README.md) · [이전 단축키 플러그인](https://github.com/potion-boxing/BoxingArenaModels/blob/main/Games/Koikatsu/LegacyPlugin.md)

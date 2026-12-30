@@ -12,6 +12,27 @@
 
 ## English
 
+### First installation
+
+1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.5.0), download `SkylineBoxing-FFXIV-GPose-0.5.0.zip`. Skip the source archives.
+2. Close FFXIV. Back up saves, settings and any older Skyline files outside the installation folder.
+3. Extract the entire ZIP to its own permanent folder. Keep relative paths intact.
+4. Start via [XIVLauncher](https://github.com/goatcorp/FFXIVQuickLauncher#readme) with Dalamud enabled. In Dalamud Settings → Experimental → Custom Plugin Repositories, add the two URLs below separately with + and save. In /xlplugins install and enable [Penumbra](https://github.com/xivdev/Penumbra#installation) and [Brio](https://github.com/Etheirys/Brio#installation).
+   - `https://raw.githubusercontent.com/xivdev/Penumbra/master/repo.json`
+   - `https://raw.githubusercontent.com/Ottermandias/SeaOfStars/main/repo.json`
+5. In /penumbra import the top-level Arena PMP and enable it in the collection used by Brio props. Enter GPose, open /brio and spawn Gigantic Meol (9001, 269, 1). The ring should replace the prop. For automatic contact use the separate [Skyline Live](Live/README.md#english) instructions.
+6. Optional desktop tools only. Install [Python 3](https://www.python.org/downloads/windows/) with Tk and the py launcher. In the extracted folder run `py -m pip install numpy pillow moderngl` → `py studio.py` / `py monitor.py`
+
+**If something is missing**
+
+If the original prop appears, check the collection and conflicts, then respawn it. Never enable the standard and Live PMP for the same prop together.
+
+**Update or uninstall**
+
+For Live run /skyrope off first, disable Skyline Live and remove its Dev Plugin Location. Disable the Skyline PMPs, respawn the original prop and remove only the Skyline mods. Import the new files to update.
+
+### Controls and details
+
 **[Skyline Live · Automatic rope contact](Live/README.md#english)**
 
 Use the bundled Skyline Live plugin for automatic contact. The standard PMPs below use fixed poses. Choose one mode per ring.
@@ -36,6 +57,27 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 ```
 
 ## 한국어
+
+### 처음 설치하기
+
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.5.0)에서 `SkylineBoxing-FFXIV-GPose-0.5.0.zip` 파일을 받습니다. Source code는 필요 없습니다.
+2. FFXIV 실행을 종료하고 세이브, 설정, 기존 Skyline 파일을 설치 폴더 밖에 복사해 둡니다.
+3. ZIP 전체를 전용 폴더에 풀고 폴더 구조와 위치를 유지합니다.
+4. Dalamud를 켠 [XIVLauncher](https://github.com/goatcorp/FFXIVQuickLauncher#readme)로 실행합니다. Dalamud Settings → Experimental → Custom Plugin Repositories에서 아래 두 주소를 하나씩 +로 추가하고 저장합니다. /xlplugins에서 [Penumbra](https://github.com/xivdev/Penumbra#installation)와 [Brio](https://github.com/Etheirys/Brio#installation)를 설치하고 활성화합니다.
+   - `https://raw.githubusercontent.com/xivdev/Penumbra/master/repo.json`
+   - `https://raw.githubusercontent.com/Ottermandias/SeaOfStars/main/repo.json`
+5. /penumbra에서 최상위 Arena PMP를 가져와 Brio 소품용 컬렉션에서 켭니다. GPose에서 /brio를 열고 Gigantic Meol (9001, 269, 1)을 생성하면 링이 나타납니다. 자동 접촉은 [Skyline Live](Live/README.md#한국어) 안내에 따라 전환합니다.
+6. 선택 사항인 외부 편집기에만 필요합니다. Tk와 py 실행기를 포함해 [Python 3](https://www.python.org/downloads/windows/)를 설치한 뒤 압축을 푼 폴더에서 실행합니다. `py -m pip install numpy pillow moderngl` → `py studio.py` / `py monitor.py`
+
+**문제가 생기면**
+
+원래 소품이 보이면 컬렉션과 모드 충돌을 확인한 뒤 다시 생성합니다. 같은 소품에 기본 PMP와 Live PMP를 동시에 켜지 마십시오.
+
+**업데이트와 삭제**
+
+Live는 먼저 /skyrope off를 실행하고 Skyline Live를 끈 뒤 Dev Plugin Locations에서 해당 경로만 뺍니다. Skyline PMP를 끄고 소품을 다시 생성해 원상 복구를 확인합니다. Skyline 모드만 제거하고 업데이트 시 새 파일을 가져옵니다.
+
+### 조작법과 세부 설정
 
 **[Skyline Live · 로프 자동 접촉](Live/README.md#한국어)**
 
@@ -62,6 +104,27 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 
 ## 日本語
 
+### 初めての導入
+
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.5.0) から `SkylineBoxing-FFXIV-GPose-0.5.0.zip` をダウンロードします。ソースコードは不要です。
+2. FFXIV を終了し、セーブデータ、設定、旧版の Skyline ファイルを別の場所にバックアップします。
+3. ZIP 全体を専用フォルダーに展開し、階層と保存場所を維持します。
+4. Dalamud を有効にして [XIVLauncher](https://github.com/goatcorp/FFXIVQuickLauncher#readme) から起動します。Dalamud Settings → Experimental → Custom Plugin Repositories に下の URL を一つずつ + で追加して保存します。/xlplugins で [Penumbra](https://github.com/xivdev/Penumbra#installation) と [Brio](https://github.com/Etheirys/Brio#installation) をインストールして有効にします。
+   - `https://raw.githubusercontent.com/xivdev/Penumbra/master/repo.json`
+   - `https://raw.githubusercontent.com/Ottermandias/SeaOfStars/main/repo.json`
+5. /penumbra で直下の Arena PMP を読み込み、Brio の小道具用コレクションで有効にします。GPose で /brio を開き Gigantic Meol (9001, 269, 1) を出すとリングが表示されます。自動接触は [Skyline Live](Live/README.md#日本語) の手順に従います。
+6. 外部編集ツールのみ任意で [Python 3](https://www.python.org/downloads/windows/) を Tk と py ランチャー付きで導入し、展開先で実行します。 `py -m pip install numpy pillow moderngl` → `py studio.py` / `py monitor.py`
+
+**うまくいかないとき**
+
+元の小道具が出る場合はコレクションと競合を確認して再生成します。同じ小道具で通常版と Live 版を併用しないでください。
+
+**更新と削除**
+
+Live は先に /skyrope off を実行し、Skyline Live を無効化して Dev Plugin Locations から該当パスを外します。Skyline PMP を無効にして小道具を再生成し、Skyline の MOD だけを削除します。更新時は新版を読み込みます。
+
+### 操作と設定
+
 **[Skyline Live · ロープの自動接触](Live/README.md#日本語)**
 
 自動接触には同梱の Skyline Live と専用 PMP を使います。以下の通常版 PMP は固定ポーズ用です。同じリングで併用しないでください。
@@ -86,6 +149,27 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 ```
 
 ## 简体中文
+
+### 首次安装
+
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.5.0) 下载 `SkylineBoxing-FFXIV-GPose-0.5.0.zip`，无需下载源码。
+2. 关闭 FFXIV，将存档、设置和旧版 Skyline 文件备份到安装目录外。
+3. 将整个 ZIP 解压到单独的固定目录，保留目录结构。
+4. 启用 Dalamud 并通过 [XIVLauncher](https://github.com/goatcorp/FFXIVQuickLauncher#readme) 启动。在 Dalamud Settings → Experimental → Custom Plugin Repositories 用 + 逐个添加下方两个网址并保存。在 /xlplugins 安装并启用 [Penumbra](https://github.com/xivdev/Penumbra#installation) 和 [Brio](https://github.com/Etheirys/Brio#installation)。
+   - `https://raw.githubusercontent.com/xivdev/Penumbra/master/repo.json`
+   - `https://raw.githubusercontent.com/Ottermandias/SeaOfStars/main/repo.json`
+5. 在 /penumbra 导入顶层 Arena PMP，在 Brio 道具使用的集合中启用。进入 GPose，打开 /brio，生成 Gigantic Meol (9001, 269, 1) 后应显示拳台。自动接触请按 [Skyline Live](Live/README.md#简体中文) 指南切换。
+6. 仅可选桌面工具需要带 Tk 和 py 启动器的 [Python 3](https://www.python.org/downloads/windows/)。在解压目录运行以下命令。 `py -m pip install numpy pillow moderngl` → `py studio.py` / `py monitor.py`
+
+**常见问题**
+
+若仍显示原道具，检查集合与冲突并重新生成。同一道具不要同时启用普通版和 Live PMP。
+
+**更新与卸载**
+
+Live 先运行 /skyrope off，禁用 Skyline Live 并移除对应开发插件路径。禁用 Skyline PMP，重新生成原道具，只移除 Skyline 模组。更新时导入新文件。
+
+### 操作和设置
 
 **[Skyline Live · 围绳自动接触](Live/README.md#简体中文)**
 
@@ -112,6 +196,27 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 
 ## 繁體中文
 
+### 首次安裝
+
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.5.0) 下載 `SkylineBoxing-FFXIV-GPose-0.5.0.zip`，無須下載原始碼。
+2. 關閉 FFXIV，將存檔、設定和舊版 Skyline 檔案備份到安裝目錄外。
+3. 將完整 ZIP 解壓縮到獨立的固定資料夾，保留資料夾結構。
+4. 啟用 Dalamud 並透過 [XIVLauncher](https://github.com/goatcorp/FFXIVQuickLauncher#readme) 啟動。在 Dalamud Settings → Experimental → Custom Plugin Repositories 用 + 逐一加入下方兩個網址並儲存。在 /xlplugins 安裝並啟用 [Penumbra](https://github.com/xivdev/Penumbra#installation) 和 [Brio](https://github.com/Etheirys/Brio#installation)。
+   - `https://raw.githubusercontent.com/xivdev/Penumbra/master/repo.json`
+   - `https://raw.githubusercontent.com/Ottermandias/SeaOfStars/main/repo.json`
+5. 在 /penumbra 匯入最上層的 Arena PMP，於 Brio 道具使用的集合中啟用。進入 GPose，開啟 /brio，生成 Gigantic Meol (9001, 269, 1) 後應顯示擂台。自動接觸請依 [Skyline Live](Live/README.md#繁體中文) 指南切換。
+6. 僅選用的桌面工具需要含 Tk 和 py 啟動器的 [Python 3](https://www.python.org/downloads/windows/)。在解壓縮資料夾執行下列指令。 `py -m pip install numpy pillow moderngl` → `py studio.py` / `py monitor.py`
+
+**常見問題**
+
+若仍顯示原道具，檢查集合及衝突後重新生成。同一道具請勿同時啟用一般版及 Live PMP。
+
+**更新與移除**
+
+Live 先執行 /skyrope off，停用 Skyline Live 並移除對應的開發外掛路徑。停用 Skyline PMP，重新生成原道具，只移除 Skyline 模組。更新時匯入新檔案。
+
+### 操作與設定
+
 **[Skyline Live · 圍繩自動接觸](Live/README.md#繁體中文)**
 
 自動接觸需搭配隨附的 Skyline Live 外掛和專用 PMP。下方一般版 PMP 使用固定姿勢，同一擂台只能啟用一種模式。
@@ -136,6 +241,27 @@ python screen.py "photo.jpg" Arena-Custom.pmp
 ```
 
 ## Deutsch
+
+### Erste Installation
+
+1. Lade unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.5.0) `SkylineBoxing-FFXIV-GPose-0.5.0.zip` herunter. Den Quellcode brauchst du nicht.
+2. Schließe FFXIV. Sichere Spielstände, Einstellungen und vorhandene Skyline-Dateien außerhalb des Installationsordners.
+3. Entpacke die ganze ZIP in einen eigenen, festen Ordner. Behalte die Ordnerstruktur bei.
+4. Starte über [XIVLauncher](https://github.com/goatcorp/FFXIVQuickLauncher#readme) mit aktiviertem Dalamud. Füge die beiden URLs unter Dalamud Settings → Experimental → Custom Plugin Repositories einzeln mit + hinzu und speichere. Installiere und aktiviere [Penumbra](https://github.com/xivdev/Penumbra#installation) und [Brio](https://github.com/Etheirys/Brio#installation) über /xlplugins.
+   - `https://raw.githubusercontent.com/xivdev/Penumbra/master/repo.json`
+   - `https://raw.githubusercontent.com/Ottermandias/SeaOfStars/main/repo.json`
+5. Importiere in /penumbra die Arena-PMP aus dem Hauptordner und aktiviere sie in der Sammlung für Brio-Requisiten. Öffne in GPose /brio und erzeuge Gigantic Meol (9001, 269, 1). Jetzt sollte der Ring erscheinen. Für automatischen Kontakt siehe [Skyline Live](Live/README.md#deutsch).
+6. Nur für die optionalen Desktop-Werkzeuge brauchst du [Python 3](https://www.python.org/downloads/windows/) mit Tk und py-Launcher. Öffne das Terminal im entpackten Ordner. `py -m pip install numpy pillow moderngl` → `py studio.py` / `py monitor.py`
+
+**Fehlersuche**
+
+Siehst du die ursprüngliche Requisite, prüfe Sammlung und Konflikte und erzeuge sie erneut. Nutze für dieselbe Requisite nie Standard und Live gleichzeitig.
+
+**Update und Deinstallation**
+
+Bei Live zuerst /skyrope off ausführen, Skyline Live deaktivieren und den zugehörigen Dev-Plugin-Pfad entfernen. Deaktiviere die Skyline-PMPs und erzeuge die Originalrequisite erneut. Entferne nur die Skyline-Mods und importiere für ein Update die neuen Dateien.
+
+### Bedienung und Einstellungen
 
 **[Skyline Live · Automatischer Seilkontakt](Live/README.md#deutsch)**
 

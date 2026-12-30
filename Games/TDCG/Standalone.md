@@ -41,7 +41,26 @@ XP5/
 
 ## English
 
-Only Live Studio needs [ReShade](https://reshade.me/#download). Back up your game and saves first. In the **Full Add-On Support** installer, select `ObsDX9.exe` instead of the launcher and choose **DirectX 9**. If `d3d9.dll` already exists, check which mod uses it before continuing. Do not overwrite it.
+### First installation
+
+1. Choose one ZIP under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0). Standard and Tall set the top rope to 130 or 160 cm. Only Live Studio includes the add-on. For backgrounds alone, skip steps 3 and 4.
+2. Close XP5. Back up saves, settings and any older Skyline files outside the installation folder.
+3. Run [ReShade · Full Add-On Support](https://reshade.me/#download). Select ObsDX9.exe, not the launcher, then DirectX 9. On **Select effects to install**, click **Skip**. No shader pack or preset is required. Do not overwrite an existing d3d9.dll.
+4. Place SkylineContact.addon32 next to the 32-bit d3d9.dll, outside arcs/.
+5. Copy the extracted Skyline TAHs beside arcs/base.tah. Select Arena. In Live, Ctrl + F11 toggles the screens and Ctrl + F10 toggles contact. Live Studio only — Ctrl + Shift + left drag adjusts a rope. With Ctrl + Shift held, F toggles Free mode, L cycles lighting and D dims the stands in Arena.
+
+**If something is missing**
+
+If only the background works, check ReShade’s Add-ons list and try Arena instead of a fixed Pose background.
+
+**Update or uninstall**
+
+Close the game and move only these Skyline files or folders out of the game directory. Keep other mods and loaders. For updates, install the new complete ZIP after this step.
+
+- `arcs/SkylineBoxing_*.tah`
+- `SkylineContact.addon32` (Live Studio)
+
+### Controls and details
 
 | New in 1.1.0 | How to use it |
 |---|---|
@@ -55,7 +74,26 @@ For Live, install ReShade with full add-on support first. Keep any existing D3D9
 
 ## 한국어
 
-Live Studio에만 [ReShade](https://reshade.me/#download)가 필요합니다. 게임 폴더와 별도 저장 데이터부터 백업합니다. **Full Add-On Support** 설치 프로그램에서 런처 대신 `ObsDX9.exe`를 선택한 뒤 **DirectX 9**를 고릅니다. 기존 `d3d9.dll`이 있으면 덮어쓰지 말고 어떤 모드가 사용하는지 확인합니다.
+### 처음 설치하기
+
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0)에서 ZIP 하나만 받습니다. 맨 위 로프 높이는 Standard 130cm, Tall 160cm입니다. 애드온은 Live Studio에만 동봉됩니다. 배경만 쓰려면 3~4단계를 건너뜁니다.
+2. XP5 실행을 종료하고 세이브, 설정, 기존 Skyline 파일을 설치 폴더 밖에 복사해 둡니다.
+3. [ReShade · Full Add-On Support](https://reshade.me/#download) 설치 프로그램에서 런처 대신 ObsDX9.exe를 고르고 DirectX 9를 선택합니다. **Select effects to install** 화면은 **Skip**을 누릅니다. 효과 팩이나 프리셋은 필요 없습니다. 기존 d3d9.dll은 덮어쓰지 마십시오.
+4. 32비트 d3d9.dll 옆에 SkylineContact.addon32를 둡니다. arcs/ 밖입니다.
+5. 압축을 푼 Skyline TAH를 arcs/base.tah 옆에 넣고 배경에서 Arena를 고릅니다. Live에서 Ctrl + F11은 전광판, Ctrl + F10은 자동 접촉 전환입니다. Live Studio에서 Ctrl + Shift를 누른 채 왼쪽 버튼으로 로프를 끕니다. 같은 조합에 F는 Free 모드, L은 조명 전환, D는 일반 아레나의 관중석 암전입니다.
+
+**문제가 생기면**
+
+배경만 나오면 ReShade의 Add-ons 목록을 확인하고 고정 Pose 배경 대신 Arena를 선택합니다.
+
+**업데이트와 삭제**
+
+게임 종료 후 아래 Skyline 항목만 게임 폴더 밖으로 옮깁니다. 다른 모드와 로더는 유지합니다. 업데이트할 때는 그다음 새 ZIP 전체를 설치합니다.
+
+- `arcs/SkylineBoxing_*.tah`
+- `SkylineContact.addon32` (Live Studio)
+
+### 조작법과 세부 설정
 
 | 1.1.0 변경 사항 | 사용법 |
 |---|---|
@@ -69,7 +107,26 @@ Live는 ReShade의 full add-on support 버전을 설치한 뒤 `d3d9.dll` 옆에
 
 ## 日本語
 
-[ReShade](https://reshade.me/#download) が必要なのは Live Studio のみです。ゲームとセーブデータをバックアップし、**Full Add-On Support** 版のインストーラーでランチャーではなく `ObsDX9.exe` と **DirectX 9** を選びます。既存の `d3d9.dll` は上書きせず、使用中の MOD を確認してください。
+### 初めての導入
+
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) から ZIP を一つ選びます。最上段は Standard が130cm、Tall が160cmです。アドオンは Live Studio のみです。背景だけなら手順3と4を飛ばします。
+2. XP5 を終了し、セーブデータ、設定、旧版の Skyline ファイルを別の場所にバックアップします。
+3. [ReShade · Full Add-On Support](https://reshade.me/#download) でランチャーではなく ObsDX9.exe、次に DirectX 9 を選びます。**Select effects to install** では **Skip** を押します。エフェクトとプリセットは不要です。既存の d3d9.dll は上書きしないでください。
+4. 32ビットの d3d9.dll と同じ場所に SkylineContact.addon32 を置きます。arcs/ の外です。
+5. 展開した Skyline の TAH を arcs/base.tah の隣に置き、Arena を選びます。Live では Ctrl + F11 で中継、Ctrl + F10 で接触を切り替えます。 Live Studio では Ctrl + Shift を押しながら左ドラッグでロープを調節します。同じキーを押したまま F で Free、L で照明、D で通常アリーナの客席を暗くします。
+
+**うまくいかないとき**
+
+背景しか表示されない場合は ReShade の Add-ons 一覧を確認し、固定 Pose ではなく Arena を選びます。
+
+**更新と削除**
+
+終了後、以下の Skyline 項目だけをゲーム外に移します。他の MOD やローダーは残します。更新時は続けて新版の ZIP 全体を導入します。
+
+- `arcs/SkylineBoxing_*.tah`
+- `SkylineContact.addon32` (Live Studio)
+
+### 操作と設定
 
 | 1.1.0 の変更点 | 使い方 |
 |---|---|
@@ -83,7 +140,26 @@ Live は ReShade の full add-on support 版を導入し、`SkylineContact.addon
 
 ## 简体中文
 
-仅 Live Studio 需要 [ReShade](https://reshade.me/#download)。请先备份游戏和存档。在 **Full Add-On Support** 安装程序中选择 `ObsDX9.exe` 和 **DirectX 9**，不要选择启动器。若已有 `d3d9.dll`，请先确认哪个模组在使用它，切勿覆盖。
+### 首次安装
+
+1. 从 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) 选一个 ZIP。顶绳高度为 Standard 130 厘米或 Tall 160 厘米。仅 Live Studio 含插件。只用背景请跳过第 3、4 步。
+2. 关闭 XP5，将存档、设置和旧版 Skyline 文件备份到安装目录外。
+3. 运行 [ReShade · Full Add-On Support](https://reshade.me/#download)，选择 ObsDX9.exe 而非启动器，然后选 DirectX 9。在 **Select effects to install** 点击 **Skip**。无需效果包或预设。请勿覆盖已有的 d3d9.dll。
+4. 将 SkylineContact.addon32 放在 32 位 d3d9.dll 旁边，放在 arcs/ 外。
+5. 将解压出的 Skyline TAH 放在 arcs/base.tah 旁，选择 Arena。Live 中 Ctrl + F11 切换大屏，Ctrl + F10 切换自动接触。 仅 Live Studio 支持按住 Ctrl + Shift 左键拖动围绳。保持按键，F 切换 Free，L 切换灯光，D 调暗普通主赛场的观众席。
+
+**常见问题**
+
+若仅显示背景，检查 ReShade 的 Add-ons 列表，改选 Arena 而非固定 Pose。
+
+**更新与卸载**
+
+退出游戏后，只移出以下 Skyline 项目，保留其他模组和加载器。更新时再安装新版完整 ZIP。
+
+- `arcs/SkylineBoxing_*.tah`
+- `SkylineContact.addon32` (Live Studio)
+
+### 操作和设置
 
 | 1.1.0 更新 | 使用方法 |
 |---|---|
@@ -97,7 +173,26 @@ Live 需要 ReShade 的 full add-on support 版。将 `SkylineContact.addon32` �
 
 ## 繁體中文
 
-只有 Live Studio 需要 [ReShade](https://reshade.me/#download)。請先備份遊戲和存檔。在 **Full Add-On Support** 安裝程式中選擇 `ObsDX9.exe` 和 **DirectX 9**，不要選啟動器。若已有 `d3d9.dll`，請先確認哪個模組正在使用，切勿覆寫。
+### 首次安裝
+
+1. 從 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) 選一個 ZIP。頂繩高度為 Standard 130 公分或 Tall 160 公分。僅 Live Studio 含外掛。只用背景請跳過第 3、4 步。
+2. 關閉 XP5，將存檔、設定和舊版 Skyline 檔案備份到安裝目錄外。
+3. 執行 [ReShade · Full Add-On Support](https://reshade.me/#download)，選擇 ObsDX9.exe 而非啟動器，再選 DirectX 9。在 **Select effects to install** 點選 **Skip**。無須效果包或預設。請勿覆寫已有的 d3d9.dll。
+4. 將 SkylineContact.addon32 放在 32 位元 d3d9.dll 旁邊，放在 arcs/ 外。
+5. 將解壓縮的 Skyline TAH 放在 arcs/base.tah 旁，選取 Arena。Live 中 Ctrl + F11 切換大螢幕，Ctrl + F10 切換自動接觸。 僅 Live Studio 支援按住 Ctrl + Shift 以左鍵拖曳圍繩。保持按鍵，F 切換 Free，L 切換燈光，D 調暗一般主場館的觀眾席。
+
+**常見問題**
+
+若只有背景，檢查 ReShade 的 Add-ons 清單，改選 Arena 而非固定 Pose。
+
+**更新與移除**
+
+結束遊戲後，僅移出以下 Skyline 項目，保留其他模組和載入器。更新時再安裝新版完整 ZIP。
+
+- `arcs/SkylineBoxing_*.tah`
+- `SkylineContact.addon32` (Live Studio)
+
+### 操作與設定
 
 | 1.1.0 更新 | 使用方式 |
 |---|---|
@@ -111,7 +206,26 @@ Live 需要 ReShade 的 full add-on support 版。將 `SkylineContact.addon32` �
 
 ## Deutsch
 
-Nur Live Studio braucht [ReShade](https://reshade.me/#download). Sichere vorher Spiel und Spielstände. Wähle im Installer mit **Full Add-On Support** die Datei `ObsDX9.exe` anstelle des Launchers und dann **DirectX 9**. Falls `d3d9.dll` schon vorhanden ist, prüfe zuerst, welche Mod sie verwendet. Überschreibe sie nicht.
+### Erste Installation
+
+1. Wähle unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) eine ZIP. Standard hat 130 cm, Tall 160 cm Seilhöhe. Nur Live Studio enthält das Add-on. Für reine Hintergründe überspringe Schritt 3 und 4.
+2. Schließe XP5. Sichere Spielstände, Einstellungen und vorhandene Skyline-Dateien außerhalb des Installationsordners.
+3. Wähle in [ReShade · Full Add-On Support](https://reshade.me/#download) die ObsDX9.exe statt des Launchers und dann DirectX 9. Klicke bei **Select effects to install** auf **Skip**. Du brauchst keine Effekte oder Presets. Überschreibe keine vorhandene d3d9.dll.
+4. Lege SkylineContact.addon32 neben die 32-Bit-Datei d3d9.dll, außerhalb von arcs/.
+5. Kopiere die entpackten Skyline-TAHs neben arcs/base.tah. Wähle Arena. In Live schaltet Strg + F11 die Bildschirme um, Strg + F10 den Kontakt. Nur Live Studio — Halte Strg + Umschalt und ziehe ein Seil mit der linken Maustaste. Mit denselben Zusatztasten schaltet F den Free-Modus um, L wechselt das Licht und D dimmt die Tribüne in der normalen Arena.
+
+**Fehlersuche**
+
+Falls nur der Hintergrund funktioniert, prüfe die Add-ons in ReShade und wähle Arena statt einer festen Pose.
+
+**Update und Deinstallation**
+
+Beende das Spiel und verschiebe nur die folgenden Skyline-Dateien und Ordner aus dem Spielordner. Behalte andere Mods und Loader. Für ein Update installiere anschließend die neue vollständige ZIP.
+
+- `arcs/SkylineBoxing_*.tah`
+- `SkylineContact.addon32` (Live Studio)
+
+### Bedienung und Einstellungen
 
 | Neu in 1.1.0 | Bedienung |
 |---|---|
