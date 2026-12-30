@@ -3,6 +3,22 @@
 Extract the entire ZIP before opening a stage. Use the model panel's Load
 button to select a PMX file. Keep its PNG files in the same folder.
 
+### Lighting and rope contact in MME
+
+In **Effect Mapping**, assign the stage folder's `Photo_Default.fx`, `Photo_Match.fx`, `Photo_Entrance.fx`, `Photo_Training.fx` or `Photo_Cinematic.fx` to the stage. Applying one to a character replaces its current effect. Keep a copy of your project. To follow an actor on the entrance walkway use **Outside Parent** on BlueAim or RedAim.
+
+For contact, use one standard Japanese rig named `Fighter.pmx` or edit that filename in the effects using Shift-JIS. Expand Arena or Training into material subsets. Assign the matching `RopeContact_*.fx` **only** to the `Rope_` materials, including the straps. For the arena monitor's SkylineFeed pass, repeat both assignments with their `_Feed.fx` versions. To turn contact off, assign the photo effect again. Keep the stage upright and unrotated. The effect follows eight joints, cannot detect clothing or save its motion as VMD, and may miss fast or deep intersections. Use the PMX translation handles directly to key a free pose.
+
+### MME 촬영 조명과 로프 접촉
+
+**Effect Mapping**에서 해당 맵 폴더에 있는 `Photo_*.fx`를 무대에 적용합니다. Default는 기본 조명, Match는 링 중심, Entrance는 입장 연출, Training은 넓은 범위, Cinematic은 따뜻한 색감입니다. 캐릭터에 적용하면 기존 효과가 교체됩니다. 입장 조명은 BlueAim 또는 RedAim의 **Outside Parent**를 인물 상체에 연결하면 따라갑니다.
+
+1. 표준 일본어 본을 쓰는 캐릭터 한 명을 `Fighter.pmx`로 불러옵니다. 파일명이 다르면 사용할 효과 파일의 `Fighter.pmx`를 실제 이름으로 바꾸고 Shift-JIS로 저장합니다.
+2. 아레나나 훈련실을 재질별로 펼친 뒤 세로 띠를 포함한 **`Rope_` 재질에만** 같은 프리셋의 `RopeContact_*.fx`를 적용합니다. 해제할 때는 `Photo_*.fx`를 다시 적용합니다.
+3. 아레나 전광판에도 표시하려면 **SkylineFeed** 탭에서 무대와 로프에 각각 대응하는 `_Feed.fx` 파일을 지정합니다.
+
+무대를 회전하지 않은 상태에서 사용합니다. 몸통, 손목, 무릎과 발목의 위치를 따라 렌더링할 때 로프가 휩니다. 의상 두께와 깊게 관통한 자세는 감지하지 못할 수 있습니다. 자동 변형은 VMD에 저장되지 않습니다. 자유 조작은 PMX 로프 본을 선택하고 이동 도구로 직접 드래그한 뒤 키프레임을 등록합니다.
+
 | Model | Standing position at the origin |
 | --- | --- |
 | Skyline_Arena/Skyline_Arena.pmx | Centre of the main ring |

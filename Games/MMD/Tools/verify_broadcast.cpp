@@ -16,7 +16,8 @@ static void draw(IDirect3DDevice9 *device,ID3DXEffect *fx,Vertex *v){
     OK(fx->EndPass());
     OK(fx->End());
 }
-int main(){
+int main(int argc,char **){
+    const bool contact=argc>1;
     HWND window=CreateWindowA("STATIC","Skyline monitor check",WS_POPUP,0,0,512,288,nullptr,nullptr,GetModuleHandle(nullptr),nullptr);
     CHECK(window);
     auto api=Direct3DCreate9(D3D_SDK_VERSION);
@@ -31,7 +32,7 @@ int main(){
     auto create=reinterpret_cast<decltype(&D3DXCreateEffectFromFileA)>(GetProcAddress(dll,"D3DXCreateEffectFromFileA"));
     CHECK(create);
     ID3DXEffect *feed=nullptr,*panel=nullptr;
-    OK(create(d,"SkylineFeed.fx",nullptr,nullptr,0,nullptr,&feed,nullptr));
+    OK(create(d,contact?"RopeContact_Default_Feed.fx":"SkylineFeed.fx",nullptr,nullptr,0,nullptr,&feed,nullptr));
     OK(create(d,"SkylineBroadcast.fx",nullptr,nullptr,0,nullptr,&panel,nullptr));
     OK(feed->SetTechnique("MainPlain"));
     OK(panel->SetTechnique("Panels"));
@@ -82,6 +83,19 @@ int main(){
         CHECK(count>100);
         return float(sum)/count;
     };
+    if(contact){
+        float hip[]={31.2f,6,10}, neck[]={31.2f,15,10};
+        float rest=frame(30.75f,0,0);
+        OK(feed->SetFloatArray("Hip",hip,3));
+        OK(feed->SetFloatArray("Neck",neck,3));
+        float pushed=frame(30.75f,0,0);
+        hip[0]=neck[0]=0;
+        OK(feed->SetFloatArray("Hip",hip,3));
+        OK(feed->SetFloatArray("Neck",neck,3));
+        float release=frame(30.75f,0,0);
+        std::printf("Rope x centroid rest %.1f contact %.1f release %.1f\n",rest,pushed,release);
+        CHECK(pushed-rest>6 && std::abs(rest-release)<1);
+    }
     float base=frame(0,0,0), moved=frame(9,0,0), camera=frame(0,40,0);
     float pan=frame(0,40,.25f), reset=frame(0,0,0);
     std::printf("Subject centroid (px) base %.1f, subject moved %.1f, camera moved %.1f, monitor panned %.1f, reset %.1f\n",base,moved,camera,pan,reset);

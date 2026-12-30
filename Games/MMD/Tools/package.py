@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 import show
+import photo
 from zipfile import ZipFile, ZIP_DEFLATED
 from build import OUT, FOCUS, GAME, stages
 
@@ -17,6 +18,9 @@ def package():
         assert sha256((folder/(name+'.pmx')).read_bytes()).hexdigest() == meta['pmxSHA256']
         names = {name+'.pmx', 'source.json', *meta['textures']}
         names.update('source%02d.png'%i for i in range(len(images)))
+        for filename, data in photo.files(title).items():
+            assert (folder/filename).read_bytes() == data
+            names.add(filename)
         if title == 'Arena':
             for filename,data in show.files().items():
                 assert (folder/filename).read_bytes() == data

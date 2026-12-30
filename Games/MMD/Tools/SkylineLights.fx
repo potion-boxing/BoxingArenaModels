@@ -1,3 +1,4 @@
+#define SKYLINE_STAGE_SCALE 1.0
 // Skyline Boxing / potion-boxing. Optional MME object shader for PMX.
 float4x4 World : WORLD;
 #ifdef SKYLINE_FEED
@@ -14,7 +15,7 @@ float4 feedClip(float3 worldPos) {
     float3 y = cross(z,x);
     float3 v = worldPos-Eye;
     float depth = dot(v,z);
-    const float nearPlane=0.1, farPlane=3000.0;
+    const float nearPlane=0.1*SKYLINE_STAGE_SCALE, farPlane=3000.0*SKYLINE_STAGE_SCALE;
     return float4(dot(v,x)*2.605089*9.0/16.0, dot(v,y)*2.605089,
                   (depth-nearPlane)*farPlane/(farPlane-nearPlane), depth);
 }
@@ -85,12 +86,12 @@ float cone(float3 p, float3 n, float3 lamp, float3 aim, float radius, float reac
 }
 
 float entrance(float3 p, float3 n, float3 lamp, float3 aim, float dim, float boost, float wide) {
-    float radius = 15.5*(1.0+wide);
-    float key = cone(p,n,lamp,aim,radius,300.0);
+    float radius = (15.5*SKYLINE_STAGE_SCALE)*(1.0+wide);
+    float key = cone(p,n,lamp,aim,radius,(300.0*SKYLINE_STAGE_SCALE));
     float2 delta = RingCenter.xz-aim.xz;
     float2 forward = delta/max(length(delta),0.001);
-    float3 front = aim+float3(forward.x*26.0,8.5,forward.y*26.0);
-    float fill = cone(p,n,front,aim,radius,70.0);
+    float3 front = aim+float3(forward.x*(26.0*SKYLINE_STAGE_SCALE),(8.5*SKYLINE_STAGE_SCALE),forward.y*(26.0*SKYLINE_STAGE_SCALE));
+    float fill = cone(p,n,front,aim,radius,(70.0*SKYLINE_STAGE_SCALE));
     return step(0.001,length(lamp-aim))*(key+0.81818*fill)*1.65*saturate(1.0-dim)*(1.0+boost);
 }
 

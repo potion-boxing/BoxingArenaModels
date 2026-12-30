@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import runpy
 import show
+import photo
 from struct import pack
 
 import numpy as np
@@ -120,6 +121,8 @@ def export(title, folder):
             w(pack('<11fB5fii3B', *rgb,1, 0,0,0,1, *(rgb*.45), 15,
                    0,0,0,1,0, tex,-1,0,1,0)+text('')+pack('<i',len(faces)))
         rig.write(w,text,[p[0] for p in parts])
+    for filename, data in photo.files(title).items():
+        (folder/filename).write_bytes(data)
     if title == 'Arena':
         for filename, data in show.files().items():
             (folder/filename).write_bytes(data)

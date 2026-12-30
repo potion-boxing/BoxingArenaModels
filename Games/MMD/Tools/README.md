@@ -53,3 +53,5 @@ try { & ../BroadcastTest.exe } finally { Pop-Location }
 ```
 
 검증 프로그램은 단색 사각형을 두 번째 카메라로 렌더링하고 전광판 효과로 다시 그려 픽셀 위치를 비교합니다. MMD의 모델 제출과 MME의 자동 효과 연결은 실제 설치 환경에서 별도로 확인해야 합니다. 카메라 본과 주 카메라를 각각 이동해 중계 구도가 독립적으로 유지되는지 확인합니다. 주 시점에서 벗어난 인물과 반투명 재질, 전용 셰이더에 의존하는 인물의 표시도 확인합니다. 추가 렌더 패스는 프레임 비용을 늘리므로 미사용 시 액세서리를 제거합니다.
+
+Run `python verify_photo.py` after building. Pass `contact` to BroadcastTest.exe in Skyline_Arena for the DX9 joint contact and release test. The test supplies synthetic joints. Check MME material assignments and bone lookup with the actual fighter separately.
