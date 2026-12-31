@@ -7,6 +7,7 @@ namespace Potion.Boxing
     public sealed class NeoStudio : MonoBehaviour
     {
         SkylineSet current;
+        SceneReset reset;
         const float DefaultScale = 1f;
         float scale = DefaultScale;
         Behaviour pausedCamera;
@@ -46,6 +47,7 @@ namespace Potion.Boxing
             {
                 if (current != null) current.Dispose();
                 current = null;
+                reset = null;
             }
         }
 
@@ -64,6 +66,7 @@ namespace Potion.Boxing
                 next.Place(focus, scale);
                 Clear();
                 current = next;
+                reset = new SceneReset();
                 StudioCore.SetRoom(current.Root.transform, name);
                 Debug.Log("[Skyline HS1] Loaded " + name);
             }
@@ -95,7 +98,7 @@ namespace Potion.Boxing
             }
             if (current != null)
             {
-                if (!current.Root) Clear();
+                if (!current.Root || reset.Changed()) Clear();
                 else StudioCore.Poll();
             }
             if (StudioCore.Pressed(KeyCode.Alpha1)) Show("Arena");

@@ -239,6 +239,10 @@ Mit denselben Zusatztasten öffnet **R** die Seilsteuerung für Maus und FK. In 
 
 Slider drag locks the camera until release. · 슬라이더를 드래그하는 동안 카메라가 잠깁니다.
 
+StudioNEO reset uses an existing Harmony hook when available. Without it, only replacement of the scene data is detected. If the map remains, press **Ctrl + Shift + Backspace**. No loader changes are needed.
+
+기존 Harmony가 없으면 장면 데이터가 교체될 때만 초기화를 감지합니다. 맵이 남으면 **Ctrl + Shift + Backspace**를 누르세요. 로더를 변경할 필요는 없습니다.
+
 ## Installed files
 
 IPA startup log · `[Skyline HS1] IPA ready 1.1.1`

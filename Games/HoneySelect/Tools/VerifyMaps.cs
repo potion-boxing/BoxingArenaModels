@@ -7,6 +7,16 @@ using System.Collections;
 using System.Linq;
 using Potion.Boxing;
 
+namespace Studio
+{
+    public sealed class Studio
+    {
+        static readonly Studio instance = new Studio();
+        public static Studio Instance { get { return instance; } }
+        public object sceneInfo = new object();
+    }
+}
+
 public partial class VerifyStudioMaps
 {
     // Use IPA's actual discovery and executable filter against the DLL from the ZIP.
@@ -68,7 +78,18 @@ public partial class VerifyStudioMaps
                 Check(!control.enabled, "preserve external lock");
                 UnityEngine.Object.Destroy(control);
             }
-            neo.GetMethod("Clear", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(host, null);
+            if (map == "Arena")
+            {
+                Studio.Studio.Instance.sceneInfo = new object();
+                neo.GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(host, null);
+            }
+            else if (map == "Training")
+            {
+                assembly.GetType("Potion.Boxing.SceneReset").GetMethod("AfterReset",
+                    BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
+                neo.GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(host, null);
+            }
+            else neo.GetMethod("Clear", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(host, null);
             Check(!room.gameObject.activeSelf && core.GetProperty("Room").GetValue(null, null) == null, "IPA clear");
         }
         type.GetMethod("OnApplicationQuit").Invoke(plugin, null);
