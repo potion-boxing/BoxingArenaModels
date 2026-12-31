@@ -6,15 +6,21 @@
 
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
+**Scene saves · 장면 저장**
+
+HSExtSave for HS1 is optional and not included. Check the StudioNEO output log for `[Skyline HS1] HSExtSave scene settings ready`. Everyone opening the scene needs the map files and both plugins. Save a new copy of an older scene after setting up the arena. Live contacts and tracked actor references are recalculated.
+
+HS1용 HSExtSave는 선택 사항이며 동봉하지 않습니다. StudioNEO 로그에서 위 문구가 보이면 연결된 상태입니다. 장면을 공유받는 쪽에도 맵과 두 플러그인이 필요합니다. 기존 장면은 아레나를 설정한 후 새 파일로 저장하세요. 실시간 접촉과 추적 대상은 다시 계산합니다.
+
 ## English
 
 > **Use only with working IPA in StudioNEO. Do not patch the game or change loaders. Move the old Skyline plugin outside the game before upgrading.**
 >
-> 1.0.0 → 1.1.3 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 outside the game
+> 1.0.0 → 1.2.0 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 outside the game
 
 ### First installation
 
-1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.3.zip` (IPA)
+1. `SkylineBoxing-HS1-StudioNEO-IPA-1.2.0.zip` (IPA)
 2. Close StudioNEO. Back up saves, settings and any older Skyline files outside the installation folder.
 3. Use only with working IPA in StudioNEO. Do not patch the game or change loaders. Move the old Skyline plugin outside the game before upgrading.
 4. Extract the Skyline ZIP beside `StudioNEO_64.exe / StudioNEO_32.exe`. Merge matching folders. Check this path relative to the executable
@@ -39,7 +45,7 @@ In the rope panel, turn on **Free mode** to drag farther up, down or sideways an
 
 On any map, open **Ctrl + Shift + L → Photo**, turn on **Photo lights** and choose Default / Match / Entrance / Training / Cinematic. Moving a slider switches to Custom. Turn Photo lights off to restore the previous lighting. In Arena, use **Ring only** independently or switch to **Entrances** for the walkway lights.
 
-Open an empty scene. Hold **Ctrl + Shift** and press **1** for the arena, **2** for training or **3** for the weigh-in. These sets load by shortcut and must be selected again after reopening the scene. The ring mat or scale sits at the origin. Existing characters stay where you placed them.
+Open an empty scene. Hold **Ctrl + Shift** and press **1** for the arena, **2** for training or **3** for the weigh-in. With HSExtSave for HS1 installed in Plugins, use StudioNEO Save and Load normally. The scene stores the set, placement, visibility, lighting, broadcast camera, manual rope poses and automatic contact switch. Import keeps the current set. Without HSExtSave, select the set again by shortcut. The ring mat or scale sits at the origin. Existing characters stay where you placed them.
 
 With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **L** opens entrance lights and **B** opens the live feed in the arena.
 
@@ -47,11 +53,11 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 > **IPA가 이미 작동하는 StudioNEO 전용입니다. 게임 패치나 로더 교체는 하지 마세요. 구버전 Skyline 플러그인은 게임 밖으로 옮기세요.**
 >
-> 1.0.0 → 1.1.3 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 게임 폴더 밖
+> 1.0.0 → 1.2.0 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 게임 폴더 밖
 
 ### 처음 설치하기
 
-1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.3.zip` (IPA)
+1. `SkylineBoxing-HS1-StudioNEO-IPA-1.2.0.zip` (IPA)
 2. StudioNEO 실행을 종료하고 세이브, 설정, 기존 Skyline 파일을 설치 폴더 밖에 복사해 둡니다.
 3. IPA가 이미 작동하는 StudioNEO 전용입니다. 게임 패치나 로더 교체는 하지 마세요. 구버전 Skyline 플러그인은 게임 밖으로 옮기세요.
 4. Skyline ZIP을 `StudioNEO_64.exe / StudioNEO_32.exe` 옆에 풀고 이름이 같은 폴더끼리 합칩니다. 실행 파일 위치에서 다음 경로를 확인합니다
@@ -76,7 +82,7 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 세 맵에서 **Ctrl + Shift + L → Photo**를 열고 **Photo lights**를 켠 뒤 Default / Match / Entrance / Training / Cinematic 중 하나를 선택합니다. 슬라이더를 움직이면 Custom으로 전환됩니다. Photo lights를 끄면 이전 조명으로 돌아갑니다. 아레나의 **Ring only**는 따로 켤 수 있습니다. 입장로 조명은 **Entrances**에서 조절합니다.
 
-빈 장면에서 **Ctrl + Shift**를 누른 채 **1**은 아레나, **2**는 훈련실, **3**은 계체장을 선택합니다. 장면을 다시 열 때도 단축키로 세트를 불러옵니다. 링 바닥이나 체중계 윗면이 원점에 맞춰지며 기존 캐릭터 위치는 유지됩니다.
+빈 장면에서 **Ctrl + Shift**를 누른 채 **1**은 아레나, **2**는 훈련실, **3**은 계체장을 선택합니다. Plugins에 HS1용 HSExtSave가 있으면 StudioNEO에서 평소처럼 저장하고 열면 됩니다. 맵 종류·크기·배치, 표시 상태, 조명·암전, 중계 카메라, 수동 로프 포즈와 자동 접촉 설정이 장면에 저장됩니다. 가져오기(Import)는 현재 맵을 유지합니다. HSExtSave가 없으면 단축키로 다시 불러오세요. 링 바닥이나 체중계 윗면이 원점에 맞춰지며 기존 캐릭터 위치는 유지됩니다.
 
 같은 조합에서 **R**을 누르면 로프를 드래그하거나 FK로 조절할 수 있습니다. 아레나에서는 **L**로 입장 조명, **B**로 중계 화면을 설정합니다.
 
@@ -84,11 +90,11 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 > **IPA が動作中の StudioNEO 専用です。ゲームのパッチやローダー変更は不要です。旧 Skyline プラグインはゲーム外へ移してください。**
 >
-> 1.0.0 → 1.1.3 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 ゲーム外
+> 1.0.0 → 1.2.0 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 ゲーム外
 
 ### 初めての導入
 
-1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.3.zip` (IPA)
+1. `SkylineBoxing-HS1-StudioNEO-IPA-1.2.0.zip` (IPA)
 2. StudioNEO を終了し、セーブデータ、設定、旧版の Skyline ファイルを別の場所にバックアップします。
 3. IPA が動作中の StudioNEO 専用です。ゲームのパッチやローダー変更は不要です。旧 Skyline プラグインはゲーム外へ移してください。
 4. Skyline の ZIP を `StudioNEO_64.exe / StudioNEO_32.exe` と同じ場所に展開し、同名フォルダーを統合します。実行ファイルから見た確認先は次のとおりです
@@ -113,7 +119,7 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 どのマップでも **Ctrl + Shift + L → Photo** で **Photo lights** をオンにし、Default / Match / Entrance / Training / Cinematic から選びます。スライダーを動かすと Custom に切り替わります。オフにすると元の照明に戻ります。アリーナの **Ring only** は独立して使えます。入場照明は **Entrances** で調整します。
 
-空のシーンで **Ctrl + Shift** を押しながら **1** でアリーナ、**2** で練習室、**3** で計量会場を読み込みます。シーンを開き直したら、もう一度選択してください。リングのマットや体重計の上面が原点に合い、キャラクターの位置は変わりません。
+空のシーンで **Ctrl + Shift** を押しながら **1** でアリーナ、**2** で練習室、**3** で計量会場を読み込みます。HS1用HSExtSaveをPluginsに入れると、通常のシーン保存・読み込みでマップと設定を復元できます。未導入の場合は再選択してください。リングのマットや体重計の上面が原点に合い、キャラクターの位置は変わりません。
 
 同じ組み合わせで **R** を押すと、ドラッグや FK でロープを動かせます。アリーナでは **L** で入場照明、**B** で中継映像を設定できます。
 
@@ -121,11 +127,11 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 > **仅适用于已有 IPA 正常运行的 StudioNEO。请勿修补游戏或更改加载器。请先将旧版 Skyline 插件移到游戏目录外。**
 >
-> 1.0.0 → 1.1.3 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 游戏目录外
+> 1.0.0 → 1.2.0 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 游戏目录外
 
 ### 首次安装
 
-1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.3.zip` (IPA)
+1. `SkylineBoxing-HS1-StudioNEO-IPA-1.2.0.zip` (IPA)
 2. 关闭 StudioNEO，将存档、设置和旧版 Skyline 文件备份到安装目录外。
 3. 仅适用于已有 IPA 正常运行的 StudioNEO。请勿修补游戏或更改加载器。请先将旧版 Skyline 插件移到游戏目录外。
 4. 将 Skyline ZIP 解压到 `StudioNEO_64.exe / StudioNEO_32.exe` 所在目录，合并同名文件夹。检查以下相对路径
@@ -150,7 +156,7 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 在任意地图按 **Ctrl + Shift + L → Photo**，打开 **Photo lights** 并选择 Default / Match / Entrance / Training / Cinematic。拖动滑块会切换到 Custom。关闭后恢复原有灯光。主场馆的 **Ring only** 可单独开关。入场灯光在 **Entrances** 中调节。
 
-在空场景中按住 **Ctrl + Shift**，按 **1** 加载竞技场、**2** 加载训练室、**3** 加载称重区。每次重新打开场景后，请用快捷键再次加载。拳台台面或体重秤表面会对齐原点，角色位置保持不变。
+在空场景中按住 **Ctrl + Shift**，按 **1** 加载竞技场、**2** 加载训练室、**3** 加载称重区。将 HS1 版 HSExtSave 放入 Plugins 后，正常保存并加载场景即可恢复地图和设置。未安装时请用快捷键重新加载。拳台台面或体重秤表面会对齐原点，角色位置保持不变。
 
 按住同样的组合键并按 **R**，即可拖动围绳或使用 FK 调整。在竞技场中，按 **L** 调整入场灯光，按 **B** 设置直播画面。
 
@@ -158,11 +164,11 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 > **僅適用於已有 IPA 正常運作的 StudioNEO。請勿修補遊戲或更換載入器。請先將舊版 Skyline 外掛移到遊戲目錄外。**
 >
-> 1.0.0 → 1.1.3 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 遊戲目錄外
+> 1.0.0 → 1.2.0 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 遊戲目錄外
 
 ### 首次安裝
 
-1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.3.zip` (IPA)
+1. `SkylineBoxing-HS1-StudioNEO-IPA-1.2.0.zip` (IPA)
 2. 關閉 StudioNEO，將存檔、設定和舊版 Skyline 檔案備份到安裝目錄外。
 3. 僅適用於已有 IPA 正常運作的 StudioNEO。請勿修補遊戲或更換載入器。請先將舊版 Skyline 外掛移到遊戲目錄外。
 4. 將 Skyline ZIP 解壓縮至 `StudioNEO_64.exe / StudioNEO_32.exe` 所在資料夾，合併同名資料夾。檢查以下相對路徑
@@ -187,7 +193,7 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 在任一地圖按 **Ctrl + Shift + L → Photo**，開啟 **Photo lights** 並選擇 Default / Match / Entrance / Training / Cinematic。拖曳滑桿會切換到 Custom。關閉後恢復原有燈光。主場館的 **Ring only** 可單獨開關。入場燈光在 **Entrances** 中調整。
 
-在空白場景按住 **Ctrl + Shift**，按 **1** 載入競技場、**2** 載入訓練室、**3** 載入過磅區。重新開啟場景後，請用快速鍵再次載入。擂台墊或體重計表面會對齊原點，角色位置保持不變。
+在空白場景按住 **Ctrl + Shift**，按 **1** 載入競技場、**2** 載入訓練室、**3** 載入過磅區。將 HS1 版 HSExtSave 放入 Plugins 後，儲存並載入場景即可還原地圖和設定。未安裝時請用快速鍵重新載入。擂台墊或體重計表面會對齊原點，角色位置保持不變。
 
 按住相同的組合鍵再按 **R**，即可拖曳圍繩或使用 FK 調整。在競技場按 **L** 調整進場燈光，按 **B** 設定轉播畫面。
 
@@ -195,11 +201,11 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 > **Nur für StudioNEO mit funktionierendem IPA. Kein Spiel-Patch oder Loaderwechsel. Verschiebe das alte Skyline-Plugin aus dem Spielordner.**
 >
-> 1.0.0 → 1.1.3 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 außerhalb des Spiels
+> 1.0.0 → 1.2.0 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 außerhalb des Spiels
 
 ### Erste Installation
 
-1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.3.zip` (IPA)
+1. `SkylineBoxing-HS1-StudioNEO-IPA-1.2.0.zip` (IPA)
 2. Schließe StudioNEO. Sichere Spielstände, Einstellungen und vorhandene Skyline-Dateien außerhalb des Installationsordners.
 3. Nur für StudioNEO mit funktionierendem IPA. Kein Spiel-Patch oder Loaderwechsel. Verschiebe das alte Skyline-Plugin aus dem Spielordner.
 4. Entpacke die Skyline-ZIP neben `StudioNEO_64.exe / StudioNEO_32.exe` und führe gleichnamige Ordner zusammen. Prüfe diesen Pfad im Spielordner
@@ -224,7 +230,7 @@ Im Seilmenü erweitert **Free mode** den Spielraum beim Ziehen sowie für FK und
 
 Öffne auf einer beliebigen Karte **Ctrl + Shift + L → Photo**, aktiviere **Photo lights** und wähle eine der Vorlagen Default / Match / Entrance / Training / Cinematic. Ein Reglerwechsel aktiviert Custom. Schalte Photo lights aus, um das vorige Licht wiederherzustellen. In der Arena funktioniert **Ring only** unabhängig davon. Die Einzugslichter findest du unter **Entrances**.
 
-Halte in einer leeren Szene **Strg + Umschalt** gedrückt. **1** lädt die Arena, **2** den Trainingsraum und **3** den Wiegebereich. Lade die Kulisse nach dem Öffnen der Szene erneut per Tastenkürzel. Die Ringmatte oder die Oberfläche der Waage liegt am Ursprung. Figuren bleiben an ihrer Position.
+Halte in einer leeren Szene **Strg + Umschalt** gedrückt. **1** lädt die Arena, **2** den Trainingsraum und **3** den Wiegebereich. Mit HSExtSave für HS1 im Ordner Plugins werden Kulisse und Einstellungen mit der Szene gespeichert und geladen. Ohne HSExtSave bitte die Kulisse erneut per Tastenkürzel laden. Die Ringmatte oder die Oberfläche der Waage liegt am Ursprung. Figuren bleiben an ihrer Position.
 
 Mit denselben Zusatztasten öffnet **R** die Seilsteuerung für Maus und FK. In der Arena öffnet **L** die Einlaufbeleuchtung und **B** die Liveübertragung.
 
@@ -249,7 +255,7 @@ StudioNEO reset uses an existing Harmony hook when available. Without it, only r
 
 ## Installed files
 
-IPA startup log · `[Skyline HS1] IPA ready 1.1.3`
+IPA startup log · `[Skyline HS1] IPA ready 1.2.0`
 
 ```text
 Honey Select/

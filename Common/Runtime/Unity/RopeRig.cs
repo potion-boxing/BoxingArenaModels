@@ -264,7 +264,19 @@ namespace Potion.Boxing
 
         public void Load()
         {
-            var saved = JsonUtility.FromJson<SavedPose>(PlayerPrefs.GetString(Key));
+            ReadPose(PlayerPrefs.GetString(Key));
+        }
+
+#if HS1
+        internal string ScenePose(bool free)
+        {
+            var value = free == Free ? new SavedPose { offsets = pose, pulls = pulls } : parked;
+            return value == null ? "" : JsonUtility.ToJson(value);
+        }
+#endif
+        internal void ReadPose(string json)
+        {
+            var saved = JsonUtility.FromJson<SavedPose>(json);
             if (saved == null || saved.offsets == null || saved.offsets.Length != pose.Length)
                 throw new FormatException("Invalid pose length");
             foreach (Vector4 v in saved.offsets)

@@ -29,6 +29,17 @@ namespace Potion.Boxing
         static readonly int[] fps = { 12, 24, 30 };
         int size = 1, rate = 1;
         bool unavailable;
+#if HS1
+        internal ArenaFeed Feed { get { return feed; } }
+        internal void SetQuality(int width, int frames)
+        {
+            size = Mathf.Clamp((width - 640) / 320, 0, 2);
+            rate = System.Array.IndexOf(fps, frames);
+            if (rate < 0) rate = 1;
+            feed.Width = 640 + size * 320;
+            feed.Fps = fps[rate];
+        }
+#endif
         void Update()
         {
             if (StudioCore.Pressed(KeyCode.B)) panel.Open = !panel.Open;

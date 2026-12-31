@@ -12,7 +12,7 @@ from Unity import studio  # noqa: E402 - shared tools path is configured above
 work = root / '.work/hs1'
 stage = work / 'stage'
 plugin = 'SkylineBoxingHS1'
-filename = 'SkylineBoxing-HS1-StudioNEO-IPA-1.1.3.zip'
+filename = 'SkylineBoxing-HS1-StudioNEO-IPA-1.2.0.zip'
 counts = {'Arena': (1118, 619598), 'Training': (71, 289723), 'WeighIn': (25, 34616)}
 
 
@@ -23,7 +23,7 @@ def modules():
 
 
 def compile_modules(args):
-    refs = [args.net / (name + '.dll') for name in ('mscorlib', 'System', 'System.Core')]
+    refs = [args.net / (name + '.dll') for name in ('mscorlib', 'System', 'System.Core', 'System.Xml')]
     refs.extend([args.unity, args.ipa])
     sources = [p for group in modules().values() for p in group]
     return studio.compile_modules(stage, refs, {'BoxingHS1': sources}, 'HS1')

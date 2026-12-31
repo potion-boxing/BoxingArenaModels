@@ -7,6 +7,43 @@ using System.Collections;
 using System.Linq;
 using Potion.Boxing;
 
+// Simulate the IPA extension callbacks against the actual packaged DLL.
+namespace HSExtSave
+{
+    public static class HSExtSave
+    {
+        public delegate void ExtSaveSceneReadHandler(string path, System.Xml.XmlNode data);
+        public delegate void ExtSaveSceneWriteHandler(string path, System.Xml.XmlTextWriter writer);
+        public static ExtSaveSceneReadHandler load;
+        static ExtSaveSceneWriteHandler write;
+
+        public static bool RegisterHandler(string key, object a, object b, ExtSaveSceneReadHandler read,
+            ExtSaveSceneReadHandler import, ExtSaveSceneWriteHandler save, object c, object d)
+        {
+            if (import != null || load != null) return false;
+            load = read;
+            write = save;
+            return true;
+        }
+
+        public static bool UnregisterHandler(string name) { load = null; write = null; return true; }
+
+        public static System.Xml.XmlNode Save()
+        {
+            var text = new StringWriter();
+            using (var writer = new System.Xml.XmlTextWriter(text))
+            {
+                writer.WriteStartElement("test");
+                write("scene.png", writer);
+                writer.WriteEndElement();
+            }
+            var doc = new System.Xml.XmlDocument();
+            doc.LoadXml(text.ToString());
+            return doc.DocumentElement;
+        }
+    }
+}
+
 namespace Studio
 {
     public sealed class Studio
@@ -92,7 +129,52 @@ public partial class VerifyStudioMaps
             else neo.GetMethod("Clear", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(host, null);
             Check(!room.gameObject.activeSelf && core.GetProperty("Room").GetValue(null, null) == null, "IPA clear");
         }
+        Check(HSExtSave.HSExtSave.load != null, "scene extension registered");
+        Check(HSExtSave.HSExtSave.Save().InnerText == "", "clear saves empty room");
+        var fields = BindingFlags.NonPublic | BindingFlags.Instance;
+        foreach (var name in new[] { "Arena", "Training", "WeighIn" })
+        {
+            neo.GetField("scale", fields).SetValue(host, 1.4f);
+            show.Invoke(host, new object[] { name });
+            yield return null;
+            if (name == "Arena")
+            {
+                var room = (Transform)core.GetProperty("Room").GetValue(null, null);
+                room.Find("Crowd").gameObject.SetActive(false);
+                var panel = host.GetComponent(assembly.GetType("Potion.Boxing.RopePanel"));
+                panel.GetType().GetMethod("SetAutomatic").Invoke(panel, new object[] { false });
+                var rig = panel.GetType().GetMethod("SceneRig", fields).Invoke(panel, new object[] { 0 });
+                rig.GetType().GetMethod("SetFree").Invoke(rig, new object[] { true });
+                rig.GetType().GetMethod("Set").Invoke(rig, new object[] { 0, 1, 2, new Vector4(1, 0, 0, 0) });
+                var lights = host.GetComponent(assembly.GetType("Potion.Boxing.LightingPlugin"));
+                var photo = lights.GetType().GetField("photo", fields).GetValue(lights);
+                photo.GetType().GetField("RingOnly").SetValue(photo, true);
+                photo.GetType().GetField("MapPower").SetValue(photo, 1.25f);
+                var broadcast = host.GetComponent(assembly.GetType("Potion.Boxing.BroadcastPlugin"));
+                broadcast.GetType().GetMethod("SetQuality", fields).Invoke(broadcast, new object[] { 640, 30 });
+            }
+            var xml = HSExtSave.HSExtSave.Save();
+            Check(xml.InnerText.Contains(name), "saved " + name);
+            if (name == "Arena")
+            {
+                Check(xml.InnerText.Contains("1.25") && xml.InnerText.Contains("640"), "lights and feed");
+                xml.InnerText = xml.InnerText.Replace("1.25", "1.75").Replace("640", "960");
+            }
+            neo.GetField("scale", fields).SetValue(host, 1f);
+            Studio.Studio.Instance.sceneInfo = new object();
+            HSExtSave.HSExtSave.load("scene.png", xml);
+            yield return null;
+            yield return null;
+            var restored = (Transform)core.GetProperty("Room").GetValue(null, null);
+            Check(restored && Mathf.Approximately(restored.localScale.x, 1.4f), "scene scale " + name);
+            Check(HSExtSave.HSExtSave.Save().InnerText == xml.InnerText, "scene round trip " + name);
+            HSExtSave.HSExtSave.load("legacy.png", null);
+            yield return null;
+            Check(core.GetProperty("Room").GetValue(null, null) == null, "legacy scene cleared");
+        }
+        Debug.Log("SKYLINE HS1 SCENE PASS");
         type.GetMethod("OnApplicationQuit").Invoke(plugin, null);
+        Check(HSExtSave.HSExtSave.load == null, "scene extension released");
         Check(core.GetProperty("Room").GetValue(null, null) == null, "IPA cleanup");
         Debug.Log("SKYLINE IPA PASS filter, host, modules, maps, ropes, cleanup");
     }

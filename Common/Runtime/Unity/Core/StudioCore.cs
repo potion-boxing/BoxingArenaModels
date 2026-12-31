@@ -10,7 +10,7 @@ namespace Potion.Boxing
 #if HS1 || HS2 || COM3D2
 #if HS1
         public const string Id = "potion.boxing.skyline.hs1";
-        public const string Version = "1.1.2";
+        public const string Version = "1.2.0";
         static readonly Type actorType = typeof(Animator);
 #elif HS2
         public const string Id = "potion.boxing.skyline.hs2";

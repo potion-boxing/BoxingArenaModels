@@ -33,6 +33,10 @@ namespace Potion.Boxing
         readonly EntranceLights rig = new EntranceLights();
         static readonly string[] Entrances = { "Blue entrance", "Red entrance" };
         int side;
+#if HS1
+        internal PhotoLights Photo { get { return photo; } }
+        internal EntranceLights EntrancesRig { get { return rig; } }
+#endif
         void Update() { if (StudioCore.Pressed(KeyCode.L)) panel.Open = !panel.Open; }
         void LateUpdate()
         {

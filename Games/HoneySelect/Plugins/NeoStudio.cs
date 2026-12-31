@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Potion.Boxing
 {
-    public sealed class NeoStudio : MonoBehaviour
+    public sealed partial class NeoStudio : MonoBehaviour
     {
         SkylineSet current;
         SceneReset reset;
@@ -51,7 +51,7 @@ namespace Potion.Boxing
             }
         }
 
-        void OnDisable() { Clear(); }
+        void OnDisable() { Disconnect(); Clear(); }
 
         void Show(string name)
         {
@@ -80,6 +80,7 @@ namespace Potion.Boxing
 
         void Update()
         {
+            if (pendingLoad) RestoreScene();
             if (StudioCore.Pressed(KeyCode.Backspace) || StudioCore.Pressed(KeyCode.Alpha0) ||
                 StudioCore.Pressed(KeyCode.Keypad0))
             {

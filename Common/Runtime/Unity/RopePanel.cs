@@ -31,6 +31,10 @@ namespace Potion.Boxing
         }
 
 #if HS1
+        internal bool Automatic { get { return automatic; } }
+        internal RopeRig SceneRig(int index) { return rigs[index]; }
+        internal RopeDrag SceneDrag(int index) { return drags[index]; }
+
         internal bool BlocksMenu(Vector2 point)
         {
             float scale = Mathf.Min(1, Screen.width / 352f, Screen.height / 562f);
