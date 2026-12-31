@@ -34,7 +34,7 @@ HOUSING = {
     'Training': ('0758', 'Fat Cat Bank'),
     'WeighIn': ('0759', 'Tree Slice Tower'),
 }
-HOUSING_VERSION = '0.2.1'
+HOUSING_VERSION = '0.2.2'
 
 
 def encode(data):
@@ -284,7 +284,7 @@ def build(title, folder, info, *, housing=False, probe=False):
             ],
             check=True,
         )
-        for label, mesh in [('lighting', show.beams()), ('screens', show.panels())]:
+        for label, mesh in [('lighting', show.fixtures() if housing else show.beams()), ('screens', show.panels())]:
             paths = (
                 f'{prefix}/texture/{label}.tex',
                 texture(solid((128, 128, 255))),
@@ -298,6 +298,7 @@ def build(title, folder, info, *, housing=False, probe=False):
             parts.append(mesh.part(len(materials)))
             materials.append(name)
         if compact:
+            meta["fixtureLights"] = True
             venue.prioritize(parts, spans, materials)
             meta['ropeSpans'] = [[*k, list(map(list, ranges))] for k, ranges in spans.items()]
             print('Arena compact', [(len(v), len(f), mid) for v, f, mid, _ in parts], flush=True)
@@ -403,7 +404,7 @@ def build(title, folder, info, *, housing=False, probe=False):
                 }
                 z.writestr(f'group_{index:03d}_{label}.json', encode(group))
 
-            select(2, 'lighting', show.lighting())
+            select(2, 'lighting', show.fixture_colors() if housing else show.lighting())
 
             def screens():
                 yield 'Off', np.zeros((432, 768, 4), 'u1')

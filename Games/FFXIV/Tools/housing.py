@@ -9,7 +9,7 @@ from zipfile import ZipFile
 from build import GAME, HOUSING, HOUSING_VERSION, OUT, ROOT, build
 
 
-def export(probe):
+def export(probe, boards=False):
     if not __debug__:
         raise RuntimeError('Assertions required')
     OUT.mkdir(parents=True, exist_ok=True)
@@ -27,6 +27,11 @@ def export(probe):
                     z.write(p, p.name)
                 z.write(GAME / 'Housing.md', 'README.md')
                 z.write(GAME / 'Tools/screen.py', 'screen.py')
+                if boards:
+                    plugin = GAME / 'Boards/bin/Release/net10.0-windows'
+                    for name in ('SkylineBoards.dll', 'SkylineBoards.json'):
+                        z.write(plugin / name, 'Boards/' + name)
+                    z.write(GAME / 'Boards/README.md', 'Boards/README.md')
                 z.write(ROOT / 'LICENSE', 'LICENSE.txt')
             with ZipFile(bundle) as z:
                 assert z.testzip() is None
@@ -38,4 +43,6 @@ def export(probe):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--probe', action='store_true', help='Build the original static 0756 test only')
-    export(parser.parse_args().probe)
+    parser.add_argument('--boards', action='store_true', help='Include the optional prebuilt Dalamud overlay')
+    args = parser.parse_args()
+    export(args.probe, args.boards)

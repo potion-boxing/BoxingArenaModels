@@ -53,6 +53,7 @@ def check_show(archive):
     assert groups[-1]['Name'] == 'Ring only' and groups[-1]['DefaultSettings'] == 0
     off, on = choices[-1]
     info = json.loads(archive.read('SkylineSource.json'))
+    lamps = info.get('fixtureLights', False)
     compact = 'originalTriangles' in info
     assert [off['Name'], on['Name']] == ['Off', 'On']
     assert len(off['Files']) >= (3 if compact else 4)
@@ -70,7 +71,12 @@ def check_show(archive):
             # First five draws must include both the rope bodies and the two effects.
             head = [unpack_from('<H2xIH', raw, base + 36 * k) for k in range(5)]
             assert [mid for _, _, mid in head] == [0, 2, 1, 5, 4]
-            assert head[3][:2] == (32, 48) and head[4][:2] == (80, 120)
+            assert head[3][:2] == (32, 48) and head[4][:2] == ((512, 768) if lamps else (80, 120))
+            if lamps:
+                offset = unpack_from('<I', raw, base + 36 * 4 + 20)[0]
+                rows = np.frombuffer(raw, 'u1', 512 * 40, vo + offset).reshape(512, 40)
+                heights = rows[:, 4:8].view('<f4')
+                assert heights.min() > 5.5 and heights.max() < 13.2
     for key, path in off['Files'].items():
         a, b = [
             np.frombuffer(archive.read(p), 'u1', offset=80).reshape(-1, 4) for p in (path, on['Files'][key])
@@ -81,6 +87,11 @@ def check_show(archive):
     masks = list(images('group_002_lighting.json'))
     assert len(masks) == 5
     for pixels, active in zip(masks, [(), (0,), (1,), (0, 1), (0, 1, 2)]):
+        if lamps:
+            assert (pixels[:, :, 3] == 255).all()
+            for i, tile in enumerate(np.split(pixels, 4, axis=1)):
+                assert (not np.array_equal(tile, masks[0][:, i * 512:(i + 1) * 512])) == (i in active)
+            continue
         for half in np.split(pixels[:, :, 3], 2):
             for i, tile in enumerate(np.split(half, 4, axis=1)):
                 assert (tile > 127).any() == (i in active)
@@ -90,7 +101,7 @@ def check_show(archive):
     for still in (side, high):
         assert still.shape == (432, 768, 4) and (still[:, :, 3] == 255).all() and still[:, :, :3].std() > 15
     meta = json.loads(archive.read('SkylineSource.json'))
-    assert meta['triangles'] == meta['sourceTriangles'] + 8 * 2 + 4 * 10
+    assert meta['triangles'] == meta['sourceTriangles'] + 8 * 2 + (4 * 16 * 4 if lamps else 4 * 10)
     print('Arena lighting masks and stills passed')
 
 

@@ -118,3 +118,38 @@ def lighting():
             patch[:, :, :3] = c + (255 - c) * coverage[:, :, None] * 0.69
             patch[:, :, 3] = visible * 255
         yield name, tex
+
+
+def fixtures():
+    # Housing can render transparent pixels as solid black. Keep every triangle
+    # inside a short lamp head, with no crossed quads or decals on the mat.
+    mesh = Quads()
+    for sign in (-1, 1):
+        for slot, origin, target in (
+            (int(sign > 0), (11.31 * sign, 5.9, 18.91 * sign), (13 * sign, -0.96, 13 * sign)),
+            (2, (4.77 * sign, 12.91, 7.73 * sign), (1.62 * sign, 0, 1.62 * sign)),
+        ):
+            center = np.array(origin)
+            axis = np.array(target) - center
+            axis /= np.linalg.norm(axis)
+            right = np.cross(axis, [0, 1, 0])
+            right /= np.linalg.norm(right)
+            up = np.cross(axis, right)
+            u = slot / 4 + 0.01
+            uv = (u, 0.04, u + 0.23, 0.96)
+            for i in range(16):
+                a, b = np.pi * np.array([i, i + 1]) / 8
+                r, t = [np.cos(k) * right + np.sin(k) * up for k in (a, b)]
+                front = center + axis * 0.22
+                mesh.add([center + r * 0.12, center + t * 0.12, front + t * 0.2, front + r * 0.2], uv)
+                mesh.add([front + r * 0.2, front + t * 0.2, front + t * 0.03, front + r * 0.03], uv)
+    return mesh
+
+
+def fixture_colors():
+    for name, slots in [('Normal', ()), ('Red Entrance', (0,)), ('Blue Entrance', (1,)),
+                        ('Both', (0, 1)), ('Championship', (0, 1, 2))]:
+        pixels = np.full((1024, 2048, 4), 255, 'u1')
+        for i, color in enumerate([(245, 65, 73), (67, 145, 255), (255, 212, 135)]):
+            pixels[:, i * 512:(i + 1) * 512, :3] = color if i in slots else (182, 196, 215)
+        yield name, pixels
