@@ -1,0 +1,11 @@
+# Let the deployment run on main even when a release points at a tag.
+name: Game release changed
+on:
+  release:
+    types: [published, edited, deleted, unpublished, released, prereleased]
+permissions: {}
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Refresh the game links from main."
