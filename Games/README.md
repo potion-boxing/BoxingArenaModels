@@ -2,13 +2,13 @@
 
 The [Koikatsu Studio zipmod](Koikatsu/README.md) contains all three sets for Sideloader. The optional BepInEx 5 plug-in bends ropes when characters lean on them and lets you pose them manually in the main and practice rings. The [Honey Select 2 plug-in](HoneySelect2/README.md) loads the three sets in StudioNEOV2 with keyboard shortcuts. The [COM3D2 plug-in](COM3D2/README.md) loads the same three sets for photo sessions with BepInEx 5. For Blender, see the [shared scenes](../README.md).
 
-- [Koikatsu](Koikatsu/README.md) · [CharaStudio 1.6.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.6.0/SkylineBoxing-KK-Studio-1.6.0.zip)
+- [Koikatsu](Koikatsu/README.md) · [CharaStudio 1.6.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/koikatsu-v1.6.1/SkylineBoxing-KK-Studio-1.6.1.zip)
 - [Koikatsu Sunshine](KoikatsuSunshine/README.md) · [CharaStudio 1.6.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/kks-v1.6.1/SkylineBoxing-KKS-Studio-1.6.1.zip)
-- [Honey Select](HoneySelect/README.md) · [StudioNEO 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs1-v1.0.0/SkylineBoxing-HS1-StudioNEO-1.0.0.zip)
-- [Honey Select 2](HoneySelect2/README.md) · [StudioNEOV2 1.5.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.5.0/SkylineBoxing-HS2-Studio-1.5.0.zip)
-- [CM3D2](CM3D2/README.md) · [Custom Maid 3D 2 1.0.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/cm3d2-v1.0.0/SkylineBoxing-CM3D2-1.0.0.zip) · [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)
-- [COM3D2](COM3D2/README.md) · [Custom Order Maid 3D 2 1.3.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.3.0/SkylineBoxing-COM3D2-1.3.0.zip)
-- [COM3D2.5](COM3D25/README.md) · [Custom Order Maid 3D 2.5 1.3.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.3.0/SkylineBoxing-COM3D25-1.3.0.zip)
+- [Honey Select](HoneySelect/README.md) · [StudioNEO 1.1.2 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs1-v1.1.2/SkylineBoxing-HS1-StudioNEO-IPA-1.1.2.zip)
+- [Honey Select 2](HoneySelect2/README.md) · [StudioNEOV2 1.5.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/hs2-v1.5.1/SkylineBoxing-HS2-Studio-1.5.1.zip)
+- [CM3D2](CM3D2/README.md) · [Custom Maid 3D 2 1.0.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/cm3d2-v1.0.1/SkylineBoxing-CM3D2-1.0.1.zip) · [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)
+- [COM3D2](COM3D2/README.md) · [Custom Order Maid 3D 2 1.3.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d2-v1.3.1/SkylineBoxing-COM3D2-1.3.1.zip)
+- [COM3D2.5](COM3D25/README.md) · [Custom Order Maid 3D 2.5 1.3.1 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.3.1/SkylineBoxing-COM3D25-1.3.1.zip)
 - [3D Custom Girl XP5](TDCG/Standalone.md) · [3D Custom Girl XP5 1.1.0 · Standard / Tall · Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0)
 - [MikuMikuDance](MMD/README.md) · [MikuMikuDance 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip)
 - [DAZ Studio](DAZStudio/README.md) · [DAZ Studio 1.1.0 (ZIP)](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip)
