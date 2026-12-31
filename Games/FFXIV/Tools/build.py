@@ -1,4 +1,4 @@
-"""Build independent static GPose props from the repository GLBs."""
+"""Build Housing sets from the repository GLBs."""
 
 import json
 import runpy
@@ -8,7 +8,6 @@ import subprocess
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
@@ -21,20 +20,12 @@ GAME = Path(__file__).resolve().parents[1]
 ROOT = GAME.parents[1]
 OUT = GAME / 'Builds'
 placement = runpy.run_path(str(ROOT / 'Common/Tools/photo_placement.py'))
-# Brio Props.json (weapons).
-SETS = {
-    'Arena': (269, 'Gigantic Meol'),
-    'Training': (268, 'Il Mheg Looking Grass'),
-    'WeighIn': (267, 'Alcohol Mixer'),
-}
-
-
 HOUSING = {
     'Arena': ('0756', 'Level Checker Replica'),
     'Training': ('0758', 'Fat Cat Bank'),
     'WeighIn': ('0759', 'Tree Slice Tower'),
 }
-HOUSING_VERSION = '0.2.3'
+HOUSING_VERSION = '0.3.0'
 
 
 def encode(data):
@@ -62,15 +53,42 @@ def checked_model(parts, materials):
     return model
 
 
-def build(title, folder, info, *, housing=False, probe=False):
-    body, prop = SETS[title]
+def housing_contact(archive, target, prefix, parts, materials, meta, mapping):
+    from segments import cylinder, remove_ropes
+
+    # Same game paths as the static pose except for a distinct stage signature
+    # and private segment assets that exist only while this option is active.
+    shape = remove_ropes(parts, meta['ropeSpans'], None)
+    names = materials.copy()
+    names[0] = prefix + '/material/skyline_auto.mtrl'
+    stage = 'poses/auto/' + target.rsplit('/', 1)[1]
+    archive.writestr(stage, checked_model(shape, names))
+    paths = {target: stage, names[0]: mapping[materials[0]]}
+    for color, rgb in [(263, (224, 227, 229)), (264, (25, 58, 158)), (265, (180, 23, 30))]:
+        stem = f'skyrod{color}'
+        mat = f'{prefix}/material/{stem}.mtrl'
+        model = f'{prefix}/bgparts/{stem}.mdl'
+        textures = []
+        for suffix, value in [('d', rgb), ('n', (128, 128, 255)), ('s', (42, 42, 42))]:
+            path = f'{prefix}/texture/{stem}_{suffix}.tex'
+            textures.append(path)
+            paths[path] = 'auto/' + Path(path).name
+            archive.writestr(paths[path], tex(solid(value)))
+        paths[mat] = f'auto/{stem}.mtrl'
+        paths[model] = f'auto/{stem}.mdl'
+        archive.writestr(paths[mat], mtrl(textures, False, True))
+        archive.writestr(paths[model], checked_model([cylinder()], [mat]))
+    meta['autoContact'] = dict(meshes=len(shape), triangles=sum(len(f) for _, f, _, _ in shape))
+    return dict(Name='Auto contact', Description='GPose with Skyline Boards 1.2 and Brio. Reload the furnishing.',
+                Files=paths, FileSwaps={}, Manipulations=[])
+
+
+def build(title, folder, info, *, probe=False):
     focus = placement['FOCUS'][title]
-    prefix = f'chara/weapon/w9001/obj/body/b{body:04d}'
-    if probe and (not housing or title != 'Arena'):
+    if probe and title != 'Arena':
         raise ValueError('Probe requires housing Arena')
-    if housing:
-        furnishing, prop = HOUSING[title]
-        prefix = f'bgcommon/hou/indoor/general/{furnishing}'
+    furnishing, prop = HOUSING[title]
+    prefix = f'bgcommon/hou/indoor/general/{furnishing}'
     files, textures, materials, parts = {}, {}, [], []
 
     def texture(image):
@@ -90,7 +108,7 @@ def build(title, folder, info, *, housing=False, probe=False):
     palette = np.full((side_len, side_len, 4), 255, 'u1')
     swatches = {}
     arena = title == 'Arena'
-    compact = arena and housing and not probe
+    compact = arena and  not probe
     if compact:
         import venue
     blackout = {}
@@ -213,10 +231,8 @@ def build(title, folder, info, *, housing=False, probe=False):
                     shadow = pixels.copy()
                     shadow[:, :, :3] = np.rint(shadow[:, :, :3] * ratio)
                     blackout[paths[0]] = tex(shadow)
-        name = f'mt_w9001b{body:04d}_sky{len(materials):02d}.mtrl'
-        if housing:
-            name = f'{prefix}/material/skyline_{len(materials):02d}.mtrl'
-        key = name if housing else prefix + '/material/v0001/' + name
+        name = f'{prefix}/material/skyline_{len(materials):02d}.mtrl'
+        key = name
         files[key] = mtrl(paths, cut, clamp)
         mid = len(materials)
         materials.append(name)
@@ -239,24 +255,20 @@ def build(title, folder, info, *, housing=False, probe=False):
             parts.append((v, faces, mid, colors))
     assert len(spans) == {'Arena': 20, 'Training': 40, 'WeighIn': 0}[title]
     print(title, 'repaired', repaired, 'sections', len(spans), flush=True)
-    target = f'{prefix}/model/w9001b{body:04d}.mdl'
     meta['ropeSpans'] = [[*key, list(map(list, ranges))] for key, ranges in spans.items()]
     meta['diffusePaths'] = sorted(diffuse)
     meta['normalRepairs'] = repaired
     meta['ropeOptions'] = [name for name, *_ in presets(title)] if spans else []
     meta.update(
         prop=prop,
-        body=body,
         focus=list(focus),
         triangles=triangles,
         meshes=len(parts),
         materials=len(materials),
         textures=len(textures),
     )
-    if housing:
-        target = f'{prefix}/bgparts/fun_b0_m{furnishing}.mdl'
-        meta.pop('body')
-        meta['housingModel'] = target
+    target = f'{prefix}/bgparts/fun_b0_m{furnishing}.mdl'
+    meta['housingModel'] = target
     if probe:
         meta.update(ropeOptions=[], ropeSpans=[])
         spans.clear()
@@ -284,16 +296,14 @@ def build(title, folder, info, *, housing=False, probe=False):
             ],
             check=True,
         )
-        for label, mesh in [('lighting', show.fixtures() if housing else show.beams()), ('screens', show.panels())]:
+        for label, mesh in [('lighting', show.fixtures()), ('screens', show.panels())]:
             paths = (
                 f'{prefix}/texture/{label}.tex',
                 texture(solid((128, 128, 255))),
                 texture(solid((0, 0, 0))),
             )
-            name = f'mt_w9001b{body:04d}_{label}.mtrl'
-            if housing:
-                name = f'{prefix}/material/skyline_{label}.mtrl'
-            key = name if housing else prefix + '/material/v0001/' + name
+            name = f'{prefix}/material/skyline_{label}.mtrl'
+            key = name
             files[key] = mtrl(paths, True, True)
             parts.append(mesh.part(len(materials)))
             materials.append(name)
@@ -316,14 +326,9 @@ def build(title, folder, info, *, housing=False, probe=False):
     # Schema 4 reads DefaultData and Groups inside meta.json instead.
     direct = {
         'FileVersion': 3,
-        'Name': 'Skyline Boxing - ' + title,
         'Author': 'potion-boxing',
-        'Description': f'GPose prop: {prop} (9001, {body}, 1). Static scenery.',
-        'Version': '0.5.0',
         'Website': 'https://github.com/potion-boxing/BoxingArenaModels',
-        'ModTags': ['Prop'],
     }
-    label = title
     if probe:
         label = 'Housing-0756-Test'
         direct.update(
@@ -332,7 +337,7 @@ def build(title, folder, info, *, housing=False, probe=False):
             Version='0.1.0',
             ModTags=['Housing'],
         )
-    elif housing:
+    else:
         label = 'Housing-' + title
         direct.update(
             Name='Skyline Boxing - Housing ' + title,
@@ -368,12 +373,13 @@ def build(title, folder, info, *, housing=False, probe=False):
                     }
                 )
                 print(title, name, flush=True)
+            options.append(housing_contact(z, target, prefix, parts, materials, meta, mapping))
             group = {
                 'Name': 'Rope pose',
                 'Type': 'Single',
                 'DefaultSettings': 0,
                 'Priority': 0,
-                'Description': 'Reload the furnishing after changing.' if housing else 'Choose a rope shape, then respawn the prop.',
+                'Description': 'Reload the furnishing after changing.',
                 'Options': options,
             }
             z.writestr('group_001_rope_pose.json', encode(group))
@@ -397,14 +403,14 @@ def build(title, folder, info, *, housing=False, probe=False):
                 group = {
                     'Name': label.title(),
                     'Type': 'Single',
-                    'DefaultSettings': 1 if housing and label == 'screens' else 0,
+                    'DefaultSettings': 1 if label == 'screens' else 0,
                     'Priority': 0,
-                    'Description': 'Static effects. Reload the furnishing.' if housing else 'Static effects. Respawn the prop after changing.',
+                    'Description': 'Static effects. Reload the furnishing.',
                     'Options': options,
                 }
                 z.writestr(f'group_{index:03d}_{label}.json', encode(group))
 
-            select(2, 'lighting', show.fixture_colors() if housing else show.lighting())
+            select(2, 'lighting', show.fixture_colors())
 
             def screens():
                 yield 'Off', np.zeros((432, 768, 4), 'u1')
@@ -428,7 +434,7 @@ def build(title, folder, info, *, housing=False, probe=False):
                 'Type': 'Single',
                 'DefaultSettings': 0,
                 'Priority': 0,
-                'Description': 'Darken the crowd and venue. Respawn the prop.',
+                'Description': 'Darken the crowd and venue. Reload the furnishing.',
                 'Options': options,
             }
             z.writestr('group_004_ring_only.json', encode(group))
@@ -443,38 +449,3 @@ def build(title, folder, info, *, housing=False, probe=False):
             assert z.read(mapping[key]) == data
     print('PASS', title, len(parts), len(materials), len(textures), package.stat().st_size, flush=True)
     return package
-
-
-if __name__ == '__main__':
-    if not __debug__:
-        raise RuntimeError('Enable Python assertions for export checks')
-    OUT.mkdir(parents=True, exist_ok=True)
-    reader = runpy.run_path(str(ROOT / 'Common/Tools/Unity/skymap.py'))['pack_map']
-    with TemporaryDirectory(dir=OUT) as tmp:
-        folder = Path(tmp)
-        packages = [
-            build(name, folder, reader(name, True, split_arena=name == 'Arena', output=folder))
-            for name in SETS
-        ]
-        bundle = folder / 'SkylineBoxing-FFXIV-GPose.zip'
-        with ZipFile(bundle, 'w') as z:
-            for p in packages:
-                z.write(p, p.name)
-            for tool in (
-                'screen.py',
-                'studio.py',
-                'native.py',
-                'show.py',
-                'monitor.py',
-                'check_feed.py',
-                'preview.py',
-            ):
-                z.write(GAME / 'Tools' / tool, tool)
-            z.write(GAME / 'Studio.md', 'Studio.md')
-            z.write(GAME / 'README.md', 'README.md')
-            z.write(ROOT / 'LICENSE', 'LICENSE.txt')
-        with ZipFile(bundle) as z:
-            assert z.testzip() is None
-            assert all(z.read(p.name) == p.read_bytes() for p in packages)
-        for p in [*packages, bundle]:
-            p.replace(OUT / p.name)

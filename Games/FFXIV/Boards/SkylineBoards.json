@@ -2,8 +2,8 @@
   "Author": "potion-boxing",
   "Name": "Skyline Boards",
   "InternalName": "SkylineBoards",
-  "AssemblyVersion": "1.1.0.0",
-  "Description": "Experimental automatic Housing Arena viewport overlay in GPose. Toggle in plugin settings.",
+  "AssemblyVersion": "1.2.0.0",
+  "Description": "Housing GPose tools for scale, automatic rope contact with Brio and Arena screen mirroring.",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,
   "LoadPriority": 0

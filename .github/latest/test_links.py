@@ -1,6 +1,6 @@
 import unittest
 
-from links import RELEASES, download, select
+from links import GAMES, RELEASES, download, select
 
 
 def item(tag, **kwargs):
@@ -10,14 +10,18 @@ def item(tag, **kwargs):
 
 class LinksTest(unittest.TestCase):
     def test_stable(self):
-        stable = item("ffxiv-v1.10.0")
+        stable = item("hs1-v1.10.0")
         housing = item("ffxiv-housing-v0.2.3")
-        result = select([[item("ffxiv-v1.9.0"), housing],
-                         [stable, item("ffxiv-v2.0.0", draft=True),
-                          item("ffxiv-v3.0.0", prerelease=True),
-                          item("ffxiv-v4.0.0-test"), item("ffxiv-v5.0.0", published_at=None)]])
-        self.assertEqual(result, {"ffxiv": stable, "ffxiv-housing": housing})
+        result = select([[item("hs1-v1.9.0"), housing],
+                         [stable, item("hs1-v2.0.0", draft=True),
+                          item("hs1-v3.0.0", prerelease=True),
+                          item("hs1-v4.0.0-test"), item("hs1-v5.0.0", published_at=None)]])
+        self.assertEqual(result, {"hs1": stable, "ffxiv-housing": housing})
         self.assertEqual(select([[]]), {})
+
+    def test_housing_only(self):
+        self.assertEqual([prefix for prefix, _ in GAMES.values() if prefix.startswith("ffxiv")],
+                         ["ffxiv-housing"])
 
     def test_variants(self):
         tag = "xp5-v1.2.0"

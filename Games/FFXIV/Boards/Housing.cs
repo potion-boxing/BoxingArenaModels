@@ -1,28 +1,164 @@
+using System.Numerics;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
+using SkylineLive;
 
 namespace SkylineBoards;
 
-internal static unsafe class Housing
+// Only use native objects observed in the current framework update.
+internal sealed unsafe class Housing(IActorSource actors)
 {
-    // Only copy a pose on the framework thread. Never retain game pointers.
-    public static Arena? Find()
+    readonly Room[] rooms = [new("0756"), new("0758"), new("0759")];
+    readonly HashSet<nint> children = new();
+    nint worldId;
+    long nextScan, nextStatus;
+    public Arena? ArenaPose => rooms[0].Frame;
+    public string Status { get; private set; } = "Waiting for GPose";
+    public bool Active => worldId != 0;
+
+    internal static void Place(BgObject* obj, Vector3 scale)
     {
-        var world = World.Instance();
-        if (world == null) return null;
-        Arena? found = null;
+        obj->Scale = scale;
+        obj->IsTransformChanged = true;
+        obj->UpdateTransforms(false);
+        obj->UpdateCulling();
+    }
+
+    void Scan(World* world)
+    {
+        children.Clear();
+        foreach (var room in rooms) room.Begin();
         foreach (var child in world->ChildObjects)
         {
             if (child->GetObjectType() != ObjectType.BgObject) continue;
+            children.Add((nint)child);
             var bg = (BgObject*)child;
             var model = bg->ModelResourceHandle;
-            if (model == null || model->LoadState != 7 || model->ModelData == null || !bg->IsVisible ||
-                !Arena.Candidate(model->FileName.AsSpan())) continue;
-            if (!Arena.Matches(model->GetMaterialFileNameBySlot(0).AsSpan())) continue;
-            var pose = new Arena(child->Position, child->Rotation, child->Scale);
-            if (!pose.Valid) continue;
-            if (found.HasValue) return null;
-            found = pose;
+            if (model == null || model->LoadState != 7 || model->ModelData == null) continue;
+            var path = model->FileName.AsSpan();
+            foreach (var room in rooms)
+                if (path.EndsWith(room.Suffix))
+                    room.Observe(bg, model->GetMaterialFileNameBySlot(0).AsSpan());
         }
-        return found;
+    }
+
+    public void Update(float factor, float dt, long now)
+    {
+        var world = World.Instance();
+        if (world == null || worldId != (nint)world)
+        {
+            Forget();
+            if (world == null) return;
+            worldId = (nint)world;
+        }
+        if (now < nextScan) return;
+        Scan(world);
+        int found = 0;
+        bool moving = false;
+        foreach (var room in rooms)
+        {
+            room.Tick(children, actors, factor, dt, now);
+            if (room.Frame.HasValue) found++;
+            moving |= room.HasRopes;
+        }
+        nextScan = moving ? now : now + 100;
+        if (!moving) actors.Reset();
+        if (now >= nextStatus)
+        {
+            Status = found == 0 ? "Waiting for Skyline housing" :
+                string.Join(" | ", rooms.Where(r => r.Frame.HasValue).Select(r => r.Description));
+            nextStatus = now + 500;
+        }
+    }
+
+    public void Stop()
+    {
+        if (worldId == 0) return;
+        var world = World.Instance();
+        if (world != null && (nint)world == worldId)
+        {
+            Scan(world);
+            foreach (var room in rooms) room.Release(children);
+        }
+        Forget();
+    }
+
+    void Forget()
+    {
+        worldId = 0;
+        nextScan = nextStatus = 0;
+        actors.Reset();
+        children.Clear();
+        foreach (var room in rooms) room.Forget();
+        Status = "Waiting for GPose";
+    }
+
+    sealed class Room(string slot)
+    {
+        public readonly byte[] Suffix = System.Text.Encoding.ASCII.GetBytes($"fun_b0_m{slot}.mdl");
+        readonly ScaleState scale = new();
+        nint current, candidate, model, nextModel;
+        bool duplicate, auto, seen;
+        Segments? pieces;
+        public bool HasRopes => pieces != null;
+        public Arena? Frame { get; private set; }
+        public string Description => slot + " " + (pieces?.Status ?? "static");
+
+        public void Begin()
+        {
+            candidate = nextModel = 0;
+            duplicate = auto = seen = false;
+        }
+
+        public void Observe(BgObject* bg, ReadOnlySpan<byte> material)
+        {
+            bool live = slot != "0759" && material.EndsWith("skyline_auto.mtrl"u8);
+            if (!live && !Arena.Matches(material)) return;
+            if (current == (nint)bg && model == (nint)bg->ModelResourceHandle) seen = true;
+            if (!bg->IsVisible) return;
+            if (candidate != 0) duplicate = true;
+            candidate = (nint)bg;
+            nextModel = (nint)bg->ModelResourceHandle;
+            auto = live;
+        }
+
+        public void Tick(HashSet<nint> children, IActorSource source, float factor, float dt, long now)
+        {
+            if (duplicate || current != candidate || model != nextModel) Release(children);
+            if (duplicate || candidate == 0) return;
+            current = candidate;
+            model = nextModel;
+            seen = true;
+            var bg = (BgObject*)current;
+            var pose = new Arena(bg->Position, bg->Rotation, bg->Scale);
+            if (!pose.Valid) { Release(children); return; }
+            var size = scale.Resolve(pose.Scale, factor);
+            if (size != pose.Scale) Place(bg, size);
+            Frame = pose with { Scale = size };
+            if (!auto) return;
+            pieces ??= new Segments(slot);
+            pieces.Tick(children, new Stage(pose.Origin, pose.Rotation, size), source, dt, now);
+        }
+
+        public void Release(HashSet<nint> children)
+        {
+            pieces?.Clear(children);
+            if (seen)
+            {
+                var bg = (BgObject*)current;
+                Vector3 before = bg->Scale;
+                var original = scale.Restore(before);
+                if (original != before) Place(bg, original);
+            }
+            Forget();
+        }
+
+        public void Forget()
+        {
+            scale.Restore(default);
+            current = model = 0;
+            seen = false;
+            pieces = null;
+            Frame = null;
+        }
     }
 }

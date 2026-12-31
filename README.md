@@ -20,7 +20,6 @@ I built an arena, a training room and a weigh-in stage for boxing screenshots an
 | MikuMikuDance | [Latest](https://potion-boxing.github.io/BoxingArenaModels/latest/mmd/) | [ZIP](https://potion-boxing.github.io/BoxingArenaModels/latest/mmd/download/) | [Setup and controls](Games/MMD/README.md) |
 | DAZ Studio | [Latest](https://potion-boxing.github.io/BoxingArenaModels/latest/daz/) | [ZIP](https://potion-boxing.github.io/BoxingArenaModels/latest/daz/download/) | [Setup and controls](Games/DAZStudio/README.md#english) |
 | FFXIV Housing | [Latest](https://potion-boxing.github.io/BoxingArenaModels/latest/ffxiv/) | [ZIP](https://potion-boxing.github.io/BoxingArenaModels/latest/ffxiv/download/) | [Setup and furnishings](Games/FFXIV/Housing.md) |
-| FFXIV GPose | [Latest](https://potion-boxing.github.io/BoxingArenaModels/latest/ffxiv-gpose/) | [ZIP](https://potion-boxing.github.io/BoxingArenaModels/latest/ffxiv-gpose/download/) | [Setup and controls](Games/FFXIV/README.md#english) |
 | 3D Custom Girl XP5 | [Latest](https://potion-boxing.github.io/BoxingArenaModels/latest/xp5/) | Standard · [Live Studio](https://potion-boxing.github.io/BoxingArenaModels/latest/xp5/standard/)<br>Tall · [Live Studio](https://potion-boxing.github.io/BoxingArenaModels/latest/xp5/tall/) | [Setup and controls](Games/TDCG/Standalone.md#english) |
 
 **CM3D2** · Use the original CM3D2 package with [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2). ReShade is unnecessary.
@@ -43,12 +42,11 @@ All editions include Arena, Training Room and Weigh-In. Rope controls apply to t
 | 3D Custom Girl XP5 (Live Studio) | Drag · Free · 17 poses | Yes | Presets · Spot | Arena · Ctrl + Shift + B | Live | 0.1–20× |
 | MikuMikuDance | Bones | MME · Fighter.pmx | MME | `RingOnly` | Live (MME) | `scale_stage.py` |
 | DAZ Studio | Drag · Free | `Ropes_Contact` | Presets · Spot | `RingOnly_On` / `RingOnly_Off` | Second viewport | Scale |
-| FFXIV Housing | 6 Arena / 13 Training presets | No | Fixture colors | Ring only | GPose viewport overlay (Boards required) | Fixed |
-| FFXIV GPose | Presets · `studio.py` | [Skyline Live](Games/FFXIV/Live/README.md#english) | Textures | Ring only | Still image | Brio |
+| FFXIV Housing | 6 Arena / 13 Training presets | Auto contact with Brio | Fixture colors | Ring only | GPose viewport overlay (Boards required) | 0.1–20× in GPose |
 
 - **MMD** · MME provides contact and camera effects. `RingOnly` also works without MME.
 - **DAZ Studio** · Run `Ropes_Contact` for one figure or `Show_LiveContact` to update the screens at the same time.
-- **FFXIV** · [Automatic rope contact](Games/FFXIV/Live/README.md#english) · Use the bundled Skyline Live plugin for automatic contact. The standard PMPs use fixed poses. Choose one mode per ring. Experimental in GPose. The standard PMPs show still images. The supported Housing setup requires the bundled [Skyline Boards](Games/FFXIV/Boards/README.md), an experimental overlay of the current GPose view for Arena 0756. Use the full Housing ZIP and install the plugin before importing the PMPs. It has no independent camera or depth occlusion.
+- **FFXIV** · Install the bundled [Skyline Boards](Games/FFXIV/Boards/README.md) with the Housing PMPs. Brio is required for automatic rope contact. GPose shows a viewport overlay without depth occlusion or a separate camera. Contact and scale are experimental and await in-game verification.
 
 ## Blender and glTF
 

@@ -1,6 +1,7 @@
-"""Build housing sets separately from the weapon-based GPose bundle."""
+"""Build the unified Housing package."""
 
 import argparse
+import json
 import runpy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -14,6 +15,9 @@ def required_boards(plugin):
     for path in files:
         if not path.is_file() or not path.stat().st_size:
             raise FileNotFoundError(f'Build SkylineBoards in Release mode before packaging. Missing {path}')
+    manifest = json.loads(files[1].read_text('utf-8'))
+    if manifest.get('AssemblyVersion') != '1.2.0.0' or manifest.get('InternalName') != 'SkylineBoards':
+        raise ValueError('Housing 0.3.0 requires Skyline Boards 1.2.0')
     return files
 
 
@@ -28,7 +32,7 @@ def export(probe):
         packages = []
         for title in (['Arena'] if probe else HOUSING):
             info = reader(title, True, split_arena=title == 'Arena', output=folder)
-            packages.append(build(title, folder, info, housing=True, probe=probe))
+            packages.append(build(title, folder, info, probe=probe))
         if not probe:
             bundle = folder / f'SkylineBoxing-FFXIV-Housing-{HOUSING_VERSION}.zip'
             with ZipFile(bundle, 'w') as z:

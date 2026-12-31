@@ -2,7 +2,6 @@
 
 import json
 import sys
-from io import BytesIO
 from pathlib import Path
 from struct import unpack_from
 from zipfile import ZipFile
@@ -31,14 +30,11 @@ def decode(archive, title, dim, options=None):
         group = json.loads(archive.read('group_001_rope_pose.json'))
         files.update(group['Options'][options.get(group['Name'], group['DefaultSettings'])]['Files'])
     assert info['source'] == title and info['project'] == 'potion-boxing/BoxingArenaModels'
-    housing = info.get('housingModel')
-    if not housing:
-        directory = f"chara/weapon/w9001/obj/body/b{info['body']:04d}"
 
     def read(path):
         return archive.read(files[path])
 
-    raw = read(housing or directory + f"/model/w9001b{info['body']:04d}.mdl")
+    raw = read(info['housingModel'])
     stack, _, count, materials, vo, io = unpack_from('<IIHHI8xI', raw, 4)
     start = 68 + stack + 8
     names = raw[start : start + unpack_from('<I', raw, start - 4)[0]]
@@ -47,7 +43,7 @@ def decode(archive, title, dim, options=None):
     for i in range(materials):
         (offset,) = unpack_from('<I', raw, meshes + count * 52 + i * 4)
         name = names[offset : names.index(0, offset)].decode('ascii')
-        mat = read(name if housing else directory + '/material/v0001' + name)
+        mat = read(name)
         string_start = 16 + 4 * sum(mat[12:15])
         diffuse = string_start + unpack_from('<H', mat, 16)[0]
         tex = read(mat[diffuse : mat.index(0, diffuse)].decode('ascii'))
@@ -138,7 +134,7 @@ def preview(title, archive, shot=None, path=None, dim=False, options=None):
 
 
 if __name__ == '__main__':
-    if '--housing' in sys.argv:
+    if '--housing' in sys.argv or '--' not in sys.argv:
         for title in CAMERAS:
             with ZipFile(OUT / f'SkylineBoxing-FFXIV-Housing-{title}.pmp') as prop:
                 preview(title, prop, path=OUT / f'Housing-{title}.png')
@@ -156,10 +152,3 @@ if __name__ == '__main__':
         with ZipFile(folder / 'seed.pmp') as prop:
             preview('Arena', prop, CAMERAS['Arena'], folder / 'Ringside.png')
             preview('Arena', prop, ((2, 5.2, 3), (0.0, 0.0, 0.0), 1.95), folder / 'Overhead.png')
-    else:
-        with ZipFile(OUT / 'SkylineBoxing-FFXIV-GPose.zip') as bundle:
-            for title in CAMERAS:
-                with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-{title}.pmp'))) as prop:
-                    preview(title, prop)
-                    if title == 'Arena':
-                        preview(title, prop, path=OUT / 'Arena-ring-only.png', dim=True)

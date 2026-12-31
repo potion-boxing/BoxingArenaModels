@@ -15,7 +15,6 @@ The [Koikatsu Studio zipmod](Koikatsu/README.md) contains all three sets for Sid
 - [MikuMikuDance](MMD/README.md) · [Latest release](https://potion-boxing.github.io/BoxingArenaModels/latest/mmd/) · [ZIP](https://potion-boxing.github.io/BoxingArenaModels/latest/mmd/download/)
 - [DAZ Studio](DAZStudio/README.md) · [Latest release](https://potion-boxing.github.io/BoxingArenaModels/latest/daz/) · [ZIP](https://potion-boxing.github.io/BoxingArenaModels/latest/daz/download/)
 - [FFXIV Housing](FFXIV/Housing.md) · [Latest release](https://potion-boxing.github.io/BoxingArenaModels/latest/ffxiv/) · [ZIP](https://potion-boxing.github.io/BoxingArenaModels/latest/ffxiv/download/) · [Required Boards setup](FFXIV/Boards/README.md)
-- [Final Fantasy XIV](FFXIV/README.md) · [Latest release](https://potion-boxing.github.io/BoxingArenaModels/latest/ffxiv-gpose/) · [ZIP](https://potion-boxing.github.io/BoxingArenaModels/latest/ffxiv-gpose/download/) · [Skyline Live](FFXIV/Live/README.md)
 
 ## Where files belong
 

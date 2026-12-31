@@ -2,10 +2,14 @@
 
 Skyline Boards is required for the supported Housing setup. This Dalamud API 15 plugin displays the current game viewport on up to eight panels. It captures a centered 16:9 crop before drawing Dalamud. Game HUD elements may appear. Hide the game HUD for clean shots. It does not create another camera, edit the PMP, or write screenshots to disk.
 
-1. Extract to a permanent folder. In Dalamud Settings → Experimental → Dev Plugin Locations, add SkylineBoards.dll. Keep SkylineBoards.json beside it. Enable Skyline Boards in the plugin installer. No Skyline Live or Brio dependency.
+1. Extract to a permanent folder. In Dalamud Settings → Experimental → Dev Plugin Locations, add SkylineBoards.dll. Keep SkylineBoards.json beside it. Enable Skyline Boards in the plugin installer. No Skyline Live is needed. Enable Brio for rope contact.
 2. Enable the Housing Arena PMP in Penumbra. Load one Level Checker Replica (0756) and enter GPose. No commands or F8 are needed for automatic operation. Use the settings gear to toggle Automatic GPose broadcast. It defaults to on and remembers the choice.
 3. Move the camera. Front-facing panels follow the view. The settings window shows the projected count. If it keeps waiting, check the collection, remove duplicate arenas, reload the furnishing, and check that the model is visible. The plugin looks for a loaded Skyline Housing model directly in the scene. Other model types and nested objects may require manual mode.
 4. Removing the arena or leaving GPose stops automatic capture. Only the current game view is available. This is a screen overlay with no depth occlusion. In-game testing is pending.
+
+## GPose ropes and scale
+
+Select Rope pose → Auto contact in the Arena or Training PMP and reload. Brio V3 supplies human pose samples. The settings gear shows loading, actor and contact counts. Stage scale applies to Arena, Training and Weigh-In. Exit GPose to restore scale. See the main installation guide for troubleshooting.
 
 ## Optional manual fallback
 

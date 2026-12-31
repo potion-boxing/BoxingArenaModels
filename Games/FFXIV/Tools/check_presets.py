@@ -40,14 +40,18 @@ def check_show(archive):
 
     groups = [json.loads(archive.read(p)) for p in sorted(archive.namelist()) if p.startswith('group_')]
     choices = [g['Options'] for g in groups]
-    assert list(map(len, choices)) == [6, 5, 4, 2]
+    auto = choices[0][-1]['Name'] == 'Auto contact'
+    assert list(map(len, choices)) == [6 + int(auto), 5, 4, 2]
     default = json.loads(archive.read('default_mod.json'))['Files']
     for combo in product(*choices):
         keys = set(default)
         for idx, option in enumerate(combo):
             mapping = option['Files']
             assert not keys.intersection(mapping)
-            assert mapping.keys() == choices[idx][0]['Files'].keys()
+            if option['Name'] == 'Auto contact':
+                assert mapping.keys() > choices[idx][0]['Files'].keys()
+            else:
+                assert mapping.keys() == choices[idx][0]['Files'].keys()
             assert all(entry in archive.NameToInfo for entry in mapping.values())
             keys.update(mapping)
     assert groups[-1]['Name'] == 'Ring only' and groups[-1]['DefaultSettings'] == 0
@@ -82,7 +86,7 @@ def check_show(archive):
             np.frombuffer(archive.read(p), 'u1', offset=80).reshape(-1, 4) for p in (path, on['Files'][key])
         ]
         assert np.array_equal(a[:, 3], b[:, 3]) and np.all(b <= a) and np.any(b < a)
-    print('Arena 240 combinations and blackout textures passed')
+    print('Arena', len(choices[0]) * 40, 'combinations and blackout textures passed')
 
     masks = list(images('group_002_lighting.json'))
     assert len(masks) == 5
@@ -126,17 +130,13 @@ def check_redirections(archive, title):
     assets = {n for n in archive.namelist() if n.endswith(('.mdl', '.tex', '.mtrl'))}
     assert used == assets, (used - assets, assets - used)
     info = json.loads(archive.read('SkylineSource.json'))
-    if 'housingModel' in info:
-        slot = {'Arena': '0756', 'Training': '0758', 'WeighIn': '0759'}[title]
-        assert info['housingModel'] == f'bgcommon/hou/indoor/general/{slot}/bgparts/fun_b0_m{slot}.mdl'
-        assert info['housingModel'] in selected
-        prefix = info['housingModel'].split('/bgparts/')[0] + '/'
-        assert all(key.startswith(prefix) for key in selected)
-        if title == 'Arena':
-            assert selected[prefix + 'texture/screens.tex'] == 'screens/1.tex'
-        return
-    body = {'Arena': 269, 'Training': 268, 'WeighIn': 267}[title]
-    assert f'chara/weapon/w9001/obj/body/b{body:04d}/model/w9001b{body:04d}.mdl' in selected
+    slot = {'Arena': '0756', 'Training': '0758', 'WeighIn': '0759'}[title]
+    assert info['housingModel'] == f'bgcommon/hou/indoor/general/{slot}/bgparts/fun_b0_m{slot}.mdl'
+    assert info['housingModel'] in selected
+    prefix = info['housingModel'].split('/bgparts/')[0] + '/'
+    assert all(key.startswith(prefix) for key in selected)
+    if title == 'Arena':
+        assert selected[prefix + 'texture/screens.tex'] == 'screens/1.tex'
     print(title, len(used), 'assets referenced,', len(groups), 'groups')
 
 
@@ -152,6 +152,25 @@ def check(archive, title):
     for i, option in enumerate(group['Options']):
         name = option['Name']
         pos = model(archive.read(next(iter(option['Files'].values()))))
+        if name == 'Auto contact':
+            info = json.loads(archive.read('SkylineSource.json'))
+            original = archive.read(next(iter(group['Options'][0]['Files'].values())))
+            stack = unpack_from('<I', original, 4)[0]
+            at = 68 + stack + 8 + unpack_from('<I', original, 72 + stack)[0] + 236
+            lengths = [unpack_from('<H', original, at + 36*j)[0] for j in range(info['meshes'])]
+            keep = np.ones(len(base), bool)
+            for _, _, _, ranges in info['ropeSpans']:
+                for mesh, a, b in ranges:
+                    offset = sum(lengths[:mesh])
+                    keep[offset+a:offset+b] = False
+            assert (~keep).any() and np.array_equal(base[keep], pos)
+            assert len(option['Files']) == 17
+            for path in option['Files'].values():
+                if path.startswith('auto/') and path.endswith('.mdl'):
+                    rod = model(archive.read(path))
+                    assert len(rod) == 26 and np.isclose(np.ptp(rod[:, 1]), 1)
+            print(title, 'contact mesh preserved all non-rope vertices')
+            continue
         if not i:
             assert name == 'Straight'
             base = pos
@@ -183,10 +202,9 @@ def check(archive, title):
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Assertions required')
-    bundle_path = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT / 'SkylineBoxing-FFXIV-GPose.zip'
+    bundle_path = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT / 'SkylineBoxing-FFXIV-Housing-0.3.0.zip'
     with ZipFile(bundle_path) as bundle:
-        prefix = 'Housing-' if 'SkylineBoxing-FFXIV-Housing-Arena.pmp' in bundle.namelist() else ''
         for title in ('Arena', 'Training', 'WeighIn'):
-            with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-{prefix}{title}.pmp'))) as archive:
+            with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-Housing-{title}.pmp'))) as archive:
                 check_redirections(archive, title)
                 check(archive, title)

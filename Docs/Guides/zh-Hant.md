@@ -16,7 +16,7 @@
 | Custom Order Maid 3D 2.5 (COM3D2.5) | [1.3.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/com3d25-v1.3.0/SkylineBoxing-COM3D25-1.3.0.zip) | [安裝與操作](../../Games/COM3D25/README.md#繁體中文) |
 | MikuMikuDance | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/mmd-v1.1.0/SkylineBoxing-MMD-1.1.0.zip) | [安裝與操作](../../Games/MMD/README.md#繁體中文) |
 | DAZ Studio | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/dazstudio-v1.1.0/SkylineBoxing-DAZStudio-Show-1.1.0.zip) | [安裝與操作](../../Games/DAZStudio/README.md#繁體中文) |
-| FFXIV GPose | [0.5.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/ffxiv-v0.5.0) | [ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/download/ffxiv-v0.5.0/SkylineBoxing-FFXIV-GPose-0.5.0.zip) | [安裝與操作](../../Games/FFXIV/README.md#繁體中文) |
+| FFXIV Housing | [最新版](https://potion-boxing.github.io/BoxingArenaModels/latest/ffxiv/) | [ZIP](https://potion-boxing.github.io/BoxingArenaModels/latest/ffxiv/download/) | [安裝與操作](../../Games/FFXIV/Housing.md) |
 | 3D Custom Girl XP5 | [1.1.0](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.1.0) | Standard · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-Live-Studio-1.1.0.zip) / [僅背景](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Standard-1.1.0.zip)<br>Tall · [Live Studio](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-Live-Studio-1.1.0.zip) / [僅背景](https://github.com/potion-boxing/BoxingArenaModels/releases/download/xp5-v1.1.0/SkylineBoxing-XP5-Tall-1.1.0.zip) | [安裝與操作](../../Games/TDCG/Standalone.md#繁體中文) |
 
 **CM3D2** · 原版 CM3D2 需要 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)，無須安裝 ReShade。
@@ -38,11 +38,11 @@
 | 3D Custom Girl XP5 (Live Studio) | 拖曳 · Free · 17 種姿勢 | 支援 | 預設 · Spot | Arena Night · Ctrl + Shift + D | 即時轉播 | 0.1–20× |
 | MikuMikuDance | 骨骼 | MME · Fighter.pmx | MME | `RingOnly` | 即時轉播 (MME) | `scale_stage.py` |
 | DAZ Studio | 拖曳 · Free | `Ropes_Contact` | 預設 · Spot | `RingOnly_On` / `RingOnly_Off` | 第二視窗 | Scale |
-| FFXIV GPose | 預設 · `studio.py` | [Skyline Live](../../Games/FFXIV/Live/README.md#繁體中文) | 貼圖 | Ring only | 靜態圖 | Brio |
+| FFXIV Housing | Arena 6 / Training 13 | Brio + Boards | 燈具顏色 | Ring only | GPose | 0.1–20× |
 
 - **MMD** · 自動接觸和即時轉播需要 MME。未安裝 MME 也能用 `RingOnly` 調暗觀眾席。
 - **DAZ Studio** · 選取人物後執行 `Ropes_Contact`。如需同時轉播，請執行 `Show_LiveContact`。
-- **FFXIV** · [圍繩自動接觸](../../Games/FFXIV/Live/README.md#繁體中文) · 自動接觸需搭配隨附的 Skyline Live 外掛和專用 PMP。一般版 PMP 使用固定姿勢，同一擂台只能啟用一種模式。 這是 GPose 的實驗功能，遊戲內螢幕顯示靜態圖。
+- **FFXIV** · 必須安裝隨附的 Skyline Boards。圍繩自動接觸還需要 Brio。大螢幕顯示目前的 GPose 畫面。
 
 ## Blender 與 glTF
 

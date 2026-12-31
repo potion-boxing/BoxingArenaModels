@@ -17,7 +17,6 @@ GAMES = {
     "mmd": ("mmd", "MikuMikuDance"),
     "daz": ("dazstudio", "DAZ Studio"),
     "ffxiv": ("ffxiv-housing", "FFXIV Housing"),
-    "ffxiv-gpose": ("ffxiv", "FFXIV GPose"),
     "xp5": ("xp5", "3D Custom Girl XP5"),
 }
 

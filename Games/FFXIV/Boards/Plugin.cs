@@ -33,16 +33,18 @@ public sealed class Plugin : IDalamudPlugin
     readonly Vector2[][] panels = Enumerable.Range(0, 8).Select(_ => new Vector2[4]).ToArray();
     Arena? arena;
     int visible;
-    long nextScan;
+    readonly Housing housing;
+    float scale = 1;
+    bool housingFailed;
 
     public Plugin(IDalamudPluginInterface api, ICommandManager commands, ITextureProvider textures,
                   IClientState client, IChatGui chat, IFramework framework, IGameGui gui)
     {
         this.api = api;
+        housing = new Housing(new SkylineLive.Actors(api));
         this.framework = framework;
         settings = api.GetPluginConfig() as Settings ?? new Settings();
         project = (Vector3 v, out Vector2 p) => gui.WorldToScreen(v, out p, out _);
-        framework.Update += Update;
         api.UiBuilder.OpenConfigUi += OpenSettings;
         this.commands = commands;
         this.textures = textures;
@@ -53,6 +55,7 @@ public sealed class Plugin : IDalamudPlugin
         });
         api.UiBuilder.DisableGposeUiHide = true;
         api.UiBuilder.DisableUserUiHide = true;
+        framework.Update += Update;
         api.UiBuilder.Draw += Draw;
     }
 
@@ -63,6 +66,10 @@ public sealed class Plugin : IDalamudPlugin
         if (!settingsOpen) return;
         if (ImGui.Begin("Skyline Boards", ref settingsOpen, ImGuiWindowFlags.AlwaysAutoResize))
         {
+            ImGui.SliderFloat("Stage scale", ref scale, .1f, 20f, "%.2fx");
+            scale = float.IsFinite(scale) ? Math.Clamp(scale, .1f, 20f) : 1;
+            if (ImGui.Button("Reset scale")) scale = 1;
+            ImGui.TextUnformatted(housingFailed ? "Re-enter GPose to retry" : housing.Status);
             bool enabled = settings.Automatic;
             if (ImGui.Checkbox("Automatic GPose broadcast", ref enabled))
             {
@@ -83,16 +90,18 @@ public sealed class Plugin : IDalamudPlugin
     {
         if (f.IsFrameworkUnloading || !client.IsGPosing)
         {
+            if (!f.IsFrameworkUnloading && housing.Active) housing.Stop();
+            housingFailed = false;
+            scale = 1;
             if (manual || arena.HasValue || failed) Stop();
             return;
         }
-        if (!settings.Automatic || manual || failed) return;
-        long now = Environment.TickCount64;
-        if (now < nextScan) return;
-        nextScan = now + 100;
+        if (housingFailed) return;
         try
         {
-            arena = Housing.Find();
+            housing.Update(scale, (float)f.UpdateDelta.TotalSeconds, Environment.TickCount64);
+            if (!settings.Automatic || manual || failed) return;
+            arena = housing.ArenaPose;
             if (!arena.HasValue)
             {
                 if (image != null || pending != null || start) Release();
@@ -105,7 +114,9 @@ public sealed class Plugin : IDalamudPlugin
         {
             Release();
             failed = true;
-            chat.Print("Arena detection stopped: " + e.Message);
+            housingFailed = true;
+            housing.Stop();
+            chat.Print("Housing detection stopped: " + e.Message);
         }
     }
 
@@ -225,7 +236,7 @@ public sealed class Plugin : IDalamudPlugin
         Release();
         setup = manual = failed = false;
         arena = null;
-        nextScan = visible = 0;
+        visible = 0;
         corners.Clear();
         boards.Clear();
     }
@@ -236,6 +247,11 @@ public sealed class Plugin : IDalamudPlugin
         api.UiBuilder.OpenConfigUi -= OpenSettings;
         api.UiBuilder.Draw -= Draw;
         commands.RemoveHandler("/skyboard");
+        if (!framework.IsFrameworkUnloading && housing.Active)
+        {
+            if (framework.IsInFrameworkUpdateThread) housing.Stop();
+            else framework.RunOnFrameworkThread(housing.Stop).GetAwaiter().GetResult();
+        }
         Stop();
     }
 }
