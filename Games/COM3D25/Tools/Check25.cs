@@ -61,6 +61,7 @@ static class Check25
 
     public static void Run()
     {
+        VerifyBroadcastMotion.Run();
         VerifyContact.VerifyBodyCache();
         var path = Environment.GetEnvironmentVariable("SKYLINE_ROOT");
         var manager = new BgMgr();

@@ -9,10 +9,10 @@ namespace Potion.Boxing
     {
 #if CM3D2
         public const string Id = "potion.boxing.skyline.cm3d2";
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
 #else
         public const string Id = "potion.boxing.skyline.com3d2";
-        public const string Version = "1.3.0";
+        public const string Version = "1.3.1";
 #endif
         static readonly Type actorType = PhotoRig.ActorType;
         public static Type ActorType { get { return actorType; } }

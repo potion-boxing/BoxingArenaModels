@@ -8,7 +8,7 @@ import zipfile
 from Unity.studio import runtime
 
 KEYS = ('Arena', 'Training', 'WeighIn')
-VERSION = '1.5.0'
+VERSION = '1.5.1'
 
 
 def native_maps(editor, stage, game, legacy):

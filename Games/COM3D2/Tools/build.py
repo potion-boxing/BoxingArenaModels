@@ -14,7 +14,7 @@ from Unity.items import generate  # noqa: E402 - shared tools path is configured
 
 stage = root / '.work/com3d2/stage'
 plugin = 'SkylineBoxingCOM3D2'
-filename = 'SkylineBoxing-COM3D2-1.3.0.zip'
+filename = 'SkylineBoxing-COM3D2-1.3.1.zip'
 
 if __name__ == '__main__':
     if not __debug__:

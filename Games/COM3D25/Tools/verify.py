@@ -56,6 +56,7 @@ def _verify(editor, unpacked):
     assert '2022.3.' in (project / 'ProjectSettings/ProjectVersion.txt').read_text('utf8')
     assets.mkdir(exist_ok=True)
     for src in studio.test_sources(studio.maid_modules()) + [
+        studio.qa / 'VerifyBroadcastMotion.cs',
         studio.qa / 'VerifyContact.cs',
         studio.qa / 'VerifyExtraItems.cs',
         studio.qa / 'VerifyRingOnly.cs',

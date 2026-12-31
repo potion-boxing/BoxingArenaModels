@@ -1,16 +1,20 @@
-# Skyline Boxing for Honey Select 2 · StudioNEOV2 · 1.5.0
+# Skyline Boxing for Honey Select 2 · StudioNEOV2 · 1.5.1
+
+**Live feed · Ctrl + Shift** — Enable Live feed in Arena with the B panel. Hold W/A/S/D to pan, arrows to orbit and tilt, Page Up/Down to zoom in/out. Home restores the Side shot. Manual movement switches Auto to Custom. Choose Auto to resume automatic cuts. The panel can be hidden.
+
+**중계 카메라 · Ctrl + Shift** — 아레나에서 B로 패널을 열고 Live feed를 켜세요. WASD로 상하좌우 이동, 방향키로 회전과 기울기, Page Up/Down으로 확대·축소, Home으로 Side 구도를 복원합니다. 조작하면 Custom으로 전환됩니다. 자동 전환을 재개하려면 Auto를 선택하세요. 패널을 숨겨도 조작할 수 있습니다.
 
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
 ```text
-SkylineBoxing-HS2-Studio-1.5.0.zip
+SkylineBoxing-HS2-Studio-1.5.1.zip
 ├── BepInEx/plugins/SkylineBoxingHS2/
 │   ├── SkylineCore.dll
 │   ├── SkylineRopes.dll
 │   ├── SkylineLighting.dll
 │   └── SkylineBroadcast.dll
 ├── mods/
-│   └── SkylineBoxing-HS2-Studio-1.5.0.zipmod
+│   └── SkylineBoxing-HS2-Studio-1.5.1.zipmod
 ├── SkylineBoxingHS2-README.md
 └── SkylineBoxingHS2-LICENSE.txt
 ```
@@ -26,7 +30,7 @@ HoneySelect2/
 │           ├── SkylineLighting.dll
 │           └── SkylineBroadcast.dll
 ├── mods/
-│   └── SkylineBoxing-HS2-Studio-1.5.0.zipmod
+│   └── SkylineBoxing-HS2-Studio-1.5.1.zipmod
 ├── SkylineBoxingHS2-README.md
 └── SkylineBoxingHS2-LICENSE.txt
 ```
@@ -52,13 +56,13 @@ HoneySelect2/
 
 ### First installation
 
-1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.0), download `SkylineBoxing-HS2-Studio-1.5.0.zip`. Skip the source archives.
+1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.1), download `SkylineBoxing-HS2-Studio-1.5.1.zip`. Skip the source archives.
 2. Close StudioNEOV2. Back up saves, settings and any older Skyline files outside the installation folder.
 3. Use the folder containing `StudioNEOV2.exe`. If BepInEx 5 works, keep it. Otherwise extract the matching Windows x64 ZIP from [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) here. Launch once and exit. Check for `BepInEx/config/BepInEx.cfg` before continuing. If another loader owns winhttp.dll, check compatibility first.
 4. If Sideloader is missing, install [ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases) for BepInEx 5, then extract the HS2 package from [BepisPlugins](https://github.com/IllusionMods/BepisPlugins/releases) beside `StudioNEOV2.exe`. Keep the Skyline .zipmod intact in mods/.
 5. Extract the Skyline ZIP beside `StudioNEOV2.exe`. Merge matching folders. Check this path relative to the executable
    - `BepInEx/plugins/SkylineBoxingHS2/SkylineCore.dll`
-   - `mods/SkylineBoxing-HS2-Studio-1.5.0.zipmod`
+   - `mods/SkylineBoxing-HS2-Studio-1.5.1.zipmod`
 6. In StudioNEOV2, open Arena with **Ctrl + Shift + 1**. Press Ctrl + Shift + R. The rope panel should open.
 
 **If something is missing**
@@ -70,7 +74,7 @@ If the panel is missing, look for a nested BepInEx/BepInEx folder and check BepI
 Close the game and move only these Skyline files or folders out of the game directory. Keep other mods and loaders. For updates, install the new complete ZIP after this step.
 
 - `BepInEx/plugins/SkylineBoxingHS2/`
-- `mods/SkylineBoxing-HS2-Studio-1.5.0.zipmod`
+- `mods/SkylineBoxing-HS2-Studio-1.5.1.zipmod`
 
 ### Controls and details
 
@@ -82,7 +86,7 @@ Close Studio. Install BepInEx 5 and HS2 Sideloader. Remove the previous `BepInEx
 
 Keep **SkylineCore.dll** and the three map files. You can remove **SkylineRopes.dll**, **SkylineLighting.dll** or **SkylineBroadcast.dll** if you do not use that feature. Use only DLLs from this game’s ZIP.
 ├── mods/
-│   └── SkylineBoxing-HS2-Studio-1.5.0.zipmod
+│   └── SkylineBoxing-HS2-Studio-1.5.1.zipmod
 
 In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose an entrance, then cycle through characters with **Next target**. Auto follows the first character detected on that walkway. RGB is per entrance. Intensity, radius and range affect both. Turn on **Ring only** to dim the audience and venue while keeping the ring lit. Turn it off to restore the original brightness.
 
@@ -94,13 +98,13 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ### 처음 설치하기
 
-1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.0)에서 `SkylineBoxing-HS2-Studio-1.5.0.zip` 파일을 받습니다. Source code는 필요 없습니다.
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.1)에서 `SkylineBoxing-HS2-Studio-1.5.1.zip` 파일을 받습니다. Source code는 필요 없습니다.
 2. StudioNEOV2 실행을 종료하고 세이브, 설정, 기존 Skyline 파일을 설치 폴더 밖에 복사해 둡니다.
 3. `StudioNEOV2.exe` 파일이 있는 폴더가 기준입니다. BepInEx 5가 이미 작동하면 그대로 사용합니다. 처음이라면 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)에서 Windows x64 ZIP을 받아 이 폴더에 풉니다. 게임을 한 번 실행하고 종료한 뒤 `BepInEx/config/BepInEx.cfg` 파일을 확인합니다. 다른 로더의 winhttp.dll은 덮어쓰지 마십시오.
 4. Sideloader가 없다면 BepInEx 5용 [ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases) 설치 후 [BepisPlugins](https://github.com/IllusionMods/BepisPlugins/releases)의 HS2 패키지를 `StudioNEOV2.exe` 옆에 풉니다. Skyline .zipmod는 풀지 않고 mods/에 둡니다.
 5. Skyline ZIP을 `StudioNEOV2.exe` 옆에 풀고 이름이 같은 폴더끼리 합칩니다. 실행 파일 위치에서 다음 경로를 확인합니다
    - `BepInEx/plugins/SkylineBoxingHS2/SkylineCore.dll`
-   - `mods/SkylineBoxing-HS2-Studio-1.5.0.zipmod`
+   - `mods/SkylineBoxing-HS2-Studio-1.5.1.zipmod`
 6. StudioNEOV2에서 **Ctrl + Shift + 1** 항목으로 아레나를 불러옵니다. Ctrl + Shift + R로 로프 창이 열리는지 확인합니다.
 
 **문제가 생기면**
@@ -112,7 +116,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 게임 종료 후 아래 Skyline 항목만 게임 폴더 밖으로 옮깁니다. 다른 모드와 로더는 유지합니다. 업데이트할 때는 그다음 새 ZIP 전체를 설치합니다.
 
 - `BepInEx/plugins/SkylineBoxingHS2/`
-- `mods/SkylineBoxing-HS2-Studio-1.5.0.zipmod`
+- `mods/SkylineBoxing-HS2-Studio-1.5.1.zipmod`
 
 ### 조작법과 세부 설정
 
@@ -136,13 +140,13 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ### 初めての導入
 
-1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.0) から `SkylineBoxing-HS2-Studio-1.5.0.zip` をダウンロードします。ソースコードは不要です。
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.1) から `SkylineBoxing-HS2-Studio-1.5.1.zip` をダウンロードします。ソースコードは不要です。
 2. StudioNEOV2 を終了し、セーブデータ、設定、旧版の Skyline ファイルを別の場所にバックアップします。
 3. `StudioNEOV2.exe` のあるフォルダーを使います。BepInEx 5 が動いていれば再導入は不要です。初回は [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) の Windows x64 版をここに展開します。一度起動して終了し、`BepInEx/config/BepInEx.cfg` ができたか確認します。別のローダーの winhttp.dll は上書きしないでください。
 4. Sideloader がない場合は BepInEx 5 用の [ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases) を入れ、[BepisPlugins](https://github.com/IllusionMods/BepisPlugins/releases) の HS2 版を `StudioNEOV2.exe` と同じ場所に展開します。Skyline の .zipmod は展開せず mods/ に置きます。
 5. Skyline の ZIP を `StudioNEOV2.exe` と同じ場所に展開し、同名フォルダーを統合します。実行ファイルから見た確認先は次のとおりです
    - `BepInEx/plugins/SkylineBoxingHS2/SkylineCore.dll`
-   - `mods/SkylineBoxing-HS2-Studio-1.5.0.zipmod`
+   - `mods/SkylineBoxing-HS2-Studio-1.5.1.zipmod`
 6. StudioNEOV2 で **Ctrl + Shift + 1** を使いアリーナを開きます。Ctrl + Shift + R でロープパネルが開けば成功です。
 
 **うまくいかないとき**
@@ -154,7 +158,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 終了後、以下の Skyline 項目だけをゲーム外に移します。他の MOD やローダーは残します。更新時は続けて新版の ZIP 全体を導入します。
 
 - `BepInEx/plugins/SkylineBoxingHS2/`
-- `mods/SkylineBoxing-HS2-Studio-1.5.0.zipmod`
+- `mods/SkylineBoxing-HS2-Studio-1.5.1.zipmod`
 
 ### 操作と設定
 
@@ -176,13 +180,13 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ### 首次安装
 
-1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.0) 下载 `SkylineBoxing-HS2-Studio-1.5.0.zip`，无需下载源码。
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.1) 下载 `SkylineBoxing-HS2-Studio-1.5.1.zip`，无需下载源码。
 2. 关闭 StudioNEOV2，将存档、设置和旧版 Skyline 文件备份到安装目录外。
 3. 找到 `StudioNEOV2.exe` 所在目录。已有可用的 BepInEx 5 可直接沿用。首次安装请将 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) 的 Windows x64 版解压至此。启动并退出游戏，确认已生成 `BepInEx/config/BepInEx.cfg`。请勿覆盖其他加载器的 winhttp.dll。
 4. 若缺少 Sideloader，先安装适配 BepInEx 5 的 [ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases)，再将 [BepisPlugins](https://github.com/IllusionMods/BepisPlugins/releases) 的 HS2 版解压到 `StudioNEOV2.exe` 所在目录。Skyline 的 .zipmod 保持原样放入 mods/。
 5. 将 Skyline ZIP 解压到 `StudioNEOV2.exe` 所在目录，合并同名文件夹。检查以下相对路径
    - `BepInEx/plugins/SkylineBoxingHS2/SkylineCore.dll`
-   - `mods/SkylineBoxing-HS2-Studio-1.5.0.zipmod`
+   - `mods/SkylineBoxing-HS2-Studio-1.5.1.zipmod`
 6. 在 StudioNEOV2 中用 **Ctrl + Shift + 1** 打开主赛场。按 Ctrl + Shift + R 确认围绳面板出现。
 
 **常见问题**
@@ -194,7 +198,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 退出游戏后，只移出以下 Skyline 项目，保留其他模组和加载器。更新时再安装新版完整 ZIP。
 
 - `BepInEx/plugins/SkylineBoxingHS2/`
-- `mods/SkylineBoxing-HS2-Studio-1.5.0.zipmod`
+- `mods/SkylineBoxing-HS2-Studio-1.5.1.zipmod`
 
 ### 操作和设置
 
@@ -216,13 +220,13 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ### 首次安裝
 
-1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.0) 下載 `SkylineBoxing-HS2-Studio-1.5.0.zip`，無須下載原始碼。
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.1) 下載 `SkylineBoxing-HS2-Studio-1.5.1.zip`，無須下載原始碼。
 2. 關閉 StudioNEOV2，將存檔、設定和舊版 Skyline 檔案備份到安裝目錄外。
 3. 找到 `StudioNEOV2.exe` 所在資料夾。已有可用的 BepInEx 5 可直接沿用。首次安裝請將 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) 的 Windows x64 版解壓縮至此。啟動並結束遊戲，確認已產生 `BepInEx/config/BepInEx.cfg`。請勿覆寫其他載入器的 winhttp.dll。
 4. 若缺少 Sideloader，先安裝適用於 BepInEx 5 的 [ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases)，再將 [BepisPlugins](https://github.com/IllusionMods/BepisPlugins/releases) 的 HS2 版解壓縮至 `StudioNEOV2.exe` 所在資料夾。Skyline 的 .zipmod 保持原樣放入 mods/。
 5. 將 Skyline ZIP 解壓縮至 `StudioNEOV2.exe` 所在資料夾，合併同名資料夾。檢查以下相對路徑
    - `BepInEx/plugins/SkylineBoxingHS2/SkylineCore.dll`
-   - `mods/SkylineBoxing-HS2-Studio-1.5.0.zipmod`
+   - `mods/SkylineBoxing-HS2-Studio-1.5.1.zipmod`
 6. 在 StudioNEOV2 中用 **Ctrl + Shift + 1** 開啟主場館。按 Ctrl + Shift + R 確認圍繩面板出現。
 
 **常見問題**
@@ -234,7 +238,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 結束遊戲後，僅移出以下 Skyline 項目，保留其他模組和載入器。更新時再安裝新版完整 ZIP。
 
 - `BepInEx/plugins/SkylineBoxingHS2/`
-- `mods/SkylineBoxing-HS2-Studio-1.5.0.zipmod`
+- `mods/SkylineBoxing-HS2-Studio-1.5.1.zipmod`
 
 ### 操作與設定
 
@@ -256,13 +260,13 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ### Erste Installation
 
-1. Lade unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.0) `SkylineBoxing-HS2-Studio-1.5.0.zip` herunter. Den Quellcode brauchst du nicht.
+1. Lade unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/hs2-v1.5.1) `SkylineBoxing-HS2-Studio-1.5.1.zip` herunter. Den Quellcode brauchst du nicht.
 2. Schließe StudioNEOV2. Sichere Spielstände, Einstellungen und vorhandene Skyline-Dateien außerhalb des Installationsordners.
 3. Öffne den Ordner mit `StudioNEOV2.exe`. Falls BepInEx 5 noch fehlt, entpacke dort die Windows-Version x64 von [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2). Starte und beende das Spiel einmal und prüfe, ob `BepInEx/config/BepInEx.cfg` existiert. Überschreibe keine winhttp.dll eines anderen Loaders.
 4. Fehlt Sideloader, installiere [ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases) für BepInEx 5 und entpacke dann das Paket HS2 von [BepisPlugins](https://github.com/IllusionMods/BepisPlugins/releases) neben `StudioNEOV2.exe`. Lass die Skyline-Datei .zipmod in mods/ gepackt.
 5. Entpacke die Skyline-ZIP neben `StudioNEOV2.exe` und führe gleichnamige Ordner zusammen. Prüfe diesen Pfad im Spielordner
    - `BepInEx/plugins/SkylineBoxingHS2/SkylineCore.dll`
-   - `mods/SkylineBoxing-HS2-Studio-1.5.0.zipmod`
+   - `mods/SkylineBoxing-HS2-Studio-1.5.1.zipmod`
 6. Öffne in StudioNEOV2 die Arena über **Ctrl + Shift + 1**. Mit Strg + Umschalt + R sollte sich das Seilmenü öffnen.
 
 **Fehlersuche**
@@ -274,7 +278,7 @@ Fehlt das Menü, prüfe, ob BepInEx/BepInEx doppelt angelegt wurde. Suche in Bep
 Beende das Spiel und verschiebe nur die folgenden Skyline-Dateien und Ordner aus dem Spielordner. Behalte andere Mods und Loader. Für ein Update installiere anschließend die neue vollständige ZIP.
 
 - `BepInEx/plugins/SkylineBoxingHS2/`
-- `mods/SkylineBoxing-HS2-Studio-1.5.0.zipmod`
+- `mods/SkylineBoxing-HS2-Studio-1.5.1.zipmod`
 
 ### Bedienung und Einstellungen
 

@@ -12,7 +12,7 @@ from Unity import studio  # noqa: E402 - shared tools path is configured above
 
 stage = root / '.work/hs2/stage'
 plugin = 'SkylineBoxingHS2'
-filename = 'SkylineBoxing-HS2-Studio-1.5.0.zip'
+filename = 'SkylineBoxing-HS2-Studio-1.5.1.zip'
 
 
 def modules():
@@ -49,7 +49,7 @@ if __name__ == '__main__':
     parser.add_argument('--bep', type=Path, required=True)
     parser.add_argument('--unity', type=Path, required=True)
     parser.add_argument(
-        '--unity562', action='store_true', help='Build the 1.5.0 scene bundles with Unity 5.6.2f1'
+        '--unity562', action='store_true', help='Build the 1.5.1 scene bundles with Unity 5.6.2f1'
     )
     args = parser.parse_args()
     build(args.refs, args.bep, args.unity, args.unity562)
