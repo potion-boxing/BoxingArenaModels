@@ -116,6 +116,9 @@ CATALOG_FILES = (
     "Games/HoneySelect/Plugins/VenueSettingsPlugin.cs",
     "Games/HoneySelect/Plugins/ScenePlugin.cs",
     "Common/Runtime/Unity/COM3D2/PhotoStudio.cs",
+    "Common/Runtime/Unity/COM3D2/PhotoHooks.cs",
+    "Games/COM3D2/Tools/VerifyPhotoItems.cs",
+    "Games/COM3D25/Tools/Check25.cs",
 )
 
 
@@ -126,3 +129,5 @@ def enable_catalog(stage):
         (stage / rel).write_text(
             "#define VENUE_PACKS\n" + (ROOT / rel).read_text(encoding="utf8"), encoding="utf8"
         )
+    with (stage / "Common/Runtime/Unity/SkylineSet.cs").open("a", encoding="utf8") as source:
+        source.write("\n" + (ROOT / "Pipeline/NativeCatalog.cs").read_text(encoding="utf8"))

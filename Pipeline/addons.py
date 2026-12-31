@@ -30,9 +30,8 @@ def guide(target, name):
         return (
             f"Install the shared Venue Catalog update once for {target}. Back up the original plugin "
             "outside the game first. Extract this map ZIP into the game root. Keep the original Skyline maps. "
-            "In Studio or Photo mode press Ctrl+Shift+PageDown or PageUp to cycle through installed venues. "
-            "Ctrl+Shift+1, 2, 3 select the arena, training and weigh-in within that venue. "
-            "Use the background shortcuts for venue packs. Legacy item anchors refer to Skyline."
+            "Restart and choose the venue and layout in StudioNEO Map (HS1) or Photo Mode Background (Maid). "
+            "HS1 requires a loaded Harmony 1 or 2. Legacy item anchors refer to Skyline."
         )
     if target in STUDIO:
         return (
@@ -67,6 +66,8 @@ def addon(source, target, name, number):
                 dest = f"mods/Potion-{number:03}-{name}-{target}.zipmod"
             elif target in CATALOG and key.endswith(".skymap"):
                 dest = f"{path.parent}/Venues/{name}/{path.name}"
+                if path.name == "Arena.skymap":
+                    new.writestr(f"{path.parent}/Venues/{name}/slot.txt", str(number))
             elif target == "xp5" and key.endswith(".tah"):
                 dest = f"arcs/Potion{number:03}_{name}_{path.name.removeprefix('SkylineBoxing_')}"
             elif target == "ffxiv" and key.endswith(".pmp"):
@@ -120,7 +121,7 @@ def runtime(source, target):
             f"PotionVenues/Catalog-{target}.txt",
             "One-time Skyline plugin update. Back up the original DLL outside the game, close the host, "
             "then extract to the game root and replace just this DLL. Keep all other Skyline files. "
-            "Restore your backup to uninstall the catalog.",
+            "Restore your backup to uninstall the catalog. " + guide(target, "Skyline"),
         )
     return output
 
@@ -141,6 +142,11 @@ def registrations(path):
     with ZipFile(path) as outer:
         for key in outer.namelist():
             register("file", key)
+            if key.endswith("/slot.txt") and "/Venues/" in key:
+                number = int(outer.read(key))
+                if not 1 <= number <= 999:
+                    raise ValueError(f"Invalid venue slot in {path}")
+                register("venue slot", str(number))
             if key.endswith(".pmp"):
                 with ZipFile(io.BytesIO(outer.read(key))) as mod:
                     register("Penumbra", json.loads(mod.read("meta.json"))["Name"])

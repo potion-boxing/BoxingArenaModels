@@ -20,6 +20,42 @@ namespace Potion.Boxing
         static readonly string[] Titles = { Full, Empty };
         static readonly string[] Sets = { "Arena", "Venue" };
 #endif
+#if VENUE_PACKS
+        static VenueCatalog catalog;
+        static readonly Dictionary<string, VenueCatalog.Entry> native = new Dictionary<string, VenueCatalog.Entry>();
+        static readonly Dictionary<string, PhotoBGData> owned = new Dictionary<string, PhotoBGData>();
+
+        internal static void Configure(VenueCatalog venues) { catalog = venues; }
+
+        static void RegisterCatalog(List<PhotoBGData> data, List<PhotoBGData> group, string category)
+        {
+            native.Clear();
+            var ids = new Dictionary<string, PhotoBGData>();
+            var names = new Dictionary<string, PhotoBGData>();
+            foreach (var row in data)
+            {
+                if (row.id != null) ids[row.id] = row;
+                if (row.create_prefab_name != null) names[row.create_prefab_name] = row;
+            }
+            foreach (var entry in catalog.Entries)
+            {
+                string id = entry.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                PhotoBGData row, previous;
+                if (ids.TryGetValue(id, out row) || names.TryGetValue(entry.Title, out row))
+                {
+                    if (!owned.TryGetValue(entry.Title, out previous) || row != previous) continue;
+                }
+                else
+                {
+                    row = new PhotoBGData { name = entry.Title, id = id, category = category, create_prefab_name = entry.Title };
+                    data.Add(row);
+                    owned[entry.Title] = row;
+                }
+                if (!group.Contains(row)) group.Add(row);
+                native[entry.Title] = entry;
+            }
+        }
+#endif
         static Func<string, GameObject> load;
         static Action clear;
         static BgMgr owner;
@@ -63,6 +99,13 @@ namespace Potion.Boxing
             if (data == null || groups == null || data.Count == 0) return;
             var group = data.Find(delegate (PhotoBGData d) { return !String.IsNullOrEmpty(d.category) && groups.ContainsKey(d.category); });
             if (group == null) return;
+#if VENUE_PACKS
+            if (catalog != null)
+            {
+                RegisterCatalog(data, groups[group.category], group.category);
+                return;
+            }
+#endif
             foreach (string name in Titles)
             {
                 var row = data.Find(delegate (PhotoBGData d) { return d.create_prefab_name == name; });
@@ -103,10 +146,24 @@ namespace Potion.Boxing
 
         internal static bool Select(BgMgr __instance, string __0)
         {
-            int index = Array.IndexOf(Titles, __0);
-            if (index < 0) { Release(__instance); return true; }
+            string layout;
+#if VENUE_PACKS
+            if (catalog != null)
+            {
+                VenueCatalog.Entry entry;
+                if (__0 == null || !native.TryGetValue(__0, out entry)) { Release(__instance); return true; }
+                catalog.Selected = entry.Key;
+                layout = entry.Layout;
+            }
+            else
+#endif
+            {
+                int index = Array.IndexOf(Titles, __0);
+                if (index < 0) { Release(__instance); return true; }
+                layout = Sets[index];
+            }
             __instance.DeleteBg();
-            var room = load(Sets[index]);
+            var room = load(layout);
             if (!room) return false;
             var holder = new GameObject(__0);
             if (__instance.Parent) holder.transform.SetParent(__instance.Parent.transform, false);

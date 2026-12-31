@@ -44,6 +44,10 @@ namespace Potion.Boxing
 #endif
             sets = new PhotoSets(Path.GetDirectoryName(Info.Location));
 #if !CM3D2
+#if VENUE_PACKS
+            venues.Scan(Path.GetDirectoryName(Info.Location));
+            PhotoHooks.Configure(venues);
+#endif
             PhotoHooks.Install(delegate (string name) { Show(name); return active == null ? null : active.Root; }, Clear);
 #endif
         }
@@ -66,6 +70,10 @@ namespace Potion.Boxing
             else Show(name);
         }
 
+#if VENUE_PACKS
+        void OnEnable() { NativePicker.Install(venues, Path.GetDirectoryName(Info.Location), Show, Clear); }
+        void OnDestroy() { NativePicker.Detach(); }
+#endif
         void OnLevelWasLoaded(int level) { OnStageExit(); }
         void OnDisable() { OnStageExit(); }
         void OnStageExit()
@@ -131,24 +139,15 @@ namespace Potion.Boxing
             sets.Poll();
             if (!(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) ||
                 !(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))) return;
-#if VENUE_PACKS
-            if (Input.GetKeyDown(KeyCode.PageDown) || Input.GetKeyDown(KeyCode.PageUp))
-            {
-                var old = active;
-                string previous = venues.Selected;
-                venues.Cycle(Path.GetDirectoryName(Info.Location), Input.GetKeyDown(KeyCode.PageUp) ? -1 : 1);
-                Shortcut(active != null && active.Root ? layout : "Arena");
-                if (active == old) venues.Selected = previous;
-                return;
-            }
-#endif
             if (removeBackground.Value != KeyCode.None && Input.GetKeyDown(removeBackground.Value)) Shortcut(null);
+#if !VENUE_PACKS
             else if (Input.GetKeyDown(KeyCode.Alpha1)) Shortcut("Arena");
             else if (Input.GetKeyDown(KeyCode.Alpha2)) Shortcut("Training");
             else if (Input.GetKeyDown(KeyCode.Alpha3)) Shortcut("WeighIn");
 #if CM3D2
             else if (Input.GetKeyDown(KeyCode.V)) Shortcut("Venue");
             else if (Input.GetKeyDown(KeyCode.I)) Shortcut("Ring");
+#endif
 #endif
             else if (active != null && active.Root)
             {

@@ -38,8 +38,15 @@ class VenueTests(unittest.TestCase):
             addons.addon(original, "hs1", name, index) for index, name in enumerate(("Harbor", "Night"), 1)
         ]
         addons.coexist(original, *packs)
-        for pack in packs:
+        with self.assertRaisesRegex(ValueError, "venue slot"):
+            addons.coexist(packs[0], addons.addon(original, "hs1", "Meadow", 1))
+        for index, pack in enumerate(packs, 1):
             with ZipFile(pack) as arc:
+                (marker,) = [key for key in arc.namelist() if key.endswith("/slot.txt")]
+                self.assertEqual(int(arc.read(marker)), index)
+                (guide,) = [arc.read(key) for key in arc.namelist() if key.endswith("INSTALL-hs1.txt")]
+                self.assertIn(b"StudioNEO Map", guide)
+                self.assertNotIn(b"PageDown", guide)
                 self.assertFalse(any(file.endswith(".dll") for file in arc.namelist()))
         with self.assertRaises(ValueError):
             addons.coexist(original, addons.runtime(original, "hs1"))

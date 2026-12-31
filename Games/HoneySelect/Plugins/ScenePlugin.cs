@@ -14,6 +14,9 @@ namespace Potion.Boxing
 
         void OnEnable()
         {
+#if VENUE_PACKS
+            NativePicker.Install(venues, MapDirectory, Show, Clear);
+#endif
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
                 var api = assembly.GetType("HSExtSave.HSExtSave", false);
