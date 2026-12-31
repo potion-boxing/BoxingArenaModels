@@ -9,9 +9,18 @@ from zipfile import ZipFile
 from build import GAME, HOUSING, HOUSING_VERSION, OUT, ROOT, build
 
 
-def export(probe, boards=False):
+def required_boards(plugin):
+    files = [plugin / name for name in ('SkylineBoards.dll', 'SkylineBoards.json')]
+    for path in files:
+        if not path.is_file() or not path.stat().st_size:
+            raise FileNotFoundError(f'Build SkylineBoards in Release mode before packaging. Missing {path}')
+    return files
+
+
+def export(probe):
     if not __debug__:
         raise RuntimeError('Assertions required')
+    boards = [] if probe else required_boards(GAME / 'Boards/bin/Release/net10.0-windows')
     OUT.mkdir(parents=True, exist_ok=True)
     reader = runpy.run_path(str(ROOT / 'Common/Tools/Unity/skymap.py'))['pack_map']
     with TemporaryDirectory(dir=OUT) as tmp:
@@ -27,11 +36,9 @@ def export(probe, boards=False):
                     z.write(p, p.name)
                 z.write(GAME / 'Housing.md', 'README.md')
                 z.write(GAME / 'Tools/screen.py', 'screen.py')
-                if boards:
-                    plugin = GAME / 'Boards/bin/Release/net10.0-windows'
-                    for name in ('SkylineBoards.dll', 'SkylineBoards.json'):
-                        z.write(plugin / name, 'Boards/' + name)
-                    z.write(GAME / 'Boards/README.md', 'Boards/README.md')
+                for path in boards:
+                    z.write(path, 'Boards/' + path.name)
+                z.write(GAME / 'Boards/README.md', 'Boards/README.md')
                 z.write(ROOT / 'LICENSE', 'LICENSE.txt')
             with ZipFile(bundle) as z:
                 assert z.testzip() is None
@@ -43,6 +50,4 @@ def export(probe, boards=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--probe', action='store_true', help='Build the original static 0756 test only')
-    parser.add_argument('--boards', action='store_true', help='Include the optional prebuilt Dalamud overlay')
-    args = parser.parse_args()
-    export(args.probe, args.boards)
+    export(parser.parse_args().probe)

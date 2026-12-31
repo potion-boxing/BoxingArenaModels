@@ -41,12 +41,12 @@ All editions include Arena, Training Room and Weigh-In. Rope controls apply to t
 | 3D Custom Girl XP5 (Live Studio) | Drag · Free · 17 poses | Yes | Presets · Spot | Arena · Ctrl + Shift + B | Live | 0.1–20× |
 | MikuMikuDance | Bones | MME · Fighter.pmx | MME | `RingOnly` | Live (MME) | `scale_stage.py` |
 | DAZ Studio | Drag · Free | `Ropes_Contact` | Presets · Spot | `RingOnly_On` / `RingOnly_Off` | Second viewport | Scale |
-| FFXIV Housing | 6 Arena / 13 Training presets | No | Fixture colors | Ring only | Stills + optional GPose viewport overlay | Fixed |
+| FFXIV Housing | 6 Arena / 13 Training presets | No | Fixture colors | Ring only | GPose viewport overlay (Boards required) | Fixed |
 | FFXIV GPose | Presets · `studio.py` | [Skyline Live](Games/FFXIV/Live/README.md#english) | Textures | Ring only | Still image | Brio |
 
 - **MMD** · MME provides contact and camera effects. `RingOnly` also works without MME.
 - **DAZ Studio** · Run `Ropes_Contact` for one figure or `Show_LiveContact` to update the screens at the same time.
-- **FFXIV** · [Automatic rope contact](Games/FFXIV/Live/README.md#english) · Use the bundled Skyline Live plugin for automatic contact. The standard PMPs use fixed poses. Choose one mode per ring. Experimental in GPose. The standard PMPs show still images. Housing Arena 0756 also includes [Skyline Boards](Games/FFXIV/Boards/README.md), an experimental overlay of the current GPose view. It has no independent camera or depth occlusion.
+- **FFXIV** · [Automatic rope contact](Games/FFXIV/Live/README.md#english) · Use the bundled Skyline Live plugin for automatic contact. The standard PMPs use fixed poses. Choose one mode per ring. Experimental in GPose. The standard PMPs show still images. The supported Housing setup requires the bundled [Skyline Boards](Games/FFXIV/Boards/README.md), an experimental overlay of the current GPose view for Arena 0756. Use the full Housing ZIP and install the plugin before importing the PMPs. It has no independent camera or depth occlusion.
 
 ## Blender and glTF
 

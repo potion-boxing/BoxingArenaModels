@@ -1,6 +1,6 @@
 # Skyline Boards · GPose experiment
 
-This optional Dalamud API 15 plugin displays the current game viewport on up to eight panels. It captures a centered 16:9 crop before drawing Dalamud. Game HUD elements may appear. Hide the game HUD for clean shots. It does not create another camera, edit the PMP, or write screenshots to disk.
+Skyline Boards is required for the supported Housing setup. This Dalamud API 15 plugin displays the current game viewport on up to eight panels. It captures a centered 16:9 crop before drawing Dalamud. Game HUD elements may appear. Hide the game HUD for clean shots. It does not create another camera, edit the PMP, or write screenshots to disk.
 
 1. Extract to a permanent folder. In Dalamud Settings → Experimental → Dev Plugin Locations, add SkylineBoards.dll. Keep SkylineBoards.json beside it. Enable Skyline Boards in the plugin installer. No Skyline Live or Brio dependency.
 2. Enable the Housing Arena PMP in Penumbra. Load one Level Checker Replica (0756) and enter GPose. No commands or F8 are needed for automatic operation. Use the settings gear to toggle Automatic GPose broadcast. It defaults to on and remembers the choice.

@@ -34,7 +34,7 @@ HOUSING = {
     'Training': ('0758', 'Fat Cat Bank'),
     'WeighIn': ('0759', 'Tree Slice Tower'),
 }
-HOUSING_VERSION = '0.2.2'
+HOUSING_VERSION = '0.2.3'
 
 
 def encode(data):

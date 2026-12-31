@@ -44,9 +44,10 @@ The full Housing Arena build uses `fast-simplification==0.2.0` at export time on
 See [Housing installation and controls](../Housing.md). Build independently from the GPose weapon package. Check all three PMP files, their option combinations and the two screen previews.
 
 ```powershell
+dotnet build Games/FFXIV/Boards/SkylineBoards.csproj -c Release
 python -B Games/FFXIV/Tools/housing.py
 dotnet run --project Games/FFXIV/Tools/Verify -- --housing
-python -B Games/FFXIV/Tools/check_presets.py Games/FFXIV/Builds/SkylineBoxing-FFXIV-Housing-0.2.1.zip
+python -B Games/FFXIV/Tools/check_presets.py Games/FFXIV/Builds/SkylineBoxing-FFXIV-Housing-0.2.3.zip
 blender -b --factory-startup --python-exit-code 1 --python Games/FFXIV/Tools/preview.py -- --housing
 ```
 
