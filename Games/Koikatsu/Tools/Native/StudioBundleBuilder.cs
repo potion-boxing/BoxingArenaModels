@@ -47,8 +47,9 @@ public static class StudioBundleBuilder
         var serial = new SerializedObject(data);
         serial.FindProperty("_targetLight").objectReferenceValue = sun;
         var infos = serial.FindProperty("_infos");
-        infos.arraySize = 3;
-        for (int i = 0; i < 3; i++)
+        infos.arraySize = 1;
+        infos.arraySize = infos.GetArrayElementAtIndex(0).FindPropertyRelative("type").enumNames.Length;
+        for (int i = 0; i < infos.arraySize; i++)
         {
             var info = infos.GetArrayElementAtIndex(i);
             info.FindPropertyRelative("type").enumValueIndex = i;
@@ -120,8 +121,10 @@ public static class StudioBundleBuilder
 
     public static void Build()
     {
-        Require(Application.unityVersion == "5.6.2f1", Application.unityVersion);
-        Require(Application.dataPath.Replace('\\', '/').EndsWith("/.work/kk/Native562/Assets"), "Use isolated project");
+        string project = Application.dataPath.Replace('\\', '/');
+        bool sunshine = project.EndsWith("/.work/kks/Native2019/Assets");
+        Require(Application.unityVersion == (sunshine ? "2019.4.9f1" : "5.6.2f1"), Application.unityVersion);
+        Require(sunshine || project.EndsWith("/.work/kks/Native562/Assets") || project.EndsWith("/.work/kk/Native562/Assets"), "Use isolated project");
         Require(LayerMask.NameToLayer("Map") == 11, "Missing Koikatsu layer");
         Directory.CreateDirectory(Output);
         Directory.CreateDirectory(Generated);

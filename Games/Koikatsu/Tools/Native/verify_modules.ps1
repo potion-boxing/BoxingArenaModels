@@ -1,10 +1,10 @@
 param([Parameter(Mandatory)][string]$BepInEx,
-      [ValidateSet('kk','hs2','com3d2')][string]$Game='kk')
+      [ValidateSet('kk','kks','hs2','com3d2')][string]$Game='kk')
 $ErrorActionPreference='Stop'
 $dir=(Resolve-Path "$PSScriptRoot/../../../../.work/$Game").Path
-if ($Game -ne 'kk') { $dir=Join-Path $dir 'stage' }
-$processNames=@{kk='CharaStudio.exe';hs2='StudioNEOV2.exe';com3d2='COM3D2OHx64.exe,COM3D2x64.exe'}
-$coreId=if ($Game -eq 'kk') {'potion.boxing.skyline.core'} else {"potion.boxing.skyline.$Game"}
+if ($Game -notin 'kk','kks') { $dir=Join-Path $dir 'stage' }
+$processNames=@{kks='CharaStudio.exe';kk='CharaStudio.exe';hs2='StudioNEOV2.exe';com3d2='COM3D2OHx64.exe,COM3D2x64.exe'}
+$coreId=if ($Game -in 'kk','kks') {'potion.boxing.skyline.core'} else {"potion.boxing.skyline.$Game"}
 Add-Type -Path (Join-Path (Split-Path (Resolve-Path $BepInEx)) 'Mono.Cecil.dll')
 $modules=@('SkylineCore','SkylineRopes','SkylineLighting','SkylineBroadcast')
 $refs=@{}

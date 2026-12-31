@@ -5,17 +5,24 @@ import hashlib
 import io
 import json
 import struct
+import sys
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
 GAME = Path(__file__).resolve().parents[2]
 ROOT = GAME.parents[1]
-BUNDLES = ROOT / '.work/kk/Bundles562'
-OUTPUT = GAME / 'Builds/SkylineBoxing-KK-Studio-1.6.0.zipmod'
-STAGE = ROOT / '.work/kk/RigStage'
+SUNSHINE = '--sunshine' in sys.argv
+if SUNSHINE:
+    GAME = ROOT / 'Games/KoikatsuSunshine'
+PLATFORM = 'Koikatsu Sunshine' if SUNSHINE else 'Koikatsu'
+WORK = ROOT / ('.work/kks' if SUNSHINE else '.work/kk')
+BUNDLES = WORK / ('Bundles2019' if '--unity2019' in sys.argv else 'Bundles562')
+PREFIX = 'KKS' if SUNSHINE else 'KK'
+OUTPUT = GAME / f'Builds/SkylineBoxing-{PREFIX}-Studio-1.6.0.zipmod'
+STAGE = WORK / 'RigStage'
 LIST = 'abdata/studio/info/potion_boxing_skyline/Skyline/Map_Skyline.csv'
-MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
+MANIFEST = f"""<?xml version="1.0" encoding="utf-8"?>
 <manifest schema-ver="1">
   <guid>potion.boxing.skyline</guid>
   <name>Skyline Boxing Studio Maps</name>
@@ -23,7 +30,7 @@ MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
   <author>potion-boxing</author>
   <description>Arena, training room and weigh-in stage for Studio.</description>
   <website>https://github.com/potion-boxing/BoxingArenaModels</website>
-  <game>Koikatsu</game>
+  <game>{PLATFORM}</game>
 </manifest>
 """
 
@@ -67,7 +74,7 @@ def pack():
             z.write(path, key)
     with zipfile.ZipFile(temp) as z:
         assert z.testzip() is None and len(z.namelist()) == 10
-        assert ET.fromstring(z.read('manifest.xml')).findtext('game') == 'Koikatsu'
+        assert ET.fromstring(z.read('manifest.xml')).findtext('game') == PLATFORM
         entries = list(csv.reader(z.read(LIST).decode().splitlines()[2:]))
         assert len(entries) == len({e[0] for e in entries}) == 3
         for row in entries:
@@ -91,7 +98,16 @@ def controls():
         'SkylineRopes-LICENSE.txt': ROOT / 'LICENSE',
     }
     # Replace repository-only links with the license bundled beside the guide.
-    guide = (GAME / 'README.md').read_text('utf-8').partition('<!-- repository links -->')[0]
+    guide = (ROOT / 'Games/Koikatsu/README.md').read_text('utf-8').partition('<!-- repository links -->')[0]
+    if SUNSHINE:
+        guide = guide.replace('Koikatsu Studio', 'Koikatsu Sunshine Studio').replace('Koikatsu/', 'Koikatsu Sunshine/')
+        guide = guide.replace('KK', 'KKS')
+        guide = '\n'.join('1. `' + target.name + '`' if '/releases/tag/koikatsu-v' in line else line
+                          for line in guide.splitlines()) + '\n'
+        if '--unity2019' not in sys.argv:
+            notes = (GAME / 'README.md').read_text('utf-8').split('<!-- package notes -->')[1]
+            guide = notes + '\n' + guide
+        assert 'SkylineBoxing-KK-' not in guide and OUTPUT.name in guide and 'KKS Sideloader' in guide
     guide = (guide + '[License · 이용 조건](SkylineRopes-LICENSE.txt)\n').encode('utf-8')
     readme = 'SkylineRopes-README.md'
     with zipfile.ZipFile(temp, 'w', compression=zipfile.ZIP_STORED) as z:
@@ -108,8 +124,7 @@ def controls():
 
 
 if __name__ == '__main__':
-    import sys
-
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     pack()
     if '--controls' in sys.argv:
         controls()

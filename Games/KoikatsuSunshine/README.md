@@ -1,0 +1,27 @@
+# Skyline Boxing for Koikatsu Sunshine Studio
+
+**Compatibility build · 호환성 테스트판**
+
+Install only in the Sunshine directory containing CharaStudio.exe. Use BepInEx 5 and the KKS edition of BepisPlugins (Sideloader). Close Studio and back up any existing Skyline files outside the game. Extract SkylineBoxing-KKS-Studio-1.6.0.zip beside CharaStudio.exe, leaving the zipmod intact. Never install the KK and KKS versions together in one game folder.
+
+선샤인 CharaStudio.exe 폴더에 BepInEx 5와 KKS용 BepisPlugins(Sideloader)가 필요합니다. 스튜디오를 종료하고 기존 Skyline 파일은 게임 밖에 백업하세요. ZIP만 실행 파일 옆에 풀고 mods 안의 zipmod는 압축 상태로 둡니다. 원작용과 선샤인용을 같은 게임에 중복 설치하지 마세요.
+
+Select Skyline Boxing in the Studio map list. Hold Ctrl + Shift and press R for ropes, L for lighting, B for broadcast, minus/equal to resize or 9 to reset scale. The ZIP includes the full multilingual control guide.
+
+## Build and check
+
+Run PowerShell 7 at the repository root with Python 3, NumPy, a checkout of [Sunshine Modding Tools](https://github.com/IllusionMods/KoikatsuSunshineModdingTools) and BepInEx 5. Use the Unity 2019.4.9f1 executable for both editor arguments for a native build. To build the compatibility edition set only `-UnityExe` to Unity 5.6.2f1. Both paths compile all four modules against 2019.4.9 and preserve the KK control scheme.
+
+```powershell
+./Games/Koikatsu/Tools/Native/build.ps1 -UnityExe $bundleEditor -SunshineEditor $unity2019 -ModdingTools $kksTools -BepInEx $bepDll -Verify
+./Games/KoikatsuSunshine/Tools/verify_reference.ps1 -Reference $kksReference -BepInEx $bepDll -Project .work/kks/Native562
+```
+
+For native builds use `.work/kks/Native2019` in the second command. Use Assembly-CSharp.dll from IllusionLibs.KoikatsuSunshine.Assembly-CSharp 2021.9.17 as the reference. The standalone player uses mock actors. Test real character contact, camera control, screen playback and scene reload in CharaStudio separately.
+
+<!-- package notes -->
+### Sunshine compatibility
+
+The compatibility package uses the Sunshine map components with Unity 5.6.2 scene bundles and plugins compiled against Unity 2019.4.9. Check all three maps in Sunshine before saving a scene. Report missing maps, shader errors or input issues with BepInEx/LogOutput.log.
+
+이 호환성 패키지는 선샤인 맵 구성 요소를 사용해 Unity 5.6.2에서 맵을 만들고 2019.4.9 API로 DLL을 컴파일했습니다. 실제 선샤인에서 세 맵을 확인한 후 장면을 저장하세요. 문제가 있으면 BepInEx/LogOutput.log를 확인하세요.

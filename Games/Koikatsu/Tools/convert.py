@@ -67,7 +67,7 @@ if __name__ == '__main__':
         audit_capture()
     rigged = '--rigged' in sys.argv
     if rigged:
-        OUT = ROOT / '.work/kk/RigStage'
+        OUT = ROOT / ('.work/kks/RigStage' if '--sunshine' in sys.argv else '.work/kk/RigStage')
     OUT.mkdir(parents=True, exist_ok=True)
     report = {name: pack_map(name, rigged, split_arena=rigged and name == "Arena") for name in SETS}
     ((OUT if rigged else GAME / 'Builds') / 'audit.json').write_text(
