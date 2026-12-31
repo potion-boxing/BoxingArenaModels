@@ -63,6 +63,15 @@ def atlas(images):
             image = image.resize((1020, 128), Image.Resampling.LANCZOS)
         sizes[index] = image.size
         pixels = np.array(image)
+        if index == 0:
+            # bg.shpk can display white glyph quads when tint or cutout is ignored.
+            # Flatten the first two cells onto the same RGB as the Arena mat.
+            assert image.size == (3072, 128)
+            canvas = pixels[:, :2048]
+            alpha = canvas[:, :, 3:] / np.float32(255)
+            canvas[:, :, :3] = np.rint((1 - alpha) * [145, 169, 185] + alpha * [16, 34, 57])
+            canvas[:, :, 3] = 255
+            pixels[:, 2048:, :3] = [230, 239, 247]
         if index in (3, 4, 5, 6):
             pixels[:, :, 3] = 255
         if index == 7:

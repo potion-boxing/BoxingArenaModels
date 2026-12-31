@@ -2,7 +2,7 @@
   "Author": "potion-boxing",
   "Name": "Skyline Boards",
   "InternalName": "SkylineBoards",
-  "AssemblyVersion": "1.2.0.0",
+  "AssemblyVersion": "1.2.1.0",
   "Description": "Housing GPose tools for scale, automatic rope contact with Brio and Arena screen mirroring.",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,

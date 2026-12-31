@@ -27,8 +27,14 @@ internal sealed unsafe class Housing(IActorSource actors)
     {
         children.Clear();
         foreach (var room in rooms) room.Begin();
-        foreach (var child in world->ChildObjects)
+        Visit((FFXIVClientStructs.FFXIV.Client.Graphics.Scene.Object*)world, 0);
+    }
+
+    void Visit(FFXIVClientStructs.FFXIV.Client.Graphics.Scene.Object* parent, int depth)
+    {
+        foreach (var child in parent->ChildObjects)
         {
+            if (depth < 8 && child->ChildObject != null) Visit(child, depth + 1);
             if (child->GetObjectType() != ObjectType.BgObject) continue;
             children.Add((nint)child);
             var bg = (BgObject*)child;
@@ -36,7 +42,7 @@ internal sealed unsafe class Housing(IActorSource actors)
             if (model == null || model->LoadState != 7 || model->ModelData == null) continue;
             var path = model->FileName.AsSpan();
             foreach (var room in rooms)
-                if (path.EndsWith(room.Suffix))
+                if (Arena.FileMatches(path, room.Suffix))
                     room.Observe(bg, model->GetMaterialFileNameBySlot(0).AsSpan());
         }
     }
@@ -111,7 +117,7 @@ internal sealed unsafe class Housing(IActorSource actors)
 
         public void Observe(BgObject* bg, ReadOnlySpan<byte> material)
         {
-            bool live = slot != "0759" && material.EndsWith("skyline_auto.mtrl"u8);
+            bool live = slot != "0759" && Arena.FileMatches(material, "skyline_auto.mtrl"u8);
             if (!live && !Arena.Matches(material)) return;
             if (current == (nint)bg && model == (nint)bg->ModelResourceHandle) seen = true;
             if (!bg->IsVisible) return;

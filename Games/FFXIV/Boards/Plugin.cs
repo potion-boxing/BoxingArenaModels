@@ -53,6 +53,7 @@ public sealed class Plugin : IDalamudPlugin
         commands.AddHandler("/skyboard", new CommandInfo(Command) {
             HelpMessage = "GPose only. setup | live | still | hide | off | auto"
         });
+        api.UiBuilder.DisableAutomaticUiHide = true;
         api.UiBuilder.DisableGposeUiHide = true;
         api.UiBuilder.DisableUserUiHide = true;
         framework.Update += Update;
@@ -197,8 +198,14 @@ public sealed class Plugin : IDalamudPlugin
             }
             if (image == null || image.Size.X <= 0 || image.Size.Y <= 0) return;
             visible = manual ? boards.Count : arena?.Visible(project, vp.Pos, vp.Size, panels) ?? 0;
-            if (visible == 0) return;
             var uv = Layout.Crop(image.Size);
+            if (settingsOpen)
+            {
+                if (ImGui.Begin("Skyline feed preview", ImGuiWindowFlags.AlwaysAutoResize))
+                    ImGui.Image(image.Handle, new Vector2(320, 180), uv, Vector2.One - uv);
+                ImGui.End();
+            }
+            if (visible == 0) return;
             var draw = ImGui.GetBackgroundDrawList();
             for (int i = 0; i < visible; i++)
             {

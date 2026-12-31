@@ -81,11 +81,21 @@ def check_show(archive):
                 rows = np.frombuffer(raw, 'u1', 512 * 40, vo + offset).reshape(512, 40)
                 heights = rows[:, 4:8].view('<f4')
                 assert heights.min() > 5.5 and heights.max() < 13.2
+    checked_ink = False
     for key, path in off['Files'].items():
         a, b = [
             np.frombuffer(archive.read(p), 'u1', offset=80).reshape(-1, 4) for p in (path, on['Files'][key])
         ]
         assert np.array_equal(a[:, 3], b[:, 3]) and np.all(b <= a) and np.any(b < a)
+        if compact and len(a) == 4096**2:
+            for atlas in (a, b):
+                ink = atlas.reshape(4096, 4096, 4)[2064:2192, 8:2056]
+                for word in np.split(ink, 2, axis=1):
+                    assert (word[:, :, 3] == 255).all()
+                    for bgra in ([57, 34, 16, 255], [185, 169, 145, 255]):
+                        assert np.all(word == bgra, axis=2).sum() > 10000
+            checked_ink = True
+    assert not compact or checked_ink
     print('Arena', len(choices[0]) * 40, 'combinations and blackout textures passed')
 
     masks = list(images('group_002_lighting.json'))
@@ -202,7 +212,7 @@ def check(archive, title):
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Assertions required')
-    bundle_path = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT / 'SkylineBoxing-FFXIV-Housing-0.3.0.zip'
+    bundle_path = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT / 'SkylineBoxing-FFXIV-Housing-0.3.1.zip'
     with ZipFile(bundle_path) as bundle:
         for title in ('Arena', 'Training', 'WeighIn'):
             with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-Housing-{title}.pmp'))) as archive:

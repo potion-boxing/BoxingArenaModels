@@ -5,9 +5,14 @@ namespace SkylineBoards;
 
 internal readonly record struct Arena(Vector3 Origin, Quaternion Rotation, Vector3 Scale)
 {
-    public static bool Candidate(ReadOnlySpan<byte> path) => path.EndsWith("fun_b0_m0756.mdl"u8);
-    public static bool Matches(ReadOnlySpan<byte> material) =>
-        material.EndsWith("/skyline_00.mtrl"u8) || material.SequenceEqual("skyline_00.mtrl"u8);
+    public static bool FileMatches(ReadOnlySpan<byte> path, ReadOnlySpan<byte> file)
+    {
+        path = path.TrimEnd((byte)0);
+        return System.Text.Ascii.EqualsIgnoreCase(path[(path.LastIndexOfAny((byte)'/', (byte)'\\') + 1)..], file);
+    }
+
+    public static bool Candidate(ReadOnlySpan<byte> path) => FileMatches(path, "fun_b0_m0756.mdl"u8);
+    public static bool Matches(ReadOnlySpan<byte> material) => FileMatches(material, "skyline_00.mtrl"u8);
 
     public bool Valid => float.IsFinite(Origin.LengthSquared()) &&
         MathF.Abs(Rotation.LengthSquared() - 1) < .01f &&

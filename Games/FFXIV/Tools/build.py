@@ -25,7 +25,7 @@ HOUSING = {
     'Training': ('0758', 'Fat Cat Bank'),
     'WeighIn': ('0759', 'Tree Slice Tower'),
 }
-HOUSING_VERSION = '0.3.0'
+HOUSING_VERSION = '0.3.1'
 
 
 def encode(data):
@@ -167,6 +167,9 @@ def build(title, folder, info, *, probe=False):
             if image >= 0:
                 v[:, 7] = 1 - v[:, 7]
                 if compact and image in layout:
+                    if image == 0:
+                        # The original tint is baked into the atlas for both ink batches.
+                        tint = np.ones(3)
                     venue.map_uv(v[:, 6:], image, layout)
                     key = (0, True, True)
                 elif image in layout:
