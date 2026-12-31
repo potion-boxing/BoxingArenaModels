@@ -1,4 +1,4 @@
-# Skyline Boxing · FFXIV Housing 0.3.1
+# Skyline Boxing · FFXIV Housing 0.3.2
 
 **Required for the supported installation — Penumbra, Dalamud API 15 and the included Skyline Boards 1.2.1.**
 
@@ -30,7 +30,7 @@ Arena includes 6 rope poses, 5 lighting looks, Ring only for a darker audience, 
 
 Optional custom still: keep screen.py next to the Housing Arena PMP in its own extracted folder. With Python 3 and Pillow installed, run `python screen.py photo.png Arena-Custom.pmp`. Import the resulting PMP in place of Housing Arena and select Screens → Custom. Keep the original for rollback.
 
-**Arena 0.3.1** · The mat lettering now uses baked colors. Check the live preview in Skyline Boards settings. Replace the previous Arena PMP and reload Level Checker Replica. Lighting now changes the lamp heads only. Long opaque beams and floor patches have been removed. Add GPose lights to illuminate the ring and actors. The overlay has no independent camera or depth occlusion. In-game verification is pending.
+**Arena 0.3.2** · Both fighter walkouts now have dark back walls. Check the live preview in Skyline Boards settings. Replace the previous Arena PMP and reload Level Checker Replica. Lighting now changes the lamp heads only. Long opaque beams and floor patches have been removed. Add GPose lights to illuminate the ring and actors. The overlay has no independent camera or depth occlusion. In-game verification is pending.
 
 ## 한국어
 
@@ -51,4 +51,4 @@ ZIP 전체를 계속 사용할 폴더에 풀고 Dalamud 설정 → Experimental 
 
 아레나는 로프 6종, 조명 연출 5종, 관중석 암전과 전광판 8면을 지원합니다. Screens 기본값은 Ringside이며 Overhead는 위에서 본 화면입니다. 아레나 한 개를 불러오고 GPose에서 전광판을 바라보세요. 명령어 없이 현재 게임 화면이 표시되며 설정에서 감지된 면 수를 확인할 수 있습니다. 독립 카메라와 깊이 가림은 지원하지 않습니다. 플러그인이 없어도 맵은 로드될 수 있지만 전광판에는 정지 이미지만 표시됩니다. 조명은 텍스처 효과입니다. 훈련장은 로프 13종, 계체장은 고정형입니다. 옵션을 바꾸면 가구를 다시 불러오세요.
 
-**0.3.1** · 매트 글자 색을 텍스처에 직접 담았습니다. Skyline Boards 설정에서 중계 미리보기를 확인하세요. 기존 아레나 PMP를 끄고 교체한 뒤 가구를 다시 불러오세요. 검은 판으로 보이던 빛줄기와 바닥 사각형을 제거했습니다. Lighting은 등기구의 색만 바꿉니다. 인물과 링은 GPose 조명으로 비추세요. 문제가 있으면 Boards/README.md를 확인하세요. 게임 내 검증 전입니다.
+**0.3.2** · 양쪽 선수 입장 복도 끝에 어두운 벽을 추가했습니다. Skyline Boards 설정에서 중계 미리보기를 확인하세요. 기존 아레나 PMP를 끄고 교체한 뒤 가구를 다시 불러오세요. 검은 판으로 보이던 빛줄기와 바닥 사각형을 제거했습니다. Lighting은 등기구의 색만 바꿉니다. 인물과 링은 GPose 조명으로 비추세요. 문제가 있으면 Boards/README.md를 확인하세요. 게임 내 검증 전입니다.

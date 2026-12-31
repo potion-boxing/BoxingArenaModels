@@ -13,7 +13,7 @@ work = root / '.work/hs1'
 stage = work / 'stage'
 plugin = 'SkylineBoxingHS1'
 filename = 'SkylineBoxing-HS1-StudioNEO-IPA-1.1.2.zip'
-counts = {'Arena': (1118, 619574), 'Training': (71, 289723), 'WeighIn': (25, 34616)}
+counts = {'Arena': (1118, 619598), 'Training': (71, 289723), 'WeighIn': (25, 34616)}
 
 
 def modules():

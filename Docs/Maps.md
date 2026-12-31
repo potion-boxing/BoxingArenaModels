@@ -6,7 +6,7 @@
 
 | 맵 | 편집본 | 교환용 | 메시 오브젝트 | 삼각형 | 내장 이미지 |
 |---|---|---|---:|---:|---:|
-| 1~5 메인 아레나 | [Blender](../Common/Blender/Maps/Arena/Skyline_Arena.blend) | [GLB](../Common/Models/GLB/Skyline_Arena.glb) | 1,118 | 619,574 | 9 |
+| 1~5 메인 아레나 | [Blender](../Common/Blender/Maps/Arena/Skyline_Arena.blend) | [GLB](../Common/Models/GLB/Skyline_Arena.glb) | 1,118 | 619,598 | 9 |
 | 7 훈련실 | [Blender](../Common/Blender/Maps/Training/Skyline_Training.blend) | [GLB](../Common/Models/GLB/Skyline_Training.glb) | 71 | 289,723 | 5 |
 | 8 계체장 | [Blender](../Common/Blender/Maps/WeighIn/Skyline_WeighIn.blend) | [GLB](../Common/Models/GLB/Skyline_WeighIn.glb) | 25 | 34,616 | 4 |
 

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
+from mathutils import Vector
 
 COMMON = Path(__file__).resolve().parents[1]
 
@@ -33,6 +34,24 @@ def snapshot():
     return result
 
 
+def check_walkouts():
+    # Cast in world space against the corridor itself, ignoring scenery beyond it.
+    for side, name in ((-1, '1097_RedWalk'), (1, '1100_BlueWalk')):
+        obj = bpy.data.objects[name]
+        local = obj.matrix_world.inverted()
+        outward = Vector((side, -side, 0)).normalized()
+        across = Vector((side, side, 0)).normalized()
+        for offset in (-1.99, -1, 0, 1, 1.99):
+            for height in (0.01, 1.5, 2.5, 4.49):
+                center = outward * 27.86 + across * offset + Vector((0, 0, height))
+                for direction in (outward, -outward):
+                    origin = local @ (center - direction * 0.025)
+                    ray = local.to_3x3() @ direction
+                    hit, point, normal, _ = obj.ray_cast(origin, ray, distance=0.05)
+                    assert hit and normal.dot(ray) < -0.99, (name, offset, height, direction)
+                    assert abs((point - origin).length - 0.005) < 0.001, (name, offset, height)
+
+
 def test(title, phases):
     base = COMMON / 'Blender/Maps' / title / ('Skyline_' + title)
     manifest = json.loads(base.with_suffix('.json').read_text(encoding='utf8'))
@@ -42,6 +61,8 @@ def test(title, phases):
     for sources in (bpy.data.meshes, bpy.data.objects, bpy.data.collections, bpy.data.images):
         assert not any(word in item.name.lower() for word in blocked for item in sources)
     expected = snapshot()
+    if title == 'Arena':
+        check_walkouts()
     # Navigation decals are absent in photo sets. Team door labels stay intact.
     for row in manifest:
         path = row['source']
@@ -112,6 +133,8 @@ def test(title, phases):
         filepath=str(COMMON / 'Models/GLB' / (base.name + '.glb')), disable_bone_shape=True
     )
     actual = snapshot()
+    if title == 'Arena':
+        check_walkouts()
     assert expected.keys() == actual.keys(), sorted(expected.keys() ^ actual.keys())[:20]
     error = 0
     for name, (count, box) in expected.items():

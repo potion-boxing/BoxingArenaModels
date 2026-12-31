@@ -56,7 +56,7 @@ Blender 5.1.1 reopened the editable files and imported the GLBs. All bounds matc
 
 | Set | Source objects | Front triangles | PNGs | Mesh batches | Focus point in metres |
 |---|---:|---:|---:|---:|---|
-| Arena | 1,118 | 619,574 | 9 | 83 | (0, 1, 0) |
+| Arena | 1,118 | 619,598 | 9 | 84 | (0, 1, 0) |
 | Training | 71 | 289,723 | 5 | 39 | (-5.65, 1, 14.15) |
 | WeighIn | 25 | 34,616 | 4 | 28 | (0, 0.16, 2.5) |
 

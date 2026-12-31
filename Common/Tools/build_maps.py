@@ -193,6 +193,27 @@ def mesh_data(item):
 LOBBY_DECALS = {'TrainingRoom/Door58W300Sky_01': 58, 'WeighIn/Door6W250Sky_01': 6}
 
 
+def walkout_wall(item):
+    # A 4 cm thick end wall across the outer threshold, in Unity metres.
+    side = -1 if item['mesh'] == 'RedWalk' else 1
+    outward = np.array([side, 0, -side]) / math.sqrt(2)
+    up = np.array([0, 1, 0])
+    across = np.cross(up, outward)
+    origin = np.array(item['matrix']).reshape(4, 4)[:3, 3]
+    center = 27.86 * outward + 2.25 * up - origin
+    axes = [2.15 * across, 2.35 * up, 0.02 * outward]
+    vertices, normals, faces = [], [], []
+    for i, axis in enumerate(axes):
+        for sign in (-1, 1):
+            u, v = axes[(i + 1) % 3] * sign, axes[(i + 2) % 3]
+            start = len(vertices)
+            for delta in (-u - v, u - v, u + v, v - u):
+                vertices.append(center + sign * axis + delta)
+                normals.append(sign * axis / np.linalg.norm(axis))
+            faces.extend(((start, start + 1, start + 2), (start, start + 2, start + 3)))
+    return np.array(vertices), np.array(normals), np.array(faces)
+
+
 def build_mesh(item, part=''):
     key = part, item['id'], tuple(m['name'] for m in item['materials'])
     if key in CACHE:
@@ -254,6 +275,14 @@ def build_mesh(item, part=''):
                 lookup[signature] = slots.index(mat)
             indices.append(lookup[signature])
         faces.append(tris)
+    if name in ('RedWalk', 'BlueWalk'):
+        wall, normals, triangles = walkout_wall(item)
+        faces.append(triangles + len(pos))
+        indices.extend([next(i for i, mat in enumerate(slots) if mat.name == 'M_Architecture')] * len(triangles))
+        pos = np.vstack((pos, wall))
+        norm = np.vstack((norm, normals))
+        uv = np.vstack((uv, np.zeros((len(wall), 2))))
+        col = np.vstack((col, np.tile([15, 21, 32, 255], (len(wall), 1))))
     tri = np.concatenate(faces)[:, [0, 2, 1]]
     xyz = pos[:, [0, 2, 1]]
     assert np.isfinite(xyz).all() and np.isfinite(uv).all()

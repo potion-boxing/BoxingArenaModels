@@ -17,7 +17,7 @@ GAME = Path(__file__).resolve().parents[1]
 ROOT = GAME.parents[1]
 OUT = GAME / "Builds"
 FOCUS = {"Arena": (0, 1, 0), "Training": (-5.65, 1, 14.15), "WeighIn": (0, 0.20, 2.5)}
-COUNTS = {"Arena": (1118, 619574), "Training": (71, 289723), "WeighIn": (25, 34616)}
+COUNTS = {"Arena": (1118, 619598), "Training": (71, 289723), "WeighIn": (25, 34616)}
 
 
 def read_shared(title, source):

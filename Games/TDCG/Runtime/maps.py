@@ -86,7 +86,7 @@ def generate(folder, packer, title, tall, preview):
     path = folder / f'Skyline_{variant}.tso'
     export(path, textures, strips, meta, effect)
     count = verify(path, textures, strips, meta, effect)
-    assert count + meta['removedSlivers'] == {'Arena': 619574, 'Training': 289723, 'WeighIn': 34616}[title]
+    assert count + meta['removedSlivers'] == {'Arena': 619598, 'Training': 289723, 'WeighIn': 34616}[title]
     check_standing(title, path, 10)
     if title != "WeighIn":
         check_hardware(title, path, 10, tall)

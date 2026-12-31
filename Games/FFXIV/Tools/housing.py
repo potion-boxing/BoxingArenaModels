@@ -17,7 +17,7 @@ def required_boards(plugin):
             raise FileNotFoundError(f'Build SkylineBoards in Release mode before packaging. Missing {path}')
     manifest = json.loads(files[1].read_text('utf-8'))
     if manifest.get('AssemblyVersion') != '1.2.1.0' or manifest.get('InternalName') != 'SkylineBoards':
-        raise ValueError('Housing 0.3.1 requires Skyline Boards 1.2.1')
+        raise ValueError('Housing 0.3.2 requires Skyline Boards 1.2.1')
     return files
 
 

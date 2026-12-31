@@ -56,7 +56,7 @@ def build(editor, bep, refs, model_root):
     dlls = studio.compile_modules(stage, libraries, studio.maid_modules(), 'COM3D2,COM3D25')
     items = generate(stage / 'Mod')
     # Reject older maps with lobby signs even when built from a separate worktree.
-    expected = {'Arena': (1118, 619574), 'Training': (71, 289723), 'WeighIn': (25, 34616)}
+    expected = {'Arena': (1118, 619598), 'Training': (71, 289723), 'WeighIn': (25, 34616)}
     studio.package(
         game,
         stage,

@@ -105,7 +105,7 @@ def generate(packer, size, title, folder):
         posed = deform(strips, rings, side, pose, tall)
         export(model, textures, posed, info)
         count = verify(model, textures, posed, info)
-        assert count + meta['removedSlivers'] == {'Arena': 619574, 'Training': 289723}[scene]
+        assert count + meta['removedSlivers'] == {'Arena': 619598, 'Training': 289723}[scene]
         check_standing(scene, model, 10)
         info.update(triangles=count, tsoSHA256=sha256(model.read_bytes()).hexdigest())
         psd.write_bytes(badge(rings, side, pose))

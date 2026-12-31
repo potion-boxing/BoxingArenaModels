@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
-SETS = {'Arena': (1118, 619574), 'Training': (71, 289723), 'WeighIn': (25, 34616)}
+SETS = {'Arena': (1118, 619598), 'Training': (71, 289723), 'WeighIn': (25, 34616)}
 MAX_VERTS = 32000  # Leave room for back faces in Unity 5's 16-bit mesh.
 REFLECT = np.diag([1.0, 1.0, -1.0, 1.0])
 

@@ -13,12 +13,31 @@ import numpy as np
 OUT = Path(__file__).resolve().parents[1] / 'Builds'
 
 
-def model(raw):
+def check_walkouts(triangles):
+    # Trace lines of sight from inside each tunnel through the opening.
+    for side in (-1, 1):
+        x, y, z = triangles.transpose(2, 0, 1)
+        depth = side * (x + z) / np.sqrt(2)
+        wall = np.isclose(depth, 27.84).all(1) | np.isclose(depth, 27.88).all(1)
+        across = side * (x[wall] - z[wall]) / np.sqrt(2)
+        points = np.stack((across, y[wall]), axis=2)
+        assert len(points) == 4, len(points)
+        edges = np.roll(points, -1, axis=1) - points
+        for offset in (-1.99, -1, 0, 1, 1.99):
+            for height in (-0.99, 0.5, 1.5, 3.49):
+                delta = [offset, height] - points
+                cross = edges[:, :, 0] * delta[:, :, 1] - edges[:, :, 1] * delta[:, :, 0]
+                assert (cross <= 1e-5).all(1).any(), (side, offset, height, 'inside')
+                assert (cross >= -1e-5).all(1).any(), (side, offset, height, 'outside')
+
+
+def model(raw, arena=False):
     stack, _, count, _, vo, io = unpack_from('<IIHHI8xI', raw, 4)
     meshes = 68 + stack + 8 + unpack_from('<I', raw, 68 + stack + 4)[0] + 56 + 180
     sections = []
+    triangles = []
     for i in range(count):
-        n, size, _, first, off = unpack_from('<H2xIH6xII', raw, meshes + i * 36)
+        n, size, material, first, off = unpack_from('<H2xIH6xII', raw, meshes + i * 36)
         rows = np.frombuffer(raw, 'u1', n * 40, vo + off).reshape(n, 40)
         v = rows[:, :24].view('<f4').astype('f8')
         f = np.frombuffer(raw, '<u2', size, io + first * 2).reshape(-1, 3)
@@ -27,6 +46,10 @@ def model(raw):
         assert (np.sum(cross * v[f, 3:6].mean(1), axis=1) > 0).all(), i
         assert np.allclose(np.linalg.norm(v[:, 3:6], axis=1), 1, atol=0.002)
         sections.append(v[:, :3])
+        if arena and material == 0:
+            triangles.append(v[f, :3])
+    if arena:
+        check_walkouts(np.vstack(triangles))
     return np.vstack(sections)
 
 
@@ -161,7 +184,7 @@ def check(archive, title):
     group = json.loads(archive.read('group_001_rope_pose.json'))
     for i, option in enumerate(group['Options']):
         name = option['Name']
-        pos = model(archive.read(next(iter(option['Files'].values()))))
+        pos = model(archive.read(next(iter(option['Files'].values()))), arena=title == 'Arena')
         if name == 'Auto contact':
             info = json.loads(archive.read('SkylineSource.json'))
             original = archive.read(next(iter(group['Options'][0]['Files'].values())))
@@ -212,7 +235,7 @@ def check(archive, title):
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Assertions required')
-    bundle_path = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT / 'SkylineBoxing-FFXIV-Housing-0.3.1.zip'
+    bundle_path = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT / 'SkylineBoxing-FFXIV-Housing-0.3.2.zip'
     with ZipFile(bundle_path) as bundle:
         for title in ('Arena', 'Training', 'WeighIn'):
             with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-Housing-{title}.pmp'))) as archive:

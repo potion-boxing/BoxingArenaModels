@@ -15,7 +15,7 @@ dotnet build Games/FFXIV/Boards/SkylineBoards.csproj -c Release
 python -B Games/FFXIV/Tools/housing.py
 dotnet run --project Games/FFXIV/Boards/Test -- Games/FFXIV/Builds/SkylineBoxing-FFXIV-Housing-Arena.pmp
 dotnet run --project Games/FFXIV/Tools/Verify -- --housing
-python -B Games/FFXIV/Tools/check_presets.py Games/FFXIV/Builds/SkylineBoxing-FFXIV-Housing-0.3.1.zip
+python -B Games/FFXIV/Tools/check_presets.py Games/FFXIV/Builds/SkylineBoxing-FFXIV-Housing-0.3.2.zip
 blender -b --factory-startup --python-exit-code 1 --python Games/FFXIV/Tools/preview.py -- --housing
 ```
 
