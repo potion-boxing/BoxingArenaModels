@@ -6,11 +6,11 @@
 
 > **Use only with working IPA in StudioNEO. Do not patch the game or change loaders. Move the old Skyline plugin outside the game before upgrading.**
 >
-> 1.0.0 → 1.1.0 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 outside the game
+> 1.0.0 → 1.1.1 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 outside the game
 
 ### First installation
 
-1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.0.zip` (IPA)
+1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.1.zip` (IPA)
 2. Close StudioNEO. Back up saves, settings and any older Skyline files outside the installation folder.
 3. Use only with working IPA in StudioNEO. Do not patch the game or change loaders. Move the old Skyline plugin outside the game before upgrading.
 4. Extract the Skyline ZIP beside `StudioNEO_64.exe / StudioNEO_32.exe`. Merge matching folders. Check this path relative to the executable
@@ -43,11 +43,11 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 > **IPA가 이미 작동하는 StudioNEO 전용입니다. 게임 패치나 로더 교체는 하지 마세요. 구버전 Skyline 플러그인은 게임 밖으로 옮기세요.**
 >
-> 1.0.0 → 1.1.0 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 게임 폴더 밖
+> 1.0.0 → 1.1.1 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 게임 폴더 밖
 
 ### 처음 설치하기
 
-1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.0.zip` (IPA)
+1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.1.zip` (IPA)
 2. StudioNEO 실행을 종료하고 세이브, 설정, 기존 Skyline 파일을 설치 폴더 밖에 복사해 둡니다.
 3. IPA가 이미 작동하는 StudioNEO 전용입니다. 게임 패치나 로더 교체는 하지 마세요. 구버전 Skyline 플러그인은 게임 밖으로 옮기세요.
 4. Skyline ZIP을 `StudioNEO_64.exe / StudioNEO_32.exe` 옆에 풀고 이름이 같은 폴더끼리 합칩니다. 실행 파일 위치에서 다음 경로를 확인합니다
@@ -80,11 +80,11 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 > **IPA が動作中の StudioNEO 専用です。ゲームのパッチやローダー変更は不要です。旧 Skyline プラグインはゲーム外へ移してください。**
 >
-> 1.0.0 → 1.1.0 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 ゲーム外
+> 1.0.0 → 1.1.1 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 ゲーム外
 
 ### 初めての導入
 
-1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.0.zip` (IPA)
+1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.1.zip` (IPA)
 2. StudioNEO を終了し、セーブデータ、設定、旧版の Skyline ファイルを別の場所にバックアップします。
 3. IPA が動作中の StudioNEO 専用です。ゲームのパッチやローダー変更は不要です。旧 Skyline プラグインはゲーム外へ移してください。
 4. Skyline の ZIP を `StudioNEO_64.exe / StudioNEO_32.exe` と同じ場所に展開し、同名フォルダーを統合します。実行ファイルから見た確認先は次のとおりです
@@ -117,11 +117,11 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 > **仅适用于已有 IPA 正常运行的 StudioNEO。请勿修补游戏或更改加载器。请先将旧版 Skyline 插件移到游戏目录外。**
 >
-> 1.0.0 → 1.1.0 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 游戏目录外
+> 1.0.0 → 1.1.1 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 游戏目录外
 
 ### 首次安装
 
-1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.0.zip` (IPA)
+1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.1.zip` (IPA)
 2. 关闭 StudioNEO，将存档、设置和旧版 Skyline 文件备份到安装目录外。
 3. 仅适用于已有 IPA 正常运行的 StudioNEO。请勿修补游戏或更改加载器。请先将旧版 Skyline 插件移到游戏目录外。
 4. 将 Skyline ZIP 解压到 `StudioNEO_64.exe / StudioNEO_32.exe` 所在目录，合并同名文件夹。检查以下相对路径
@@ -154,11 +154,11 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 > **僅適用於已有 IPA 正常運作的 StudioNEO。請勿修補遊戲或更換載入器。請先將舊版 Skyline 外掛移到遊戲目錄外。**
 >
-> 1.0.0 → 1.1.0 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 遊戲目錄外
+> 1.0.0 → 1.1.1 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 遊戲目錄外
 
 ### 首次安裝
 
-1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.0.zip` (IPA)
+1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.1.zip` (IPA)
 2. 關閉 StudioNEO，將存檔、設定和舊版 Skyline 檔案備份到安裝目錄外。
 3. 僅適用於已有 IPA 正常運作的 StudioNEO。請勿修補遊戲或更換載入器。請先將舊版 Skyline 外掛移到遊戲目錄外。
 4. 將 Skyline ZIP 解壓縮至 `StudioNEO_64.exe / StudioNEO_32.exe` 所在資料夾，合併同名資料夾。檢查以下相對路徑
@@ -191,11 +191,11 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 > **Nur für StudioNEO mit funktionierendem IPA. Kein Spiel-Patch oder Loaderwechsel. Verschiebe das alte Skyline-Plugin aus dem Spielordner.**
 >
-> 1.0.0 → 1.1.0 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 außerhalb des Spiels
+> 1.0.0 → 1.1.1 · `BepInEx/plugins/SkylineBoxingHS1/` → 📁 außerhalb des Spiels
 
 ### Erste Installation
 
-1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.0.zip` (IPA)
+1. `SkylineBoxing-HS1-StudioNEO-IPA-1.1.1.zip` (IPA)
 2. Schließe StudioNEO. Sichere Spielstände, Einstellungen und vorhandene Skyline-Dateien außerhalb des Installationsordners.
 3. Nur für StudioNEO mit funktionierendem IPA. Kein Spiel-Patch oder Loaderwechsel. Verschiebe das alte Skyline-Plugin aus dem Spielordner.
 4. Entpacke die Skyline-ZIP neben `StudioNEO_64.exe / StudioNEO_32.exe` und führe gleichnamige Ordner zusammen. Prüfe diesen Pfad im Spielordner
@@ -228,18 +228,20 @@ Mit denselben Zusatztasten öffnet **R** die Seilsteuerung für Maus und FK. In 
 
 | Key | English | 한국어 | 日本語 | 简体中文 | 繁體中文 | Deutsch |
 |---|---|---|---|---|---|---|
-| 0 | Unload | 세트 제거 | セットを外す | 移除场地 | 移除場地 | Kulisse entfernen |
+| Backspace / 0 / Num 0 | Unload | 세트 제거 | セットを外す | 移除场地 | 移除場地 | Kulisse entfernen |
 | 4 | Crowd | 관중 | 観客 | 观众 | 觀眾 | Publikum |
 | 5 | Ceiling | 천장 | 天井 | 天花板 | 天花板 | Decke |
 | 6 | Walls | 벽 | 壁 | 墙壁 | 牆壁 | Wände |
 | 7 | Focus / original | 촬영 위치 / 원본 | 撮影位置 / 元の位置 | 拍摄位置 / 原位置 | 拍攝位置 / 原位置 | Aufnahme / Original |
 | 8 | 1× / 10× | 배율 전환 | 倍率切替 | 切换比例 | 切換比例 | Maßstab |
-| 9 | Reset placement | 위치·배율 초기화 | 配置をリセット | 重置位置和比例 | 重設位置與比例 | Position und Größe zurücksetzen |
+| 9 | Reset placement (1×) | 위치·배율 초기화 | 配置をリセット | 重置位置和比例 | 重設位置與比例 | Position und Größe zurücksetzen |
 | − / = | Resize | 배율 조절 | サイズ調整 | 调整大小 | 調整大小 | Größe ändern |
+
+Slider drag locks the camera until release. · 슬라이더를 드래그하는 동안 카메라가 잠깁니다.
 
 ## Installed files
 
-IPA startup log · `[Skyline HS1] IPA ready 1.1.0`
+IPA startup log · `[Skyline HS1] IPA ready 1.1.1`
 
 ```text
 Honey Select/

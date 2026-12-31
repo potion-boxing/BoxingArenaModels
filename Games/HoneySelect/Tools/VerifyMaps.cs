@@ -45,8 +45,31 @@ public partial class VerifyStudioMaps
             yield return null;
             Check((string)core.GetProperty("MapName").GetValue(null, null) == map, "IPA map " + map);
             var room = (Transform)core.GetProperty("Room").GetValue(null, null);
+            Check(room.localScale == Vector3.one, "IPA default scale");
             Check(room && (map == "WeighIn" || room.Find(map == "Arena" ?
                 "SkylineRopes_Main" : "SkylineRopes_West")), "IPA ropes " + map);
+            if (map == "Arena")
+            {
+                var panel = host.GetComponent(assembly.GetType("Potion.Boxing.RopePanel"));
+                panel.GetType().GetMethod("Toggle").Invoke(panel, null);
+                var control = Camera.main.gameObject.AddComponent<Studio.CameraControl>();
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                var capture = neo.GetMethod("CaptureMenu", flags);
+                var release = neo.GetMethod("ReleaseMenu", flags);
+                capture.Invoke(host, new object[] { new Vector2(1, 1) });
+                Check(control.enabled, "outside menu");
+                capture.Invoke(host, new object[] { new Vector2(90, 100) });
+                Check(!control.enabled, "menu lock");
+                release.Invoke(host, null);
+                Check(control.enabled, "menu unlock");
+                control.enabled = false;
+                capture.Invoke(host, new object[] { new Vector2(90, 100) });
+                release.Invoke(host, null);
+                Check(!control.enabled, "preserve external lock");
+                UnityEngine.Object.Destroy(control);
+            }
+            neo.GetMethod("Clear", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(host, null);
+            Check(!room.gameObject.activeSelf && core.GetProperty("Room").GetValue(null, null) == null, "IPA clear");
         }
         type.GetMethod("OnApplicationQuit").Invoke(plugin, null);
         Check(core.GetProperty("Room").GetValue(null, null) == null, "IPA cleanup");

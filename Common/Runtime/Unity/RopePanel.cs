@@ -30,7 +30,14 @@ namespace Potion.Boxing
             if (visible) Refresh();
         }
 
-        static readonly Type Controller = ResolveController();
+#if HS1
+        internal bool BlocksMenu(Vector2 point)
+        {
+            float scale = Mathf.Min(1, Screen.width / 352f, Screen.height / 562f);
+            return enabled && visible && window.Contains(point / scale);
+        }
+#endif
+        internal static readonly Type Controller = ResolveController();
 
         static Type ResolveController()
         {

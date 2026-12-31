@@ -7,11 +7,40 @@ namespace Potion.Boxing
     public sealed class NeoStudio : MonoBehaviour
     {
         SkylineSet current;
-        float scale = 10f;
+        const float DefaultScale = 1f;
+        float scale = DefaultScale;
+        Behaviour pausedCamera;
+
+        void CaptureMenu(Vector2 point)
+        {
+            var panel = GetComponent<RopePanel>();
+            if (!StudioWindow.Blocks(point) && !(panel && panel.BlocksMenu(point))) return;
+            var type = RopePanel.Controller;
+            if (type == null || pausedCamera) return;
+            var camera = Camera.main;
+            var controller = camera ? camera.GetComponent(type) as Behaviour : null;
+            if (!controller) controller = UnityEngine.Object.FindObjectOfType(type) as Behaviour;
+            if (!controller || !controller.enabled) return;
+            pausedCamera = controller;
+            controller.enabled = false;
+        }
+
+        void ReleaseMenu()
+        {
+            if (pausedCamera) pausedCamera.enabled = true;
+            pausedCamera = null;
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused) ReleaseMenu();
+        }
+
         bool focus = true;
 
         void Clear()
         {
+            ReleaseMenu();
             try { StudioCore.SetRoom(null, null); }
             finally
             {
@@ -48,13 +77,28 @@ namespace Potion.Boxing
 
         void Update()
         {
+            if (StudioCore.Pressed(KeyCode.Backspace) || StudioCore.Pressed(KeyCode.Alpha0) ||
+                StudioCore.Pressed(KeyCode.Keypad0))
+            {
+                if (current != null)
+                {
+                    Clear();
+                    Debug.Log("[Skyline HS1] Map cleared");
+                }
+                return;
+            }
+            if (!Input.GetMouseButton(0)) ReleaseMenu();
+            else if (Input.GetMouseButtonDown(0))
+            {
+                var mouse = Input.mousePosition;
+                CaptureMenu(new Vector2(mouse.x, Screen.height - mouse.y));
+            }
             if (current != null)
             {
                 if (!current.Root) Clear();
                 else StudioCore.Poll();
             }
-            if (StudioCore.Pressed(KeyCode.Alpha0)) Clear();
-            else if (StudioCore.Pressed(KeyCode.Alpha1)) Show("Arena");
+            if (StudioCore.Pressed(KeyCode.Alpha1)) Show("Arena");
             else if (StudioCore.Pressed(KeyCode.Alpha2)) Show("Training");
             else if (StudioCore.Pressed(KeyCode.Alpha3)) Show("WeighIn");
             else if (current != null)
@@ -64,7 +108,7 @@ namespace Potion.Boxing
                 else if (StudioCore.Pressed(KeyCode.Alpha6)) current.Toggle("Walls");
                 else if (StudioCore.Pressed(KeyCode.Alpha7)) focus = !focus;
                 else if (StudioCore.Pressed(KeyCode.Alpha8)) scale = scale > 5f ? 1f : 10f;
-                else if (StudioCore.Pressed(KeyCode.Alpha9)) { scale = 10f; focus = true; }
+                else if (StudioCore.Pressed(KeyCode.Alpha9)) { scale = DefaultScale; focus = true; }
                 else if (StudioCore.Pressed(KeyCode.Minus)) scale = Mathf.Max(.1f, scale / 1.1f);
                 else if (StudioCore.Pressed(KeyCode.Equals)) scale = Mathf.Min(20f, scale * 1.1f);
                 else return;
