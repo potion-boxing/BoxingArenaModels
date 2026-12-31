@@ -6,7 +6,7 @@
 
 **Compatibility build · 호환성 테스트판**
 
-Install only in the Sunshine directory containing CharaStudio.exe. Use BepInEx 5 and the KKS edition of BepisPlugins (Sideloader). Close Studio and back up any existing Skyline files outside the game. Extract SkylineBoxing-KKS-Studio-1.6.1.zip beside CharaStudio.exe, leaving the zipmod intact. Never install the KK and KKS versions together in one game folder.
+Install only in the Sunshine directory containing CharaStudio.exe. Use BepInEx 5 and the KKS edition of BepisPlugins (Sideloader). Close Studio and back up any existing Skyline files outside the game. Extract SkylineBoxing-KKS-Studio-1.6.2.zip beside CharaStudio.exe, leaving the zipmod intact. Never install the KK and KKS versions together in one game folder.
 
 선샤인 CharaStudio.exe 폴더에 BepInEx 5와 KKS용 BepisPlugins(Sideloader)가 필요합니다. 스튜디오를 종료하고 기존 Skyline 파일은 게임 밖에 백업하세요. ZIP만 실행 파일 옆에 풀고 mods 안의 zipmod는 압축 상태로 둡니다. 원작용과 선샤인용을 같은 게임에 중복 설치하지 마세요.
 

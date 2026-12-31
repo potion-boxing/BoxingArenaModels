@@ -1,4 +1,4 @@
-# Skyline Boxing for Custom Order Maid 3D 2.5 · 1.3.1
+# Skyline Boxing for Custom Order Maid 3D 2.5 · 1.3.2
 
 **Live feed · Ctrl + Shift** — Enable Live feed in Arena with the B panel. Hold W/A/S/D to pan, arrows to orbit and tilt, Page Up/Down to zoom in/out. Home restores the Side shot. Manual movement switches Auto to Custom. Choose Auto to resume automatic cuts. The panel can be hidden.
 
@@ -7,7 +7,7 @@
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
 ```text
-SkylineBoxing-COM3D25-1.3.1.zip
+SkylineBoxing-COM3D25-1.3.2.zip
 ├── BepInEx/plugins/SkylineBoxingCOM3D25/
 │   ├── SkylineCore.dll
 │   ├── SkylineRopes.dll
@@ -70,7 +70,7 @@ COM3D2.5/
 
 ### First installation
 
-1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.1), download `SkylineBoxing-COM3D25-1.3.1.zip`. Skip the source archives.
+1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.2), download `SkylineBoxing-COM3D25-1.3.2.zip`. Skip the source archives.
 2. Close COM3D2.5. Back up saves, settings and any older Skyline files outside the installation folder.
 3. Use the folder containing `COM3D2x64.exe / COM3D2OHx64.exe`. If BepInEx 5 works, keep it. Otherwise extract the matching Windows x64 ZIP from [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) here. Launch once and exit. Check for `BepInEx/config/BepInEx.cfg` before continuing. If another loader owns winhttp.dll, check compatibility first.
 4. Extract the Skyline ZIP beside `COM3D2x64.exe / COM3D2OHx64.exe`. Merge matching folders. Check this path relative to the executable
@@ -118,7 +118,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ### 처음 설치하기
 
-1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.1)에서 `SkylineBoxing-COM3D25-1.3.1.zip` 파일을 받습니다. Source code는 필요 없습니다.
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.2)에서 `SkylineBoxing-COM3D25-1.3.2.zip` 파일을 받습니다. Source code는 필요 없습니다.
 2. COM3D2.5 실행을 종료하고 세이브, 설정, 기존 Skyline 파일을 설치 폴더 밖에 복사해 둡니다.
 3. `COM3D2x64.exe / COM3D2OHx64.exe` 파일이 있는 폴더가 기준입니다. BepInEx 5가 이미 작동하면 그대로 사용합니다. 처음이라면 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)에서 Windows x64 ZIP을 받아 이 폴더에 풉니다. 게임을 한 번 실행하고 종료한 뒤 `BepInEx/config/BepInEx.cfg` 파일을 확인합니다. 다른 로더의 winhttp.dll은 덮어쓰지 마십시오.
 4. Skyline ZIP을 `COM3D2x64.exe / COM3D2OHx64.exe` 옆에 풀고 이름이 같은 폴더끼리 합칩니다. 실행 파일 위치에서 다음 경로를 확인합니다
@@ -168,7 +168,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ### 初めての導入
 
-1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.1) から `SkylineBoxing-COM3D25-1.3.1.zip` をダウンロードします。ソースコードは不要です。
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.2) から `SkylineBoxing-COM3D25-1.3.2.zip` をダウンロードします。ソースコードは不要です。
 2. COM3D2.5 を終了し、セーブデータ、設定、旧版の Skyline ファイルを別の場所にバックアップします。
 3. `COM3D2x64.exe / COM3D2OHx64.exe` のあるフォルダーを使います。BepInEx 5 が動いていれば再導入は不要です。初回は [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) の Windows x64 版をここに展開します。一度起動して終了し、`BepInEx/config/BepInEx.cfg` ができたか確認します。別のローダーの winhttp.dll は上書きしないでください。
 4. Skyline の ZIP を `COM3D2x64.exe / COM3D2OHx64.exe` と同じ場所に展開し、同名フォルダーを統合します。実行ファイルから見た確認先は次のとおりです
@@ -216,7 +216,7 @@ COM3D2.5（3.x, Unity 2022.3）を終了し、BepInEx 5 を導入します。旧
 
 ### 首次安装
 
-1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.1) 下载 `SkylineBoxing-COM3D25-1.3.1.zip`，无需下载源码。
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.2) 下载 `SkylineBoxing-COM3D25-1.3.2.zip`，无需下载源码。
 2. 关闭 COM3D2.5，将存档、设置和旧版 Skyline 文件备份到安装目录外。
 3. 找到 `COM3D2x64.exe / COM3D2OHx64.exe` 所在目录。已有可用的 BepInEx 5 可直接沿用。首次安装请将 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) 的 Windows x64 版解压至此。启动并退出游戏，确认已生成 `BepInEx/config/BepInEx.cfg`。请勿覆盖其他加载器的 winhttp.dll。
 4. 将 Skyline ZIP 解压到 `COM3D2x64.exe / COM3D2OHx64.exe` 所在目录，合并同名文件夹。检查以下相对路径
@@ -264,7 +264,7 @@ COM3D2.5（3.x, Unity 2022.3）を終了し、BepInEx 5 を導入します。旧
 
 ### 首次安裝
 
-1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.1) 下載 `SkylineBoxing-COM3D25-1.3.1.zip`，無須下載原始碼。
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.2) 下載 `SkylineBoxing-COM3D25-1.3.2.zip`，無須下載原始碼。
 2. 關閉 COM3D2.5，將存檔、設定和舊版 Skyline 檔案備份到安裝目錄外。
 3. 找到 `COM3D2x64.exe / COM3D2OHx64.exe` 所在資料夾。已有可用的 BepInEx 5 可直接沿用。首次安裝請將 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) 的 Windows x64 版解壓縮至此。啟動並結束遊戲，確認已產生 `BepInEx/config/BepInEx.cfg`。請勿覆寫其他載入器的 winhttp.dll。
 4. 將 Skyline ZIP 解壓縮至 `COM3D2x64.exe / COM3D2OHx64.exe` 所在資料夾，合併同名資料夾。檢查以下相對路徑
@@ -312,7 +312,7 @@ COM3D2.5（3.x, Unity 2022.3）を終了し、BepInEx 5 を導入します。旧
 
 ### Erste Installation
 
-1. Lade unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.1) `SkylineBoxing-COM3D25-1.3.1.zip` herunter. Den Quellcode brauchst du nicht.
+1. Lade unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/com3d25-v1.3.2) `SkylineBoxing-COM3D25-1.3.2.zip` herunter. Den Quellcode brauchst du nicht.
 2. Schließe COM3D2.5. Sichere Spielstände, Einstellungen und vorhandene Skyline-Dateien außerhalb des Installationsordners.
 3. Öffne den Ordner mit `COM3D2x64.exe / COM3D2OHx64.exe`. Falls BepInEx 5 noch fehlt, entpacke dort die Windows-Version x64 von [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2). Starte und beende das Spiel einmal und prüfe, ob `BepInEx/config/BepInEx.cfg` existiert. Überschreibe keine winhttp.dll eines anderen Loaders.
 4. Entpacke die Skyline-ZIP neben `COM3D2x64.exe / COM3D2OHx64.exe` und führe gleichnamige Ordner zusammen. Prüfe diesen Pfad im Spielordner

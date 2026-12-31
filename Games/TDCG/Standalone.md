@@ -1,13 +1,13 @@
-# Skyline Boxing · 3D Custom Girl XP5 1.2.0
+# Skyline Boxing · 3D Custom Girl XP5 1.2.1
 
 [English](#english) · [한국어](#한국어) · [日本語](#日本語) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [Deutsch](#deutsch)
 
-[Download one ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.2.0)
+[Download one ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.2.1)
 
 | Top rope | Live Studio |
 |---|---|
-| 130 cm | `SkylineBoxing-XP5-Standard-Live-Studio-1.2.0.zip` |
-| 160 cm | `SkylineBoxing-XP5-Tall-Live-Studio-1.2.0.zip` |
+| 130 cm | `SkylineBoxing-XP5-Standard-Live-Studio-1.2.1.zip` |
+| 160 cm | `SkylineBoxing-XP5-Tall-Live-Studio-1.2.1.zip` |
 
 [Live Studio controls](Runtime/Studio.md) · Ctrl + F11 → Ctrl + Shift + W / A / S / D (↑ / ← / ↓ / →)
 
@@ -66,7 +66,7 @@ Close the game and move only these Skyline files or folders out of the game dire
 
 ### Controls and details
 
-| Live Studio 1.2.0 | How to use it |
+| Live Studio 1.2.1 | How to use it |
 |---|---|
 | Ring only | Arena · **Ctrl + Shift + B** · 0% → 50% → 70% → 90% → 0% |
 | 17 rope poses | Choose a highlighted edge in Backgrounds. LEAN pushes the ropes out and DOWN lowers them. MAIN is the arena, WEST and EAST are the training rings, BOTH moves both. |
@@ -101,7 +101,7 @@ Live Studio ZIP에 있는 Arena를 선택합니다. 포즈 배경 17종은 로�
 
 ### 조작법과 세부 설정
 
-| Live Studio 1.2.0 | 사용법 |
+| Live Studio 1.2.1 | 사용법 |
 |---|---|
 | 관중석 암전 | Arena · **Ctrl + Shift + B** · 0% → 50% → 70% → 90% → 0% |
 | 로프 포즈 17종 | 아이콘에서 색으로 표시된 쪽이 바깥으로 밀리거나(LEAN) 아래로 내려갑니다(DOWN). MAIN은 아레나, WEST와 EAST는 훈련실의 서쪽과 동쪽 링, BOTH는 양쪽 링입니다. |
@@ -136,7 +136,7 @@ Live Studio の ZIP に入っている Arena を選びます。ポーズ用の�
 
 ### 操作と設定
 
-| Live Studio 1.2.0 | 使い方 |
+| Live Studio 1.2.1 | 使い方 |
 |---|---|
 | 客席の暗転 | Arena · **Ctrl + Shift + B** · 0% → 50% → 70% → 90% → 0% |
 | ロープのポーズ17種 | 色の付いた辺が外側（LEAN）または下（DOWN）に曲がります。MAIN はアリーナ、WEST と EAST は練習場の西と東のリング、BOTH は両方です。 |
@@ -171,7 +171,7 @@ Live は ReShade の full add-on support 版を導入し、`SkylineContact.addon
 
 ### 操作和设置
 
-| Live Studio 1.2.0 | 使用方法 |
+| Live Studio 1.2.1 | 使用方法 |
 |---|---|
 | 观众席暗场 | Arena · **Ctrl + Shift + B** · 0% → 50% → 70% → 90% → 0% |
 | 17 种围绳造型 | 图标中高亮的一侧向外推（LEAN）或向下压（DOWN）。MAIN 为主场馆，WEST 和 EAST 为训练室西侧和东侧拳台，BOTH 同时作用于两座拳台。 |
@@ -206,7 +206,7 @@ Live 需要 ReShade 的 full add-on support 版。将 `SkylineContact.addon32` �
 
 ### 操作與設定
 
-| Live Studio 1.2.0 | 使用方式 |
+| Live Studio 1.2.1 | 使用方式 |
 |---|---|
 | 觀眾席暗場 | Arena · **Ctrl + Shift + B** · 0% → 50% → 70% → 90% → 0% |
 | 17 種圍繩造型 | 圖示中亮起的那一側會向外推（LEAN）或向下壓（DOWN）。MAIN 為主場館，WEST 和 EAST 為訓練室西側與東側拳台，BOTH 同時套用到兩座拳台。 |
@@ -241,7 +241,7 @@ Beende das Spiel und verschiebe nur die folgenden Skyline-Dateien und Ordner aus
 
 ### Bedienung und Einstellungen
 
-| Live Studio 1.2.0 | Bedienung |
+| Live Studio 1.2.1 | Bedienung |
 |---|---|
 | Abgedunkelte Tribünen | Arena · **Ctrl + Shift + B** · 0% → 50% → 70% → 90% → 0% |
 | 17 Seilposen | Die markierte Seite weicht nach außen (LEAN) oder unten (DOWN) aus. MAIN steht für die Arena, WEST und EAST für die Trainingsringe, BOTH für beide. |

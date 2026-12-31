@@ -6,7 +6,7 @@
 
 ### First installation
 
-1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0), download `SkylineBoxing-MMD-1.1.0.zip`. Skip the source archives.
+1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.1), download `SkylineBoxing-MMD-1.1.1.zip`. Skip the source archives.
 2. Close MMD. Back up saves, settings and any older Skyline files outside the installation folder.
 3. Extract the entire ZIP to its own permanent folder. Keep relative paths intact.
 4. In MMD use the model panel’s Load button to open `Skyline_Arena/Skyline_Arena.pmx`. The ring should appear even without MME.
@@ -84,7 +84,7 @@ In the Arena model, choose **RingOnly** under Other expressions. Set it to 1 to 
 
 ### 처음 설치하기
 
-1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0)에서 `SkylineBoxing-MMD-1.1.0.zip` 파일을 받습니다. Source code는 필요 없습니다.
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.1)에서 `SkylineBoxing-MMD-1.1.1.zip` 파일을 받습니다. Source code는 필요 없습니다.
 2. MMD 실행을 종료하고 세이브, 설정, 기존 Skyline 파일을 설치 폴더 밖에 복사해 둡니다.
 3. ZIP 전체를 전용 폴더에 풀고 폴더 구조와 위치를 유지합니다.
 4. MMD 모델 조작 패널의 불러오기로 `Skyline_Arena/Skyline_Arena.pmx` 파일을 엽니다. MME 없이도 링이 보여야 합니다.
@@ -122,7 +122,7 @@ ZIP을 전부 풀고 모델 조작 패널의 불러오기 버튼으로 원하는
 
 ### 初めての導入
 
-1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) から `SkylineBoxing-MMD-1.1.0.zip` をダウンロードします。ソースコードは不要です。
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.1) から `SkylineBoxing-MMD-1.1.1.zip` をダウンロードします。ソースコードは不要です。
 2. MMD を終了し、セーブデータ、設定、旧版の Skyline ファイルを別の場所にバックアップします。
 3. ZIP 全体を専用フォルダーに展開し、階層と保存場所を維持します。
 4. モデル操作の「読込」で `Skyline_Arena/Skyline_Arena.pmx` を開きます。MME がなくてもリングは表示されます。
@@ -160,7 +160,7 @@ ZIP をすべて展開し、モデル操作パネルの「読込」からステ�
 
 ### 首次安装
 
-1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) 下载 `SkylineBoxing-MMD-1.1.0.zip`，无需下载源码。
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.1) 下载 `SkylineBoxing-MMD-1.1.1.zip`，无需下载源码。
 2. 关闭 MMD，将存档、设置和旧版 Skyline 文件备份到安装目录外。
 3. 将整个 ZIP 解压到单独的固定目录，保留目录结构。
 4. 在模型面板用“读取”打开 `Skyline_Arena/Skyline_Arena.pmx`。未安装 MME 也应显示拳台。
@@ -198,7 +198,7 @@ ZIP をすべて展開し、モデル操作パネルの「読込」からステ�
 
 ### 首次安裝
 
-1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) 下載 `SkylineBoxing-MMD-1.1.0.zip`，無須下載原始碼。
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.1) 下載 `SkylineBoxing-MMD-1.1.1.zip`，無須下載原始碼。
 2. 關閉 MMD，將存檔、設定和舊版 Skyline 檔案備份到安裝目錄外。
 3. 將完整 ZIP 解壓縮到獨立的固定資料夾，保留資料夾結構。
 4. 在模型面板用「讀取」開啟 `Skyline_Arena/Skyline_Arena.pmx`。未安裝 MME 也應顯示擂台。
@@ -236,7 +236,7 @@ ZIP をすべて展開し、モデル操作パネルの「読込」からステ�
 
 ### Erste Installation
 
-1. Lade unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.0) `SkylineBoxing-MMD-1.1.0.zip` herunter. Den Quellcode brauchst du nicht.
+1. Lade unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/mmd-v1.1.1) `SkylineBoxing-MMD-1.1.1.zip` herunter. Den Quellcode brauchst du nicht.
 2. Schließe MMD. Sichere Spielstände, Einstellungen und vorhandene Skyline-Dateien außerhalb des Installationsordners.
 3. Entpacke die ganze ZIP in einen eigenen, festen Ordner. Behalte die Ordnerstruktur bei.
 4. Öffne `Skyline_Arena/Skyline_Arena.pmx` über Load im Modellbereich. Der Ring erscheint auch ohne MME.
