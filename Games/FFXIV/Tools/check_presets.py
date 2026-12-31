@@ -52,7 +52,25 @@ def check_show(archive):
             keys.update(mapping)
     assert groups[-1]['Name'] == 'Ring only' and groups[-1]['DefaultSettings'] == 0
     off, on = choices[-1]
-    assert [off['Name'], on['Name']] == ['Off', 'On'] and len(off['Files']) >= 4
+    info = json.loads(archive.read('SkylineSource.json'))
+    compact = 'originalTriangles' in info
+    assert [off['Name'], on['Name']] == ['Off', 'On']
+    assert len(off['Files']) >= (3 if compact else 4)
+    if compact:
+        assert info['meshes'] <= 9 and info['materials'] <= 6
+        assert len(info['ropeSpans']) == 20
+        for _, _, tier, ranges in info['ropeSpans']:
+            assert ranges and all(i == (0 if tier == 4 else 1) for i, _, _ in ranges)
+        for opt in choices[0]:
+            raw = archive.read(next(iter(opt['Files'].values())))
+            stack, _, count, mats, vo, io = unpack_from('<IIHHI8xI', raw, 4)
+            assert count == info['meshes'] and mats == info['materials']
+            assert io - vo < 320000 * 40 and len(raw) - io < 2**21
+            base = 68 + stack + 8 + unpack_from('<I', raw, 72 + stack)[0] + 236
+            # First five draws must include both the rope bodies and the two effects.
+            head = [unpack_from('<H2xIH', raw, base + 36 * k) for k in range(5)]
+            assert [mid for _, _, mid in head] == [0, 2, 1, 5, 4]
+            assert head[3][:2] == (32, 48) and head[4][:2] == (80, 120)
     for key, path in off['Files'].items():
         a, b = [
             np.frombuffer(archive.read(p), 'u1', offset=80).reshape(-1, 4) for p in (path, on['Files'][key])

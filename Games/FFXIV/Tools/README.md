@@ -39,12 +39,14 @@ The offline checks cover the package and its geometry. In-game Brio spawning, co
 [Independent camera test (한국어)](IndependentFeed.md) covers the offline two-camera check and GPose integration limits.
 ## Housing sets
 
+The full Housing Arena build uses `fast-simplification==0.2.0` at export time only. The 0.2.0 Arena had 19 meshes, with rope PVC at index 11 and effects at 17 and 18. The compact build targets the nine meshes and six materials observed on Training. These are regression budgets, not verified engine limits. Inspect the match and screen previews in addition to testing an actual furnishing reload. The offline renderer does not simulate game lighting or culling.
+
 See [Housing installation and controls](../Housing.md). Build independently from the GPose weapon package. Check all three PMP files, their option combinations and the two screen previews.
 
 ```powershell
 python -B Games/FFXIV/Tools/housing.py
 dotnet run --project Games/FFXIV/Tools/Verify -- --housing
-python -B Games/FFXIV/Tools/check_presets.py Games/FFXIV/Builds/SkylineBoxing-FFXIV-Housing-0.2.0.zip
+python -B Games/FFXIV/Tools/check_presets.py Games/FFXIV/Builds/SkylineBoxing-FFXIV-Housing-0.2.1.zip
 blender -b --factory-startup --python-exit-code 1 --python Games/FFXIV/Tools/preview.py -- --housing
 ```
 

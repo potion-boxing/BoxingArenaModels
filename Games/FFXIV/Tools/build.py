@@ -34,7 +34,7 @@ HOUSING = {
     'Training': ('0758', 'Fat Cat Bank'),
     'WeighIn': ('0759', 'Tree Slice Tower'),
 }
-HOUSING_VERSION = '0.2.0'
+HOUSING_VERSION = '0.2.1'
 
 
 def encode(data):
@@ -90,6 +90,9 @@ def build(title, folder, info, *, housing=False, probe=False):
     palette = np.full((side_len, side_len, 4), 255, 'u1')
     swatches = {}
     arena = title == 'Arena'
+    compact = arena and housing and not probe
+    if compact:
+        import venue
     blackout = {}
     dark_palette = palette.copy()
 
@@ -112,7 +115,10 @@ def build(title, folder, info, *, housing=False, probe=False):
         assert meta['project'] == 'potion-boxing/BoxingArenaModels'
         assert meta['sha256'] == info['sourceSHA256']
         images = [(read('?')[0], block()) for _ in range(read('I')[0])]
-        layout = show.atlas(images) if title == 'Arena' else {}
+        if compact:
+            layout, sheet = venue.atlas(images)
+        else:
+            layout = show.atlas(images) if arena else {}
         pending = []
         for _ in range(read('I')[0]):
             group = block().decode()
@@ -142,7 +148,10 @@ def build(title, folder, info, *, housing=False, probe=False):
             v[:, [2, 5]] *= -1
             if image >= 0:
                 v[:, 7] = 1 - v[:, 7]
-                if image in layout:
+                if compact and image in layout:
+                    venue.map_uv(v[:, 6:], image, layout)
+                    key = (0, True, True)
+                elif image in layout:
                     assert not cut and v[:, 6:].min() >= -0.001 and v[:, 6:].max() <= 1.001, (
                         image,
                         cut,
@@ -156,12 +165,19 @@ def build(title, folder, info, *, housing=False, probe=False):
                 v[:, 6:] = np.asarray(table)[index]
                 slot = (v[:, 7] * side_len).astype(int) * side_len + (v[:, 6] * side_len).astype(int)
                 assert np.array_equal(palette.reshape(-1, 4)[slot], old[index])
+            if compact and image < 0:
+                v, faces = venue.scenery(v, faces, group)
             v, faces, changed = oriented(v, faces)
             repaired += changed
             for_map.setdefault(key, set()).add(tuple(tint))
             pending.append((v, faces, key, tint, group))
         assert f.read() == b'END!'
-    assert sum(len(f) for _, f, _, _, _ in pending) == info['triangles']
+    triangles = sum(len(f) for _, f, _, _, _ in pending)
+    if compact:
+        meta['originalTriangles'] = info['triangles']
+        assert 0 < triangles < info['triangles']
+    else:
+        assert triangles == info['triangles']
     if len(for_map) > 10:
         raise ValueError('Penumbra material limit exceeded')
     diffuse = set()
@@ -169,6 +185,8 @@ def build(title, folder, info, *, housing=False, probe=False):
         normal = solid((128, 128, 255))
         if image < 0:
             pixels = palette.repeat(8, 0).repeat(8, 1)
+        elif compact and image == 0:
+            pixels = sheet
         else:
             bump, data = images[image]
             pixels = np.array(Image.open(BytesIO(data)).convert('RGBA'))
@@ -184,6 +202,8 @@ def build(title, folder, info, *, housing=False, probe=False):
         if arena:
             if image < 0:
                 blackout[paths[0]] = tex(dark_palette.repeat(8, 0).repeat(8, 1))
+            elif compact and image == 0:
+                blackout[paths[0]] = tex(venue.blackout(sheet))
             else:
                 # Never dim shared ring ink or PVC. Refuse ambiguous new source images.
                 ratios = {factor(g) for _, _, k, _, g in pending if k == (image, cut, clamp)}
@@ -228,7 +248,7 @@ def build(title, folder, info, *, housing=False, probe=False):
         prop=prop,
         body=body,
         focus=list(focus),
-        triangles=info['triangles'],
+        triangles=triangles,
         meshes=len(parts),
         materials=len(materials),
         textures=len(textures),
@@ -277,9 +297,13 @@ def build(title, folder, info, *, housing=False, probe=False):
             files[key] = mtrl(paths, True, True)
             parts.append(mesh.part(len(materials)))
             materials.append(name)
+        if compact:
+            venue.prioritize(parts, spans, materials)
+            meta['ropeSpans'] = [[*k, list(map(list, ranges))] for k, ranges in spans.items()]
+            print('Arena compact', [(len(v), len(f), mid) for v, f, mid, _ in parts], flush=True)
         assert len(materials) <= 10
         meta.update(
-            sourceTriangles=info['triangles'],
+            sourceTriangles=triangles,
             triangles=sum(len(p[1]) for p in parts),
             meshes=len(parts),
             materials=len(materials),

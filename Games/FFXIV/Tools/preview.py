@@ -17,18 +17,19 @@ CAMERAS = {
 }
 
 
-def decode(archive, title, dim):
+def decode(archive, title, dim, options=None):
+    options = options or {}
     """Read only this exporter's single-stream MDL and its diffuse MTRL bindings."""
     files = json.loads(archive.read('default_mod.json'))['Files']
     info = json.loads(archive.read('SkylineSource.json'))
     if 'sourceTriangles' in info:
         for name in ('group_002_lighting.json', 'group_003_screens.json'):
             group = json.loads(archive.read(name))
-            files.update(group['Options'][group['DefaultSettings']]['Files'])
+            files.update(group['Options'][options.get(group['Name'], group['DefaultSettings'])]['Files'])
         files.update(json.loads(archive.read('group_004_ring_only.json'))['Options'][int(dim)]['Files'])
     if info['ropeOptions']:
         group = json.loads(archive.read('group_001_rope_pose.json'))
-        files.update(group['Options'][group['DefaultSettings']]['Files'])
+        files.update(group['Options'][options.get(group['Name'], group['DefaultSettings'])]['Files'])
     assert info['source'] == title and info['project'] == 'potion-boxing/BoxingArenaModels'
     housing = info.get('housingModel')
     if not housing:
@@ -71,11 +72,11 @@ def decode(archive, title, dim):
     return np.concatenate(vertices), np.concatenate(triangles), np.concatenate(slots), textures
 
 
-def preview(title, archive, shot=None, path=None, dim=False):
+def preview(title, archive, shot=None, path=None, dim=False, options=None):
     import bpy
     from mathutils.bvhtree import BVHTree
 
-    vertices, faces, slots, textures = decode(archive, title, dim)
+    vertices, faces, slots, textures = decode(archive, title, dim, options)
     assert np.isfinite(vertices).all()
     tree = BVHTree.FromPolygons(vertices[:, :3].tolist(), faces.tolist(), all_triangles=True)
     # Probe the actual decoded surface beneath an actor's feet at scale one.
@@ -142,6 +143,8 @@ if __name__ == '__main__':
             with ZipFile(OUT / f'SkylineBoxing-FFXIV-Housing-{title}.pmp') as prop:
                 preview(title, prop, path=OUT / f'Housing-{title}.png')
                 if title == 'Arena':
+                    preview(title, prop, path=OUT / 'Housing-match.png',
+                            options={'Lighting': 4, 'Rope pose': 1})
                     for dim in (False, True):
                         preview(title, prop, ((13, 6, 0), (3.91, 7.75, 0), 1.05),
                                 OUT / f'Housing-screen-{int(dim)}.png', dim)
