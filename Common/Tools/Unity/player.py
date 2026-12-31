@@ -91,6 +91,7 @@ def _verify(unity, game, stage, plugin, filename, modules, symbol, checks, unpac
         studio.test_sources(modules)
         + checks
         + [
+            studio.qa / 'VerifyBroadcastMotion.cs',
             studio.qa / 'VerifyContact.cs',
             studio.qa / 'VerifyRingOnly.cs',
             studio.qa / 'VerifyStudioMaps.cs',
@@ -115,7 +116,6 @@ def _verify(unity, game, stage, plugin, filename, modules, symbol, checks, unpac
             '0',
             # HS1 uses the player's default graphics backend. Forcing D3D11
             # crashes both the old and new 5.6.2 test players on shutdown.
-            *([] if symbol == 'HS1' else ['-force-d3d11', '-force-d3d11-singlethreaded']),
         ],
         'check',
         'SKYLINE QA COMPLETE',

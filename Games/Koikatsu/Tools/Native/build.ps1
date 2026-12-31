@@ -103,10 +103,10 @@ if ($Verify) {
     $env:SKYLINE_CAPTURES = Join-Path $kk "Shots$engine"
     $test = Join-Path $kk ('QA-' + [guid]::NewGuid().ToString('N'))
     $env:SKYLINE_TEST_ROOT = Join-Path $test 'abdata'
-    [IO.Compression.ZipFile]::ExtractToDirectory("$package/Builds/SkylineBoxing-$($target.ToUpperInvariant())-Studio-1.6.0.zipmod",$test)
+    [IO.Compression.ZipFile]::ExtractToDirectory("$package/Builds/SkylineBoxing-$($target.ToUpperInvariant())-Studio-1.6.1.zipmod",$test)
     New-Item -ItemType Directory -Force -Path $env:SKYLINE_CAPTURES | Out-Null
     Copy-Item -LiteralPath "$qa/BuildStudioTest.cs" -Destination "$project/Assets/Editor" -Force
-    Copy-Item -LiteralPath "$qa/VerifyStudioMaps.cs","$qa/VerifyContact.cs" -Destination "$project/Assets" -Force
+    Copy-Item -LiteralPath "$qa/VerifyStudioMaps.cs","$qa/VerifyContact.cs","$qa/VerifyBroadcastMotion.cs" -Destination "$project/Assets" -Force
     Copy-Item -LiteralPath "$runtime/Core/StudioCore.cs","$game/Plugins/Core/WorldScale.cs","$runtime/Core/StudioWindow.cs","$runtime/Lighting/EntranceLights.cs","$runtime/Broadcast/ArenaFeed.cs","$runtime/Broadcast/ShotDirector.cs","$runtime/Lighting/PhotoLights.cs","$PSScriptRoot/VerifyPhotoLights.cs","$qa/VerifyProduction.cs" -Destination "$project/Assets" -Force
     Invoke-SkylineEditor "player$engine" 'BuildStudioTest.Run'
     if (!(Select-String -Path "$kk/player$engine.log" -Pattern 'SKYLINE PLAYER PASS')) {throw 'Player build failed'}

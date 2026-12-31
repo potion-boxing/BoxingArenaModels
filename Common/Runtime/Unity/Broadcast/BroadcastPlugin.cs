@@ -29,7 +29,11 @@ namespace Potion.Boxing
         static readonly int[] fps = { 12, 24, 30 };
         int size = 1, rate = 1;
         bool unavailable;
-        void Update() { if (StudioCore.Pressed(KeyCode.B)) panel.Open = !panel.Open; }
+        void Update()
+        {
+            if (StudioCore.Pressed(KeyCode.B)) panel.Open = !panel.Open;
+            feed.PollControls();
+        }
         void LateUpdate() { feed.Tick(Time.unscaledTime); }
         void OnDisable() { panel.Close(); feed.Stop(); }
         void OnGUI() { panel.Draw(Draw); }

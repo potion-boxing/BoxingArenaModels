@@ -75,6 +75,23 @@ namespace Potion.Boxing
             display.receiveShadows = false;
             return display;
         }
+        static int Axis(KeyCode positive, KeyCode negative)
+        {
+            return (Input.GetKey(positive) ? 1 : 0) - (Input.GetKey(negative) ? 1 : 0);
+        }
+
+        public void PollControls()
+        {
+            if (!Enabled || !Camera || !room || room != StudioCore.Arena ||
+                !(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) ||
+                !(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))) return;
+            if (Input.GetKey(KeyCode.Home)) { Director.ResetView(); return; }
+            Director.Move(Camera,
+                new Vector2(Axis(KeyCode.D, KeyCode.A), Axis(KeyCode.W, KeyCode.S)),
+                new Vector2(Axis(KeyCode.LeftArrow, KeyCode.RightArrow), Axis(KeyCode.UpArrow, KeyCode.DownArrow)),
+                Axis(KeyCode.PageUp, KeyCode.PageDown), Time.unscaledDeltaTime);
+        }
+
         public void Tick(float now)
         {
             var arena = StudioCore.Arena;

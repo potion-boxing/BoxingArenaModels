@@ -58,7 +58,7 @@ namespace Potion.Boxing
         }
 #else
         public const string Id = "potion.boxing.skyline.core";
-        public const string Version = "1.6.0";
+        public const string Version = "1.6.1";
         static readonly GameObject[] roots = new GameObject[3];
         static readonly string[] markers = { "SkylineRopes_Main", "SkylineRopes_West", "SkylineRopes_East" };
         static readonly Type actorType = Type.GetType("ChaControl, Assembly-CSharp");

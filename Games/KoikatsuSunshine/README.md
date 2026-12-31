@@ -1,8 +1,12 @@
 # Skyline Boxing for Koikatsu Sunshine Studio
 
+**Live feed · Ctrl + Shift** — Enable Live feed in Arena with the B panel. Hold W/A/S/D to pan, arrows to orbit and tilt, Page Up/Down to zoom in/out. Home restores the Side shot. Manual movement switches Auto to Custom. Choose Auto to resume automatic cuts. The panel can be hidden.
+
+**중계 카메라 · Ctrl + Shift** — 아레나에서 B로 패널을 열고 Live feed를 켜세요. WASD로 상하좌우 이동, 방향키로 회전과 기울기, Page Up/Down으로 확대·축소, Home으로 Side 구도를 복원합니다. 조작하면 Custom으로 전환됩니다. 자동 전환을 재개하려면 Auto를 선택하세요. 패널을 숨겨도 조작할 수 있습니다.
+
 **Compatibility build · 호환성 테스트판**
 
-Install only in the Sunshine directory containing CharaStudio.exe. Use BepInEx 5 and the KKS edition of BepisPlugins (Sideloader). Close Studio and back up any existing Skyline files outside the game. Extract SkylineBoxing-KKS-Studio-1.6.0.zip beside CharaStudio.exe, leaving the zipmod intact. Never install the KK and KKS versions together in one game folder.
+Install only in the Sunshine directory containing CharaStudio.exe. Use BepInEx 5 and the KKS edition of BepisPlugins (Sideloader). Close Studio and back up any existing Skyline files outside the game. Extract SkylineBoxing-KKS-Studio-1.6.1.zip beside CharaStudio.exe, leaving the zipmod intact. Never install the KK and KKS versions together in one game folder.
 
 선샤인 CharaStudio.exe 폴더에 BepInEx 5와 KKS용 BepisPlugins(Sideloader)가 필요합니다. 스튜디오를 종료하고 기존 Skyline 파일은 게임 밖에 백업하세요. ZIP만 실행 파일 옆에 풀고 mods 안의 zipmod는 압축 상태로 둡니다. 원작용과 선샤인용을 같은 게임에 중복 설치하지 마세요.
 

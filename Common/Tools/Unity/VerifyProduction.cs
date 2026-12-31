@@ -66,6 +66,7 @@ public static class VerifyProduction
         Object.DestroyImmediate(red.parent.gameObject);
         StudioCore.Refresh();
         Check(!StudioCore.Walker(0), "despawn");
+        VerifyBroadcastMotion.Run();
         var feed = new ArenaFeed();
         feed.Tick(0);
         Check(!feed.Picture, "off by default");
