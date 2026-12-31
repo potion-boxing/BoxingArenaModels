@@ -8,9 +8,17 @@
 
 **Scene saves · 장면 저장**
 
-HSExtSave for HS1 is optional and not included. Check the StudioNEO output log for `[Skyline HS1] HSExtSave scene settings ready`. Everyone opening the scene needs the map files and both plugins. Save a new copy of an older scene after setting up the arena. Live contacts and tracked actor references are recalculated.
+**Scene saving and loading requires HSExtSave for HS1. It is not bundled.** You can still open maps manually without it.
 
-HS1용 HSExtSave는 선택 사항이며 동봉하지 않습니다. StudioNEO 로그에서 위 문구가 보이면 연결된 상태입니다. 장면을 공유받는 쪽에도 맵과 두 플러그인이 필요합니다. 기존 장면은 아레나를 설정한 후 새 파일로 저장하세요. 실시간 접촉과 추적 대상은 다시 계산합니다.
+[HSExtSave for HS1 — official download by Joan6694](https://joan6694.bitbucket.io/#HSExtSave)
+
+Open **Modding resources → HSExtSave → Download → Version 1.0.1 (Mega)**. Close StudioNEO, put `HSExtSave.dll` in the game's `Plugins` folder beside `SkylineBoxingHS1.dll`, then restart StudioNEO.
+
+[HSExtSave 공식 다운로드](https://joan6694.bitbucket.io/#HSExtSave)에서 **HSExtSave → Download → Version 1.0.1 (Mega)**를 선택하세요. StudioNEO를 종료하고 `Plugins/SkylineBoxingHS1.dll` 옆에 `HSExtSave.dll`을 넣은 뒤 다시 실행하세요. 장면 저장·복원에만 필요하며 ZIP에는 포함되지 않습니다.
+
+Check the StudioNEO output log for `[Skyline HS1] HSExtSave scene settings ready`. Everyone opening the scene needs the map files and both plugins. Save a new copy of an older scene after setting up the arena. Live contacts and tracked actor references are recalculated.
+
+StudioNEO 로그에서 위 문구가 보이면 연결된 상태입니다. 장면을 공유받는 쪽에도 맵과 두 플러그인이 필요합니다. 기존 장면은 아레나를 설정한 후 새 파일로 저장하세요. 실시간 접촉과 추적 대상은 다시 계산합니다.
 
 ## English
 
