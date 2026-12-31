@@ -8,6 +8,13 @@ using Dalamud.Plugin.Services;
 
 namespace SkylineBoards;
 
+[Serializable]
+public sealed class Settings : Dalamud.Configuration.IPluginConfiguration
+{
+    public int Version { get; set; } = 1;
+    public bool Automatic { get; set; } = true;
+}
+
 public sealed class Plugin : IDalamudPlugin
 {
     readonly IDalamudPluginInterface api;
@@ -19,29 +26,100 @@ public sealed class Plugin : IDalamudPlugin
     readonly List<Vector2> corners = new();
     Task<IDalamudTextureWrap>? pending;
     IDalamudTextureWrap? image;
-    bool setup, start, live;
+    bool setup, start, live, manual, settingsOpen, failed;
+    readonly Settings settings;
+    readonly IFramework framework;
+    readonly Arena.Project project;
+    readonly Vector2[][] panels = Enumerable.Range(0, 8).Select(_ => new Vector2[4]).ToArray();
+    Arena? arena;
+    int visible;
+    long nextScan;
 
     public Plugin(IDalamudPluginInterface api, ICommandManager commands, ITextureProvider textures,
-                  IClientState client, IChatGui chat)
+                  IClientState client, IChatGui chat, IFramework framework, IGameGui gui)
     {
         this.api = api;
+        this.framework = framework;
+        settings = api.GetPluginConfig() as Settings ?? new Settings();
+        project = (Vector3 v, out Vector2 p) => gui.WorldToScreen(v, out p, out _);
+        framework.Update += Update;
+        api.UiBuilder.OpenConfigUi += OpenSettings;
         this.commands = commands;
         this.textures = textures;
         this.client = client;
         this.chat = chat;
         commands.AddHandler("/skyboard", new CommandInfo(Command) {
-            HelpMessage = "GPose only. setup | live | still | hide | off"
+            HelpMessage = "GPose only. setup | live | still | hide | off | auto"
         });
         api.UiBuilder.DisableGposeUiHide = true;
         api.UiBuilder.DisableUserUiHide = true;
         api.UiBuilder.Draw += Draw;
     }
 
+    void OpenSettings() => settingsOpen = true;
+
+    void DrawSettings()
+    {
+        if (!settingsOpen) return;
+        if (ImGui.Begin("Skyline Boards", ref settingsOpen, ImGuiWindowFlags.AlwaysAutoResize))
+        {
+            bool enabled = settings.Automatic;
+            if (ImGui.Checkbox("Automatic GPose broadcast", ref enabled))
+            {
+                settings.Automatic = enabled;
+                Stop();
+                api.SavePluginConfig(settings);
+            }
+            ImGui.TextUnformatted(failed ? "Capture failed. Toggle to retry." :
+                manual ? (image == null && !setup ? "Paused until GPose exit" : "Manual session") : !settings.Automatic ? "Off" :
+                !client.IsGPosing ? "Waiting for GPose" :
+                !arena.HasValue ? "Waiting for one visible Housing Arena" :
+                image == null ? "Starting capture" : $"Projected panels: {visible} / 8");
+        }
+        ImGui.End();
+    }
+
+    void Update(IFramework f)
+    {
+        if (f.IsFrameworkUnloading || !client.IsGPosing)
+        {
+            if (manual || arena.HasValue || failed) Stop();
+            return;
+        }
+        if (!settings.Automatic || manual || failed) return;
+        long now = Environment.TickCount64;
+        if (now < nextScan) return;
+        nextScan = now + 100;
+        try
+        {
+            arena = Housing.Find();
+            if (!arena.HasValue)
+            {
+                if (image != null || pending != null || start) Release();
+                visible = 0;
+                return;
+            }
+            if (image == null && pending == null) live = start = true;
+        }
+        catch (Exception e)
+        {
+            Release();
+            failed = true;
+            chat.Print("Arena detection stopped: " + e.Message);
+        }
+    }
+
     void Command(string _, string args)
     {
         string mode = args.Trim().ToLowerInvariant();
-        if (mode == "off") { Stop(); return; }
+        if (mode == "auto") { Stop(); return; }
+        if (mode == "off") { Stop(); manual = client.IsGPosing; return; }
         if (!client.IsGPosing) { chat.Print("Enter GPose first."); return; }
+        if (!manual && mode is "setup" or "live" or "still" or "hide")
+        {
+            Stop();
+            manual = true;
+        }
         switch (mode)
         {
             case "setup":
@@ -56,18 +134,20 @@ public sealed class Plugin : IDalamudPlugin
             case "live":
             case "still":
                 Release();
+                failed = false;
                 live = mode == "live";
                 start = true;
                 if (boards.Count == 0) chat.Print("Use /skyboard setup to place the image.");
                 break;
             default:
-                chat.Print("/skyboard setup | live | still | hide | off");
+                chat.Print("/skyboard setup | live | still | hide | off | auto");
                 break;
         }
     }
 
     void Draw()
     {
+        DrawSettings();
         if (!start && !setup && pending == null && image == null && boards.Count == 0) return;
         if (!client.IsGPosing) { Stop(); return; }
         var vp = ImGui.GetMainViewport();
@@ -104,17 +184,23 @@ public sealed class Plugin : IDalamudPlugin
                 pending = null;
                 image = task.GetAwaiter().GetResult();
             }
-            if (image == null || boards.Count == 0) return;
+            if (image == null || image.Size.X <= 0 || image.Size.Y <= 0) return;
+            visible = manual ? boards.Count : arena?.Visible(project, vp.Pos, vp.Size, panels) ?? 0;
+            if (visible == 0) return;
             var uv = Layout.Crop(image.Size);
             var draw = ImGui.GetBackgroundDrawList();
-            foreach (var q in boards)
+            for (int i = 0; i < visible; i++)
+            {
+                var q = manual ? boards[i] : panels[i];
                 draw.AddImageQuad(image.Handle, vp.Pos + q[0] * vp.Size, vp.Pos + q[1] * vp.Size,
                     vp.Pos + q[2] * vp.Size, vp.Pos + q[3] * vp.Size,
                     uv, new Vector2(1 - uv.X, uv.Y), Vector2.One - uv, new Vector2(uv.X, 1 - uv.Y));
+            }
         }
         catch (Exception e)
         {
             Release();
+            failed = true;
             chat.Print("Board capture stopped: " + e.Message);
         }
     }
@@ -137,13 +223,17 @@ public sealed class Plugin : IDalamudPlugin
     void Stop()
     {
         Release();
-        setup = false;
+        setup = manual = failed = false;
+        arena = null;
+        nextScan = visible = 0;
         corners.Clear();
         boards.Clear();
     }
 
     public void Dispose()
     {
+        framework.Update -= Update;
+        api.UiBuilder.OpenConfigUi -= OpenSettings;
         api.UiBuilder.Draw -= Draw;
         commands.RemoveHandler("/skyboard");
         Stop();

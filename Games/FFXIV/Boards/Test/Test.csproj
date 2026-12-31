@@ -3,5 +3,5 @@
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../Layout.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../Layout.cs;../Arena.cs" /></ItemGroup>
 </Project>

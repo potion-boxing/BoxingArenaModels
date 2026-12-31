@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <PlatformTarget>x64</PlatformTarget>
+    <Version>1.1.0</Version><PlatformTarget>x64</PlatformTarget>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -9,7 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Test/**/*.cs" />
-    <Reference Include="Dalamud;Dalamud.Bindings.ImGui">
+    <Reference Include="Dalamud;FFXIVClientStructs;InteropGenerator.Runtime;Dalamud.Bindings.ImGui">
       <HintPath>$(DalamudLibPath)/%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>
