@@ -25,7 +25,7 @@ Read `.work/parity-all.json` or the selected `.work/parity-<targets>.json` after
 
 To update baseline versions, run `py -3.13 -m Pipeline.latest`. Review `.work/releases.proposed.json` against the checked-in lock and the intended release tags before replacing it. It uses the GitHub Pages stable version selector. Run `py -3.13 -m unittest discover -s Pipeline -t .` for offline tests.
 
-## Build a replacement set
+## Install additional venues alongside Skyline
 
 ```powershell
 py -3.13 pipeline.py init Harbor
@@ -38,6 +38,16 @@ Use a unique PascalCase identifier. Supply Arena.glb, Training.glb and WeighIn.g
 
 Keep the [shared converter](../Common/Tools/Unity/skymap.py) contract. Use the original units, axes, ring centers and rope topology. Preserve the named ring parts, crowd, walls, ceiling, camera targets, board UVs and material semantics. The isolated build copies tracked tools from Common and Games and adapts known legacy count assertions in that copy. Native feature checks still apply. Changes to rig layout, material slots, anchors or tool assertions can require exporter work. Inspect variant-specific output in each host.
 
-**Replacement sets reuse Skyline package names, IDs and settings.** Keep them separate from installed Skyline packages. A side-by-side release needs new IDs, paths, scene keys, documentation and an independent baseline. The CLI has no publishing command.
+Keep the generated **slot.json** beside the manifest and commit both. First pin allocates a free number from 1–999. Keep names and slot numbers stable across updates, including retired packs. Allocate from one shared checkout. Reconcile parallel branches before distribution. Each build checks the selected game's original ZIP against its pinned digest, then checks the new map ZIP for overlapping paths and registrations. Keep the private exporter output in .work/maps out of releases. Distribute only the candidate in .work/packages/<venue>/<target>.
+
+| Target | How to switch while running |
+| --- | --- |
+| KK, KKS, HS2 | Install only the additional zipmod alongside the base version. Select the named entry in the Studio map list. The original plugins recognize shared room and rope markers. HS2 number shortcuts still select Skyline. |
+| HS1, CM3D2, COM3D2, COM3D2.5 | Back up the original DLL outside the host. Install the one-time matching update from .work/packages/VenueCatalog/<target>, then extract each venue ZIP to the game root. Ctrl+Shift+PageDown and Ctrl+Shift+PageUp cycle the current background, starting with Arena if none is loaded. Ctrl+Shift+1/2/3 select a set within the venue. HS1 HSExtSave stores the venue key and older scenes use Skyline. Legacy clothing item anchors keep loading the original Skyline geometry. |
+| XP5 | Install one matching height for each venue and retain the single SkylineContact add-on. Pick the additional entries in Backgrounds. Supply tdcg_sources in .work/ports.json pointing to a flat directory with the seven C# dependencies listed in [the packer guide](../Games/TDCG/Tools/README.md). Use distinct preview icons for each set. The TAH menu, icon and model IDs are namespaced. Verify that edited geometry still matches the installed add-on's rope and panel signatures. |
+| MMD, DAZ Studio | Open the PMX or DSA from the venue-specific folder using the application's file browser. Preserve the directory structure. |
+| FF14 | Import the three individually named Housing PMPs and retain one Boards installation. In Penumbra disable the previous replacement for the same furnishing, enable the desired venue in the same collection, then reload that furnishing. These mods share the game's three furniture targets. Do not enable two versions of the same furnishing together. |
+
+Use a single active venue at a time. Controls and manually saved rope presets are shared by the installed runtime. Loading two arenas into one scene is outside this workflow. To audit several trusted packages for one host, run `py -3.13 -m Pipeline.addons Skyline.zip Harbor.zip Hall.zip` using actual ZIP paths and only one XP5 height. Run this on data packs, excluding the intentional catalog DLL update.
 
 Codex users can invoke [$boxing-map-porting](../.agents/skills/boxing-map-porting/SKILL.md) for the same workflow.

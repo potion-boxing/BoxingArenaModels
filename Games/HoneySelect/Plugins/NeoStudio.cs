@@ -6,6 +6,10 @@ namespace Potion.Boxing
 {
     public sealed partial class NeoStudio : MonoBehaviour
     {
+#if VENUE_PACKS
+        readonly VenueCatalog venues = new VenueCatalog();
+        static string MapDirectory { get { return Path.Combine(Path.GetDirectoryName(typeof(NeoStudio).Assembly.Location), "SkylineBoxingHS1"); } }
+#endif
         SkylineSet current;
         SceneReset reset;
         const float DefaultScale = 1f;
@@ -61,8 +65,12 @@ namespace Potion.Boxing
                 int layer = LayerMask.NameToLayer("Map");
                 var camera = Camera.main;
                 if (layer < 0 || (camera && (camera.cullingMask & (1 << layer)) == 0)) layer = 0;
+#if VENUE_PACKS
+                next = StudioSet.Load(venues.DirectoryFor(MapDirectory), name, layer);
+#else
                 var plugins = Path.GetDirectoryName(typeof(NeoStudio).Assembly.Location);
                 next = StudioSet.Load(Path.Combine(plugins, "SkylineBoxingHS1"), name, layer);
+#endif
                 next.Place(focus, scale);
                 Clear();
                 current = next;
@@ -102,6 +110,17 @@ namespace Potion.Boxing
                 if (!current.Root || reset.Changed()) Clear();
                 else StudioCore.Poll();
             }
+#if VENUE_PACKS
+            if (StudioCore.Pressed(KeyCode.PageDown) || StudioCore.Pressed(KeyCode.PageUp))
+            {
+                var old = current;
+                string previous = venues.Selected;
+                venues.Cycle(MapDirectory, StudioCore.Pressed(KeyCode.PageUp) ? -1 : 1);
+                Show(current == null ? "Arena" : StudioCore.MapName);
+                if (current == old) venues.Selected = previous;
+                return;
+            }
+#endif
             if (StudioCore.Pressed(KeyCode.Alpha1)) Show("Arena");
             else if (StudioCore.Pressed(KeyCode.Alpha2)) Show("Training");
             else if (StudioCore.Pressed(KeyCode.Alpha3)) Show("WeighIn");

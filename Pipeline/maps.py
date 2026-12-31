@@ -22,6 +22,8 @@ def digest(path):
 def folder(name):
     if (
         not re.fullmatch(r"[A-Z][A-Za-z0-9_]{0,47}", name)
+        or name.upper() in {"CON", "PRN", "AUX", "NUL", "SKYLINE", "VENUES", "POTIONVENUES", "VENUECATALOG"}
+        or re.fullmatch(r"(COM|LPT)[0-9]", name.upper())
         or name.lower() == DEFAULT.lower()
         and name != DEFAULT
     ):
@@ -116,7 +118,10 @@ def prepare(name, pin=False):
                 continue
             (stage / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / rel, stage / rel)
+        from .venues import render, slot
+
         adapt_counts(stage, skymap.SETS, expected)
+        render(stage, name, slot(name, allocate=pin))
     elif expected != skymap.SETS:
         raise ValueError("Update the canonical Skyline contract before changing its counts")
     for role, src in paths.items():

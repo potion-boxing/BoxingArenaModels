@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
-from Pipeline import ports, unity
+from Pipeline import addons, ports, unity, venues
 from Pipeline.maps import DEFAULT, ROOT, digest, folder, init, prepare, read, sources, write
 from Pipeline.parity import compare
 
@@ -102,7 +102,7 @@ def main():
         return
     if name != DEFAULT and action != "build":
         parser.error(
-            "Replacement sets support init, pin, prepare and build. Skyline parity requires Skyline sources."
+            "Venue packs support init, pin, prepare and build. Skyline parity requires Skyline sources."
         )
     targets = list(dict.fromkeys(args.target or GAMES))
     lock = read(folder(DEFAULT) / "releases.json")
@@ -136,7 +136,19 @@ def main():
                         settings[key] = str((ROOT / value).resolve())
             if builder is unity:
                 settings.setdefault("verify", True)
+            if stage != ROOT and target == "xp5":
+                settings["packer"] = venues.packer(stage, settings)
             files = builder.build(target, stage, settings)
+            if stage != ROOT:
+                number = venues.slot(name)
+                packs = [addons.addon(src, target, name, number) for src in files]
+                originals = baseline(target, lock[target], download=True)
+                for pack in packs:
+                    for original in originals:
+                        addons.coexist(original, pack)
+                if target in addons.CATALOG:
+                    package("VenueCatalog", target, [addons.runtime(files[0], target)])
+                files = packs
             if action == "build":
                 package(name, target, files)
                 continue

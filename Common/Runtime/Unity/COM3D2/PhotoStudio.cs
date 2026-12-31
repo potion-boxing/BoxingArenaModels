@@ -17,6 +17,9 @@ namespace Potion.Boxing
 #endif
     public sealed class PhotoStudio : BaseUnityPlugin
     {
+#if VENUE_PACKS
+        readonly VenueCatalog venues = new VenueCatalog();
+#endif
         SkylineSet active;
         const float DefaultScale = 1f;
         PhotoSets sets;
@@ -100,10 +103,14 @@ namespace Potion.Boxing
                 int layer = LayerMask.NameToLayer("Map");
                 if (layer < 0 || (Camera.main && (Camera.main.cullingMask & (1 << layer)) == 0))
                     layer = 0;
+#if VENUE_PACKS
+                next = PhotoSets.Load(venues.DirectoryFor(Path.GetDirectoryName(Info.Location)), name, layer);
+#else
                 if (name == "Venue" || name == "Arena" || name == "Ring")
                     next = PhotoSets.Load(Path.GetDirectoryName(Info.Location), name, layer);
                 else
                     next = StudioSet.Load(Path.GetDirectoryName(Info.Location), name, layer);
+#endif
                 PhotoSets.PlaceBackground(next, name, focus, scale);
                 layout = name;
                 Clear();
@@ -124,6 +131,17 @@ namespace Potion.Boxing
             sets.Poll();
             if (!(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) ||
                 !(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))) return;
+#if VENUE_PACKS
+            if (Input.GetKeyDown(KeyCode.PageDown) || Input.GetKeyDown(KeyCode.PageUp))
+            {
+                var old = active;
+                string previous = venues.Selected;
+                venues.Cycle(Path.GetDirectoryName(Info.Location), Input.GetKeyDown(KeyCode.PageUp) ? -1 : 1);
+                Shortcut(active != null && active.Root ? layout : "Arena");
+                if (active == old) venues.Selected = previous;
+                return;
+            }
+#endif
             if (removeBackground.Value != KeyCode.None && Input.GetKeyDown(removeBackground.Value)) Shortcut(null);
             else if (Input.GetKeyDown(KeyCode.Alpha1)) Shortcut("Arena");
             else if (Input.GetKeyDown(KeyCode.Alpha2)) Shortcut("Training");
