@@ -76,4 +76,4 @@ Third-party assets have their own terms. [Full license](LICENSE)
 
 ---
 
-[Other apps](Games/)
+[Other apps](Games/) · [Build and verify map ports](Pipeline/README.md)

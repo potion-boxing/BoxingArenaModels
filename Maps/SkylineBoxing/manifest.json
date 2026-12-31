@@ -1,0 +1,20 @@
+{
+  "Arena": {
+    "objects": 1118,
+    "triangles": 619598,
+    "source": "Common/Models/GLB/Skyline_Arena.glb",
+    "sha256": "f1cf1a411e80849817e97a3c2a0f195b7e4538adaaae5acc9a11e24761bf760a"
+  },
+  "Training": {
+    "objects": 71,
+    "triangles": 289723,
+    "source": "Common/Models/GLB/Skyline_Training.glb",
+    "sha256": "d92aaa0b8e5f85f2221b321b40a7f7c4c17b51ff3d764f724d0580604820e612"
+  },
+  "WeighIn": {
+    "objects": 25,
+    "triangles": 34616,
+    "source": "Common/Models/GLB/Skyline_WeighIn.glb",
+    "sha256": "1ab35c9f3cd4549356e27fb07f6c9b3f60b49e6244d3b0916378969c114657de"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "kk": {
+    "game": "Koikatsu",
+    "tag": "koikatsu-v1.6.2",
+    "assets": {
+      "SkylineBoxing-KK-Studio-1.6.2.zip": "e79645f929ce9fc2f8ea7f94afd866861797272bbc13bfe0f2a4462c9c54d2ec"
+    }
+  },
+  "kks": {
+    "game": "KoikatsuSunshine",
+    "tag": "kks-v1.6.2",
+    "assets": {
+      "SkylineBoxing-KKS-Studio-1.6.2.zip": "76cd355f212d4a56923c086c9c20405fe842b29db7905b9b55e505a740ecdcbb"
+    }
+  },
+  "hs1": {
+    "game": "HoneySelect",
+    "tag": "hs1-v1.2.0",
+    "assets": {
+      "SkylineBoxing-HS1-StudioNEO-IPA-1.2.0.zip": "2f73678bb22d287836545d4d1289353c5632d8dd48612e523b4bed21ab07a9a8"
+    }
+  },
+  "hs2": {
+    "game": "HoneySelect2",
+    "tag": "hs2-v1.5.2",
+    "assets": {
+      "SkylineBoxing-HS2-Studio-1.5.2.zip": "726e2a70512ddcd046501ffb180ab8649c322ea39ad0b9695ebdd9184176b168"
+    }
+  },
+  "cm3d2": {
+    "game": "CM3D2",
+    "tag": "cm3d2-v1.0.2",
+    "assets": {
+      "SkylineBoxing-CM3D2-1.0.2.zip": "98def2cda9165ae7eb4744d7506ecabfe08ebea96486bf06f65c429bda01ad38"
+    }
+  },
+  "com3d2": {
+    "game": "COM3D2",
+    "tag": "com3d2-v1.3.2",
+    "assets": {
+      "SkylineBoxing-COM3D2-1.3.2.zip": "1fccb0b5d4b24845d5c22cf32be84ba0a6a3bb41570b018ff65cb9b8f185f0ef"
+    }
+  },
+  "com3d25": {
+    "game": "COM3D25",
+    "tag": "com3d25-v1.3.2",
+    "assets": {
+      "SkylineBoxing-COM3D25-1.3.2.zip": "a5538b1ac86ef1d74c7344d4325d44a6a1eb2cdb1445b4a9943d3f22c0d0769f"
+    }
+  },
+  "mmd": {
+    "game": "MMD",
+    "tag": "mmd-v1.1.1",
+    "assets": {
+      "SkylineBoxing-MMD-1.1.1.zip": "cbc6e26dafeaea354c1ecfcd26fae09822cbc666c6d283346012091c9b86c8f3"
+    }
+  },
+  "daz": {
+    "game": "DAZStudio",
+    "tag": "dazstudio-v1.1.1",
+    "assets": {
+      "SkylineBoxing-DAZStudio-Show-1.1.1.zip": "3060d79a9807c9018b1c96eb7c30971d5ad86850347cd8e37025feed46891db5"
+    }
+  },
+  "ffxiv": {
+    "game": "FFXIV",
+    "tag": "ffxiv-housing-v0.3.2",
+    "assets": {
+      "SkylineBoxing-FFXIV-Housing-0.3.2.zip": "ed4f9ae1fc5b63d2f6a3c0c79b75c9705d081561e1621d5ca88952b260e3d0fd"
+    }
+  },
+  "xp5": {
+    "game": "TDCG",
+    "tag": "xp5-v1.2.1",
+    "assets": {
+      "SkylineBoxing-XP5-Standard-Live-Studio-1.2.1.zip": "c8e6ff365fd49f6d08f39eb9917cbb1e21cda35c490bc278f857d028196847b0",
+      "SkylineBoxing-XP5-Tall-Live-Studio-1.2.1.zip": "8b8862c9fc23f337446243048d866d51f920985f6b1cbcf681c175a9ad5f4a4a"
+    }
+  }
+}
