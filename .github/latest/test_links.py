@@ -31,6 +31,13 @@ class LinksTest(unittest.TestCase):
         release = item(tag, assets=files)
         self.assertEqual(download(release, "", "fallback"), "fallback")
         self.assertEqual(download(release, "standard", ""), files[1]["browser_download_url"])
+        for size in ["Standard", "Tall"]:
+            name = f"XP5-{size}-NativeDX9-Live.zip"
+            url = f"{RELEASES}/download/{tag}/{name}"
+            files.append(dict(state="uploaded", name=name, browser_download_url=url))
+            self.assertEqual(download(release, size.lower() + "-native", ""), url)
+        self.assertEqual(download(release, "standard", ""), files[1]["browser_download_url"])
+        self.assertEqual(download(release, "tall", ""), files[0]["browser_download_url"])
         files[0]["state"] = "new"
         self.assertEqual(download(release, "tall", "fallback"), "fallback")
 
