@@ -2,7 +2,7 @@
 
 Skyline Boards is required for the supported Housing setup. This Dalamud API 15 plugin displays the current game viewport on up to eight panels. It captures a centered 16:9 crop before drawing Dalamud. Game HUD elements may appear. Hide the game HUD for clean shots. It does not create another camera, edit the PMP, or write screenshots to disk.
 
-1. Extract to a permanent folder. In Dalamud Settings → Experimental → Dev Plugin Locations, add SkylineBoards.dll. Keep SkylineBoards.json beside it. Enable Skyline Boards in the plugin installer. No Skyline Live is needed. Enable Brio for rope contact.
+1. Open `/xlsettings` → Experimental → Custom Plugin Repositories. Paste `https://potion-boxing.github.io/BoxingArenaModels/dalamud/repo.json`, click **+**, enable the repository and save. In `/xlplugins`, find **Skyline Boards** and install it. Developer Mode is optional. If you registered the DLL under Dev Plugin Locations, disable and remove that registration before switching. Install the map PMPs separately in Penumbra. Enable Brio for rope contact.
 2. Enable the Housing Arena PMP in Penumbra. Load one Level Checker Replica (0756) and enter GPose. No commands or F8 are needed for automatic operation. Use the settings gear to toggle Automatic GPose broadcast. It defaults to on and remembers the choice.
 3. Move the camera. Front-facing panels follow the view. The settings window shows the projected count. If it keeps waiting, check the collection, remove duplicate arenas, reload the furnishing, and check that the model is visible. The plugin looks for a loaded Skyline Housing model in the scene, including up to eight nested levels. With settings open, compare the Skyline feed preview with the boards. A static empty ring is a bundled still, not proof that the live overlay is running. For screenshots use a capture method that includes Dalamud.
 4. With automatic broadcast enabled, opening settings keeps a live preview even without a match. If placement fails, lock your camera, click Place live board and press F8 over each inside corner clockwise from top left. Repeat per panel. Resume automatic placement clears manual panels. Closing settings without an arena stops automatic capture. Only the current game view is available. This is a screen overlay with no depth occlusion. In-game testing is pending.
@@ -21,7 +21,7 @@ This overlay draws over foreground objects. Keep the panels unobstructed. Use a 
 
 ## 한국어
 
-압축을 풀고 Dalamud API 15 설정 → Experimental → Dev Plugin Locations에 SkylineBoards.dll을 추가하세요. JSON은 옆에 두고 플러그인 목록에서 Skyline Boards를 켜세요.
+`/xlsettings` → Experimental → Custom Plugin Repositories에 `https://potion-boxing.github.io/BoxingArenaModels/dalamud/repo.json`을 붙여 넣고 **+**를 누르세요. 저장소를 활성화하고 저장한 뒤 `/xlplugins`에서 **Skyline Boards**를 검색해 설치하세요. 개발자 모드는 필요 없습니다. 기존에 Dev Plugin Locations로 설치했다면 해당 플러그인을 끄고 기존 DLL 등록을 해제한 뒤 전환하세요. 맵 PMP는 Penumbra에서 따로 설치하세요.
 
 Penumbra에서 Housing Arena를 활성화하고 Level Checker Replica(0756)를 하나만 불러온 뒤 GPose에 진입하세요. 기본 자동 모드에서는 명령어나 F8 없이 카메라를 따라 최대 8면에 표시됩니다. Dalamud 플러그인 설정의 Automatic GPose broadcast로 켜고 끌 수 있습니다. 설정이 열려 있으면 맵 감지 대기 중에도 미리보기가 유지됩니다. GPose 종료 시 캡처가 끝납니다.
 

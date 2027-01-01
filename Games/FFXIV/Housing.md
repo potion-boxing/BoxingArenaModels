@@ -4,7 +4,7 @@
 
 For automatic contact also enable Brio with Brio.GetAllActors.V3. Disable the old Skyline Live plugin and weapon PMPs before switching. Keep old files outside the game for rollback. Use one instance of each furnishing. Housing uses different objects from the legacy GPose weapon props. Saved weapon scenes are not converted.
 
-Extract the entire ZIP to a permanent folder. In Dalamud Settings → Experimental → Dev Plugin Locations, add `Boards/SkylineBoards.dll`. Keep the JSON beside it. Enable Skyline Boards in the plugin installer. If upgrading, disable the old plugin and replace its files together. Keep only one registration.
+Open `/xlsettings` → Experimental → Custom Plugin Repositories. Paste `https://potion-boxing.github.io/BoxingArenaModels/dalamud/repo.json`, click **+**, enable the repository and save. In `/xlplugins`, find **Skyline Boards** and install it. Developer Mode is optional. If you registered the DLL under Dev Plugin Locations, disable and remove that registration before switching. Install the map PMPs separately in Penumbra.
 
 Then import the PMP for your room in Penumbra. To verify automatic broadcast, load one Arena and enter GPose with a panel in view. Check the Skyline Boards settings gear for a projected count above zero. No command or F8 is needed. See [Boards guide](Boards/README.md) for troubleshooting.
 
@@ -38,7 +38,7 @@ Optional custom still: keep screen.py next to the Housing Arena PMP in its own e
 
 자동 접촉에는 Brio.GetAllActors.V3를 지원하는 Brio도 필요합니다. 기존 GPose 무기형 PMP와 Skyline Live는 끄고 복구용으로 보관하세요. 기존 무기 소품이 하우징 가구로 자동 변환되지는 않습니다.
 
-ZIP 전체를 계속 사용할 폴더에 풀고 Dalamud 설정 → Experimental → Dev Plugin Locations에 `Boards/SkylineBoards.dll`을 등록하세요. JSON을 같은 폴더에 두고 플러그인 목록에서 활성화하세요. 업데이트할 때는 이전 플러그인을 끄고 DLL과 JSON을 함께 교체하세요. 중복 등록하지 마세요.
+`/xlsettings` → Experimental → Custom Plugin Repositories에 `https://potion-boxing.github.io/BoxingArenaModels/dalamud/repo.json`을 붙여 넣고 **+**를 누르세요. 저장소를 활성화하고 저장한 뒤 `/xlplugins`에서 **Skyline Boards**를 검색해 설치하세요. 개발자 모드는 필요 없습니다. 기존에 Dev Plugin Locations로 설치했다면 해당 플러그인을 끄고 기존 DLL 등록을 해제한 뒤 전환하세요. 맵 PMP는 Penumbra에서 따로 설치하세요.
 
 그다음 위 표에서 원하는 맵의 PMP만 Penumbra로 가져오세요. 기존 Housing Test 0756과 Punching Bag 등 같은 가구를 교체하는 모드는 먼저 꺼 주세요. 하우징에 적용되는 컬렉션에서 활성화한 뒤 해당 가구를 배치하거나 다시 불러오세요. 같은 가구가 여러 개라면 전부 바뀔 수 있습니다. 원상 복구하려면 모드를 끄고 방에 다시 들어가세요.
 

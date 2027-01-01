@@ -11,6 +11,7 @@ on:
     paths:
       - '.github/workflows/latest.yml'
       - '.github/latest/**'
+      - 'Maps/SkylineBoxing/releases.json'
 
 permissions: {}
 concurrency:
@@ -27,12 +28,16 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - run: python3 -B .github/latest/test_links.py
+      - run: python3 -B -m unittest discover -s .github/latest
       - name: Collect published releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
       - run: python3 .github/latest/links.py "$RUNNER_TEMP/releases.json" _site
+      - name: Package Skyline Boards for Dalamud
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/latest/dalamud.py "$RUNNER_TEMP/releases.json" _site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
