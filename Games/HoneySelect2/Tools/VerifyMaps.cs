@@ -8,6 +8,68 @@ using Potion.Boxing;
 
 public partial class VerifyStudioMaps
 {
+    // Compare identical views with and without a saturated environment reflection.
+    // Keep direct lighting intact and measure only pixels that turn red.
+    static void CheckAngles(Camera cam, Vector3 eye, Vector3 look, string name)
+    {
+        var mode = RenderSettings.defaultReflectionMode;
+        var original = RenderSettings.customReflection;
+        float strength = RenderSettings.reflectionIntensity;
+        var oldTarget = cam.targetTexture;
+        var oldActive = RenderTexture.active;
+        var rt = RenderTexture.GetTemporary(384, 216, 24);
+        var image = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+        var cube = new Cubemap(16, TextureFormat.RGBA32, false);
+        int peak = 0, total = 0, visible = 0;
+        try
+        {
+            for (int face = 0; face < 6; face++)
+                cube.SetPixels(Enumerable.Repeat(face == 0 || face == 4 ? Color.red : Color.black, 256).ToArray(), (CubemapFace)face);
+            cube.Apply();
+            RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Custom;
+            RenderSettings.customReflection = cube;
+            cam.targetTexture = rt;
+            for (int i = 0; i < 12; ++i)
+            {
+                cam.transform.position = look + Quaternion.Euler(0, 30 * i, 0) * (eye - look);
+                cam.transform.LookAt(look);
+                Color32[] before = null;
+                for (int pass = 0; pass < 2; ++pass)
+                {
+                    RenderSettings.reflectionIntensity = pass;
+                    cam.Render();
+                    RenderTexture.active = rt;
+                    image.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+                    var pixels = image.GetPixels32();
+                    if (pass == 0)
+                    {
+                        before = pixels;
+                        visible += pixels.Count(p => p.g > 90 && p.b > 90);
+                        continue;
+                    }
+                    int changed = 0;
+                    for (int j = 0; j < pixels.Length; j++)
+                        if (pixels[j].r > before[j].r + 16 && pixels[j].r > pixels[j].g + 16) changed++;
+                    peak = Math.Max(peak, changed);
+                    total += changed;
+                }
+            }
+            Debug.Log("SKYLINE ANGLES " + name + " peak=" + peak + " total=" + total);
+            Check(visible > 1000 && total == 0, name + " reflection colour stability");
+        }
+        finally
+        {
+            cam.targetTexture = oldTarget;
+            RenderTexture.active = oldActive;
+            RenderSettings.customReflection = original;
+            RenderSettings.defaultReflectionMode = mode;
+            RenderSettings.reflectionIntensity = strength;
+            RenderTexture.ReleaseTemporary(rt);
+            Destroy(image);
+            Destroy(cube);
+        }
+    }
+
     IEnumerator TestMaps(Camera cam)
     {
         var keyLight = new GameObject("Key").AddComponent<Light>();
@@ -57,6 +119,10 @@ public partial class VerifyStudioMaps
                 foreach (var r in parts)
                     Check(r.gameObject.layer == 11 && r.sharedMaterial.mainTexture && r.sharedMaterial.shader.isSupported, "material");
                 var target = parts.First(r => r.sharedMaterial.shader.name == "Standard");
+                foreach (var part in parts.Where(r => r.sharedMaterial.shader.name == "Standard"))
+                    Check(part.reflectionProbeUsage == UnityEngine.Rendering.ReflectionProbeUsage.Off &&
+                          part.sharedMaterial.IsKeywordEnabled("_GLOSSYREFLECTIONS_OFF") &&
+                          part.sharedMaterial.GetFloat("_GlossyReflections") == 0f, name + " reflection settings");
                 var original = target.sharedMaterial;
                 var replacement = new Material(original);
                 replacement.shader = Shader.Find("Sprites/Default");
@@ -74,6 +140,7 @@ public partial class VerifyStudioMaps
                 var look = name == "Training" ? new Vector3(-4.6f, 1.8f, 5.4f) :
                            name == "WeighIn" ? new Vector3(.55f, 1.72f, 3) : 2 * Vector3.up;
                 Capture(cam, eye + room.position, look + room.position, name);
+                CheckAngles(cam, eye + room.position, look + room.position, name);
                 if (name == "Arena")
                 {
                     Capture(cam, new Vector3(0, 4, -.001f), Vector3.zero, "LogoMain");

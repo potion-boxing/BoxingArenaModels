@@ -38,6 +38,15 @@ public static class BuildHoneyMaps
         {
             Mesh mesh = r is SkinnedMeshRenderer ? ((SkinnedMeshRenderer)r).sharedMesh : r.GetComponent<MeshFilter>().sharedMesh;
             var mat = r.sharedMaterial;
+            // Studio can supply a view-dependent environment unrelated to the
+            // indoor set. Keep direct highlights, albedo, normals and emission.
+            // Only change the materials we bake, never Studio's global lighting.
+            if (mat.shader.name == "Standard" && mat.HasProperty("_GlossyReflections"))
+            {
+                mat.SetFloat("_GlossyReflections", 0f);
+                mat.EnableKeyword("_GLOSSYREFLECTIONS_OFF");
+                r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            }
             foreach (Object asset in new Object[] { mesh, mat, mat.mainTexture, mat.HasProperty("_BumpMap") ? mat.GetTexture("_BumpMap") : null })
             {
                 if (!asset || !saved.Add(asset)) continue;
