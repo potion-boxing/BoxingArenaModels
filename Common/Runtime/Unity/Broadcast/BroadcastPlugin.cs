@@ -45,8 +45,36 @@ namespace Potion.Boxing
             if (StudioCore.Pressed(KeyCode.B)) panel.Open = !panel.Open;
             feed.PollControls();
         }
+#if HS1
+        // Studio IK may still change bones in LateUpdate. Sample the finished pose
+        // immediately before the Studio camera culls this frame's scene.
+        int sampledFrame = -1;
+        void OnEnable() { Camera.onPreCull += BeforeStudioCull; }
+
+        void BeforeStudioCull(Camera view)
+        {
+            if (!feed.Enabled || sampledFrame == Time.frameCount || view == feed.Camera) return;
+            var main = Camera.main;
+            if (main ? view != main : view.targetTexture || view.cameraType != CameraType.Game) return;
+            sampledFrame = Time.frameCount;
+            feed.Tick(Time.unscaledTime);
+        }
+
+        void LateUpdate()
+        {
+            if (feed.Camera && (!feed.Enabled || !StudioCore.Arena)) feed.Stop();
+        }
+
+        void OnDisable()
+        {
+            Camera.onPreCull -= BeforeStudioCull;
+            panel.Close();
+            feed.Stop();
+        }
+#else
         void LateUpdate() { feed.Tick(Time.unscaledTime); }
         void OnDisable() { panel.Close(); feed.Stop(); }
+#endif
         void OnGUI() { panel.Draw(Draw); }
         void Draw(int id)
         {

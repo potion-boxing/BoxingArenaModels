@@ -54,6 +54,37 @@ namespace Studio
     }
 }
 
+// Simulate a rig solver scheduled after ordinary plugin LateUpdate callbacks.
+[DefaultExecutionOrder(10000)]
+public sealed class LatePoseProbe : MonoBehaviour
+{
+    public int samples, mismatch;
+    int poseFrame = -1, feedFrame = -1;
+    Quaternion sampled;
+    public Camera studio;
+
+    void OnEnable() { Camera.onPreCull += Observe; }
+    void OnDisable() { Camera.onPreCull -= Observe; }
+    void Update() { transform.localRotation = Quaternion.identity; }
+    void LateUpdate()
+    {
+        transform.localRotation = Quaternion.Euler(0, 45 + Time.frameCount % 45, 0);
+        poseFrame = Time.frameCount;
+    }
+    void Observe(Camera cam)
+    {
+        if (cam.name == "Skyline broadcast camera")
+        {
+            sampled = transform.localRotation;
+            feedFrame = Time.frameCount;
+        }
+        if (cam != studio || feedFrame != Time.frameCount) return;
+        ++samples;
+        if (poseFrame != feedFrame || sampled != transform.localRotation) ++mismatch;
+        feedFrame = -1;
+    }
+}
+
 public partial class VerifyStudioMaps
 {
     // Use IPA's actual discovery and executable filter against the DLL from the ZIP.
@@ -97,6 +128,19 @@ public partial class VerifyStudioMaps
                 "SkylineRopes_Main" : "SkylineRopes_West")), "IPA ropes " + map);
             if (map == "Arena")
             {
+                var live = host.GetComponent(assembly.GetType("Potion.Boxing.BroadcastPlugin"));
+                var feed = live.GetType().GetProperty("Feed", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(live, null);
+                var enabledField = feed.GetType().GetField("Enabled");
+                var probe = new GameObject("Late IK joint").AddComponent<LatePoseProbe>();
+                probe.studio = Camera.main;
+                enabledField.SetValue(feed, true);
+                for (int i = 0; i < 120 && probe.samples < 4; ++i) yield return null;
+                Debug.Log("SKYLINE POSE samples=" + probe.samples + " mismatches=" + probe.mismatch);
+                Check(probe.samples >= 4 && probe.mismatch == 0, "broadcast pose mismatch");
+                enabledField.SetValue(feed, false);
+                UnityEngine.Object.Destroy(probe.gameObject);
+                yield return null;
+                Check(!(Camera)feed.GetType().GetProperty("Camera").GetValue(feed, null), "feed stopped");
                 var panel = host.GetComponent(assembly.GetType("Potion.Boxing.RopePanel"));
                 panel.GetType().GetMethod("Toggle").Invoke(panel, null);
                 var control = Camera.main.gameObject.AddComponent<Studio.CameraControl>();
