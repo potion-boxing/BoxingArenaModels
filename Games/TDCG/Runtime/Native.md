@@ -1,4 +1,4 @@
-# Skyline Boxing XP5 - CustomCamera direct-device test
+# Skyline Boxing XP5 - CustomCamera black-screen test
 
 This test patch needs the existing XP5 Live Studio TAHs (Standard OR Tall). No ReShade, shader packs or SkylineContact.addon32 required. This ZIP contains no game, camera mod or map files.
 
@@ -7,7 +7,7 @@ This test patch needs the existing XP5 Live Studio TAHs (Standard OR Tall). No R
 1. Close XP5. Use a separate copy of the game where CustomCamera already works. Take a baseline photo. If it fails, restore your working camera setup before continuing.
 2. Move any previous test d3d9.dll, ReShade d3d9.dll or SkylineContact.addon32 out of the test game directory for backup. Keep ReShade.ini. If a different mod already requires the d3d9.dll name, stop here. Never overwrite that file.
 3. Leave d3dx9_32.dll, D3DX9_43.dll, the camera files and .fx files exactly as they were in the working setup. Copy only this build's d3d9.dll next to ObsDX9.exe. Never install it in Windows or System32.
-4. Launch XP5 normally. The game process must be ObsDX9.exe (32-bit). There is no overlay or Home tutorial. Check SkylineContact.log beside the executable for a new "mode=direct" line followed by "Native DX9 device ready". A local D3DX9_32 message identifies the library location only.
+4. Launch XP5 normally. The game process must be ObsDX9.exe (32-bit). There is no overlay or Home tutorial. Check SkylineContact.log beside the executable for a new "mode=direct-state" line followed by "Native DX9 device ready". A local D3DX9_32 message identifies the library location only.
 5. Open the main Live Arena. Take another photo with CustomCamera. Check rope contact, then press Ctrl + F11 and repeat with the screens on. Verify camera movement and the saved image. Close XP5 and send SkylineContact.log and, if available, out.txt and err.txt after a failure, before restarting the game. Mention whether it happened on startup, opening the camera or saving a photo. Remove personal paths as needed.
 6. To undo, close XP5, remove only this test d3d9.dll and restore your backups. Native slots are stored separately in SkylineContact.ini. Existing ReShade presets are not imported.
 

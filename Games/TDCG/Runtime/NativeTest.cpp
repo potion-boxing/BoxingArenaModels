@@ -111,6 +111,13 @@ int main() {
             effect->SetTexture("ShadeTex_texture", white);
             CHECK(SUCCEEDED(effect->Begin(&passes, 0)));
             CHECK(SUCCEEDED(effect->BeginPass(0)));
+            // Compile a future depth-only pass while the visible pass is live.
+            // Recording must not turn the current color buffer black.
+            IDirect3DStateBlock9 *depthOnly = nullptr;
+            CHECK(SUCCEEDED(d->BeginStateBlock()));
+            CHECK(SUCCEEDED(d->SetRenderState(D3DRS_COLORWRITEENABLE, 0)));
+            CHECK(SUCCEEDED(d->EndStateBlock(&depthOnly)));
+            depthOnly->Release();
             d->SetVertexShaderConstantF(0, matrix, 4);
             float zero[128]{};
             d->SetVertexShaderConstantF(200, zero, 32);
@@ -137,6 +144,7 @@ int main() {
                     colored += (row[x] & 0xffffff) != 0;
             }
             read->UnlockRect();
+            std::printf("map=%d indexed=%d nonblack=%u\n", code, pass, colored);
             CHECK(colored > 0);
             // Feed the same surface to a second D3DX runtime like a photo tool.
             ID3DXBuffer *photo = nullptr;
@@ -148,6 +156,31 @@ int main() {
         }
         effect->Release();
     }
+    // Camera effects record a depth-only pass without changing the current
+    // scene. A stale device dispatch instead disables output immediately.
+    for (int pass = 0; pass < 2; ++pass) {
+        CHECK(SUCCEEDED(d->SetRenderState(D3DRS_COLORWRITEENABLE, 15)));
+        CHECK(SUCCEEDED(d->BeginStateBlock()));
+        CHECK(SUCCEEDED(d->SetRenderState(D3DRS_COLORWRITEENABLE, 0)));
+        CHECK(SUCCEEDED(d->SetStreamSource(0, nullptr, 0, 0)));
+        IDirect3DStateBlock9 *block = nullptr;
+        CHECK(SUCCEEDED(d->EndStateBlock(&block)));
+        DWORD mask = 0;
+        CHECK(SUCCEEDED(d->GetRenderState(D3DRS_COLORWRITEENABLE, &mask)));
+        CHECK(mask == 15);
+        IDirect3DVertexBuffer9 *current = nullptr;
+        UINT offset = 0, stride = 0;
+        CHECK(SUCCEEDED(d->GetStreamSource(0, &current, &offset, &stride)));
+        CHECK(current == vb && stride == sizeof(Vertex));
+        current->Release();
+        CHECK(SUCCEEDED(block->Apply()));
+        block->Release();
+        CHECK(SUCCEEDED(d->GetRenderState(D3DRS_COLORWRITEENABLE, &mask)));
+        CHECK(mask == 0);
+        CHECK(SUCCEEDED(d->SetStreamSource(0, vb, 0, sizeof(Vertex))));
+        CHECK(SUCCEEDED(d->SetRenderState(D3DRS_COLORWRITEENABLE, 15)));
+    }
+    std::puts("State block recording and playback PASS");
     rt->Release();
     read->Release();
     white->Release();

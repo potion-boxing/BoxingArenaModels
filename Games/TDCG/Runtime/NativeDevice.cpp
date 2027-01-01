@@ -14,6 +14,7 @@ using Device = IDirect3DDevice9;
 // Each private dispatch table lives for the entire process, including resets.
 template <class T, class Table> struct Dispatch {
     T *object = nullptr;
+    const Table *runtime = nullptr;
     Table original{}, active{};
     // The system D3D9 implementation also dispatches private methods through
     // this table (including during SetStreamSource). Preserve its opaque tail
@@ -24,7 +25,7 @@ template <class T, class Table> struct Dispatch {
         if (object || !current)
             return false;
         MEMORY_BASIC_INFORMATION region{};
-        auto *runtime = current->lpVtbl;
+        runtime = current->lpVtbl;
         if (!VirtualQuery(runtime, &region, sizeof(region)) || region.State != MEM_COMMIT ||
             (region.Protect & (PAGE_NOACCESS | PAGE_GUARD)))
             return false;
@@ -67,6 +68,35 @@ HRESULT WINAPI resetDevice(Device *self, D3DPRESENT_PARAMETERS *pp) {
     if (SUCCEEDED(hr))
         created(pp->hDeviceWindow ? pp->hDeviceWindow : focus);
     return hr;
+}
+
+// Windows D3D9 switches setters in its own device table while recording a
+// state block. Keep the private dispatch in sync without overwriting camera
+// callbacks installed after us. Only copy whole slots, never partial pointers.
+template<class Call> HRESULT stateTransition(Device *self, Call call) {
+    using Table = IDirect3DDevice9Vtbl;
+    static_assert(sizeof(Table) == 119 * sizeof(void *));
+    const Table before = *device.runtime;
+    HRESULT hr = call();
+    if (FAILED(hr) || self->lpVtbl != &device.active)
+        return hr;
+    const auto *old = reinterpret_cast<const unsigned char *>(&before);
+    const auto *next = reinterpret_cast<const unsigned char *>(device.runtime);
+    auto *active = reinterpret_cast<unsigned char *>(&device.active);
+    for (size_t i = 0; i < sizeof(Table); i += sizeof(void *)) {
+        if (std::memcmp(old + i, next + i, sizeof(void *)) != 0 &&
+            std::memcmp(old + i, active + i, sizeof(void *)) == 0)
+            std::memcpy(active + i, next + i, sizeof(void *));
+    }
+    return hr;
+}
+
+HRESULT WINAPI beginState(Device *self) {
+    return stateTransition(self, [&] { return device.original.BeginStateBlock(self); });
+}
+
+HRESULT WINAPI endState(Device *self, IDirect3DStateBlock9 **out) {
+    return stateTransition(self, [&] { return device.original.EndStateBlock(self, out); });
 }
 
 HRESULT WINAPI begin(Device *self) {
@@ -115,6 +145,8 @@ HRESULT WINAPI createDevice(Api *self, UINT adapter, D3DDEVTYPE type, HWND hwnd,
         device.active.Release = releaseDevice;
         device.active.Reset = resetDevice;
         device.active.BeginScene = begin;
+        device.active.BeginStateBlock = beginState;
+        device.active.EndStateBlock = endState;
         device.active.Present = display;
         device.active.CreateVertexBuffer = buffer;
         device.active.DrawPrimitive = primitive;
