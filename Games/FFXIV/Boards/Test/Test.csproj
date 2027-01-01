@@ -4,4 +4,5 @@
     <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup><Compile Include="../Layout.cs;../Arena.cs;../ContactRig.cs;../Ring.cs;../Session.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="Gpu/**/*.cs" /></ItemGroup>
 </Project>

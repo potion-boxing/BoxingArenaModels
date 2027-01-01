@@ -33,6 +33,24 @@ if (Arena.Candidate("fun_b0_m0758.mdl"u8) || Arena.Matches("generic.mtrl"u8)
 if (args.Length == 1)
 {
     using var zip = System.IO.Compression.ZipFile.OpenRead(args[0]);
+    using (var stream = zip.GetEntry("files/skyline_screens.mtrl")!.Open())
+    {
+        using var memory = new MemoryStream();
+        stream.CopyTo(memory);
+        var material = memory.ToArray();
+        if (material[12] != 3 || !material.AsSpan(32).StartsWith("bgcommon/hou/indoor/general/0756/texture/screens.tex\0"u8))
+            throw new Exception("screen material diffuse path");
+    }
+    for (int option = 0; option < 4; option++)
+    {
+        using var tex = zip.GetEntry($"screens/{option}.tex")!.Open();
+        var header = new byte[80];
+        tex.ReadExactly(header);
+        if (BitConverter.ToUInt32(header, 4) != 0x1450 || BitConverter.ToUInt16(header, 8) != 768 ||
+            BitConverter.ToUInt16(header, 10) != 432 || header[14] != 1)
+            throw new Exception("screen texture");
+    }
+    Console.WriteLine("PASS screen diffuse path and all four BGRA8 texture options");
     int poses = 0;
     foreach (var entry in zip.Entries)
     {
@@ -43,11 +61,17 @@ if (args.Length == 1)
         var bytes = data.ToArray();
         if (!Arena.Candidate(System.Text.Encoding.UTF8.GetBytes(entry.Name))) throw new Exception("model");
         int strings = 68 + BitConverter.ToInt32(bytes, 4);
+        if (!Arena.ScreenLayout(bytes.AsSpan(strings, 384)) || Arena.ScreenLayout(bytes.AsSpan(strings, 32)))
+            throw new Exception("screen material table");
+        var invalid = bytes.AsSpan(strings, 384).ToArray();
+        invalid[0] = 5;
+        if (Arena.ScreenLayout(invalid)) throw new Exception("foreign model");
         int table = strings + 8;
         var first = bytes.AsSpan(table);
         if (!Arena.Matches(first[..first.IndexOf((byte)0)]) && !first[..first.IndexOf((byte)0)].EndsWith("/skyline_auto.mtrl"u8)) throw new Exception("material");
         int meshes = table + BitConverter.ToInt32(bytes, strings + 4) + 236;
         int screens = meshes + 36 * 3;
+        if (BitConverter.ToUInt16(bytes, screens + 8) != 5) throw new Exception("screen slot");
         if (BitConverter.ToUInt16(bytes, screens) != 32) throw new Exception("panel mesh");
         int start = BitConverter.ToInt32(bytes, 16) + BitConverter.ToInt32(bytes, screens + 20);
         for (int i = 0; i < 32; i++)

@@ -1,11 +1,19 @@
 # Skyline Boards · GPose experiment
 
+## Material feed test build
+
+This build changes **automatic** GPose broadcast only. It updates the existing 768 × 432 diffuse texture on the eight Arena panels at up to 24 fps. The game draws the panel meshes with scene depth and lighting. A screen visible in the camera may show an earlier frame inside the feed. Manual F8 placement still uses an overlay.
+
+Use the Housing 0.3.3 Arena PMP and a single Level Checker Replica. Enable Automatic GPose broadcast, enter GPose and move an actor across a screen. Check for `Live material` in settings. Exit GPose and confirm the original screen returns. If the target is missing or read-only, the plugin leaves the still in place. Send the exact status and a screenshot. The public repository instructions below install the stable version until a test update is published.
+
+Run `dotnet run --project Test/Gpu -c Release -p:DalamudLibPath=PATH_TO_SDK` from the Boards directory on Windows for the Direct3D 11 WARP depth and restoration test.
+
 Skyline Boards is required for the supported Housing setup. This Dalamud API 15 plugin displays the current game viewport on up to eight panels. It captures a centered 16:9 crop before drawing Dalamud. Game HUD elements may appear. Hide the game HUD for clean shots. It does not create another camera, edit the PMP, or write screenshots to disk.
 
 1. Open `/xlsettings` → Experimental → Custom Plugin Repositories. Paste `https://potion-boxing.github.io/BoxingArenaModels/dalamud/repo.json`, click **+**, enable the repository and save. In `/xlplugins`, find **Skyline Boards** and install it. Developer Mode is optional. If you registered the DLL under Dev Plugin Locations, disable and remove that registration before switching. Install the map PMPs separately in Penumbra. Enable Brio for rope contact.
 2. Enable the Housing Arena PMP in Penumbra. Load one Level Checker Replica (0756) and enter GPose. No commands or F8 are needed for automatic operation. Use the settings gear to toggle Automatic GPose broadcast. It defaults to on and remembers the choice.
 3. Move the camera. Front-facing panels follow the view. The settings window shows the projected count. If it keeps waiting, check the collection, remove duplicate arenas, reload the furnishing, and check that the model is visible. The plugin looks for a loaded Skyline Housing model in the scene, including up to eight nested levels. With settings open, compare the Skyline feed preview with the boards. A static empty ring is a bundled still, not proof that the live overlay is running. For screenshots use a capture method that includes Dalamud.
-4. With automatic broadcast enabled, opening settings keeps a live preview even without a match. If placement fails, lock your camera, click Place live board and press F8 over each inside corner clockwise from top left. Repeat per panel. Resume automatic placement clears manual panels. Closing settings without an arena stops automatic capture. Only the current game view is available. This is a screen overlay with no depth occlusion. In-game testing is pending.
+4. With automatic broadcast enabled, opening settings keeps a live preview even without a match. For manual overlay placement, lock your camera, click Place live board and press F8 over each inside corner clockwise from top left. Repeat per panel. Resume automatic placement clears manual panels. Closing settings without an arena stops automatic capture. Only the current game view is available. In-game testing is pending.
 
 ## GPose ropes and scale
 
@@ -31,4 +39,4 @@ Penumbra에서 Housing Arena를 활성화하고 Level Checker Replica(0756)를 �
 
 수동 모드에서만 GPose에서 카메라를 고정하고 /skyboard setup 입력 후 전광판 안쪽 좌상단 → 우상단 → 우하단 → 좌하단 순서로 마우스를 올려 F8을 각각 누르세요. 여러 면은 setup을 반복하세요. /skyboard live는 현재 화면 중앙 16:9 영역을 비춥니다. 다른 각도 사진은 먼저 /skyboard still로 잡고 잠시 후 촬영 구도로 이동해 setup을 실행하세요. /skyboard hide는 화면만 끄고 /skyboard off는 위치까지 지웁니다. /skyboard auto로 자동 설정에 복귀합니다.
 
-독립 카메라나 맵 재질 교체 기능은 없습니다. 앞을 가리는 물체 위에도 표시되므로 전광판이 잘 보이는 구도에서 사용하세요. 게임 UI가 찍힐 수 있으며 Dalamud 오버레이가 포함되는 방식으로 캡처해야 합니다.
+테스트 빌드의 자동 중계는 전광판의 원본 텍스처에 현재 화면을 복사합니다. GPose에서 설정에 `Live material`이 표시되는지, 캐릭터가 화면 앞을 지날 때 가림이 유지되는지, 종료 후 원본이 복원되는지 확인하세요. 수동 F8 배치는 기존 오버레이 방식이라 앞에 있는 물체를 덮을 수 있습니다. 독립 카메라는 없으며 게임 UI가 찍힐 수 있습니다.

@@ -10,7 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Test/**/*.cs" />
-    <Reference Include="Dalamud;FFXIVClientStructs;InteropGenerator.Runtime;Dalamud.Bindings.ImGui">
+    <Reference Include="Dalamud;FFXIVClientStructs;InteropGenerator.Runtime;Dalamud.Bindings.ImGui;TerraFX.Interop.Windows">
       <HintPath>$(DalamudLibPath)/%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>

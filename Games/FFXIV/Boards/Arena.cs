@@ -15,6 +15,16 @@ internal readonly record struct Arena(Vector3 Origin, Quaternion Rotation, Vecto
     public static bool Candidate(ReadOnlySpan<byte> path) => FileMatches(path, "fun_b0_m0756.mdl"u8);
     public static bool Matches(ReadOnlySpan<byte> material) => FileMatches(material, "skyline_00.mtrl"u8);
 
+    // Housing 0.3.3 has six material slots, including the Auto Contact variant.
+    public static bool ScreenLayout(ReadOnlySpan<byte> data)
+    {
+        if (data.Length < 8 || BitConverter.ToUInt32(data) != 6) return false;
+        int size = BitConverter.ToInt32(data[4..]);
+        return size is 360 or 364 && data.Length >= 8 + size + 12 &&
+            BitConverter.ToUInt16(data[(8 + size + 10)..]) == 6 &&
+            data.Slice(8, size).TrimEnd((byte)0).EndsWith("/0756/material/skyline_screens.mtrl"u8);
+    }
+
     public bool Valid => float.IsFinite(Origin.LengthSquared()) &&
         MathF.Abs(Rotation.LengthSquared() - 1) < .01f &&
         float.IsFinite(Scale.LengthSquared()) && Scale.X > 0 && Scale.Y > 0 && Scale.Z > 0;

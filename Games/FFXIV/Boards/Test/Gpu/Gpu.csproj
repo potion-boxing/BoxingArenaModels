@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DalamudLibPath Condition="'$(DalamudLibPath)'==''">$(AppData)/XIVLauncher/addon/Hooks/dev</DalamudLibPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../ScreenTexture.cs" />
+    <Reference Include="TerraFX.Interop.Windows" HintPath="$(DalamudLibPath)/TerraFX.Interop.Windows.dll" />
+  </ItemGroup>
+</Project>

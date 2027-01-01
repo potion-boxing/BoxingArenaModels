@@ -26,6 +26,9 @@ public sealed class Plugin : IDalamudPlugin
     readonly List<Vector2> corners = new();
     Task<IDalamudTextureWrap>? pending;
     IDalamudTextureWrap? image;
+    Task<IDalamudTextureWrap>? converted;
+    long nextFrame;
+    string materialStatus = "Waiting for screen material";
     bool setup, start, live, manual, settingsOpen, failed;
     readonly Settings settings;
     readonly IFramework framework;
@@ -84,7 +87,7 @@ public sealed class Plugin : IDalamudPlugin
                 manual ? (image == null && !setup ? "Paused until GPose exit" : "Manual session") : !settings.Automatic ? "Off" :
                 !client.IsGPosing ? "Waiting for GPose" :
                 !arena.HasValue ? housing.BoardStatus :
-                image == null ? "Starting capture" : $"Projected panels: {visible} / 8");
+                image == null ? "Starting capture" : materialStatus);
             if (client.IsGPosing)
             {
                 if (setup)
@@ -179,6 +182,8 @@ public sealed class Plugin : IDalamudPlugin
     void Draw()
     {
         DrawSettings();
+        if (manual || !client.IsGPosing || !arena.HasValue || image == null)
+            housing.Screen.Restore();
         if (!start && !setup && pending == null && image == null && boards.Count == 0) return;
         if (!client.IsGPosing) { Stop(); return; }
         var vp = ImGui.GetMainViewport();
@@ -224,11 +229,16 @@ public sealed class Plugin : IDalamudPlugin
                     ImGui.Image(image.Handle, new Vector2(320, 180), uv, Vector2.One - uv);
                 ImGui.End();
             }
+            if (!manual)
+            {
+                if (arena.HasValue) DisplayMaterial(uv);
+                return;
+            }
             if (visible == 0) return;
             var draw = ImGui.GetBackgroundDrawList();
             for (int i = 0; i < visible; i++)
             {
-                var q = manual ? boards[i] : panels[i];
+                var q = boards[i];
                 draw.AddImageQuad(image.Handle, vp.Pos + q[0] * vp.Size, vp.Pos + q[1] * vp.Size,
                     vp.Pos + q[2] * vp.Size, vp.Pos + q[3] * vp.Size,
                     uv, new Vector2(1 - uv.X, uv.Y), Vector2.One - uv, new Vector2(uv.X, 1 - uv.Y));
@@ -242,8 +252,41 @@ public sealed class Plugin : IDalamudPlugin
         }
     }
 
+    void DisplayMaterial(Vector2 uv)
+    {
+        if (!housing.Screen.Ready(out string reason))
+        {
+            materialStatus = reason;
+            return;
+        }
+        if (converted is { IsCompleted: true } task)
+        {
+            converted = null;
+            using var frame = task.GetAwaiter().GetResult();
+            materialStatus = housing.Screen.Present((nint)frame.Handle.Handle)
+                ? $"Live material | In view: {visible} / 8" : "Screen texture format mismatch";
+        }
+        long now = Environment.TickCount64;
+        if (converted != null || now < nextFrame) return;
+        nextFrame = now + 42;
+        converted = textures.CreateFromExistingTextureAsync(image!, new TextureModificationArgs {
+            Uv0 = uv, Uv1 = Vector2.One - uv, MakeOpaque = true,
+            NewWidth = ScreenTexture.Width, NewHeight = ScreenTexture.Height,
+            DxgiFormat = (int)TerraFX.Interop.DirectX.DXGI_FORMAT.DXGI_FORMAT_B8G8R8A8_UNORM
+        }, true, "Skyline screen material");
+    }
+
     void Release()
     {
+        materialStatus = "Waiting for screen material";
+        if (converted != null)
+        {
+            _ = converted.ContinueWith(t => {
+                if (t.IsCompletedSuccessfully) t.Result.Dispose();
+                else _ = t.Exception;
+            }, TaskScheduler.Default);
+            converted = null;
+        }
         start = false;
         image?.Dispose();
         image = null;
@@ -272,6 +315,7 @@ public sealed class Plugin : IDalamudPlugin
         framework.Update -= Update;
         api.UiBuilder.OpenConfigUi -= OpenSettings;
         api.UiBuilder.Draw -= Draw;
+        housing.Screen.Dispose();
         commands.RemoveHandler("/skyboard");
         if (!framework.IsFrameworkUnloading && housing.Active)
         {
