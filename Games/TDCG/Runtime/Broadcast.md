@@ -1,5 +1,9 @@
 # XP5 Live camera
 
+When a camera effect draws to two different render targets, the feed keeps separate color and depth buffers for them. It selects a complete arena view, preferring actors with texture sampling, common RGB formats and richer material sampling. This is a heuristic. It cannot separate passes written to the same target.
+
+The log fields `rt0` and `rt1` list D3D format, arena draws, actor draws, textured actor draws and peak texture instructions per actor shader, in that order. `selected` identifies the source selected for the next displayed picture or -1 if no arena was captured. `extra` counts draws ignored beyond two targets. Actor totals cover both sources.
+
 Use the matching Live Studio TAH files and add-on. See [Studio](Studio.md) for installation, camera controls and limitations.
 
 The feed replays map submissions and actor draws using the camera register declared by the active vertex shader. When its name is unavailable, only a unique matching camera transform is accepted. It does not capture menus, recurse through screens or request geometry culled by XP5. Check `feed=1` and `actors=` in the ReShade log. The counter measures matching draws, not characters.

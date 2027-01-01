@@ -26,10 +26,59 @@ struct Broadcast {
     }
     Ref<IDirect3DTexture9> picture[2];
     Ref<IDirect3DSurface9> depth;
+    // Camera effects may render the full scene twice. Keep both colour and
+    // depth independent so a geometry pass cannot overwrite the TV image.
+    Ref<IDirect3DTexture9> alternate;
+    Ref<IDirect3DSurface9> alternateDepth;
+    struct Source {
+        uintptr_t id = 0;
+        unsigned format = 0, arena = 0, bodies = 0, samples = 0, textured = 0;
+        bool started = false;
+        int rank() const {
+            if (!arena) return -1;
+            const bool rgb = format == D3DFMT_A8R8G8B8 || format == D3DFMT_X8R8G8B8 ||
+                             format == D3DFMT_A8B8G8R8 || format == D3DFMT_X8B8G8R8;
+            return (bodies ? 32 : 0) + (textured ? 16 : 0) + (rgb ? 4 : 0) +
+                   int(std::min(samples, 3u));
+        }
+    } sources[2];
+    std::unordered_map<uintptr_t, unsigned> sampling;
+    unsigned ignored = 0;
+    bool preferAlternate() const {
+        const int a = sources[0].rank(), b = sources[1].rank();
+        return b > a || (b == a && sources[1].textured > sources[0].textured);
+    }
+    void resetSources() {
+        sources[0] = sources[1] = {};
+        sampling.clear();
+        ignored = 0;
+    }
+    // Count texture instructions, independent of shader names and stale
+    // textures left bound to unused samplers by a previous material.
+    unsigned samplesFor(Device *d) {
+        Ref<IDirect3DPixelShader9> shader;
+        if (FAILED(d->GetPixelShader(&shader.p)) || !shader.p) return 0;
+        auto key = reinterpret_cast<uintptr_t>(shader.p);
+        auto it = sampling.find(key);
+        if (it != sampling.end()) return it->second;
+        UINT size = 0;
+        if (FAILED(shader.p->GetFunction(nullptr, &size)) || size < 8 || size > 1048576) return 0;
+        std::vector<DWORD> words((size + 3) / 4);
+        if (FAILED(shader.p->GetFunction(words.data(), &size)) || D3DSHADER_VERSION_MAJOR(words[0]) < 2)
+            return 0;
+        unsigned n = 0;
+        for (size_t i = 1; i < words.size();) {
+            DWORD token = words[i++], op = token & D3DSI_OPCODE_MASK;
+            if (op == D3DSIO_END) break;
+            if (op == D3DSIO_TEX || op == D3DSIO_TEXLDL || op == D3DSIO_TEXLDD) ++n;
+            i += op == D3DSIO_COMMENT ? ((token >> 16) & 0x7fff) : ((token >> 24) & 15);
+        }
+        return sampling[key] = n;
+    }
     int back = 0, live = 0, map = 0, actors = 0;
     unsigned actorNamed = 0, actorFailed = 0, actorMiss = 0, flipped = 0, stencilDraws = 0;
     bool hasStencil = false;
-    bool started = false, shown = false, hasArena = false;
+    bool shown = false, hasArena = false;
     unsigned panelAttempts = 0, sceneDraws = 0, skippedDepth = 0;
     float main[16]{};
     // Side camera at the positive X edge looking down towards the canvas.
@@ -95,8 +144,11 @@ struct Broadcast {
         capture = true;
         elapsed = 0;
         depth.reset();
+        alternate.reset();
+        alternateDepth.reset();
+        resetSources();
         back = live = map = actors = 0;
-        started = shown = hasArena = false;
+        shown = hasArena = false;
         actorNamed = actorFailed = actorMiss = flipped = stencilDraws = 0;
         panelAttempts = sceneDraws = skippedDepth = 0;
     }
@@ -141,10 +193,34 @@ struct Broadcast {
                (m[0] * m[5] - m[1] * m[4]) * z[2];
     }
     bool replay(Device *d, Draw call, int reg, const float *motion) {
+        Ref<IDirect3DSurface9> original;
+        if (FAILED(d->GetRenderTarget(0, &original.p)) || !original.p || !alloc(d)) return false;
+        const auto id = reinterpret_cast<uintptr_t>(original.p);
+        const bool second = sources[0].id && sources[0].id != id;
+        Source &source = sources[second];
+        if (source.id && source.id != id) {
+            ++ignored;
+            return false;
+        }
+        if (!source.id) {
+            D3DSURFACE_DESC desc{};
+            if (FAILED(original.p->GetDesc(&desc))) return false;
+            source.id = id;
+            source.format = desc.Format;
+        }
+        if (second) {
+            if (!alternate.p && FAILED(d->CreateTexture(W, H, 1, D3DUSAGE_RENDERTARGET,
+                    D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &alternate.p, nullptr))) return false;
+            if (!alternateDepth.p && FAILED(d->CreateDepthStencilSurface(W, H,
+                    hasStencil ? D3DFMT_D24S8 : D3DFMT_D16, D3DMULTISAMPLE_NONE,
+                    0, FALSE, &alternateDepth.p, nullptr))) return false;
+        }
+        auto *z = second ? alternateDepth.p : depth.p;
+        auto *image = second ? alternate.p : picture[back].p;
         Ref<IDirect3DSurface9> target;
         float old[128], savedCamera[16];
         if (FAILED(d->GetVertexShaderConstantF(reg, savedCamera, 4)) ||
-            !alloc(d) || FAILED(picture[back].p->GetSurfaceLevel(0, &target.p)))
+            FAILED(image->GetSurfaceLevel(0, &target.p)))
             return false;
         auto submit = [&]() {
             D3DVIEWPORT9 small{0, 0, W, H, 0, 1};
@@ -152,7 +228,7 @@ struct Broadcast {
             if (hasStencil)
                 clear |= D3DCLEAR_STENCIL;
             if (FAILED(d->SetViewport(&small)) ||
-                (!started && FAILED(d->Clear(0, nullptr, clear, 0xff080f18, 1, 0))))
+                (!source.started && FAILED(d->Clear(0, nullptr, clear, 0xff080f18, 1, 0))))
                 return false;
             bool ok = SUCCEEDED(d->SetVertexShaderConstantF(reg, side, 4)) &&
                       (!motion || SUCCEEDED(d->SetVertexShaderConstantF(200, motion, 32))) &&
@@ -160,7 +236,17 @@ struct Broadcast {
             if (motion)
                 d->SetVertexShaderConstantF(200, old, 32);
             d->SetVertexShaderConstantF(reg, savedCamera, 4);
-            started |= ok;
+            source.started |= ok;
+            if (ok && motion) ++source.arena;
+            if (ok && !motion) {
+                ++source.bodies;
+                DWORD mask = 0;
+                if (SUCCEEDED(d->GetRenderState(D3DRS_COLORWRITEENABLE, &mask)) && (mask & 7)) {
+                    unsigned n = samplesFor(d);
+                    source.samples = std::max(source.samples, n);
+                    source.textured += n != 0;
+                }
+            }
             return ok;
         };
         if (motion) {
@@ -169,7 +255,7 @@ struct Broadcast {
                                             D3DRS_COLORWRITEENABLE, D3DRS_ZENABLE, D3DRS_ZWRITEENABLE,
                                             D3DRS_ZFUNC, D3DRS_DEPTHBIAS, D3DRS_SLOPESCALEDEPTHBIAS});
             return SUCCEEDED(d->GetVertexShaderConstantF(200, old, 32)) &&
-                   state.bind(target.p, depth.p,
+                   state.bind(target.p, z,
                               {D3DCULL_NONE, FALSE, FALSE, 15, D3DZB_TRUE, TRUE, D3DCMP_LESSEQUAL, 0, 0}) &&
                    submit();
         }
@@ -186,7 +272,7 @@ struct Broadcast {
             ++flipped;
         }
         ReplayState state(d, std::array{D3DRS_CULLMODE, D3DRS_SCISSORTESTENABLE});
-        bool ok = state.bind(target.p, depth.p, {cull, FALSE}) && submit();
+        bool ok = state.bind(target.p, z, {cull, FALSE}) && submit();
         stencilDraws += ok && stencil;
         return ok;
     }
@@ -307,10 +393,12 @@ struct Broadcast {
             return;
         }
         if (capture) {
+            if (preferAlternate()) std::swap(picture[back].p, alternate.p);
             live = map;
             back = 1 - back;
         }
-        started = shown = hasArena = false;
+        resetSources();
+        shown = hasArena = false;
         actorNamed = actorFailed = actorMiss = flipped = stencilDraws = 0;
         panelAttempts = sceneDraws = skippedDepth = 0;
         actors = 0;

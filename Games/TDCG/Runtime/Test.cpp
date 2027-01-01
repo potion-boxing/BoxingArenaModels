@@ -747,6 +747,11 @@ int main(int argc, char **argv) {
                 CHECK(SUCCEEDED(d->CreateOffscreenPlainSurface(feed.W, feed.H, D3DFMT_A8R8G8B8,
                                                               D3DPOOL_SYSTEMMEM, &copy.p, nullptr)));
                 int referenceGold = 0, referenceSkin = 0;
+                Ref<IDirect3DSurface9> aux;
+                D3DSURFACE_DESC primary{};
+                CHECK(SUCCEEDED(rt->GetDesc(&primary)));
+                CHECK(SUCCEEDED(d->CreateRenderTarget(primary.Width, primary.Height, primary.Format,
+                    primary.MultiSampleType, primary.MultiSampleQuality, FALSE, &aux.p, nullptr)));
                 for (int pass = 0; pass < 24; ++pass) {
                     const bool ramp = pass >= 8;
                     auto *material = ramp ? toonPS.p : actorPS.p;
@@ -756,6 +761,32 @@ int main(int argc, char **argv) {
                     feed.camera(1);
                     probe.finish(code);
                     CHECK(SUCCEEDED(d->BeginScene()));
+                    // Same geometry and output format, but a white geometry pass on
+                    // a second target. Exercise both orders without relying on RT format.
+                    auto whitePass = [&]() -> int {
+                        CHECK(SUCCEEDED(d->SetRenderTarget(0, aux.p)));
+                        d->SetVertexShader(skinVS);
+                        d->SetVertexShaderConstantF(0, screen, 4);
+                        d->SetPixelShader(nullptr);
+                        d->SetStreamSource(0, parts[0].vertices.p, 0, sizeof(Vertex));
+                        d->SetTexture(0, parts[0].texture.p);
+                        CHECK(process(d, {5, parts[0].count, 0, 0, false}));
+                        d->SetStreamSource(0, vb, 0, sizeof(Vertex));
+                        d->SetVertexShader(actorVS.p);
+                        d->SetVertexShaderConstantF(8, bones, 8);
+                        d->SetVertexShaderConstantF(24, screen, 4);
+                        d->SetPixelShader(outlinePS.p);
+                        const float whiteColor[] = {1,1,1,1};
+                        d->SetPixelShaderConstantF(0, whiteColor, 1);
+                        d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+                        CHECK(!process(d, {5, 4, 4, 0, false}));
+                        CHECK(SUCCEEDED(d->SetRenderTarget(0, rt)));
+                        d->SetRenderState(D3DRS_CULLMODE, cull);
+                        return 0;
+                    };
+                    const bool before = pass == 2 || pass == 10;
+                    const bool after = pass == 0 || pass == 8;
+                    if (before) CHECK(whitePass() == 0);
                     d->SetRenderState(D3DRS_CULLMODE, cull);
                     d->SetVertexShader(skinVS);
                     d->SetVertexShaderConstantF(0, screen, 4);
@@ -807,7 +838,7 @@ int main(int argc, char **argv) {
                     }
                     CHECK(SUCCEEDED(d->SetRenderState(D3DRS_ZWRITEENABLE, write)));
                     CHECK(!process(d, {5, 4, 4, 0, false}));
-                    CHECK(feed.actorNamed == 2u + masked && feed.actors == feed.actorNamed);
+                    CHECK(feed.actorNamed == 2u + masked + before && feed.actors == feed.actorNamed);
                     CHECK(!feed.actorFailed && !feed.actorMiss);
                     CHECK(feed.flipped == ((pass & 1) ? feed.actors : 0));
                     CHECK(feed.stencilDraws == (masked ? 2u : 0u));
@@ -825,7 +856,7 @@ int main(int argc, char **argv) {
                         CHECK(SUCCEEDED(d->SetTexture(1, white)));
                         CHECK(SUCCEEDED(d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE)));
                         CHECK(!process(d, {5, 4, 4, 0, false}));
-                        CHECK(feed.actors == 3u + masked);
+                        CHECK(feed.actors == 3u + masked + before);
                         d->SetRenderState(D3DRS_CULLMODE, cull);
                         d->SetVertexShaderConstantF(8, bones, 8);
                     }
@@ -840,14 +871,16 @@ int main(int argc, char **argv) {
                     Ref<IDirect3DPixelShader9> prevPS;
                     CHECK(SUCCEEDED(d->GetTexture(0, &prev.p)) && prev.p == white);
                     CHECK(SUCCEEDED(d->GetPixelShader(&prevPS.p)) && prevPS.p == material);
+                    if (after) CHECK(whitePass() == 0);
                     d->SetTexture(1, nullptr);
                     CHECK(SUCCEEDED(d->EndScene()));
                     DWORD restoredCull = 0;
                     CHECK(SUCCEEDED(d->GetRenderState(D3DRS_CULLMODE, &restoredCull)));
                     CHECK(restoredCull == cull);
-                    CHECK(feed.sceneDraws == count);
+                    CHECK(feed.sceneDraws == count + before + after);
+                    feed.finish();
                     Ref<IDirect3DSurface9> src;
-                    CHECK(SUCCEEDED(feed.picture[feed.back].p->GetSurfaceLevel(0, &src.p)));
+                    CHECK(SUCCEEDED(feed.picture[1 - feed.back].p->GetSurfaceLevel(0, &src.p)));
                     CHECK(SUCCEEDED(d->GetRenderTargetData(src.p, copy.p)));
                     CHECK(SUCCEEDED(copy.p->LockRect(&l, nullptr, D3DLOCK_READONLY)));
                     int gold = 0, skin = 0, logoPixels = 0;
@@ -871,7 +904,6 @@ int main(int argc, char **argv) {
                         referenceSkin = skin;
                     }
                     CHECK(gold == referenceGold && skin == referenceSkin);
-                    feed.finish();
                 }
                 studio.select(code) = {};
                 feed.capture = false;

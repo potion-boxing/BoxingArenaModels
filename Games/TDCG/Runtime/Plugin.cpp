@@ -377,7 +377,8 @@ void end(effect_runtime *rt) {
     controls(rt, map, dt);
     bool read = frame.finish(dt);
     if (!last || report || toggle || checkFeed || (map && map != previousMap) || now / 5000 != last / 5000) {
-        char msg[768];
+        char msg[1024];
+        const auto &a = feed.sources[0], &b = feed.sources[1];
         const auto *rig = map >= 2 && map <= 6 ? &studio.rigs[map - 2] : nullptr;
         std::snprintf(msg, sizeof(msg),
                       "Skyline Contact | enabled=%d map=%d skin=%d draws=%d depth=%d contacts=%d "
@@ -385,7 +386,8 @@ void end(effect_runtime *rt) {
                       "candidate=%u sampled=%u mesh=%u ropes=%u bound=%u paintSwap=%u paintMissing=%u arenaDepthFix=%u "
                       "camera=%d sceneDraws=%u depthOnly=%u panelTries=%u displayed=%d "
                       "actorWvp=%u actorFailed=%u actorMiss=%u material=game flipped=%u stencil=%u "
-                      "canvas=%u floor=%u strict=%u zfmt=%u zGap=%.8g light=%d dim=%d spot=%d",
+                      "canvas=%u floor=%u strict=%u zfmt=%u zGap=%.8g light=%d dim=%d spot=%d "
+                      "rt0=%u/%u/%u/%u/%u rt1=%u/%u/%u/%u/%u selected=%d extra=%u",
                       int(enabled), map, skinCount, count, int(read), frame.contacts,
                       int(broadcast), feed.actors, detection.triangles, detection.shaders,
                       detection.live, detection.bodies, probe.candidates, probe.samples,
@@ -393,7 +395,10 @@ void end(effect_runtime *rt) {
                       feed.live, feed.sceneDraws, feed.skippedDepth, feed.panelAttempts, int(feed.shown),
                       feed.actorNamed, feed.actorFailed, feed.actorMiss, feed.flipped, feed.stencilDraws,
                       detection.canvas, detection.floors, detection.strict, detection.format, detection.gap,
-                      rig ? rig->light : -1, rig ? rig->dim : -1, rig ? rig->spot : -1);
+                      rig ? rig->light : -1, rig ? rig->dim : -1, rig ? rig->spot : -1,
+                      a.format, a.arena, a.bodies, a.textured, a.samples,
+                      b.format, b.arena, b.bodies, b.textured, b.samples,
+                      feed.sceneDraws ? int(feed.preferAlternate()) : -1, feed.ignored);
         info(msg);
     }
     if (!enabled && (!map || studio.rigs[map - 2].spot != 2))
