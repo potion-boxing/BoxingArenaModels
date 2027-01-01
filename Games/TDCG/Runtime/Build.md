@@ -36,3 +36,26 @@ Publish only the two Live Studio ZIPs (Standard and Tall). Each includes Arena, 
 ## Arena camera
 
 See [Broadcast](Broadcast.md) for the bundled Live add-on. The same Test.cpp also draws a moving proxy below the main view and checks its changing location on the side-camera monitor. It rejects mismatched and ambiguous character matrices.
+
+## Optional native XP5 host
+
+Use the same generated mesh include and fixtures as above. The native build does not use ReShade headers. Use a fresh scratch directory under .work for the client. The test executable is named ObsDX9.exe to exercise the process-name guard. Never copy the test executable to a game or distribution.
+
+```powershell
+$r = 'Games/TDCG/Runtime'
+$flags = @('-target','x86-windows-gnu','-std=c++17','-O2','-I.work','-fms-extensions','-Wno-ignored-attributes')
+New-Item -ItemType Directory .work/probe
+zig c++ @flags -shared "$r/Native.cpp" "$r/NativeDevice.cpp" "$r/Native.def" -s -o .work/probe/d3d9.dll -luser32 -ldxguid -luuid
+zig c++ @flags -DSKYLINE_NATIVE "$r/Test.cpp" -o .work/Native.exe -luser32 -ld3d9
+.work/Native.exe
+zig c++ @flags "$r/NativeTest.cpp" -o .work/probe/ObsDX9.exe -luser32 -ld3d9
+.work/probe/ObsDX9.exe
+```
+
+Native.exe exercises the common core against the system runtime, including an isolated INI round trip. The second client uses the local DLL, system D3DX9_32 sprite and effect creation, device reset, indexed and unindexed draws and pixel readback. Expect Native D3DX32 capture PASS and map codes 2 through 5 with live=1 in .work/probe/SkylineContact.log. This does not verify third-party CustomCamera or real game input. Package only d3d9.dll, Native.md as README.md and LICENSE. See [test procedure](Native.md).
+
+The direct host returns the system API and device pointers unchanged. A per-instance D3D9 dispatch table observes the first factory and primary device. The host leaves resource identity, QueryInterface and device ownership with the runtime. Internal replay draws skip Skyline processing. The private table retains a bounded opaque extension because the tested Windows runtime also uses methods beyond the public COM slots during Reset and SetStreamSource. This extension is implementation-specific. Recheck on other runtimes.
+
+The capture client checks buffer and render-target device identity, D3DX43 PNG encoding, device recreation, and the first displayed frame. The legacy wrapper fails the buffer identity assertion. For in-game reports collect SkylineContact.log starting at mode=direct-state, out.txt and err.txt before another launch. Never package the test executable or a third-party camera DLL.
+
+The Windows D3D9 runtime changes device setters during state-block recording. NativeDevice.cpp mirrors these transitions only for slots still owned by the runtime. The capture test records disabled color writes without applying them. The previous direct host leaks that setting into the visible pass, yielding zero nonblack pixels. Verify nonblack output on every pass and check explicit playback separately. This synthetic regression does not require the third-party camera DLL.

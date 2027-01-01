@@ -16,6 +16,22 @@ struct Vertex {
 };
 int main() {
     using namespace skyline;
+#ifdef SKYLINE_NATIVE
+    {
+        effect_runtime input;
+        Rig rig;
+        rig.dim = 3;
+        rig.handles[95].push = 1.25f;
+        for (bool save : {true, false}) {
+            CHECK(rig.transfer(save, [&](const char *key, char *text, size_t size) {
+                return input.transfer(save, "Native regression", key, text, size);
+            }));
+            if (save)
+                rig = {};
+        }
+        CHECK(rig.dim == 3 && rig.handles[95].push == 1.25f);
+    }
+#endif
     for (int code : {2, 3, 4, 5})
         for (int r = 0; r < (code >= 4 ? 2 : 1); r++)
             for (int s = 0; s < 4; s++)

@@ -4,7 +4,11 @@
 
 [Download one ZIP](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/xp5-v1.2.1)
 
-| Top rope | Live Studio |
+**Native DX9** · [Install without ReShade](Runtime/Native.md). Choose Standard (130 cm) or Tall (160 cm) with NativeDX9 in the filename. Use only one ZIP. The instructions below apply to ReShade.
+
+**자체 DX9판** · [ReShade 없이 설치하기](Runtime/Native.md). NativeDX9가 붙은 단신용 또는 장신용 하나만 설치하세요. 아래 설명은 ReShade판용입니다.
+
+| Top rope | ReShade Live Studio |
 |---|---|
 | 130 cm | `SkylineBoxing-XP5-Standard-Live-Studio-1.2.1.zip` |
 | 160 cm | `SkylineBoxing-XP5-Tall-Live-Studio-1.2.1.zip` |

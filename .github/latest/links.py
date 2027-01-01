@@ -37,9 +37,11 @@ def select(pages):
 
 
 def download(release, variant, fallback):
+    size, _, host = variant.partition("-")
     urls = [a["browser_download_url"] for a in release.get("assets", [])
             if a["state"] == "uploaded" and a["name"].lower().endswith(".zip")
-            and (not variant or f"-{variant}-" in a["name"].lower())
+            and (not variant or f"-{size}-" in a["name"].lower()
+                 and ("-nativedx9-" in a["name"].lower()) == (host == "native"))
             and a["browser_download_url"].startswith(f"{RELEASES}/download/{release['tag_name']}/")]
     return urls[0] if len(urls) == 1 else fallback
 
@@ -66,10 +68,13 @@ def build(pages, root):
         folder = root / "latest" / slug
         write(folder, f'<a href="{target}">{title}</a>', target)
         links = [f'<a href="{slug}/">{title}</a>']
-        for variant in (["standard", "tall"] if slug == "xp5" else [""]):
+        for variant in (["standard", "tall", "standard-native", "tall-native"] if slug == "xp5" else [""]):
             path = variant or "download"
             url = download(release, variant, target)
-            label = (variant.title() + " ZIP").strip()
+            label = "ZIP"
+            if variant:
+                size, _, host = variant.partition("-")
+                label = size.title() + (" Native DX9 ZIP" if host else " ReShade ZIP")
             write(folder / path, f'<a href="{escape(url)}">Continue to GitHub</a>', url)
             if url != target:
                 links.append(f'<a href="{slug}/{path}/">{label}</a>')

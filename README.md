@@ -20,11 +20,11 @@ I built an arena, a training room and a weigh-in stage for boxing screenshots an
 | MikuMikuDance | [Latest](https://potion-boxing.github.io/BoxingArenaModels/latest/mmd/) | [ZIP](https://potion-boxing.github.io/BoxingArenaModels/latest/mmd/download/) | [Setup and controls](Games/MMD/README.md) |
 | DAZ Studio | [Latest](https://potion-boxing.github.io/BoxingArenaModels/latest/daz/) | [ZIP](https://potion-boxing.github.io/BoxingArenaModels/latest/daz/download/) | [Setup and controls](Games/DAZStudio/README.md#english) |
 | FFXIV Housing | [Latest](https://potion-boxing.github.io/BoxingArenaModels/latest/ffxiv/) | [ZIP](https://potion-boxing.github.io/BoxingArenaModels/latest/ffxiv/download/) | [Setup and furnishings](Games/FFXIV/Housing.md) |
-| 3D Custom Girl XP5 | [Latest](https://potion-boxing.github.io/BoxingArenaModels/latest/xp5/) | Standard · [Live Studio](https://potion-boxing.github.io/BoxingArenaModels/latest/xp5/standard/)<br>Tall · [Live Studio](https://potion-boxing.github.io/BoxingArenaModels/latest/xp5/tall/) | [Setup and controls](Games/TDCG/Standalone.md#english) |
+| 3D Custom Girl XP5 | [Latest](https://potion-boxing.github.io/BoxingArenaModels/latest/xp5/) | Standard · [ReShade](https://potion-boxing.github.io/BoxingArenaModels/latest/xp5/standard/) · [Native DX9](https://potion-boxing.github.io/BoxingArenaModels/latest/xp5/standard-native/)<br>Tall · [ReShade](https://potion-boxing.github.io/BoxingArenaModels/latest/xp5/tall/) · [Native DX9](https://potion-boxing.github.io/BoxingArenaModels/latest/xp5/tall-native/) | [Setup and controls](Games/TDCG/Standalone.md#english) |
 
 **CM3D2** · Use the original CM3D2 package with [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2). ReShade is unnecessary.
 
-**XP5** · The table shows XP5 with the **Live Studio** ZIP. It includes `SkylineContact.addon32`. Install 32-bit [ReShade](https://reshade.me/#download) with full add-on support separately. Choose Standard for a 130 cm top rope or Tall for 160 cm. Install just one ZIP.
+**XP5** · Choose one height (Standard 130 cm or Tall 160 cm) and one Live Studio host. [Native DX9](Games/TDCG/Runtime/Native.md) includes d3d9.dll and works without ReShade. The original ZIP includes SkylineContact.addon32 and requires 32-bit [ReShade](https://reshade.me/#download) with full add-on support. Never combine the hosts.
 
 ## Features by platform
 
