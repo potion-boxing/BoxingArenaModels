@@ -1,4 +1,4 @@
-# Skyline Boxing XP5 1.2.1 - Native DX9 Live Studio
+# Skyline Boxing XP5 1.2.2 - Native DX9 Live Studio
 
 Choose one ZIP. Standard has a 130 cm top rope and Tall has a 160 cm top rope. Native DX9 includes the maps and a dedicated d3d9.dll. CustomCamera is optional and supplied separately. No ReShade, effect packs or SkylineContact.addon32 are needed.
 
