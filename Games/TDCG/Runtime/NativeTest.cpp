@@ -14,7 +14,9 @@
 struct Vertex {
     float x, y, z, nx, ny, nz, u, v;
 };
-int main() {
+int main(int argc, char **argv) {
+    const bool live = argc == 1;
+    CHECK(live || (argc == 2 && !std::strcmp(argv[1], "--passthrough")));
     HWND window = CreateWindowA("STATIC", "Skyline test", WS_POPUP, 0, 0, 320, 240, nullptr, nullptr,
                                 GetModuleHandle(nullptr), nullptr);
     CHECK(window);
@@ -50,7 +52,7 @@ int main() {
     CHECK(SUCCEEDED(d->CreateVertexBuffer(8 * sizeof(Vertex), D3DUSAGE_WRITEONLY, 0, D3DPOOL_MANAGED, &vb, nullptr)));
     // A system-only run must fail even if it can draw the test quad.
     D3DVERTEXBUFFER_DESC desc{};
-    CHECK(SUCCEEDED(vb->GetDesc(&desc)) && !(desc.Usage & D3DUSAGE_WRITEONLY));
+    CHECK(SUCCEEDED(vb->GetDesc(&desc)) && bool(desc.Usage & D3DUSAGE_WRITEONLY) != live);
     CHECK(SUCCEEDED(d->SetStreamSource(0, vb, 0, sizeof(Vertex))));
     d->SetFVF(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1);
     IDirect3DIndexBuffer9 *strip = nullptr;

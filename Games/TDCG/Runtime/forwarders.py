@@ -37,5 +37,5 @@ if __name__ == "__main__":
     generate(source, "IDirect3D9", 17, {"CreateDevice"}, output)
     generate(source, "IDirect3DDevice9", 119, {
         "Present", "Reset", "DrawPrimitive", "DrawIndexedPrimitive",
-        "CreateVertexBuffer", "GetDirect3D"
+        "CreateVertexBuffer", "GetDirect3D", "BeginScene"
     }, output)

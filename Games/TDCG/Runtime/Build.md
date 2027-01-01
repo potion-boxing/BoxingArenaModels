@@ -55,3 +55,9 @@ zig c++ @flags "$r/NativeTest.cpp" -o .work/probe/ObsDX9.exe -luser32 -ld3d9
 ```
 
 Native.exe exercises the common core against the system runtime, including an isolated INI round trip. The second client uses the local DLL, system D3DX9_32 sprite and effect creation, device reset, indexed and unindexed draws and pixel readback. Expect Native D3DX32 capture PASS and map codes 2 through 5 with live=1 in .work/probe/SkylineContact.log. This does not verify third-party CustomCamera or real game input. Package only d3d9.dll, Native.md as README.md and LICENSE. See [test procedure](Native.md).
+
+### Isolating a startup failure
+
+Regenerate the COM includes first. Build the same native DLL three times in separate scratch folders. Use no extra flag for live, -DSKYLINE_WRAPPER_TEST for wrapper and -DSKYLINE_SYSTEM_TEST for system. Place a copy of the test client in each scratch folder. Run it from the repository root, adding --passthrough for wrapper and system. Check the mode in each fresh SkylineContact.log. Expect First Present OK in live and wrapper, and Live map reports only in live. The system variant returns the original API, so its only marker is the mode line. A process may create multiple devices. Use timestamps and PIDs to distinguish launches.
+
+For a tester ZIP follow [the isolation steps](Diagnosis.md). Never distribute the test executable or the third-party camera library.

@@ -45,18 +45,51 @@ struct Wrapper : Interface {
     }
 };
 
+// The two isolation builds retain the same DLL name and exports as Live.
+#if defined(SKYLINE_SYSTEM_TEST)
+constexpr const char *mode = "system";
+#elif defined(SKYLINE_WRAPPER_TEST)
+constexpr const char *mode = "wrapper";
+#else
+constexpr const char *mode = "live";
+#endif
+
+void startLog() {
+    SYSTEMTIME t{};
+    GetLocalTime(&t);
+    char line[128];
+    std::snprintf(line, sizeof(line), "XP5 %04u-%02u-%02u %02u:%02u:%02u pid=%lu mode=%s",
+                  t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, GetCurrentProcessId(), mode);
+    info(line);
+}
+
 struct GameDevice final : Wrapper<GameDevice, IDirect3DDevice9, IID_IDirect3DDevice9> {
     IDirect3D9 *parent;
     HWND focus, window;
     effect_runtime input;
     bool reportedHelper = false;
 
+    bool firstScene = true, firstDraw = true, firstPresent = true;
+
+    void checkHelper() {
+        if (!reportedHelper) {
+            if (auto helper = GetModuleHandleW(L"d3dx9_32.dll")) {
+                wchar_t path[MAX_PATH];
+                DWORD n = GetModuleFileNameW(helper, path, MAX_PATH);
+                bool local = n && n < MAX_PATH && !_wcsicmp(path, sibling(L"d3dx9_32.dll").c_str());
+                info(local ? "D3DX9_32 loaded from game directory" : "D3DX9_32 loaded elsewhere");
+                reportedHelper = true;
+            }
+        }
+    }
     GameDevice(IDirect3DDevice9 *device, IDirect3D9 *api, HWND hwnd, HWND target)
         : Wrapper(device), parent(api), focus(hwnd), window(target ? target : hwnd) {
         parent->AddRef();
         info("Native DX9 device ready");
+        checkHelper();
     }
     ~GameDevice() {
+        info("Device released");
         if (owner == real)
             reset();
         parent->Release();
@@ -78,25 +111,35 @@ struct GameDevice final : Wrapper<GameDevice, IDirect3DDevice9, IID_IDirect3DDev
         }
         return hr;
     }
+    HRESULT WINAPI BeginScene() noexcept override {
+        if (firstScene) {
+            firstScene = false;
+            checkHelper();
+            info("First BeginScene");
+        }
+        return real->BeginScene();
+    }
     HRESULT WINAPI Present(const RECT *src, const RECT *dst, HWND target,
                            const RGNDATA *dirty) noexcept override {
+        checkHelper();
+        if (firstPresent)
+            info("First Present entered");
+#ifndef SKYLINE_WRAPPER_TEST
         if (owner == real) {
-            if (!reportedHelper) {
-                if (auto helper = GetModuleHandleW(L"d3dx9_32.dll")) {
-                    wchar_t path[MAX_PATH];
-                    DWORD n = GetModuleFileNameW(helper, path, MAX_PATH);
-                    bool local = n && n < MAX_PATH && !_wcsicmp(path, sibling(L"d3dx9_32.dll").c_str());
-                    info(local ? "D3DX9_32 loaded from game directory" : "D3DX9_32 loaded elsewhere");
-                    reportedHelper = true;
-                }
-            }
             input.poll(target ? target : window, real);
             end(&input);
         }
-        return real->Present(src, dst, target, dirty);
+#endif
+        HRESULT hr = real->Present(src, dst, target, dirty);
+        if (firstPresent) {
+            firstPresent = false;
+            info(SUCCEEDED(hr) ? "First Present OK" : "First Present failed");
+        }
+        return hr;
     }
     HRESULT WINAPI CreateVertexBuffer(UINT length, DWORD usage, DWORD fvf, D3DPOOL pool,
                                       IDirect3DVertexBuffer9 **out, HANDLE *shared) noexcept override {
+#ifndef SKYLINE_WRAPPER_TEST
         // MeshProbe reads the first vertex. Preserve raw COM buffers for D3DX.
         if ((usage & D3DUSAGE_WRITEONLY) && !shared) {
             HRESULT hr = real->CreateVertexBuffer(length, usage & ~D3DUSAGE_WRITEONLY,
@@ -104,15 +147,25 @@ struct GameDevice final : Wrapper<GameDevice, IDirect3DDevice9, IID_IDirect3DDev
             if (SUCCEEDED(hr))
                 return hr;
         }
+#endif
         return real->CreateVertexBuffer(length, usage, fvf, pool, out, shared);
     }
     bool replace(D3DPRIMITIVETYPE type, UINT count, UINT first, int base, bool indexed) {
+        if (firstDraw) {
+            firstDraw = false;
+            checkHelper();
+            info("First draw entered");
+        }
+#ifdef SKYLINE_WRAPPER_TEST
+        return false;
+#else
         if (!owner)
             owner = real;
         if (owner != real || !count || count > UINT_MAX / 3)
             return false;
         return process(real, {unsigned(type), type == D3DPT_TRIANGLELIST ? count * 3 : count + 2,
                               first, base, indexed});
+#endif
     }
     HRESULT WINAPI DrawPrimitive(D3DPRIMITIVETYPE type, UINT start, UINT count) noexcept override {
         if (replace(type, count, start, 0, false))
@@ -152,8 +205,13 @@ EXPORT IDirect3D9 *WINAPI Direct3DCreate9(UINT version) {
     DWORD n = GetModuleFileNameW(nullptr, path, 32768);
     if (!api || !n || n >= 32768 || _wcsicmp(path, sibling(L"ObsDX9.exe").c_str()))
         return api;
+    startLog();
+#ifdef SKYLINE_SYSTEM_TEST
+    return api;
+#else
     auto *wrapped = new (std::nothrow) GameApi(api);
     return wrapped ? wrapped : api;
+#endif
 }
 
 // D3DX helpers can also import the performance marker API.
