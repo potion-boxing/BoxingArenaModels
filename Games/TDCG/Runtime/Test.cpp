@@ -2,6 +2,7 @@
 #include "Plugin.cpp"
 #include <d3dx9.h>
 #include <cassert>
+#include <cstdlib>
 #include <string>
 #define CHECK(test)                                                                                    \
     do {                                                                                               \
@@ -704,7 +705,8 @@ int main(int argc, char **argv) {
         for (const char *night : {"", "Night"}) {
             reset();
             char path[100];
-            std::snprintf(path, sizeof(path), ".work/panels%d%s.bin", code, night);
+            const char *fixtures = std::getenv("SKYLINE_FIXTURES");
+            std::snprintf(path, sizeof(path), "%s/panels%d%s.bin", fixtures ? fixtures : ".work", code, night);
             auto file = std::fopen(path, "rb");
             CHECK(file);
             struct PanelPart {
@@ -927,6 +929,7 @@ int main(int argc, char **argv) {
                         CHECK(mat > (d24 ? 13500 : 11000) && ink > 200);
                     }
                     CHECK(detection.canvas == 1 && detection.floors == 2 && detection.strict == 2);
+                    CHECK(probe.matched == count && probe.ropes == 20);
                     CHECK(detection.format == pp.AutoDepthStencilFormat && detection.gap >= 0);
                     CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZFUNC, &restored)) && restored == D3DCMP_LESSEQUAL);
                     CHECK(probe.depthRepairs == ((depth && write) ? 0u : count));

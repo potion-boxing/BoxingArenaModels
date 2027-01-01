@@ -1,4 +1,5 @@
 """Generate private build inputs from the exact live TSO meshes and effects."""
+import csv
 import ctypes as c
 from pathlib import Path
 import struct
@@ -90,6 +91,17 @@ def compile_shader(source, entry, target):
     return ','.join(hex(n) for n, in struct.iter_unpack('<I', data(blob)))
 
 
+def legacy_arena_keys():
+    # Pre-entrance-wall exports have different strip boundaries. Preserve only
+    # the extra signatures from strips() for Arena and ArenaNight, both sizes.
+    with Path(__file__).with_name('legacy_arena.csv').open(encoding='ascii', newline='') as f:
+        rows = csv.reader(f)
+        next(rows)
+        for size, count, rope, panel, x, y, z, u, v, surface in rows:
+            yield {'Standard': 2, 'Tall': 3}[size], (
+                int(count), int(rope), int(panel), *map(float, (x, y, z, u, v)), int(surface))
+
+
 def generate(root):
     keys = {}
     for size in ('Standard', 'Tall'):
@@ -98,6 +110,8 @@ def generate(root):
             code = base + int(size == 'Tall' and base != 6)
             for key in strips(folder / f'Skyline_{scene}.tso'):
                 keys[key] = keys.get(key, 0) | (1 << code)
+    for code, key in legacy_arena_keys():
+        keys[key] = keys.get(key, 0) | (1 << code)
     yield 'constexpr MeshKey meshes[] = {'
     for (count, rope, panel, *values, surface), mask in sorted(keys.items()):
         coords = ','.join(f'{v:.9e}f' for v in values)

@@ -378,20 +378,22 @@ void end(effect_runtime *rt) {
     bool read = frame.finish(dt);
     if (!last || report || toggle || checkFeed || (map && map != previousMap) || now / 5000 != last / 5000) {
         char msg[768];
+        const auto *rig = map >= 2 && map <= 6 ? &studio.rigs[map - 2] : nullptr;
         std::snprintf(msg, sizeof(msg),
                       "Skyline Contact | enabled=%d map=%d skin=%d draws=%d depth=%d contacts=%d "
                       "feed=%d actors=%d triangles=%u vs=%u live=%u bones=%u "
                       "candidate=%u sampled=%u mesh=%u ropes=%u bound=%u paintSwap=%u paintMissing=%u arenaDepthFix=%u "
                       "camera=%d sceneDraws=%u depthOnly=%u panelTries=%u displayed=%d "
                       "actorWvp=%u actorFailed=%u actorMiss=%u material=game flipped=%u stencil=%u "
-                      "canvas=%u floor=%u strict=%u zfmt=%u zGap=%.8g",
+                      "canvas=%u floor=%u strict=%u zfmt=%u zGap=%.8g light=%d dim=%d spot=%d",
                       int(enabled), map, skinCount, count, int(read), frame.contacts,
                       int(broadcast), feed.actors, detection.triangles, detection.shaders,
                       detection.live, detection.bodies, probe.candidates, probe.samples,
                       probe.matched, probe.ropes, probe.bound, probe.redirected, probe.missing, probe.depthRepairs,
                       feed.live, feed.sceneDraws, feed.skippedDepth, feed.panelAttempts, int(feed.shown),
                       feed.actorNamed, feed.actorFailed, feed.actorMiss, feed.flipped, feed.stencilDraws,
-                      detection.canvas, detection.floors, detection.strict, detection.format, detection.gap);
+                      detection.canvas, detection.floors, detection.strict, detection.format, detection.gap,
+                      rig ? rig->light : -1, rig ? rig->dim : -1, rig ? rig->spot : -1);
         info(msg);
     }
     if (!enabled && (!map || studio.rigs[map - 2].spot != 2))
