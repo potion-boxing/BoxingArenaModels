@@ -8,7 +8,7 @@ If an action cannot start, follow the dialog for that script. Use **Ropes_Stop.d
 
 ### First installation
 
-1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.1), download `SkylineBoxing-DAZStudio-Show-1.1.1.zip`. Skip the source archives.
+1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.2.0), download `SkylineBoxing-DAZStudio-Show-1.2.0.zip`. Skip the source archives.
 2. Close DAZ Studio. Back up saves, settings and any older Skyline files outside the installation folder.
 3. Extract the entire ZIP to its own permanent folder. Keep relative paths intact.
 4. No plug-in is required. Drag `SkylineBoxing/Skyline_Arena.dsa` into the viewport. Select the arena in Scene and check Parameters → Skyline Ropes.
@@ -57,7 +57,7 @@ For a live preview after **Show_Setup.dsa**, split the viewport into two stacked
 
 ### 처음 설치하기
 
-1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.1)에서 `SkylineBoxing-DAZStudio-Show-1.1.1.zip` 파일을 받습니다. Source code는 필요 없습니다.
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.2.0)에서 `SkylineBoxing-DAZStudio-Show-1.2.0.zip` 파일을 받습니다. Source code는 필요 없습니다.
 2. DAZ Studio 실행을 종료하고 세이브, 설정, 기존 Skyline 파일을 설치 폴더 밖에 복사해 둡니다.
 3. ZIP 전체를 전용 폴더에 풀고 폴더 구조와 위치를 유지합니다.
 4. 플러그인 설치 없이 `SkylineBoxing/Skyline_Arena.dsa` 파일을 뷰포트에 끌어 놓습니다. Scene에서 아레나를 선택하고 Parameters → Skyline Ropes가 보이는지 확인합니다.
@@ -101,7 +101,7 @@ Scene에서 Skyline Wide, Ringside, Corner 중 하나를 선택하고 **Show_Fra
 
 ### 初めての導入
 
-1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.1) から `SkylineBoxing-DAZStudio-Show-1.1.1.zip` をダウンロードします。ソースコードは不要です。
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.2.0) から `SkylineBoxing-DAZStudio-Show-1.2.0.zip` をダウンロードします。ソースコードは不要です。
 2. DAZ Studio を終了し、セーブデータ、設定、旧版の Skyline ファイルを別の場所にバックアップします。
 3. ZIP 全体を専用フォルダーに展開し、階層と保存場所を維持します。
 4. プラグインは不要です。`SkylineBoxing/Skyline_Arena.dsa` をビューポートにドラッグします。Scene でアリーナを選び、Parameters → Skyline Ropes を確認します。
@@ -136,7 +136,7 @@ Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Fra
 
 ### 首次安装
 
-1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.1) 下载 `SkylineBoxing-DAZStudio-Show-1.1.1.zip`，无需下载源码。
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.2.0) 下载 `SkylineBoxing-DAZStudio-Show-1.2.0.zip`，无需下载源码。
 2. 关闭 DAZ Studio，将存档、设置和旧版 Skyline 文件备份到安装目录外。
 3. 将整个 ZIP 解压到单独的固定目录，保留目录结构。
 4. 无需插件。把 `SkylineBoxing/Skyline_Arena.dsa` 拖入视口，在 Scene 选中主赛场，确认 Parameters → Skyline Ropes 出现。
@@ -171,7 +171,7 @@ Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Fra
 
 ### 首次安裝
 
-1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.1) 下載 `SkylineBoxing-DAZStudio-Show-1.1.1.zip`，無須下載原始碼。
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.2.0) 下載 `SkylineBoxing-DAZStudio-Show-1.2.0.zip`，無須下載原始碼。
 2. 關閉 DAZ Studio，將存檔、設定和舊版 Skyline 檔案備份到安裝目錄外。
 3. 將完整 ZIP 解壓縮到獨立的固定資料夾，保留資料夾結構。
 4. 無須外掛。將 `SkylineBoxing/Skyline_Arena.dsa` 拖入檢視區，在 Scene 選取主場館，確認 Parameters → Skyline Ropes 出現。
@@ -206,7 +206,7 @@ Falls eine Aktion nicht startet, folge den Hinweisen im Dialog. **Ropes_Stop.dsa
 
 ### Erste Installation
 
-1. Lade unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.1) `SkylineBoxing-DAZStudio-Show-1.1.1.zip` herunter. Den Quellcode brauchst du nicht.
+1. Lade unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.2.0) `SkylineBoxing-DAZStudio-Show-1.2.0.zip` herunter. Den Quellcode brauchst du nicht.
 2. Schließe DAZ Studio. Sichere Spielstände, Einstellungen und vorhandene Skyline-Dateien außerhalb des Installationsordners.
 3. Entpacke die ganze ZIP in einen eigenen, festen Ordner. Behalte die Ordnerstruktur bei.
 4. Du brauchst kein Plug-in. Ziehe `SkylineBoxing/Skyline_Arena.dsa` ins Ansichtsfenster. Wähle die Arena in Scene und prüfe Parameters → Skyline Ropes.
