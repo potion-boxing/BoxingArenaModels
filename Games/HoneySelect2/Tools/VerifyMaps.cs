@@ -8,6 +8,40 @@ using Potion.Boxing;
 
 public partial class VerifyStudioMaps
 {
+    static void CheckSwatches(Renderer[] parts, string name)
+    {
+        int solids = 0, triangles = 0;
+        foreach (var part in parts.OfType<MeshRenderer>())
+        {
+            Mesh mesh = part.GetComponent<MeshFilter>().sharedMesh;
+            var slots = part.sharedMaterials;
+            Check(mesh.subMeshCount == slots.Length, "material count " + mesh.name);
+            for (int i = 0; i < slots.Length; ++i)
+            {
+                var mat = slots[i];
+                Check(mat && mat.mainTexture, "missing texture " + mesh.name);
+                if (!mat.name.Contains(" solid "))
+                {
+                    Check(mat.mainTexture.filterMode != FilterMode.Point ||
+                          mat.mainTexture.width * mat.mainTexture.height == 1, "static palette left " + mesh.name);
+                    continue;
+                }
+                // Self-lit strips use constant emission without an emission texture.
+                var emission = mat.GetTexture("_EmissionMap");
+                Check(mat.mainTexture.width == 1 && mat.mainTexture.height == 1 &&
+                      (!emission || emission == mat.mainTexture), "swatch mismatch " + mat.name);
+                Check(mat.color == slots[0].color && mat.GetColor("_EmissionColor") == slots[0].GetColor("_EmissionColor"),
+                      "blackout tint " + mat.name);
+                var count = mesh.GetTriangles(i).Length;
+                Check(count > 0 && count % 3 == 0, "empty swatch " + mat.name);
+                triangles += count / 3;
+                solids++;
+            }
+        }
+        Check(solids > 0, name + " missing solid surfaces");
+        Debug.Log("SKYLINE SWATCH PASS " + name + " materials=" + solids + " two-sided triangles=" + triangles);
+    }
+
     // Compare identical views with and without a saturated environment reflection.
     // Keep direct lighting intact and measure only pixels that turn red.
     static void CheckAngles(Camera cam, Vector3 eye, Vector3 look, string name)
@@ -116,6 +150,7 @@ public partial class VerifyStudioMaps
                 Check(room.Find("Skyline Boxing | potion-boxing | " + name), "embedded credit");
                 Check(Mathf.Abs(room.position.y + (name == "WeighIn" ? 0.16f : 1f)) < .001f, "floor");
                 var parts = mapObject.GetComponentsInChildren<Renderer>();
+                CheckSwatches(parts, name);
                 foreach (var r in parts)
                     Check(r.gameObject.layer == 11 && r.sharedMaterial.mainTexture && r.sharedMaterial.shader.isSupported, "material");
                 var target = parts.First(r => r.sharedMaterial.shader.name == "Standard");
