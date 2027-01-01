@@ -1,14 +1,21 @@
 #include "Broadcast.hpp"
 #include "Studio.hpp"
 #include "MeshProbe.hpp"
+#ifndef SKYLINE_NATIVE
 #include <reshade.hpp>
+#endif
 #include <cstdio>
 #include <string_view>
 #include <vector>
 #include <unordered_map>
 
+#ifdef SKYLINE_NATIVE
+#include "NativeInput.hpp"
+#else
 using namespace reshade;
 using namespace reshade::api;
+static void info(const char *msg) { reshade::log::message(reshade::log::level::info, msg); }
+#endif
 namespace {
 skyline::Frame frame;
 skyline::MeshProbe probe;
@@ -179,6 +186,7 @@ bool process(skyline::Device *d, skyline::Draw call) {
     busy = false;
     return skip;
 }
+#ifndef SKYLINE_NATIVE
 void states(command_list *cmd, uint32_t count, const dynamic_state *keys, const uint32_t *values) {
     if (busy || cmd->get_device()->get_api() != device_api::d3d9)
         return;
@@ -201,6 +209,7 @@ bool draw(command_list *cmd, uint32_t n, uint32_t, uint32_t start, uint32_t) {
 bool indexed(command_list *cmd, uint32_t n, uint32_t, uint32_t start, int32_t base, uint32_t) {
     return current(cmd) && process(owner, {primitive, n, start, base, true});
 }
+#endif
 void controls(effect_runtime *rt, int map, float dt) {
     if (!map) {
         studio.active = -1;
@@ -262,15 +271,18 @@ void controls(effect_runtime *rt, int map, float dt) {
         if (!save)
             studio.checkpoint();
         bool ok = r.transfer(save, [&](const char *key, char *text, size_t length) {
+#ifdef SKYLINE_NATIVE
+            return rt->transfer(save, section, key, text, length);
+#else
             if (save) {
                 reshade::set_config_value(rt, section, key, static_cast<const char *>(text));
                 return true;
             }
             return reshade::get_config_value(rt, section, key, text, &length);
+#endif
         });
-        reshade::log::message(reshade::log::level::info,
-                              ok ? (save ? "Skyline: saved" : "Skyline: loaded")
-                                 : "Skyline: missing or invalid pose");
+        info(ok ? (save ? "Skyline: saved" : "Skyline: loaded")
+                : "Skyline: missing or invalid pose");
     }
     uint32_t x = 0, y = 0;
     rt->get_mouse_cursor_position(&x, &y);
@@ -313,7 +325,11 @@ void controls(effect_runtime *rt, int map, float dt) {
     }
 }
 void end(effect_runtime *rt) {
+#ifdef SKYLINE_NATIVE
+    if (!owner)
+#else
     if (!owner || rt->get_device()->get_native() != reinterpret_cast<uintptr_t>(owner))
+#endif
         return;
     DWORD now = GetTickCount();
     bool report = rt->is_key_down(VK_CONTROL) && rt->is_key_pressed(VK_F10);
@@ -345,7 +361,7 @@ void end(effect_runtime *rt) {
                       probe.matched, probe.ropes, probe.bound, probe.redirected, probe.missing,
                       feed.live, feed.sceneDraws, feed.skippedDepth, feed.panelAttempts, int(feed.shown),
                       feed.actorNamed, feed.actorFailed, feed.actorMiss, feed.flipped, feed.stencilDraws);
-        reshade::log::message(reshade::log::level::info, msg);
+        info(msg);
     }
     if (!enabled && (!map || studio.rigs[map - 2].spot != 2))
         frame.release();
@@ -363,6 +379,7 @@ void end(effect_runtime *rt) {
     last = now;
     skinCount = 0;
 }
+#ifndef SKYLINE_NATIVE
 void lost(swapchain *chain, bool) {
     if (chain->get_device()->get_native() == reinterpret_cast<uintptr_t>(owner))
         reset();
@@ -419,8 +436,9 @@ void pipeline_gone(device *dev, pipeline object) {
         probe.cameras.erase(vs);
     }
 }
+#endif
 } // namespace
-#ifndef SKYLINE_TEST
+#if !defined(SKYLINE_TEST) && !defined(SKYLINE_NATIVE)
 #define BIND(action)                                                                               \
     action<addon_event::bind_pipeline_states>(states);                                             \
     action<addon_event::init_resource>(created);                                                   \

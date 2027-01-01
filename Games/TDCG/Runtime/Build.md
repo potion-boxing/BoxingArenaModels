@@ -36,3 +36,22 @@ Publish only the two Live Studio ZIPs (Standard and Tall). Each includes Arena, 
 ## Arena camera
 
 See [Broadcast](Broadcast.md) for the bundled Live add-on. The same Test.cpp also draws a moving proxy below the main view and checks its changing location on the side-camera monitor. It rejects mismatched and ambiguous character matrices.
+
+## Optional native XP5 host
+
+Use the same generated mesh include and fixtures as above. The native build does not use ReShade headers. Use a fresh scratch directory under .work for the client. The test executable is named ObsDX9.exe to exercise the process-name guard. Never copy the test executable to a game or distribution.
+
+```powershell
+$zigRoot = Split-Path (Get-Command zig).Source
+$r = 'Games/TDCG/Runtime'
+$flags = @('-target','x86-windows-gnu','-std=c++17','-O2','-I.work','-fms-extensions','-Wno-ignored-attributes')
+New-Item -ItemType Directory .work/probe
+python "$r/forwarders.py" "$zigRoot/lib/libc/include/any-windows-any/d3d9.h" .work
+zig c++ @flags -shared "$r/Native.cpp" "$r/Native.def" -s -o .work/probe/d3d9.dll -luser32 -ldxguid -luuid
+zig c++ @flags -DSKYLINE_NATIVE "$r/Test.cpp" -o .work/Native.exe -luser32 -ld3d9
+.work/Native.exe
+zig c++ @flags "$r/NativeTest.cpp" -o .work/probe/ObsDX9.exe -luser32 -ld3d9
+.work/probe/ObsDX9.exe
+```
+
+Native.exe exercises the common core against the system runtime, including an isolated INI round trip. The second client uses the local DLL, system D3DX9_32 sprite and effect creation, device reset, indexed and unindexed draws and pixel readback. Expect Native D3DX32 capture PASS and map codes 2 through 5 with live=1 in .work/probe/SkylineContact.log. This does not verify third-party CustomCamera or real game input. Package only d3d9.dll, Native.md as README.md and LICENSE. See [test procedure](Native.md).
