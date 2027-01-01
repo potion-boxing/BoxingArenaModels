@@ -15,9 +15,9 @@
   },
   "hs1": {
     "game": "HoneySelect",
-    "tag": "hs1-v1.2.0",
+    "tag": "hs1-v1.2.1",
     "assets": {
-      "SkylineBoxing-HS1-StudioNEO-IPA-1.2.0.zip": "2f73678bb22d287836545d4d1289353c5632d8dd48612e523b4bed21ab07a9a8"
+      "SkylineBoxing-HS1-StudioNEO-IPA-1.2.1.zip": "99e2bf2f616a49ec6d101e267eec2025ae656a7f4580e16a7bd7050e4465ee16"
     }
   },
   "hs2": {
@@ -57,24 +57,24 @@
   },
   "daz": {
     "game": "DAZStudio",
-    "tag": "dazstudio-v1.1.1",
+    "tag": "dazstudio-v1.2.0",
     "assets": {
-      "SkylineBoxing-DAZStudio-Show-1.1.1.zip": "3060d79a9807c9018b1c96eb7c30971d5ad86850347cd8e37025feed46891db5"
+      "SkylineBoxing-DAZStudio-Show-1.2.0.zip": "daee3caaed3f7cbb48a2fe0b8619f98acb3c391b6ce34b40abfae308ede3a76e"
     }
   },
   "ffxiv": {
     "game": "FFXIV",
-    "tag": "ffxiv-housing-v0.3.2",
+    "tag": "ffxiv-housing-v0.3.3",
     "assets": {
-      "SkylineBoxing-FFXIV-Housing-0.3.2.zip": "ed4f9ae1fc5b63d2f6a3c0c79b75c9705d081561e1621d5ca88952b260e3d0fd"
+      "SkylineBoxing-FFXIV-Housing-0.3.3.zip": "c5209499a93d28614ac187aee9cec3e13d0962ad41d6e09aef27ebf3e22d4815"
     }
   },
   "xp5": {
     "game": "TDCG",
-    "tag": "xp5-v1.2.1",
+    "tag": "xp5-v1.2.2",
     "assets": {
-      "SkylineBoxing-XP5-Standard-Live-Studio-1.2.1.zip": "c8e6ff365fd49f6d08f39eb9917cbb1e21cda35c490bc278f857d028196847b0",
-      "SkylineBoxing-XP5-Tall-Live-Studio-1.2.1.zip": "8b8862c9fc23f337446243048d866d51f920985f6b1cbcf681c175a9ad5f4a4a"
+      "SkylineBoxing-XP5-Standard-Live-Studio-1.2.2.zip": "7ba6a7fe78990defeab4fd587a0223ced3783ce5eabeb87fca7e4288845dcd99",
+      "SkylineBoxing-XP5-Tall-Live-Studio-1.2.2.zip": "e4d77e2ab458798a03e66435bc16ef9e6c0d1e886c31864ffcb5957b4cb67875"
     }
   }
 }

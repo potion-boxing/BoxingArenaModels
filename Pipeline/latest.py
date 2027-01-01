@@ -20,6 +20,10 @@ def select(pages):
         for asset in release["assets"]:
             if asset["state"] != "uploaded" or not asset["name"].endswith(".zip"):
                 continue
+            # Pipeline.ports builds the two ReShade editions. Native DX9
+            # shares the release tag but has a separate packaging workflow.
+            if game == "xp5" and "-NativeDX9-" in asset["name"]:
+                continue
             checksum = asset.get("digest") or ""
             if not re.fullmatch("sha256:[0-9a-f]{64}", checksum):
                 raise ValueError(f"Missing digest for {asset['name']}")

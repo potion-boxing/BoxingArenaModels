@@ -7,7 +7,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import pipeline
-from Pipeline import maps
+from Pipeline import latest, maps
 
 
 class Contract(unittest.TestCase):
@@ -22,6 +22,19 @@ class Contract(unittest.TestCase):
         self.assertEqual(set(lock), set(pipeline.GAMES))
         self.assertEqual(len(lock), 11)
         self.assertEqual(sum(len(v["assets"]) for v in lock.values()), 12)
+
+    def test_dual_host_release(self):
+        lock = maps.read(maps.folder(maps.DEFAULT) / "releases.json")
+        page = []
+        for game, entry in lock.items():
+            assets = [{"name": name, "state": "uploaded", "digest": "sha256:" + digest}
+                      for name, digest in entry["assets"].items()]
+            if game == "xp5":
+                assets += [dict(a, name=a["name"].replace("-Live-", "-NativeDX9-Live-"))
+                           for a in assets]
+            page.append(dict(tag_name=entry["tag"], assets=assets, draft=False,
+                             prerelease=False, published_at="2027-01-01"))
+        self.assertEqual(latest.select([page]), lock)
 
     def test_template_and_invalid_source(self):
         template = maps.read(maps.folder(maps.DEFAULT) / "manifest.json")
