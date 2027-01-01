@@ -7,9 +7,11 @@
         if(radius) joints.push({node:node,radius:radius});
         for(var j=0;j<node.getNumNodeChildren();j++) collect(node.getNodeChild(j));
     }
+    if(backgroundProgressIsActive() || App.getRenderMgr().isRendering())
+        throw new Error("Finish the active task first. For Skyline rope controls, run Ropes_Stop.dsa.");
     if(!dragging) {
         if(actor) collect(actor);
-        if(!joints.length) throw new Error("Select a figure with named body bones first.");
+        if(!joints.length) throw new Error("In Scene, select the figure root (e.g. Genesis 8 Female), not a glove or Pull handle. If several sets are loaded, select the set first and Ctrl-select the figure last.");
     }
     // Reuse the samples and the displacement solved from them. The channels
     // themselves remain editable, so always recheck their limits and values.
@@ -83,39 +85,53 @@
             if(Math.abs(c.up.getValue()-lift)>.0001)c.up.setValue(lift);
         }
     }
-    if(backgroundProgressIsActive() || App.getRenderMgr().isRendering())
-        throw new Error("Wait for the active task to finish.");
-    function active(){
-        return Scene.findNodeByLabel("Skyline "+title)==stage &&
-            Scene.getTime().valueOf()==initial.valueOf() && stage.isVisible();
+    // A transient flag on this set lets a separate DSA request a clean exit
+    // without cancelling a renderer or another plugin's background task.
+    var running=stage.findProperty("SkylineRopeSession");
+    if(!running) {
+        running=new DzStringProperty("SkylineRopeSession",true);
+        running.setHidden(true);
+        stage.addProperty(running);
     }
-    if(action=="Show_LiveContact"){
-        if(title!="Arena") throw new Error("Use Arena for live screens.");
-        try {
-            // @LIVE@
-        } finally {restore();}
-        return;
-    }
-    function restore(){
-        if(!dragging && !App.isClosing() && Scene.findNodeByLabel("Skyline "+title)==stage)
-            for(var a=0;a<props.length;++a) {
-                var c=props[a];
-                if(Math.abs(c.out.getValue(initial)-c.rest)>.0001)c.out.setValue(initial,c.rest);
-            }
-    }
-    startBackgroundProgress("Skyline ropes - cancel to stop",0,true);
+    running.setValue("running");
     try {
-        if(dragging) for(i=0;i<props.length;i++){
-            var c=props[i];
-            c.handle=attach(new DzNode(),"Pull "+c.id,c.x+c.dx*c.rest*35,c.y+12*c.lift,c.z+c.dz*c.rest*35);
-        }
-        while(!App.isClosing() && active() && !backgroundProgressIsCancelled() && !App.getRenderMgr().isRendering()) {
-            if(dragging) drag(); else contact();
-            sleep(65);processEvents();
-        }
+        runSession();
     } finally {
-        finishBackgroundProgress();
-        if(dragging && !App.isClosing()) for(i=0;i<props.length;i++)
-            if(props[i].handle) Scene.removeNode(props[i].handle);
-        restore();
+        if(Scene.findNodeByLabel("Skyline "+title)==stage) running.setValue("");
+    }
+    function runSession(){
+        function active(){
+            return Scene.findNodeByLabel("Skyline "+title)==stage &&
+                Scene.getTime().valueOf()==initial.valueOf() && stage.isVisible() && running.getValue()=="running";
+        }
+        if(action=="Show_LiveContact"){
+            if(title!="Arena") throw new Error("Use Arena for live screens.");
+            try {
+                // @LIVE@
+            } finally {restore();}
+            return;
+        }
+        function restore(){
+            if(!dragging && !App.isClosing() && Scene.findNodeByLabel("Skyline "+title)==stage)
+                for(var a=0;a<props.length;++a) {
+                    var c=props[a];
+                    if(Math.abs(c.out.getValue(initial)-c.rest)>.0001)c.out.setValue(initial,c.rest);
+                }
+        }
+        startBackgroundProgress("Skyline ropes - run Ropes_Stop.dsa or cancel to stop",0,true);
+        try {
+            if(dragging) for(i=0;i<props.length;i++){
+                var c=props[i];
+                c.handle=attach(new DzNode(),"Pull "+c.id,c.x+c.dx*c.rest*35,c.y+12*c.lift,c.z+c.dz*c.rest*35);
+            }
+            while(!App.isClosing() && active() && !backgroundProgressIsCancelled() && !App.getRenderMgr().isRendering()) {
+                if(dragging) drag(); else contact();
+                sleep(65);processEvents();
+            }
+        } finally {
+            finishBackgroundProgress();
+            if(dragging && !App.isClosing()) for(i=0;i<props.length;i++)
+                if(props[i].handle) Scene.removeNode(props[i].handle);
+            restore();
+        }
     }

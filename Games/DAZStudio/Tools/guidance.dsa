@@ -1,0 +1,8 @@
+// DAZ Studio version 4.x filetype DAZ Script
+try {
+// @SCRIPT@
+} catch (skylineError) {
+    var skylineDetail = String(skylineError.message || skylineError);
+    print("[Skyline @NAME@] " + skylineDetail + " (line " + skylineError.lineNumber + ")");
+    if (!App.isClosing()) MessageBox.warning(skylineDetail, "Skyline Boxing - @NAME@", "&OK");
+}

@@ -1,0 +1,15 @@
+// DAZ Studio version 4.x filetype DAZ Script
+(function(){
+    var labels = ["Skyline Arena", "Skyline Training"];
+    if (backgroundProgressIsActive()) {
+        for (var i=0; i<labels.length; ++i) {
+            var stage = Scene.findNodeByLabel(labels[i]);
+            var session = stage && stage.findProperty("SkylineRopeSession");
+            if (session && session.getValue()=="running") {
+                session.setValue("stop");
+                return;
+            }
+        }
+    }
+    MessageBox.information("No Skyline rope task is running. Use Ropes_Reset.dsa to straighten the ropes.", "Skyline Boxing - Ropes_Stop", "&OK");
+})();

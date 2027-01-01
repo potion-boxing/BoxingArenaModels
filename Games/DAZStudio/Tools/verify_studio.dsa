@@ -5,6 +5,15 @@
     var log=new DzFile(dir+"check.log");
     if(!log.open(DzFile.WriteOnly))return;
     function check(ok,text){if(!ok)throw new Error(text);log.writeLine("PASS "+text);}
+    function clearSelection(){var nodes=Scene.getSelectedNodeList(); for(var i=0;i<nodes.length;++i) nodes[i].select(false);}
+    var notice="";
+    function capture(message,title) { notice=title+" "+message; }
+    function expect(name,hint) {
+        notice="";
+        run(name);
+        check(notice.indexOf(name)>=0 && notice.indexOf(hint)>=0,"guidance "+name+" "+hint+" / "+notice);
+        notice="";
+    }
     function run(name) {
         var f=new DzFile(dir+"SkylineBoxing/"+name+".dsa");
         if(!f.open(DzFile.ReadOnly)) throw new Error(name);
@@ -16,6 +25,7 @@
         }
         if(name=="Show_LiveContact")
             code=code.replace("processEvents();","processEvents(); observeFeed(count);");
+        code=code.replace(/MessageBox\.(warning|information)\(/g,"capture(");
         eval(code);
     }
     function observeFeed(n) {
@@ -26,17 +36,34 @@
         }
         if(n==4) {
             check(channel.getValue()==0,"release during feed");
-            Scene.findNodeByLabel("Skyline Screens").setVisible(false);
+            run("Ropes_Stop");
         }
     }
     function observe(n) {
         var handle=Scene.findNodeByLabel("Skyline Pull Main_0_1_147");
         if(handle)handle.setLocalPos(new DzVec3(325,44,0));
-        if(n==2)check(channel.getValue()>.2,handle?"drag":"live");
+        if(n==2){
+            check(channel.getValue()>.2,handle?"drag":"live");
+            if(handle)expect("Ropes_Fit","Ropes_Stop");
+            run("Ropes_Stop");
+        }
+        if(n>2)throw new Error("Ropes_Stop did not end task");
     }
     try {
+        expect("Show_Frame","Skyline_Arena.dsa");
+        expect("Ropes_Stop","No Skyline");
+        startBackgroundProgress("Unrelated QA task",0,true);
+        try {
+            expect("Ropes_Stop","No Skyline");
+            check(!backgroundProgressIsCancelled(),"unrelated task preserved");
+        } finally { finishBackgroundProgress(); }
         run("Skyline_Arena");
         var stage=Scene.findNodeByLabel("Skyline Arena");
+        Scene.setPrimarySelection(stage);
+        expect("Ropes_Contact","figure root");
+        expect("Ropes_Fit","figure root");
+        expect("Show_Frame","Show_Setup.dsa");
+        expect("Show_Animation","Show_Setup.dsa");
         run("Photo_Default");
         var lamp=Scene.findNodeByLabel("Skyline Photo 1");
         check(lamp!=null,"lamp");
@@ -59,6 +86,7 @@
         check(channel.getValue()==0,"reset");
         run("Ropes_Drag");
         check(Math.abs(channel.getValue()-.5)<.01,"drag saved");
+        check(!backgroundProgressIsActive() && !Scene.findNodeByLabel("Skyline Pull Main_0_1_147"),"stop removed handles");
         run("Ropes_Save");run("Ropes_Reset");run("Ropes_Load");
         check(Math.abs(channel.getValue()-.5)<.01,"save and reload");
         run("Ropes_Reset"); Scene.setPrimarySelection(actor);
@@ -76,7 +104,7 @@
         check(!backgroundProgressIsActive() && channel.getValue()==0,"combined cleanup");
         run("Skyline_Training");
         var tr=Scene.findNodeByLabel("Skyline Training");
-        Scene.setPrimarySelection(tr);run("Photo_Match");
+        clearSelection(); tr.select(true); Scene.setPrimarySelection(tr);run("Photo_Match");
         check(!!Scene.findNodeByLabel("Skyline Photo East 1"),"East lighting");
         tr.setLocalPos(new DzVec3(10,20,30));
         actor.setWSPos(new DzVec3(1447.5,60,30));
@@ -86,9 +114,10 @@
         check(east.getValue()>.2,"East after translation");
         run("Skyline_WeighIn");
         var weigh=Scene.findNodeByLabel("Skyline WeighIn");
-        stage.select(false); tr.select(false); actor.select(false); weigh.select(true);
+        clearSelection(); weigh.select(true);
         run("Photo_Training");
         check(!!weigh.findNodeChildByLabel("Skyline Photo 1",false),"WeighIn lighting");
+        check(!notice,"unexpected popup "+notice);
         log.writeLine("DONE");
     }catch(e){log.writeLine("ERROR "+e+" line "+e.lineNumber);}
     log.close();Scene.clear();App.delayedExit(0);

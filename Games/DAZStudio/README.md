@@ -4,6 +4,8 @@
 
 ## English
 
+If an action cannot start, follow the dialog for that script. Use **Ropes_Stop.dsa** before switching tools or saving. It ends Ropes_Drag, Ropes_Contact or Show_LiveContact without cancelling unrelated tasks.
+
 ### First installation
 
 1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.1), download `SkylineBoxing-DAZStudio-Show-1.1.1.zip`. Skip the source archives.
@@ -45,11 +47,13 @@ For a live preview after **Show_Setup.dsa**, split the viewport into two stacked
 
 - Load one set. Use `Scale_1x` or `Scale_10x` for stage size. For other sizes adjust the prop's **Scale**. Actors keep their own size.
 - Run `Photo_Default`, `Photo_Match`, `Photo_Entrance`, `Photo_Training` or `Photo_Cinematic`. Select a chest bone and run `Photo_Track` to follow it. Run the preset again to centre the lights. `Photo_Off` hides these lights. The existing Show lights remain independent.
-- Run `Ropes_Free` for ten times the slider range. `Ropes_Normal` clamps values back to normal limits. `Ropes_Reset` clears the current pose. Run `Ropes_Drag`, select a **Skyline Pull** null in Scene and drag with Translate. The suffix is ring, side (0 +X, 1 −Z, 2 −X, 3 +Z), level 1–4 and handle (0, 147 or 294). Use the vertical or outward axis. Cancel the progress task to keep the pose and remove the nulls.
+- Run `Ropes_Free` for ten times the slider range. `Ropes_Normal` clamps values back to normal limits. `Ropes_Reset` clears the current pose. Run `Ropes_Drag`, select a **Skyline Pull** null in Scene and drag with Translate. The suffix is ring, side (0 +X, 1 −Z, 2 −X, 3 +Z), level 1–4 and handle (0, 147 or 294). Use the vertical or outward axis. Run **Ropes_Stop.dsa** to keep the pose and remove the handles. Use Ropes_Reset only to straighten the ropes.
 - Stop dragging or use Fit before saving. `Ropes_Save` replaces the current stage's one local `Skyline_<stage>.pose.json` next to the scripts. Keep this folder writable. Run `Ropes_Load` after reopening the same set. For an extended pose run Free before loading.
-- Select the figure root. `Ropes_Fit` adjusts the current pose once. `Ropes_Contact` follows the figure while you pose it. `Show_LiveContact` also updates the Arena screens with the same two-pane setup as Show_Live. Cancel the task to restore the original pull. Keep the timeline still and stop before saving. Bone names and approximate radii determine contact. Check loose clothing, extreme poses and nonstandard rigs manually.
+- Select the figure root. `Ropes_Fit` adjusts the current pose once. `Ropes_Contact` follows the figure while you pose it. `Show_LiveContact` also updates the Arena screens with the same two-pane setup as Show_Live. Run **Ropes_Stop.dsa** to stop Contact or LiveContact and restore the original pull. Keep the timeline still and stop before saving. Bone names and approximate radii determine contact. Check loose clothing, extreme poses and nonstandard rigs manually.
 
 ## 한국어
+
+실행 조건이 맞지 않으면 해당 스크립트의 안내 창을 확인하세요. 도구를 바꾸거나 저장하기 전에 **Ropes_Stop.dsa**로 Ropes_Drag, Ropes_Contact, Show_LiveContact를 종료하세요. 다른 작업은 취소되지 않습니다.
 
 ### 처음 설치하기
 
@@ -87,11 +91,13 @@ Scene에서 Skyline Wide, Ringside, Corner 중 하나를 선택하고 **Show_Fra
 - 맵 하나를 불러온 뒤 `Scale_1x`나 `Scale_10x`로 크기를 바꿉니다. 중간값은 무대의 **Scale**에서 조절합니다. 캐릭터 배율은 유지됩니다.
 - `Photo_Default`, `Photo_Match`, `Photo_Entrance`, `Photo_Training`, `Photo_Cinematic` 중 하나를 실행합니다. 캐릭터의 가슴 본을 선택하고 `Photo_Track`을 실행하면 조명이 따라갑니다. 프리셋을 다시 실행하면 중앙을 비춥니다. `Photo_Off`는 이 조명만 끕니다. Show 조명은 따로 관리합니다.
 - `Ropes_Free`는 조절 범위를 10배로 늘립니다. `Ropes_Normal`은 범위를 벗어난 값도 기본 한도 안으로 줄입니다. `Ropes_Reset`으로 자세를 초기화합니다.
-- `Ropes_Drag` 실행 후 Scene에서 **Skyline Pull**을 선택해 이동 도구로 위아래나 링 안팎으로 끕니다. 이름은 링, 방향(0 +X, 1 −Z, 2 −X, 3 +Z), 아래부터 높이 1~4, 손잡이 번호(0, 147, 294) 순입니다. 진행 작업을 취소하면 모양은 남고 손잡이는 사라집니다.
+- `Ropes_Drag` 실행 후 Scene에서 **Skyline Pull**을 선택해 이동 도구로 위아래나 링 안팎으로 끕니다. 이름은 링, 방향(0 +X, 1 −Z, 2 −X, 3 +Z), 아래부터 높이 1~4, 손잡이 번호(0, 147, 294) 순입니다. **Ropes_Stop.dsa**를 실행하면 모양은 남고 손잡이는 사라집니다. 로프를 펴려면 Ropes_Reset을 실행하세요.
 - 드래그 종료 후 또는 Fit 적용 후 `Ropes_Save`를 실행하면 스크립트 폴더의 `Skyline_<맵>.pose.json`에 맵별 로프 자세 한 개를 덮어씁니다. 쓰기 가능한 폴더에서 실행합니다. 같은 맵을 다시 불러오고 `Ropes_Load`로 복원합니다. 기본 한도를 넘는 자세는 먼저 Free를 켭니다.
-- 캐릭터 루트를 선택하고 `Ropes_Fit`을 실행하면 현재 자세에 맞춰 한 번 조정합니다. `Ropes_Contact`는 자세를 바꿀 때 계속 갱신합니다. 아레나에서는 Show_Live와 같은 두 화면을 준비한 뒤 `Show_LiveContact`로 전광판과 접촉을 함께 켤 수 있습니다. 작업을 취소하면 기존 로프 자세로 돌아갑니다. 실행 중에는 타임라인을 고정하고 저장 전에 종료합니다. 본 이름과 추정 반경을 사용하므로 두꺼운 의상, 특수 체형과 과도한 관통은 수동 보정이 필요할 수 있습니다.
+- 캐릭터 루트를 선택하고 `Ropes_Fit`을 실행하면 현재 자세에 맞춰 한 번 조정합니다. `Ropes_Contact`는 자세를 바꿀 때 계속 갱신합니다. 아레나에서는 Show_Live와 같은 두 화면을 준비한 뒤 `Show_LiveContact`로 전광판과 접촉을 함께 켤 수 있습니다. **Ropes_Stop.dsa**를 실행하면 접촉 추적과 연동된 중계가 종료되고 기존 로프 자세로 돌아갑니다. 실행 중에는 타임라인을 고정하고 저장 전에 종료합니다. 본 이름과 추정 반경을 사용하므로 두꺼운 의상, 특수 체형과 과도한 관통은 수동 보정이 필요할 수 있습니다.
 
 ## 日本語
+
+スクリプトを開始できない場合はダイアログの案内に従ってください。**Ropes_Stop.dsa** でドラッグを終了するとロープの形が残ります。自動接触を終了すると元の形に戻ります。
 
 ### 初めての導入
 
@@ -126,6 +132,8 @@ Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Fra
 
 ## 简体中文
 
+脚本无法启动时，请按对话框提示操作。运行 **Ropes_Stop.dsa** 停止拖动会保留围绳形状，停止自动接触会恢复原来的形状。
+
 ### 首次安装
 
 1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.1) 下载 `SkylineBoxing-DAZStudio-Show-1.1.1.zip`，无需下载源码。
@@ -159,6 +167,8 @@ Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Fra
 
 ## 繁體中文
 
+腳本無法啟動時，請依對話框提示操作。執行 **Ropes_Stop.dsa** 停止拖曳會保留圍繩形狀，停止自動接觸會恢復原來的形狀。
+
 ### 首次安裝
 
 1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/dazstudio-v1.1.1) 下載 `SkylineBoxing-DAZStudio-Show-1.1.1.zip`，無須下載原始碼。
@@ -191,6 +201,8 @@ Scene で Skyline Wide、Ringside、Corner のいずれかを選び、**Show_Fra
 執行 **Show_Setup.dsa** 後將檢視區上下分割。上方保留拍攝視角，下方選擇另一台攝影機，例如 Skyline Wide。兩邊都選 Texture Shaded，再執行 **Show_Live.dsa**，八面螢幕就會即時顯示下方檢視區中央的 16:9 畫面。請避免讓下方攝影機拍到螢幕，以免畫面反覆出現。儲存或算圖前，在 Scene 隱藏 **Skyline Screens** 即可停止轉播並還原貼圖。
 
 ## Deutsch
+
+Falls eine Aktion nicht startet, folge den Hinweisen im Dialog. **Ropes_Stop.dsa** beendet die Seilsteuerung. Beim Ziehen bleibt die Form erhalten. Bei automatischem Kontakt wird die vorherige Form wiederhergestellt.
 
 ### Erste Installation
 

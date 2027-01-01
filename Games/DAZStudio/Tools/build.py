@@ -157,6 +157,7 @@ def studio_scripts(root):
             raise ValueError(f"Expected exactly one {marker}")
         return template.replace(marker, value)
 
+    (root / "Ropes_Stop.dsa").write_text(read("stop"), encoding="ascii")
     studio = read("studio")
     live = read("live")
     handles = read("handles")
@@ -186,6 +187,14 @@ def studio_scripts(root):
             script = expand(template, "@ACTION@", action)
             (root / (action + ".dsa")).write_text(script, encoding="ascii")
     (root / "Show_Live.dsa").write_text(expand(live, "/* @HOOKS@ */", ""), encoding="ascii")
+
+
+def add_guidance(root):
+    # Wrap only the outer script so nested cleanup always runs before the dialog.
+    wrapper = (GAME / "Tools/guidance.dsa").read_text("ascii")
+    for path in root.glob("*.dsa"):
+        script = path.read_text("ascii")
+        path.write_text(wrapper.replace("@NAME@", path.stem).replace("// @SCRIPT@", script), "ascii")
 
 
 def show(root):
@@ -230,6 +239,7 @@ def main():
         for title in FOCUS:
             export(title, root, args.source)
         show(root)
+        add_guidance(root)
         package = Path(tmp) / "SkylineBoxing-DAZStudio-Show.zip"
         with ZipFile(package, "w", ZIP_DEFLATED, compresslevel=6) as z:
             z.write(ROOT / "LICENSE", "LICENSE")

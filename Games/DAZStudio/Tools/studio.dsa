@@ -11,7 +11,7 @@
         if (!stage || candidate.isSelected()) {stage=candidate; title=labels[i];}
     }
     if(loaded>1 && marked!=1) throw new Error("Select one Skyline set. Ctrl-select the actor last for tracking.");
-    if (!stage) throw new Error("Load a Skyline set first.");
+    if (!stage) throw new Error("Run Skyline_Arena.dsa, Skyline_Training.dsa or Skyline_WeighIn.dsa first. Keep the original set name.");
     if (selected && selected!=stage) actor=selected;
     if (!actor && marked) {
         var picks=Scene.getSelectedNodeList();

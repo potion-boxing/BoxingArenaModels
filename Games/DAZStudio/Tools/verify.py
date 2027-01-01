@@ -120,6 +120,13 @@ def verify(z, title):
 
 
 def studio_actions(z):
+    stop = z.read("SkylineBoxing/Ropes_Stop.dsa").decode("ascii")
+    assert "SkylineRopeSession" in stop and "cancelBackgroundProgress(" not in stop
+    for path in z.namelist():
+        if path.endswith(".dsa"):
+            body = z.read(path)
+            assert body.count(b"MessageBox.warning(") == 1 and b"@SCRIPT@" not in body
+
     names = (
         "Scale_1x Scale_10x Photo_Default Photo_Training Photo_Cinematic Photo_Entrance "
         "Photo_Match Photo_Off Photo_Track Ropes_Normal Ropes_Free Ropes_Save Ropes_Load "

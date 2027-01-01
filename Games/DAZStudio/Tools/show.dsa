@@ -80,17 +80,22 @@
         camera("Corner", [580,380,-580], 40, aim);
         return;
     }
-    if (!panels) throw new Error("Run Show_Setup.dsa first.");
+    if (!panels) throw new Error("Run Show_Setup.dsa first to create the screens and cameras. Then retry this script.");
     if (action == "Off") {
         panels.setVisible(false);
         return;
     }
-    var view = MainWindow.getViewportMgr().getActiveViewport().get3DViewport();
+    if (backgroundProgressIsActive() || App.getRenderMgr().isRendering())
+        throw new Error("Finish the current task first. Run Ropes_Stop.dsa for rope tools or hide Skyline Screens for Show_Live.");
+    var viewport = MainWindow.getViewportMgr().getActiveViewport();
+    var view = viewport && viewport.get3DViewport();
+    if (!view) throw new Error("Activate a 3D viewport and try again.");
     var originalCamera = view.getCamera();
     var chosen = Scene.getPrimarySelection();
     var source = chosen && chosen.inherits("DzBasicCamera") ? chosen : child("Wide");
     if (!source) throw new Error("Select a camera in Scene or restore Skyline Wide.");
     var animated = action == "Animation";
+    if (animated && !originalCamera) throw new Error("Set the active viewport to the final shot camera first.");
     var surface = panels.getObject().getCurrentShape().getMaterial(0);
     var originalMap = surface.getColorMap();
     var ambient = surface.findProperty("Ambient Color");
