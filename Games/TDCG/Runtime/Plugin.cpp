@@ -169,6 +169,10 @@ bool process(skyline::Device *d, skyline::Draw call) {
         frame.scale = r.scale;
         float old[396], values[396];
         r.uniforms(values, frame.solver.scene == type ? frame.target : skyline::Point{});
+        // c194.w is reserved by the replacement shader. Four D24 steps
+        // separate the support from the mat even at a tiny near plane.
+        if (replacement.device && type <= 3 && probe.surface == 1)
+            values[395] = 4.f / 16777216.f;
         if (SUCCEEDED(d->GetVertexShaderConstantF(96, old, 99)) &&
             SUCCEEDED(d->SetVertexShaderConstantF(96, values, 99))) {
             if (!enabled)

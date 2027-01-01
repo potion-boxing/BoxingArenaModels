@@ -14,7 +14,9 @@
 struct Vertex {
     float x, y, z, nx, ny, nz, u, v;
 };
-int main() {
+int main(int argc, char **argv) {
+    const bool d24 = argc == 2 && std::string_view(argv[1]) == "--d24s8";
+    CHECK(argc == 1 || d24);
     using namespace skyline;
 #ifdef SKYLINE_NATIVE
     {
@@ -130,7 +132,7 @@ int main() {
     pp.BackBufferFormat = D3DFMT_X8R8G8B8;
     pp.SwapEffect = D3DSWAPEFFECT_DISCARD;
     pp.EnableAutoDepthStencil = TRUE;
-    pp.AutoDepthStencilFormat = D3DFMT_D16;
+    pp.AutoDepthStencilFormat = d24 ? D3DFMT_D24S8 : D3DFMT_D16;
     Device *d = nullptr;
     CHECK(SUCCEEDED(
         api->CreateDevice(0, D3DDEVTYPE_HAL, window, D3DCREATE_HARDWARE_VERTEXPROCESSING, &pp, &d)));
@@ -885,7 +887,7 @@ int main() {
                     CHECK(SUCCEEDED(d->BeginScene()));
                     d->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1, 0);
                     d->SetVertexShader(skinVS);
-                    // Stress a perspective view with a very short near plane on D16.
+                    // Stress a perspective view with a very short near plane on both depth formats.
                     const float nearZ = .0015f, q = 2000.f / (2000.f - nearZ);
                     const float perspective[] = {1.5f,0,0,0, 0,1.6f,-1.2f,0,
                         0,-.6f*q,-.8f*q,(100-nearZ)*q, 0,-.6f,-.8f,100};
@@ -919,9 +921,13 @@ int main() {
                     printf("Main arena %d pass %d ink %d bound %u mat %d\n", code, pass, ink, probe.bound, mat);
                     if (!pass) referenceInk = ink;
                     if (pass < 16) CHECK(ink > 500 && ink == referenceInk);
-                    else CHECK(mat > 11000 && ink > 200);
+                    else {
+                        // Without support separation D24S8 lost a third of the mat even
+                        // with both depth testing and writing enabled (9442 pixels).
+                        CHECK(mat > (d24 ? 13500 : 11000) && ink > 200);
+                    }
                     CHECK(detection.canvas == 1 && detection.floors == 2 && detection.strict == 2);
-                    CHECK(detection.format == D3DFMT_D16 && detection.gap >= 0);
+                    CHECK(detection.format == pp.AutoDepthStencilFormat && detection.gap >= 0);
                     CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZFUNC, &restored)) && restored == D3DCMP_LESSEQUAL);
                     CHECK(probe.depthRepairs == ((depth && write) ? 0u : count));
                     CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZENABLE, &restored)) && restored == depth);

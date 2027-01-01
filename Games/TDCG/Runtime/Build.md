@@ -10,6 +10,7 @@ zig c++ @flags -shared Games/TDCG/Runtime/Plugin.cpp -o .work/SkylineContact.add
 python -B Games/TDCG/Runtime/panel_fixture.py .work/tdcg .work
 zig c++ @flags Games/TDCG/Runtime/Test.cpp -o .work/Test.exe -luser32 -ld3d9
 .work/Test.exe
+.work/Test.exe --d24s8
 ```
 
 The build uses Windows D3DCompiler 47 to compile replacement shaders and reads the generated TSO files to index triangle strips by length, first position and UV. Regenerate the local include after any mesh or shader change. Only the add-on is needed at runtime.
@@ -48,6 +49,7 @@ New-Item -ItemType Directory .work/probe
 zig c++ @flags -shared "$r/Native.cpp" "$r/NativeDevice.cpp" "$r/Native.def" -s -o .work/probe/d3d9.dll -luser32 -ldxguid -luuid
 zig c++ @flags -DSKYLINE_NATIVE "$r/Test.cpp" -o .work/Native.exe -luser32 -ld3d9
 .work/Native.exe
+.work/Native.exe --d24s8
 zig c++ @flags "$r/NativeTest.cpp" -o .work/probe/ObsDX9.exe -luser32 -ld3d9
 .work/probe/ObsDX9.exe
 ```
@@ -59,3 +61,5 @@ The direct host returns the system API and device pointers unchanged. A per-inst
 The capture client checks buffer and render-target device identity, D3DX43 PNG encoding, device recreation, and the first displayed frame. The legacy wrapper fails the buffer identity assertion. For in-game reports collect SkylineContact.log starting at mode=direct-state, out.txt and err.txt before another launch. Never package the test executable or a third-party camera DLL.
 
 The Windows D3D9 runtime changes device setters during state-block recording. NativeDevice.cpp mirrors these transitions only for slots still owned by the runtime. The capture test records disabled color writes without applying them. The previous direct host leaks that setting into the visible pass, yielding zero nonblack pixels. Verify nonblack output on every pass and check explicit playback separately. This synthetic regression does not require the third-party camera DLL.
+
+The default test device uses D16. Run each core test again with `--d24s8` to check the 24-bit perspective case. Regenerate MeshData.inc with mesh_keys.py before building either host. The replacement shader uses c194.w only on the identified arena canvas batch to offset the horizontal support faces in clip depth. The canvas, printed logo and original TAH files keep their positions.

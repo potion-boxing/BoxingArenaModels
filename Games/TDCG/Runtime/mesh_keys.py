@@ -109,6 +109,16 @@ def generate(root):
         fx = fx[:fx.index(b'texture ColorTex_texture')] + fx[fx.index(b'float4 SkylineStudio'):]
         fx = fx.split(b'float4 SkylinePS')[0]
         fx = fx.replace(b'n*Thickness', b'n*0.0')
+        # The canvas and its support share one strip. Offset only the two
+        # horizontal support faces in clip depth, never the visible canvas.
+        marker = b'    o.uv = uv;'
+        assert fx.count(marker) == 1
+        fx = fx.replace(marker, b'''
+    float2 edge = abs(abs(o.xyz.xz) - 38.85);
+    float support = step(max(edge.x, edge.y), 0.001) * step(0.999, abs(n.y)) *
+        step(min(abs(o.xyz.y + 0.2), abs(o.xyz.y + 1.6)), 0.001);
+    o.clipPosition.z += support * o.house.w * o.clipPosition.w;
+''' + marker)
         vs = compile_shader(fx, b'SkylineVS', b'vs_3_0')
         yield f'constexpr DWORD vs{size}[] = {{{vs}}};'
     paint = fx + b"""
