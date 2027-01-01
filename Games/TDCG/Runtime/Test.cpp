@@ -574,6 +574,16 @@ int main() {
         d->GetRenderState(D3DRS_COLORWRITEENABLE, &colors);
         d->GetRenderState(D3DRS_SCISSORTESTENABLE, &scissor);
         CHECK(!colors && scissor);
+        d->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+        {
+            skyline::ArenaDepth depth;
+            CHECK(!depth.ensure(d));
+            d->SetRenderState(D3DRS_COLORWRITEENABLE, 15);
+            d->SetRenderState(D3DRS_STENCILENABLE, TRUE);
+            CHECK(!depth.ensure(d));
+            d->SetRenderState(D3DRS_STENCILENABLE, FALSE);
+        }
+        d->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
         d->SetRenderState(D3DRS_COLORWRITEENABLE, 15);
         CHECK(process(d, {5, 4, 0, 0, false}) == enabled);
         d->GetRenderState(D3DRS_SCISSORTESTENABLE, &scissor);
@@ -860,6 +870,51 @@ int main() {
                 studio.select(code) = {};
                 feed.capture = false;
                 d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+                // Main camera looking down at the ring. Render the original strips
+                // in export order, including the venue floor below the canvas.
+                const float overhead[] = {1.f/48,0,0,0, 0,0,1.f/36,0, 0,-.02f,0,.5f, 0,0,0,1};
+                int referenceInk = 0;
+                for (int pass = 0; pass < 16; ++pass) {
+                    broadcast = !(pass & 2);
+                    studio.select(code).dim = (pass & 4) ? 3 : 0;
+                    DWORD write = !(pass & 1);
+                    DWORD depth = (pass & 8) ? D3DZB_FALSE : D3DZB_TRUE;
+                    probe.finish(code);
+                    CHECK(SUCCEEDED(d->BeginScene()));
+                    d->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1, 0);
+                    d->SetVertexShader(skinVS);
+                    d->SetVertexShaderConstantF(0, overhead, 4);
+                    d->SetPixelShader(nullptr);
+                    d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+                    d->SetRenderState(D3DRS_ZENABLE, depth);
+                    d->SetRenderState(D3DRS_ZWRITEENABLE, write);
+                    for (UINT k = 0; k < count; ++k) {
+                        auto &part = parts[k];
+                        d->SetStreamSource(0, part.vertices.p, 0, sizeof(Vertex));
+                        d->SetTexture(0, part.texture.p);
+                        if (!process(d, {5, part.count, 0, 0, false}))
+                            CHECK(SUCCEEDED(d->DrawPrimitive(D3DPT_TRIANGLESTRIP, 0, part.count - 2)));
+                    }
+                    DWORD restored = 0;
+                    CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZWRITEENABLE, &restored)) && restored == write);
+                    CHECK(SUCCEEDED(d->EndScene()));
+                    CHECK(SUCCEEDED(d->GetRenderTargetData(rt, read)));
+                    CHECK(SUCCEEDED(read->LockRect(&l, nullptr, D3DLOCK_READONLY)));
+                    int ink = 0;
+                    for (int y = 50; y < 190; ++y)
+                        for (int x = 90; x < 230; ++x)
+                            ink += (((DWORD *)((BYTE *)l.pBits + y * l.Pitch))[x] & 0xffffff) == 0x4d331c;
+                    read->UnlockRect();
+                    printf("Main arena %d pass %d ink %d bound %u\n", code, pass, ink, probe.bound);
+                    if (!pass) referenceInk = ink;
+                    CHECK(ink > 500 && ink == referenceInk);
+                    CHECK(probe.depthRepairs == ((depth && write) ? 0u : count));
+                    CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZENABLE, &restored)) && restored == depth);
+                    if (broadcast) feed.finish();
+                }
+                broadcast = true;
+                d->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+                studio.select(code) = {};
             }
             for (int face = 0; face < 8; ++face) {
                 bool wall = face >= 4;

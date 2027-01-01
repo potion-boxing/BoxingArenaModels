@@ -64,12 +64,12 @@ struct MeshProbe {
     Ref<IDirect3DVertexShader9> shaders[2];
     Ref<IDirect3DPixelShader9> paint, panel;
     unsigned candidates = 0, samples = 0, matched = 0, bound = 0, ropes = 0, mask = 0;
-    unsigned redirected = 0, missing = 0;
+    unsigned redirected = 0, missing = 0, depthRepairs = 0;
     bool ropeDraw = false, panelDraw = false;
     int last = 0;
     void finish(int map) {
         last = map;
-        redirected = missing = 0;
+        redirected = missing = depthRepairs = 0;
         mask = candidates = samples = matched = bound = ropes = 0;
         cameras.clear();
     }

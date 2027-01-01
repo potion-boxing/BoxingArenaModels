@@ -124,9 +124,8 @@ bool process(skyline::Device *d, skyline::Draw call) {
             if (code == 1)
                 return false;
             const auto &rig = studio.select(code);
-            // Keep supports and panel faces on the same Live geometry path even
-            // at zero dimming. Mixing stock silhouettes with Live panels adds bars.
-            const bool replayMesh = (broadcast && code <= 3) || rig.scale != 1 || rig.light || rig.spot || rig.dim || rig.entrance ||
+            // Use one geometry and depth policy for the entire arena even with the feed off.
+            const bool replayMesh = code <= 3 || rig.scale != 1 || rig.light || rig.spot || rig.dim || rig.entrance ||
                          (probe.ropeDraw && (enabled || rig.changed()));
             if (!replayMesh) {
                 // The game draws this mesh unchanged. Retain its camera for contact.
@@ -167,6 +166,9 @@ bool process(skyline::Device *d, skyline::Draw call) {
                 }
             }
             if (replacement.device || enabled || r.changed()) {
+                skyline::ArenaDepth depth;
+                if (type <= 3 && depth.ensure(d))
+                    ++probe.depthRepairs;
                 skip = frame.background(d, call, type);
                 feed.shown |= projected && skip;
             } else if (SUCCEEDED(d->GetVertexShaderConstantF(0, frame.rows, 4))) {
@@ -352,13 +354,13 @@ void end(effect_runtime *rt) {
         std::snprintf(msg, sizeof(msg),
                       "Skyline Contact | enabled=%d map=%d skin=%d draws=%d depth=%d contacts=%d "
                       "feed=%d actors=%d triangles=%u vs=%u live=%u bones=%u "
-                      "candidate=%u sampled=%u mesh=%u ropes=%u bound=%u paintSwap=%u paintMissing=%u "
+                      "candidate=%u sampled=%u mesh=%u ropes=%u bound=%u paintSwap=%u paintMissing=%u arenaDepthFix=%u "
                       "camera=%d sceneDraws=%u depthOnly=%u panelTries=%u displayed=%d "
                       "actorWvp=%u actorFailed=%u actorMiss=%u material=game flipped=%u stencil=%u",
                       int(enabled), map, skinCount, count, int(read), frame.contacts,
                       int(broadcast), feed.actors, detection.triangles, detection.shaders,
                       detection.live, detection.bodies, probe.candidates, probe.samples,
-                      probe.matched, probe.ropes, probe.bound, probe.redirected, probe.missing,
+                      probe.matched, probe.ropes, probe.bound, probe.redirected, probe.missing, probe.depthRepairs,
                       feed.live, feed.sceneDraws, feed.skippedDepth, feed.panelAttempts, int(feed.shown),
                       feed.actorNamed, feed.actorFailed, feed.actorMiss, feed.flipped, feed.stencilDraws);
         info(msg);

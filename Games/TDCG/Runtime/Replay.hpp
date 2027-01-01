@@ -64,6 +64,33 @@ template <size_t N> class ReplayState {
             device->SetRenderState(states[i], previous[i]);
     }
 };
+// The opaque arena requires a depth test and writes. Scope changes to its
+// visible draw only. Leave depth-only, mask and stencil passes untouched.
+class ArenaDepth {
+    Device *device = nullptr;
+    DWORD depth = 0, write = 0;
+
+  public:
+    bool ensure(Device *d) {
+        DWORD mask, stencil;
+        if (FAILED(d->GetRenderState(D3DRS_ZENABLE, &depth)) ||
+            FAILED(d->GetRenderState(D3DRS_ZWRITEENABLE, &write)) || (depth && write) ||
+            FAILED(d->GetRenderState(D3DRS_COLORWRITEENABLE, &mask)) || (mask & 7) != 7 ||
+            FAILED(d->GetRenderState(D3DRS_STENCILENABLE, &stencil)) || stencil)
+            return false;
+        Ref<IDirect3DSurface9> surface;
+        if (FAILED(d->GetDepthStencilSurface(&surface.p)) || !surface.p)
+            return false;
+        device = d;
+        return (depth || SUCCEEDED(d->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE))) &&
+               (write || SUCCEEDED(d->SetRenderState(D3DRS_ZWRITEENABLE, TRUE)));
+    }
+    ~ArenaDepth() {
+        if (!device) return;
+        if (!write) device->SetRenderState(D3DRS_ZWRITEENABLE, write);
+        if (!depth) device->SetRenderState(D3DRS_ZENABLE, depth);
+    }
+};
 struct Draw {
     unsigned topology, n, first;
     int base;
