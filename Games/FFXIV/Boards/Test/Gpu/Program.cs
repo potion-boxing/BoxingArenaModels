@@ -60,6 +60,19 @@ unsafe class Program
     }
     static void Main()
     {
+        string path = Path.GetTempFileName();
+        try
+        {
+            var trace = new FeedTrace(path, _ => throw new Exception("Unexpected fallback"));
+            for (int i = 0; i < 500; i++) trace.Write("target", "waiting");
+            trace.Write("gpu", "submitted");
+            Check(File.ReadAllLines(path).Length == 2);
+            File.WriteAllText(path, new string('x', 512 * 1024));
+            trace.Write("progress", "rotated");
+            Check(File.Exists(path + ".previous") && File.ReadAllText(path).Contains("rotated"));
+            Console.WriteLine("PASS diagnostic throttling and rotation");
+        }
+        finally { File.Delete(path); File.Delete(path + ".previous"); }
         ID3D11Device* d;
         ID3D11DeviceContext* c;
         Marshal.ThrowExceptionForHR(D3D11CreateDevice(0, 5, 0, 0, 0, 0, 7, &d, 0, &c));
@@ -82,7 +95,7 @@ unsafe class Program
         using var writer = new ScreenTexture();
         var wrong = Texture(8, width: 640);
         writer.Observe(wrong);
-        Check(!writer.Ready() && !writer.Present((nint)src));
+        Check(!writer.Ready(out var mismatch) && mismatch.Contains("640x432") && !writer.Present((nint)src));
         D3D11_TEXTURE2D_DESC desc;
         screen->GetDesc(&desc);
         desc.Usage = D3D11_USAGE_IMMUTABLE;
@@ -96,8 +109,9 @@ unsafe class Program
         Check(!writer.Ready(out var reason) && reason.Contains("IMMUTABLE") && !writer.Present((nint)src));
         immutable->Release();
         writer.Observe(screen);
-        Check(!writer.Present((nint)feed)); // A texture is not a shader resource view.
-        Check(writer.Ready() && writer.Present((nint)src));
+        Check(!writer.Present((nint)feed, out var error) && error.Contains("HRESULT"));
+        Check(!writer.Present((nint)panel, out error) && error.Contains("equals"));
+        Check(writer.Ready() && writer.Present((nint)src, out error) && error.Contains("submitted"));
         Verify(screen, green, green);
         c->OMSetRenderTargets(1, &rt, depth);
         c->ClearDepthStencilView(depth, 1, 1, 0);

@@ -2,6 +2,10 @@
 
 ## Material feed test build
 
+In diagnostic build 1.2.2.2, logging starts on load. Reproduce the problem for at least 15 seconds in GPose, open Settings to check the preview, then exit GPose. Type `/skyboard log` to see the location of `SkylineBoards.log`. Share that file and note whether the character appeared in the preview. If file access failed, check the Dalamud log for Skyline Boards entries. Keep only one plugin copy enabled.
+
+Progress counters accumulate since plugin load. A capture is a viewport wrapper with automatic updates. Copies count GPU submissions, not confirmed visibility. The log contains status and numeric metadata only, rotates at 512 KiB and retains one previous file.
+
 This build changes **automatic** GPose broadcast only. It updates the existing 768 × 432 diffuse texture on the eight Arena panels at up to 24 fps. The game draws the panel meshes with scene depth and lighting. A screen visible in the camera may show an earlier frame inside the feed. Manual F8 placement still uses an overlay.
 
 Use the Housing 0.3.3 Arena PMP and a single Level Checker Replica. Enable Automatic GPose broadcast, enter GPose and move an actor across a screen. Check for `Live material` in settings. Exit GPose and confirm the original screen returns. If the target is missing or read-only, the plugin leaves the still in place. Send the exact status and a screenshot. The public repository instructions below install the stable version until a test update is published.

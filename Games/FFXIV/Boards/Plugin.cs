@@ -37,16 +37,23 @@ public sealed class Plugin : IDalamudPlugin
     Arena? arena;
     int visible;
     readonly Housing housing;
+    readonly FeedTrace trace;
+    long reportAt, draws, captures, conversions, copies, rejects, nextConversionLog;
+    string operation = "idle";
+    bool inPose;
     float scale = 1;
     bool housingFailed;
 
     public Plugin(IDalamudPluginInterface api, ICommandManager commands, ITextureProvider textures,
-                  IClientState client, IChatGui chat, IFramework framework, IGameGui gui)
+                  IClientState client, IChatGui chat, IFramework framework, IGameGui gui, IPluginLog log)
     {
         this.api = api;
         housing = new Housing(new SkylineLive.Actors(api));
         this.framework = framework;
         settings = api.GetPluginConfig() as Settings ?? new Settings();
+        trace = new FeedTrace(Path.Combine(api.ConfigDirectory.FullName, "SkylineBoards.log"),
+            line => log.Information("{Diagnostic}", line));
+        trace.Write("load", $"version={typeof(Plugin).Assembly.GetName().Version} automatic={settings.Automatic}");
         project = (Vector3 v, out Vector2 p) => gui.WorldToScreen(v, out p, out _);
         api.UiBuilder.OpenConfigUi += OpenSettings;
         this.commands = commands;
@@ -54,7 +61,7 @@ public sealed class Plugin : IDalamudPlugin
         this.client = client;
         this.chat = chat;
         commands.AddHandler("/skyboard", new CommandInfo(Command) {
-            HelpMessage = "GPose only. setup | live | still | hide | off | auto"
+            HelpMessage = "log (show diagnostic path) | GPose: setup | live | still | hide | off | auto"
         });
         api.UiBuilder.DisableAutomaticUiHide = true;
         api.UiBuilder.DisableGposeUiHide = true;
@@ -112,7 +119,14 @@ public sealed class Plugin : IDalamudPlugin
 
     void Update(IFramework f)
     {
-        if (f.IsFrameworkUnloading || !client.IsGPosing)
+        bool posing = !f.IsFrameworkUnloading && client.IsGPosing;
+        if (inPose != posing)
+        {
+            inPose = posing;
+            trace.Write(inPose ? "enter" : "exit", $"GPose automatic={settings.Automatic} copies={copies}", 0);
+            reportAt = 0;
+        }
+        if (!posing)
         {
             if (!f.IsFrameworkUnloading && housing.Active) housing.Stop();
             housingFailed = false;
@@ -123,7 +137,14 @@ public sealed class Plugin : IDalamudPlugin
         if (housingFailed) return;
         try
         {
-            housing.Update(scale, (float)f.UpdateDelta.TotalSeconds, Environment.TickCount64);
+            long now = Environment.TickCount64;
+            housing.Update(scale, (float)f.UpdateDelta.TotalSeconds, now);
+            trace.Write("target", housing.TargetStatus);
+            if (now >= reportAt)
+            {
+                reportAt = now + 5000;
+                trace.Write("progress", $"auto={settings.Automatic} manual={manual} failed={failed} arena={housing.ArenaPose.HasValue} visible={visible}/8 draws={draws} captures={captures} pending={pending?.Status} source={image?.Size} converted={conversions} converting={converted?.Status} copies={copies} rejects={rejects} status={materialStatus}", 0);
+            }
             if (!settings.Automatic || manual || failed) return;
             arena = housing.ArenaPose;
             if (!arena.HasValue && !settingsOpen)
@@ -136,6 +157,7 @@ public sealed class Plugin : IDalamudPlugin
         }
         catch (Exception e)
         {
+            trace.Write("housing-error", $"{e.GetType().Name} hr=0x{e.HResult:X8} method={e.TargetSite?.Name}");
             if (!manual) Stop();
             housingFailed = true;
             housing.Stop();
@@ -146,6 +168,7 @@ public sealed class Plugin : IDalamudPlugin
     void Command(string _, string args)
     {
         string mode = args.Trim().ToLowerInvariant();
+        if (mode == "log") { chat.Print("Skyline Boards log: " + trace.Location); return; }
         if (mode == "auto") { Stop(); return; }
         if (mode == "off") { Stop(); manual = client.IsGPosing; return; }
         if (!client.IsGPosing) { chat.Print("Enter GPose first."); return; }
@@ -181,13 +204,14 @@ public sealed class Plugin : IDalamudPlugin
 
     void Draw()
     {
+        draws++;
         DrawSettings();
         if (manual || !client.IsGPosing || !arena.HasValue || image == null)
             housing.Screen.Restore();
         if (!start && !setup && pending == null && image == null && boards.Count == 0) return;
         if (!client.IsGPosing) { Stop(); return; }
         var vp = ImGui.GetMainViewport();
-        if (vp.Size.X < 1 || vp.Size.Y < 1) return;
+        if (vp.Size.X < 1 || vp.Size.Y < 1) { trace.Write("viewport", "Invalid size"); return; }
         if (setup && ImGui.IsKeyPressed(ImGuiKey.F8, false))
         {
             var point = (ImGui.GetMousePos() - vp.Pos) / vp.Size;
@@ -209,7 +233,9 @@ public sealed class Plugin : IDalamudPlugin
         {
             if (start)
             {
+                trace.Write("viewport", $"request {vp.Size} live={live} beforeImGui=true");
                 start = false;
+                operation = "capture-request";
                 pending = textures.CreateFromImGuiViewportAsync(new ImGuiViewportTextureArgs {
                     ViewportId = vp.ID, AutoUpdate = live, TakeBeforeImGuiRender = true,
                     Uv0 = Vector2.Zero, Uv1 = Vector2.One
@@ -218,9 +244,13 @@ public sealed class Plugin : IDalamudPlugin
             if (pending is { IsCompleted: true } task)
             {
                 pending = null;
+                operation = "capture-result";
                 image = task.GetAwaiter().GetResult();
+                captures++;
+                trace.Write("capture", $"wrap ready {image.Size} live={live}");
             }
             if (image == null || image.Size.X <= 0 || image.Size.Y <= 0) return;
+            operation = "projection-preview";
             visible = manual ? boards.Count : arena?.Visible(project, vp.Pos, vp.Size, panels) ?? 0;
             var uv = Layout.Crop(image.Size);
             if (settingsOpen)
@@ -246,6 +276,7 @@ public sealed class Plugin : IDalamudPlugin
         }
         catch (Exception e)
         {
+            trace.Write("capture-error", $"stage={operation} {e.GetType().Name} hr=0x{e.HResult:X8} method={e.TargetSite?.Name}");
             Release();
             failed = true;
             chat.Print("Board capture stopped: " + e.Message);
@@ -254,21 +285,36 @@ public sealed class Plugin : IDalamudPlugin
 
     void DisplayMaterial(Vector2 uv)
     {
+        operation = "destination";
         if (!housing.Screen.Ready(out string reason))
         {
             materialStatus = reason;
+            trace.Write("destination", reason);
             return;
         }
+        trace.Write("destination", "D3D11 writable BGRA 768x432");
         if (converted is { IsCompleted: true } task)
         {
             converted = null;
+            operation = "conversion-result";
             using var frame = task.GetAwaiter().GetResult();
-            materialStatus = housing.Screen.Present((nint)frame.Handle.Handle)
-                ? $"Live material | In view: {visible} / 8" : "Screen texture format mismatch";
+            conversions++;
+            operation = "gpu-submit";
+            bool submitted = housing.Screen.Present((nint)frame.Handle.Handle, out var result);
+            if (submitted) copies++; else rejects++;
+            trace.Write("gpu", result);
+            materialStatus = submitted ? $"Live material | In view: {visible} / 8" : result;
         }
         long now = Environment.TickCount64;
         if (converted != null || now < nextFrame) return;
         nextFrame = now + 42;
+        if (nextConversionLog == 0) materialStatus = "Converting viewport";
+        if (now >= nextConversionLog)
+        {
+            nextConversionLog = now + 15000;
+            trace.Write("conversion", $"source={image!.Size} crop={uv} output=768x432 BGRA8");
+        }
+        operation = "conversion-request";
         converted = textures.CreateFromExistingTextureAsync(image!, new TextureModificationArgs {
             Uv0 = uv, Uv1 = Vector2.One - uv, MakeOpaque = true,
             NewWidth = ScreenTexture.Width, NewHeight = ScreenTexture.Height,
@@ -278,6 +324,7 @@ public sealed class Plugin : IDalamudPlugin
 
     void Release()
     {
+        nextConversionLog = 0;
         materialStatus = "Waiting for screen material";
         if (converted != null)
         {
@@ -312,6 +359,7 @@ public sealed class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
+        trace.Write("unload", $"captures={captures} converted={conversions} copies={copies} rejects={rejects}");
         framework.Update -= Update;
         api.UiBuilder.OpenConfigUi -= OpenSettings;
         api.UiBuilder.Draw -= Draw;

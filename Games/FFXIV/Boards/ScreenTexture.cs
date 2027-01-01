@@ -52,23 +52,32 @@ internal unsafe sealed class ScreenTexture : IDisposable
             {
                 D3D11_TEXTURE2D_DESC desc;
                 observed->GetDesc(&desc);
-                reason = $"Unsupported screen: {desc.Format}, {desc.Usage}, mips {desc.MipLevels}";
+                reason = $"Unsupported screen: {Describe(desc)}";
             }
             return reason.Length == 0;
         }
     }
 
-    public bool Present(nint handle)
+    static string Describe(D3D11_TEXTURE2D_DESC d) =>
+        $"{d.Width}x{d.Height} {d.Format} {d.Usage} mips={d.MipLevels} array={d.ArraySize} samples={d.SampleDesc.Count}";
+
+    public bool Present(nint handle) => Present(handle, out _);
+
+    public bool Present(nint handle, out string result)
     {
         lock (gate)
         {
-            if (handle == 0 || !Ready()) return false;
+            if (!Ready(out result)) return false;
+            result = "Converted SRV handle is zero";
+            if (handle == 0) return false;
             ID3D11ShaderResourceView* view = null;
-            if (((IUnknown*)handle)->QueryInterface(TerraFX.Interop.Windows.Windows.__uuidof<ID3D11ShaderResourceView>(),
-                    (void**)&view) < 0) return false;
+            int hr = ((IUnknown*)handle)->QueryInterface(TerraFX.Interop.Windows.Windows.__uuidof<ID3D11ShaderResourceView>(),
+                    (void**)&view);
+            if (hr < 0) { result = $"SRV QueryInterface HRESULT=0x{hr:X8}"; return false; }
             ID3D11Resource* resource = null;
             view->GetResource(&resource);
             view->Release();
+            result = "SRV resource missing";
             if (resource == null) return false;
             ID3D11Device* device = null;
             ID3D11Device* other = null;
@@ -76,9 +85,18 @@ internal unsafe sealed class ScreenTexture : IDisposable
             {
                 D3D11_RESOURCE_DIMENSION dimension;
                 resource->GetType(&dimension);
-                if (dimension != D3D11_RESOURCE_DIMENSION.D3D11_RESOURCE_DIMENSION_TEXTURE2D ||
-                    resource == (ID3D11Resource*)observed || !Compatible((ID3D11Texture2D*)resource, false))
+                result = "Source not Texture2D";
+                if (dimension != D3D11_RESOURCE_DIMENSION.D3D11_RESOURCE_DIMENSION_TEXTURE2D) return false;
+                result = "Source equals destination";
+                if (resource == (ID3D11Resource*)observed) return false;
+                if (!Compatible((ID3D11Texture2D*)resource, false))
+                {
+                    D3D11_TEXTURE2D_DESC src;
+                    ((ID3D11Texture2D*)resource)->GetDesc(&src);
+                    result = "Source mismatch: " + Describe(src);
                     return false;
+                }
+                result = "D3D11 device missing or different";
                 observed->GetDevice(&device);
                 resource->GetDevice(&other);
                 if (device == null || device != other) return false;
@@ -88,7 +106,8 @@ internal unsafe sealed class ScreenTexture : IDisposable
                     observed->GetDesc(&desc);
                     desc.BindFlags = desc.MiscFlags = desc.CPUAccessFlags = 0;
                     ID3D11Texture2D* backup = null;
-                    if (device->CreateTexture2D(&desc, null, &backup) < 0) return false;
+                    hr = device->CreateTexture2D(&desc, null, &backup);
+                    if (hr < 0) { result = $"Backup HRESULT=0x{hr:X8}"; return false; }
                     ID3D11DeviceContext* immediate;
                     device->GetImmediateContext(&immediate);
                     context = immediate;
@@ -98,6 +117,7 @@ internal unsafe sealed class ScreenTexture : IDisposable
                     context->CopyResource((ID3D11Resource*)original, (ID3D11Resource*)active);
                 }
                 context->CopyResource((ID3D11Resource*)active, resource);
+                result = "CopyResource submitted";
                 return true;
             }
             finally

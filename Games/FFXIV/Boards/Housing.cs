@@ -14,6 +14,7 @@ internal sealed unsafe class Housing(IActorSource actors)
     public string BoardStatus => rooms[0].Detection;
     public Arena? ArenaPose => rooms[0].Frame;
     public readonly ScreenTexture Screen = new();
+    public string TargetStatus { get; private set; } = "Waiting for world";
     public string Status { get; private set; } = "Waiting for GPose";
     public bool Active => worldId != 0;
 
@@ -74,7 +75,8 @@ internal sealed unsafe class Housing(IActorSource actors)
             moving |= room.HasRopes;
         }
         nextScan = moving ? now : now + 100;
-        Screen.Observe(rooms[0].ScreenTarget());
+        Screen.Observe(rooms[0].ScreenTarget(out var status));
+        TargetStatus = status;
         if (!moving) actors.Reset();
         if (now >= nextStatus)
         {
@@ -99,6 +101,7 @@ internal sealed unsafe class Housing(IActorSource actors)
     void Forget()
     {
         Screen.Observe(null);
+        TargetStatus = "Waiting for world";
         worldId = 0;
         nextScan = nextStatus = 0;
         actors.Reset();
@@ -119,23 +122,48 @@ internal sealed unsafe class Housing(IActorSource actors)
         Segments? pieces;
         public bool HasRopes => pieces != null;
         public Arena? Frame { get; private set; }
-        public TerraFX.Interop.DirectX.ID3D11Texture2D* ScreenTarget()
+        public TerraFX.Interop.DirectX.ID3D11Texture2D* ScreenTarget(out string status)
         {
+            status = Detection;
             if (!Frame.HasValue || !seen || current == 0) return null;
             var resource = ((BgObject*)current)->ModelResourceHandle;
-            if ((nint)resource != model || resource == null || resource->LoadState != 7 ||
-                resource->MaterialResourceHandles == null || resource->ModelData == null ||
-                !Arena.ScreenLayout(new ReadOnlySpan<byte>(resource->ModelData, 384))) return null;
-            var material = resource->MaterialResourceHandles[5];
-            if (material == null || material->LoadState != 7 || material->Textures == null ||
-                material->Strings == null || material->TextureCount != 3 ||
-                !material->TexturePath(0).AsSpan().SequenceEqual("bgcommon/hou/indoor/general/0756/texture/screens.tex"u8))
+            status = "0756 model changed or unavailable";
+            if ((nint)resource != model || resource == null || resource->LoadState != 7) return null;
+            status = "0756 missing material handles or model data";
+            if (resource->MaterialResourceHandles == null || resource->ModelData == null) return null;
+            var data = new ReadOnlySpan<byte>(resource->ModelData, 384);
+            if (!Arena.ScreenLayout(data))
+            {
+                status = $"0756 layout mismatch strings={BitConverter.ToUInt32(data)} bytes={BitConverter.ToUInt32(data[4..])}";
                 return null;
+            }
+            var material = resource->MaterialResourceHandles[5];
+            status = "0756 slot 5 missing";
+            if (material == null) return null;
+            if (material->LoadState != 7 || material->Textures == null ||
+                material->Strings == null || material->TextureCount != 3)
+            {
+                status = $"slot 5 state={material->LoadState} count={material->TextureCount} textures={material->Textures != null} strings={material->Strings != null}";
+                return null;
+            }
+            status = "slot 5 texture 0 path mismatch (expected 0756/texture/screens.tex)";
+            if (!material->TexturePath(0).AsSpan().SequenceEqual("bgcommon/hou/indoor/general/0756/texture/screens.tex"u8)) return null;
             var handle = material->Textures[0].TextureResourceHandle;
-            if (handle == null || handle->LoadState != 7 || handle->Texture == null) return null;
+            status = "screens.tex missing resource handle";
+            if (handle == null) return null;
+            if (handle->LoadState != 7 || handle->Texture == null)
+            {
+                status = $"screens.tex state={handle->LoadState} texture={handle->Texture != null}";
+                return null;
+            }
             var texture = handle->Texture;
             if (texture->ActualWidth != ScreenTexture.Width || texture->ActualHeight != ScreenTexture.Height ||
-                (uint)texture->TextureFormat != 0x1450) return null;
+                (uint)texture->TextureFormat != 0x1450)
+            {
+                status = $"screens.tex mismatch {texture->ActualWidth}x{texture->ActualHeight} format=0x{(uint)texture->TextureFormat:X}";
+                return null;
+            }
+            status = texture->D3D11Texture2D == null ? "screens.tex no D3D11 texture" : "0756 slot=5 screens.tex 768x432 format=0x1450 ready";
             return (TerraFX.Interop.DirectX.ID3D11Texture2D*)texture->D3D11Texture2D;
         }
         public string Description => slot + " " + (pieces?.Status ?? "static");
