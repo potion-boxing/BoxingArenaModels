@@ -42,12 +42,10 @@ See [Broadcast](Broadcast.md) for the bundled Live add-on. The same Test.cpp als
 Use the same generated mesh include and fixtures as above. The native build does not use ReShade headers. Use a fresh scratch directory under .work for the client. The test executable is named ObsDX9.exe to exercise the process-name guard. Never copy the test executable to a game or distribution.
 
 ```powershell
-$zigRoot = Split-Path (Get-Command zig).Source
 $r = 'Games/TDCG/Runtime'
 $flags = @('-target','x86-windows-gnu','-std=c++17','-O2','-I.work','-fms-extensions','-Wno-ignored-attributes')
 New-Item -ItemType Directory .work/probe
-python "$r/forwarders.py" "$zigRoot/lib/libc/include/any-windows-any/d3d9.h" .work
-zig c++ @flags -shared "$r/Native.cpp" "$r/Native.def" -s -o .work/probe/d3d9.dll -luser32 -ldxguid -luuid
+zig c++ @flags -shared "$r/Native.cpp" "$r/NativeDevice.cpp" "$r/Native.def" -s -o .work/probe/d3d9.dll -luser32 -ldxguid -luuid
 zig c++ @flags -DSKYLINE_NATIVE "$r/Test.cpp" -o .work/Native.exe -luser32 -ld3d9
 .work/Native.exe
 zig c++ @flags "$r/NativeTest.cpp" -o .work/probe/ObsDX9.exe -luser32 -ld3d9
@@ -56,8 +54,6 @@ zig c++ @flags "$r/NativeTest.cpp" -o .work/probe/ObsDX9.exe -luser32 -ld3d9
 
 Native.exe exercises the common core against the system runtime, including an isolated INI round trip. The second client uses the local DLL, system D3DX9_32 sprite and effect creation, device reset, indexed and unindexed draws and pixel readback. Expect Native D3DX32 capture PASS and map codes 2 through 5 with live=1 in .work/probe/SkylineContact.log. This does not verify third-party CustomCamera or real game input. Package only d3d9.dll, Native.md as README.md and LICENSE. See [test procedure](Native.md).
 
-### Isolating a startup failure
+The direct host returns the system API and device pointers unchanged. A per-instance D3D9 dispatch table observes the first factory and primary device. The host leaves resource identity, QueryInterface and device ownership with the runtime. Internal replay draws skip Skyline processing. The private table retains a bounded opaque extension because the tested Windows runtime also uses methods beyond the public COM slots during Reset and SetStreamSource. This extension is implementation-specific. Recheck on other runtimes.
 
-Regenerate the COM includes first. Build the same native DLL three times in separate scratch folders. Use no extra flag for live, -DSKYLINE_WRAPPER_TEST for wrapper and -DSKYLINE_SYSTEM_TEST for system. Place a copy of the test client in each scratch folder. Run it from the repository root, adding --passthrough for wrapper and system. Check the mode in each fresh SkylineContact.log. Expect First Present OK in live and wrapper, and Live map reports only in live. The system variant returns the original API, so its only marker is the mode line. A process may create multiple devices. Use timestamps and PIDs to distinguish launches.
-
-For a tester ZIP follow [the isolation steps](Diagnosis.md). Never distribute the test executable or the third-party camera library.
+The capture client checks buffer and render-target device identity, D3DX43 PNG encoding, device recreation, and the first displayed frame. The legacy wrapper fails the buffer identity assertion. For in-game reports collect SkylineContact.log starting at mode=direct, out.txt and err.txt before another launch. Never package the test executable or a third-party camera DLL.

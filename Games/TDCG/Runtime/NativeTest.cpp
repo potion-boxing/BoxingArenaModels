@@ -14,9 +14,7 @@
 struct Vertex {
     float x, y, z, nx, ny, nz, u, v;
 };
-int main(int argc, char **argv) {
-    const bool live = argc == 1;
-    CHECK(live || (argc == 2 && !std::strcmp(argv[1], "--passthrough")));
+int main() {
     HWND window = CreateWindowA("STATIC", "Skyline test", WS_POPUP, 0, 0, 320, 240, nullptr, nullptr,
                                 GetModuleHandle(nullptr), nullptr);
     CHECK(window);
@@ -36,6 +34,11 @@ int main(int argc, char **argv) {
 
     auto mod = LoadLibraryExA("d3dx9_32.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
     CHECK(mod);
+    auto helper = LoadLibraryExA("d3dx9_43.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    CHECK(helper);
+    auto save = reinterpret_cast<decltype(&D3DXSaveSurfaceToFileInMemory)>(
+        GetProcAddress(helper, "D3DXSaveSurfaceToFileInMemory"));
+    CHECK(save);
     auto sprite = reinterpret_cast<decltype(&D3DXCreateSprite)>(GetProcAddress(mod, "D3DXCreateSprite"));
     CHECK(sprite);
     ID3DXSprite *draw = nullptr;
@@ -52,7 +55,10 @@ int main(int argc, char **argv) {
     CHECK(SUCCEEDED(d->CreateVertexBuffer(8 * sizeof(Vertex), D3DUSAGE_WRITEONLY, 0, D3DPOOL_MANAGED, &vb, nullptr)));
     // A system-only run must fail even if it can draw the test quad.
     D3DVERTEXBUFFER_DESC desc{};
-    CHECK(SUCCEEDED(vb->GetDesc(&desc)) && bool(desc.Usage & D3DUSAGE_WRITEONLY) != live);
+    CHECK(SUCCEEDED(vb->GetDesc(&desc)) && !(desc.Usage & D3DUSAGE_WRITEONLY));
+    IDirect3DDevice9 *same = nullptr;
+    CHECK(SUCCEEDED(vb->GetDevice(&same)) && same == d);
+    same->Release();
     CHECK(SUCCEEDED(d->SetStreamSource(0, vb, 0, sizeof(Vertex))));
     d->SetFVF(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1);
     IDirect3DIndexBuffer9 *strip = nullptr;
@@ -70,7 +76,10 @@ int main(int argc, char **argv) {
     *(DWORD *)l.pBits = 0xffffffff;
     white->UnlockRect(0);
     IDirect3DSurface9 *rt = nullptr, *read = nullptr;
-    d->GetRenderTarget(0, &rt);
+    CHECK(SUCCEEDED(d->GetRenderTarget(0, &rt)));
+    CHECK(SUCCEEDED(rt->GetDevice(&same)) && same == d);
+    same->Release();
+    std::puts("Buffer and surface device identity PASS");
     CHECK(SUCCEEDED(
         d->CreateOffscreenPlainSurface(320, 240, D3DFMT_X8R8G8B8, D3DPOOL_SYSTEMMEM, &read, nullptr)));
     CHECK(SUCCEEDED(d->SetIndices(strip)));
@@ -129,6 +138,12 @@ int main(int argc, char **argv) {
             }
             read->UnlockRect();
             CHECK(colored > 0);
+            // Feed the same surface to a second D3DX runtime like a photo tool.
+            ID3DXBuffer *photo = nullptr;
+            CHECK(SUCCEEDED(save(&photo, D3DXIFF_PNG, read, nullptr, nullptr)));
+            CHECK(photo && photo->GetBufferSize() > 8 &&
+                  !std::memcmp(photo->GetBufferPointer(), "\x89PNG\r\n\x1a\n", 8));
+            photo->Release();
             CHECK(SUCCEEDED(d->Present(nullptr, nullptr, nullptr, nullptr)));
         }
         effect->Release();
@@ -139,8 +154,15 @@ int main(int argc, char **argv) {
     strip->Release();
     vb->Release();
     CHECK(SUCCEEDED(d->Reset(&pp)));
-    d->Release();
-    api->Release();
+    CHECK(d->Release() == 0);
+    CHECK(SUCCEEDED(api->CreateDevice(0, D3DDEVTYPE_HAL, window, D3DCREATE_HARDWARE_VERTEXPROCESSING,
+                                      &pp, &d)));
+    CHECK(SUCCEEDED(d->BeginScene()));
+    CHECK(SUCCEEDED(d->EndScene()));
+    CHECK(SUCCEEDED(d->Present(nullptr, nullptr, nullptr, nullptr)));
+    CHECK(d->Release() == 0);
+    CHECK(api->Release() == 0);
+    std::puts("D3DX43 PNG capture and device recreation PASS");
     DestroyWindow(window);
     std::puts("Native D3DX32 capture PASS");
 }
