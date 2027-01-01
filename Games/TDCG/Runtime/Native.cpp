@@ -19,7 +19,7 @@ template<class T> T resolve(const char *name) {
     return module ? reinterpret_cast<T>(GetProcAddress(module, name)) : nullptr;
 }
 
-constexpr const char *mode = "direct-state";
+constexpr const char *mode = "direct-state-depth2";
 
 void startLog() {
     SYSTEMTIME t{};

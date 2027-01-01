@@ -47,7 +47,24 @@ def strips(path):
                                 and abs(a-b)*.70710678 < 61.1)):
                         panel = True
                         break
-            yield count, name.startswith('Sky_Rope_'), panel, x, y, z, u, v
+            # Classify large horizontal surfaces crossing the posing origin.
+            # Use geometry rather than export order or hard-coded strip IDs.
+            surface = 0
+            if path.stem.startswith('Skyline_Arena'):
+                prev = None
+                for current in struct.iter_unpack('<3f32x', data):
+                    if prev is not None:
+                        ax, ay, az = prev
+                        bx, by, bz = current
+                        if ax * bx < 0 and az * bz < 0 and abs(ay - by) < .001:
+                            span = min(abs(ax - bx), abs(az - bz))
+                            if span > 200 and ay < -8:
+                                surface = 2
+                                break
+                            if span > 55 and abs(ay) < .02:
+                                surface = 1
+                    prev = current
+            yield count, name.startswith('Sky_Rope_'), panel, x, y, z, u, v, surface
         if f.read(1):
             raise ValueError(path)
 
@@ -82,9 +99,9 @@ def generate(root):
             for key in strips(folder / f'Skyline_{scene}.tso'):
                 keys[key] = keys.get(key, 0) | (1 << code)
     yield 'constexpr MeshKey meshes[] = {'
-    for (count, rope, panel, *values), mask in sorted(keys.items()):
+    for (count, rope, panel, *values, surface), mask in sorted(keys.items()):
         coords = ','.join(f'{v:.9e}f' for v in values)
-        yield f'{{{count},{mask},{int(rope)},{int(panel)},{{{coords}}}}},'
+        yield f'{{{count},{mask},{int(rope)},{int(panel)},{{{coords}}},{surface}}},'
     yield '};'
     for size in ('Standard', 'Tall'):
         path = root / ('Contact' + size) / 'SkylineLiveArena.cgfx'

@@ -9,6 +9,7 @@ namespace skyline {
 struct MeshKey {
     unsigned count, mask, rope, panel;
     float sample[5];
+    unsigned surface; // 1 canvas, 2 lower floor or backdrop
 };
 #include "MeshData.inc"
 
@@ -65,6 +66,7 @@ struct MeshProbe {
     Ref<IDirect3DPixelShader9> paint, panel;
     unsigned candidates = 0, samples = 0, matched = 0, bound = 0, ropes = 0, mask = 0;
     unsigned redirected = 0, missing = 0, depthRepairs = 0;
+    unsigned surface = 0;
     bool ropeDraw = false, panelDraw = false;
     int last = 0;
     void finish(int map) {
@@ -168,6 +170,7 @@ struct MeshProbe {
         ++samples;
         unsigned hits = 0;
         bool rope = false;
+        surface = 0;
         panelDraw = false;
         for (; it != std::end(meshes) && it->count == call.n; ++it) {
             bool same = true;
@@ -176,6 +179,7 @@ struct MeshProbe {
             if (same) {
                 hits |= it->mask;
                 rope |= it->rope != 0;
+                surface |= it->surface;
                 panelDraw |= it->panel != 0;
             }
         }

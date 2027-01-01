@@ -578,9 +578,11 @@ int main() {
         {
             skyline::ArenaDepth depth;
             CHECK(!depth.ensure(d));
+            CHECK(!depth.protectForeground(d));
             d->SetRenderState(D3DRS_COLORWRITEENABLE, 15);
             d->SetRenderState(D3DRS_STENCILENABLE, TRUE);
             CHECK(!depth.ensure(d));
+            CHECK(!depth.protectForeground(d));
             d->SetRenderState(D3DRS_STENCILENABLE, FALSE);
         }
         d->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
@@ -874,7 +876,7 @@ int main() {
                 // in export order, including the venue floor below the canvas.
                 const float overhead[] = {1.f/48,0,0,0, 0,0,1.f/36,0, 0,-.02f,0,.5f, 0,0,0,1};
                 int referenceInk = 0;
-                for (int pass = 0; pass < 16; ++pass) {
+                for (int pass = 0; pass < 20; ++pass) {
                     broadcast = !(pass & 2);
                     studio.select(code).dim = (pass & 4) ? 3 : 0;
                     DWORD write = !(pass & 1);
@@ -883,7 +885,12 @@ int main() {
                     CHECK(SUCCEEDED(d->BeginScene()));
                     d->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1, 0);
                     d->SetVertexShader(skinVS);
-                    d->SetVertexShaderConstantF(0, overhead, 4);
+                    // Stress a perspective view with a very short near plane on D16.
+                    const float nearZ = .0015f, q = 2000.f / (2000.f - nearZ);
+                    const float perspective[] = {1.5f,0,0,0, 0,1.6f,-1.2f,0,
+                        0,-.6f*q,-.8f*q,(100-nearZ)*q, 0,-.6f,-.8f,100};
+                    detection = {};
+                    d->SetVertexShaderConstantF(0, pass >= 16 ? perspective : overhead, 4);
                     d->SetPixelShader(nullptr);
                     d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
                     d->SetRenderState(D3DRS_ZENABLE, depth);
@@ -900,14 +907,22 @@ int main() {
                     CHECK(SUCCEEDED(d->EndScene()));
                     CHECK(SUCCEEDED(d->GetRenderTargetData(rt, read)));
                     CHECK(SUCCEEDED(read->LockRect(&l, nullptr, D3DLOCK_READONLY)));
-                    int ink = 0;
+                    int ink = 0, mat = 0;
                     for (int y = 50; y < 190; ++y)
                         for (int x = 90; x < 230; ++x)
-                            ink += (((DWORD *)((BYTE *)l.pBits + y * l.Pitch))[x] & 0xffffff) == 0x4d331c;
+                        {
+                            DWORD color = ((DWORD *)((BYTE *)l.pBits + y * l.Pitch))[x] & 0xffffff;
+                            ink += color == 0x4d331c;
+                            mat += color == 0xc5b7a2;
+                        }
                     read->UnlockRect();
-                    printf("Main arena %d pass %d ink %d bound %u\n", code, pass, ink, probe.bound);
+                    printf("Main arena %d pass %d ink %d bound %u mat %d\n", code, pass, ink, probe.bound, mat);
                     if (!pass) referenceInk = ink;
-                    CHECK(ink > 500 && ink == referenceInk);
+                    if (pass < 16) CHECK(ink > 500 && ink == referenceInk);
+                    else CHECK(mat > 11000 && ink > 200);
+                    CHECK(detection.canvas == 1 && detection.floors == 2 && detection.strict == 2);
+                    CHECK(detection.format == D3DFMT_D16 && detection.gap >= 0);
+                    CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZFUNC, &restored)) && restored == D3DCMP_LESSEQUAL);
                     CHECK(probe.depthRepairs == ((depth && write) ? 0u : count));
                     CHECK(SUCCEEDED(d->GetRenderState(D3DRS_ZENABLE, &restored)) && restored == depth);
                     if (broadcast) feed.finish();

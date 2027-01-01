@@ -69,6 +69,7 @@ template <size_t N> class ReplayState {
 class ArenaDepth {
     Device *device = nullptr;
     DWORD depth = 0, write = 0;
+    bool strict = false, restoreDepth = false;
 
   public:
     bool ensure(Device *d) {
@@ -81,14 +82,29 @@ class ArenaDepth {
         Ref<IDirect3DSurface9> surface;
         if (FAILED(d->GetDepthStencilSurface(&surface.p)) || !surface.p)
             return false;
+        restoreDepth = true;
         device = d;
         return (depth || SUCCEEDED(d->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE))) &&
                (write || SUCCEEDED(d->SetRenderState(D3DRS_ZWRITEENABLE, TRUE)));
     }
+    // The floor and distant enclosure are drawn after the ring. When two
+    // fragments quantize to the same depth, keep the foreground fragment.
+    bool protectForeground(Device *d) {
+        DWORD mask, stencil, func;
+        if (FAILED(d->GetRenderState(D3DRS_ZFUNC, &func)) || func != D3DCMP_LESSEQUAL ||
+            FAILED(d->GetRenderState(D3DRS_COLORWRITEENABLE, &mask)) || (mask & 7) != 7 ||
+            FAILED(d->GetRenderState(D3DRS_STENCILENABLE, &stencil)) || stencil ||
+            FAILED(d->SetRenderState(D3DRS_ZFUNC, D3DCMP_LESS)))
+            return false;
+        strict = true;
+        device = d;
+        return true;
+    }
     ~ArenaDepth() {
         if (!device) return;
-        if (!write) device->SetRenderState(D3DRS_ZWRITEENABLE, write);
-        if (!depth) device->SetRenderState(D3DRS_ZENABLE, depth);
+        if (strict) device->SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+        if (restoreDepth && !write) device->SetRenderState(D3DRS_ZWRITEENABLE, write);
+        if (restoreDepth && !depth) device->SetRenderState(D3DRS_ZENABLE, depth);
     }
 };
 struct Draw {

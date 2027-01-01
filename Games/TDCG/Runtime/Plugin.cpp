@@ -29,6 +29,23 @@ DWORD last = 0;
 unsigned feedCheck = 0;
 int skinCount = 0;
 struct Detection {
+    unsigned canvas = 0, floors = 0, strict = 0, format = 0;
+    float gap = -1;
+    void observe(skyline::Device *d, const float *m, float scale) {
+        ++canvas;
+        skyline::Ref<IDirect3DSurface9> z;
+        D3DSURFACE_DESC desc{};
+        D3DVIEWPORT9 viewport{};
+        if (FAILED(d->GetDepthStencilSurface(&z.p)) || !z.p || FAILED(z.p->GetDesc(&desc)) ||
+            FAILED(d->GetViewport(&viewport)))
+            return;
+        format = desc.Format;
+        double y = -10.1 * scale;
+        double w = m[15], below = w + y * m[13];
+        if (w > 0 && below > 0)
+            gap = float(std::abs((m[11] + y * m[9]) / below - m[11] / w) *
+                        (viewport.MaxZ - viewport.MinZ));
+    }
     unsigned triangles = 0, shaders = 0, live = 0, bodies = 0;
 };
 Detection detection;
@@ -169,8 +186,14 @@ bool process(skyline::Device *d, skyline::Draw call) {
                 skyline::ArenaDepth depth;
                 if (type <= 3 && depth.ensure(d))
                     ++probe.depthRepairs;
+                if (type <= 3 && replacement.device && probe.surface == 2 && depth.protectForeground(d))
+                    ++detection.strict;
                 skip = frame.background(d, call, type);
                 feed.shown |= projected && skip;
+                if (skip && replacement.device && type <= 3) {
+                    if (probe.surface == 1) detection.observe(d, frame.rows, r.scale);
+                    if (probe.surface == 2) ++detection.floors;
+                }
             } else if (SUCCEEDED(d->GetVertexShaderConstantF(0, frame.rows, 4))) {
                 frame.code = type;
                 d->GetViewport(&frame.viewport);
@@ -350,19 +373,21 @@ void end(effect_runtime *rt) {
     controls(rt, map, dt);
     bool read = frame.finish(dt);
     if (!last || report || toggle || checkFeed || (map && map != previousMap) || now / 5000 != last / 5000) {
-        char msg[600];
+        char msg[768];
         std::snprintf(msg, sizeof(msg),
                       "Skyline Contact | enabled=%d map=%d skin=%d draws=%d depth=%d contacts=%d "
                       "feed=%d actors=%d triangles=%u vs=%u live=%u bones=%u "
                       "candidate=%u sampled=%u mesh=%u ropes=%u bound=%u paintSwap=%u paintMissing=%u arenaDepthFix=%u "
                       "camera=%d sceneDraws=%u depthOnly=%u panelTries=%u displayed=%d "
-                      "actorWvp=%u actorFailed=%u actorMiss=%u material=game flipped=%u stencil=%u",
+                      "actorWvp=%u actorFailed=%u actorMiss=%u material=game flipped=%u stencil=%u "
+                      "canvas=%u floor=%u strict=%u zfmt=%u zGap=%.8g",
                       int(enabled), map, skinCount, count, int(read), frame.contacts,
                       int(broadcast), feed.actors, detection.triangles, detection.shaders,
                       detection.live, detection.bodies, probe.candidates, probe.samples,
                       probe.matched, probe.ropes, probe.bound, probe.redirected, probe.missing, probe.depthRepairs,
                       feed.live, feed.sceneDraws, feed.skippedDepth, feed.panelAttempts, int(feed.shown),
-                      feed.actorNamed, feed.actorFailed, feed.actorMiss, feed.flipped, feed.stencilDraws);
+                      feed.actorNamed, feed.actorFailed, feed.actorMiss, feed.flipped, feed.stencilDraws,
+                      detection.canvas, detection.floors, detection.strict, detection.format, detection.gap);
         info(msg);
     }
     if (!enabled && (!map || studio.rigs[map - 2].spot != 2))
