@@ -64,6 +64,27 @@ static class VerifyPhotoItems
         PhotoBGData.bg_data_.Add(seed);
         PhotoBGData.category_list_.Add(seed.category, new List<PhotoBGData> { seed });
         SkylineSet active = null;
+#if VENUE_PACKS
+        var venues = new VenueCatalog();
+        venues.Scan(path);
+        venues.Entries.Add(new VenueCatalog.Entry { Id = 932000, Key = "Harbor", Title = "Harbor - Ring", Layout = "Ring" });
+        PhotoHooks.Configure(venues);
+        PhotoHooks.Install(delegate (string name) {
+            active = PhotoSets.Load(path, name, 11);
+            return active.Root;
+        }, delegate { active.Dispose(); active = null; });
+        PhotoHooks.Register();
+        Require(PhotoBGData.bg_data_.Count == 7 && PhotoBGData.category_list_["Studio"].Count == 7, "catalog");
+        Require(!PhotoHooks.Select(manager, "Harbor - Ring") && venues.Selected == "Harbor", "additional venue");
+        Require(!PhotoHooks.Select(manager, "Skyline Boxing - Training") && venues.Selected == "", "original venue");
+        Require(PhotoHooks.Select(manager, "ordinary") && active == null, "leave catalog");
+        manager.DeleteBg();
+        PhotoHooks.Uninstall();
+        PhotoHooks.Configure(null);
+        PhotoBGData.bg_data_.RemoveRange(1, 6);
+        PhotoBGData.category_list_["Studio"].RemoveRange(1, 6);
+        Debug.Log("SKYLINE NATIVE CATALOG PASS select ring, training, stock");
+#endif
         PhotoHooks.Install(delegate (string name)
         {
             active = PhotoSets.Load(path, name, 11);

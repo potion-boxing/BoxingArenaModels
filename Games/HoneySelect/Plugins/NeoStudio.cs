@@ -6,6 +6,10 @@ namespace Potion.Boxing
 {
     public sealed partial class NeoStudio : MonoBehaviour
     {
+#if VENUE_PACKS
+        readonly VenueCatalog venues = new VenueCatalog();
+        static string MapDirectory { get { return Path.Combine(Path.GetDirectoryName(typeof(NeoStudio).Assembly.Location), "SkylineBoxingHS1"); } }
+#endif
         SkylineSet current;
         SceneReset reset;
         const float DefaultScale = 1f;
@@ -51,7 +55,17 @@ namespace Potion.Boxing
             }
         }
 
-        void OnDisable() { Disconnect(); Clear(); }
+        void OnDisable()
+        {
+#if VENUE_PACKS
+            NativePicker.Detach();
+#endif
+            Disconnect();
+            Clear();
+        }
+#if VENUE_PACKS
+        float refreshAt;
+#endif
 
         void Show(string name)
         {
@@ -61,8 +75,12 @@ namespace Potion.Boxing
                 int layer = LayerMask.NameToLayer("Map");
                 var camera = Camera.main;
                 if (layer < 0 || (camera && (camera.cullingMask & (1 << layer)) == 0)) layer = 0;
+#if VENUE_PACKS
+                next = StudioSet.Load(venues.DirectoryFor(MapDirectory), name, layer);
+#else
                 var plugins = Path.GetDirectoryName(typeof(NeoStudio).Assembly.Location);
                 next = StudioSet.Load(Path.Combine(plugins, "SkylineBoxingHS1"), name, layer);
+#endif
                 next.Place(focus, scale);
                 Clear();
                 current = next;
@@ -80,6 +98,13 @@ namespace Potion.Boxing
 
         void Update()
         {
+#if VENUE_PACKS
+            if (Time.realtimeSinceStartup >= refreshAt)
+            {
+                refreshAt = Time.realtimeSinceStartup + 1f;
+                NativePicker.Refresh();
+            }
+#endif
             if (pendingLoad) RestoreScene();
             if (StudioCore.Pressed(KeyCode.Backspace) || StudioCore.Pressed(KeyCode.Alpha0) ||
                 StudioCore.Pressed(KeyCode.Keypad0))
@@ -102,10 +127,13 @@ namespace Potion.Boxing
                 if (!current.Root || reset.Changed()) Clear();
                 else StudioCore.Poll();
             }
+#if !VENUE_PACKS
             if (StudioCore.Pressed(KeyCode.Alpha1)) Show("Arena");
             else if (StudioCore.Pressed(KeyCode.Alpha2)) Show("Training");
             else if (StudioCore.Pressed(KeyCode.Alpha3)) Show("WeighIn");
-            else if (current != null)
+            else
+#endif
+            if (current != null)
             {
                 if (StudioCore.Pressed(KeyCode.Alpha4)) current.Toggle("Crowd");
                 else if (StudioCore.Pressed(KeyCode.Alpha5)) current.Toggle("Ceiling");

@@ -17,6 +17,9 @@ namespace Potion.Boxing
 #endif
     public sealed class PhotoStudio : BaseUnityPlugin
     {
+#if VENUE_PACKS
+        readonly VenueCatalog venues = new VenueCatalog();
+#endif
         SkylineSet active;
         const float DefaultScale = 1f;
         PhotoSets sets;
@@ -41,6 +44,10 @@ namespace Potion.Boxing
 #endif
             sets = new PhotoSets(Path.GetDirectoryName(Info.Location));
 #if !CM3D2
+#if VENUE_PACKS
+            venues.Scan(Path.GetDirectoryName(Info.Location));
+            PhotoHooks.Configure(venues);
+#endif
             PhotoHooks.Install(delegate (string name) { Show(name); return active == null ? null : active.Root; }, Clear);
 #endif
         }
@@ -63,6 +70,10 @@ namespace Potion.Boxing
             else Show(name);
         }
 
+#if VENUE_PACKS
+        void OnEnable() { NativePicker.Install(venues, Path.GetDirectoryName(Info.Location), Show, Clear); }
+        void OnDestroy() { NativePicker.Detach(); }
+#endif
         void OnLevelWasLoaded(int level) { OnStageExit(); }
         void OnDisable() { OnStageExit(); }
         void OnStageExit()
@@ -100,10 +111,14 @@ namespace Potion.Boxing
                 int layer = LayerMask.NameToLayer("Map");
                 if (layer < 0 || (Camera.main && (Camera.main.cullingMask & (1 << layer)) == 0))
                     layer = 0;
+#if VENUE_PACKS
+                next = PhotoSets.Load(venues.DirectoryFor(Path.GetDirectoryName(Info.Location)), name, layer);
+#else
                 if (name == "Venue" || name == "Arena" || name == "Ring")
                     next = PhotoSets.Load(Path.GetDirectoryName(Info.Location), name, layer);
                 else
                     next = StudioSet.Load(Path.GetDirectoryName(Info.Location), name, layer);
+#endif
                 PhotoSets.PlaceBackground(next, name, focus, scale);
                 layout = name;
                 Clear();
@@ -125,12 +140,14 @@ namespace Potion.Boxing
             if (!(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) ||
                 !(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))) return;
             if (removeBackground.Value != KeyCode.None && Input.GetKeyDown(removeBackground.Value)) Shortcut(null);
+#if !VENUE_PACKS
             else if (Input.GetKeyDown(KeyCode.Alpha1)) Shortcut("Arena");
             else if (Input.GetKeyDown(KeyCode.Alpha2)) Shortcut("Training");
             else if (Input.GetKeyDown(KeyCode.Alpha3)) Shortcut("WeighIn");
 #if CM3D2
             else if (Input.GetKeyDown(KeyCode.V)) Shortcut("Venue");
             else if (Input.GetKeyDown(KeyCode.I)) Shortcut("Ring");
+#endif
 #endif
             else if (active != null && active.Root)
             {

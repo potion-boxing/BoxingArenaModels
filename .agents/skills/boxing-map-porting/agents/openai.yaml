@@ -1,0 +1,4 @@
+interface:
+  display_name: "Boxing Map Porting"
+  short_description: "Build and verify boxing venue mods across 11 targets"
+  default_prompt: "Use $boxing-map-porting to prepare and verify a map port for the requested games."

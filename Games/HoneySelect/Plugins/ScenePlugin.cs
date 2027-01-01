@@ -14,6 +14,9 @@ namespace Potion.Boxing
 
         void OnEnable()
         {
+#if VENUE_PACKS
+            NativePicker.Install(venues, MapDirectory, Show, Clear);
+#endif
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
                 var api = assembly.GetType("HSExtSave.HSExtSave", false);
@@ -74,6 +77,9 @@ namespace Potion.Boxing
             {
                 if (pendingLoad || current == null || !current.Root || reset.Changed()) return;
                 var state = new VenueSettings();
+#if VENUE_PACKS
+                state.venue = venues.Selected;
+#endif
                 state.Capture(current, focus, scale, GetComponent<LightingPlugin>(),
                     GetComponent<BroadcastPlugin>(), ActivePanel());
                 writer.WriteString(JsonUtility.ToJson(state));
@@ -91,12 +97,18 @@ namespace Potion.Boxing
             scale = DefaultScale;
             try
             {
+#if VENUE_PACKS
+                venues.Selected = "";
+#endif
                 if (String.IsNullOrEmpty(json)) return;
                 if (json.Length > 524288) throw new FormatException("Oversized settings");
                 var state = JsonUtility.FromJson<VenueSettings>(json);
                 state.Validate();
                 focus = state.focus;
                 scale = state.scale;
+#if VENUE_PACKS
+                venues.Selected = state.venue ?? "";
+#endif
                 Show(state.map);
                 if (current != null) state.Apply(current, GetComponent<LightingPlugin>(),
                     GetComponent<BroadcastPlugin>(), ActivePanel());

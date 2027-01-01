@@ -16,6 +16,9 @@ namespace Potion.Boxing
 
         public int version, preset, shot, width, fps;
         public string map;
+#if VENUE_PACKS
+        public string venue;
+#endif
         public float scale, power, spot, actor, pitch, yaw, intensity, radius, range, fov, interval;
         public bool focus, crowd, ceiling, walls, photo, ringOnly, entrances, live, automatic;
         public Color tint, red, blue;
