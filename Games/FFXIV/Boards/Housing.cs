@@ -11,6 +11,7 @@ internal sealed unsafe class Housing(IActorSource actors)
     readonly HashSet<nint> children = new();
     nint worldId;
     long nextScan, nextStatus;
+    public string BoardStatus => rooms[0].Detection;
     public Arena? ArenaPose => rooms[0].Frame;
     public string Status { get; private set; } = "Waiting for GPose";
     public bool Active => worldId != 0;
@@ -43,7 +44,12 @@ internal sealed unsafe class Housing(IActorSource actors)
             var path = model->FileName.AsSpan();
             foreach (var room in rooms)
                 if (Arena.FileMatches(path, room.Suffix))
-                    room.Observe(bg, model->GetMaterialFileNameBySlot(0).AsSpan());
+                {
+                    var material = model->GetMaterialFileNameBySlot(0).AsSpan();
+                    if (!Arena.Matches(material) && !Arena.FileMatches(material, "skyline_auto.mtrl"u8))
+                        material = model->GetMaterialPathBySlot(0).AsSpan();
+                    room.Observe(bg, material);
+                }
         }
     }
 
@@ -103,7 +109,10 @@ internal sealed unsafe class Housing(IActorSource actors)
         public readonly byte[] Suffix = System.Text.Encoding.ASCII.GetBytes($"fun_b0_m{slot}.mdl");
         readonly ScaleState scale = new();
         nint current, candidate, model, nextModel;
-        bool duplicate, auto, seen;
+        bool duplicate, auto, seen, matched, recognized;
+        public string Detection => duplicate ? "Multiple Arenas. Keep one visible." :
+            !matched ? "0756 model not found" : !recognized ? "0756 material not recognized" :
+            candidate == 0 ? "0756 hidden" : "Invalid Arena transform";
         Segments? pieces;
         public bool HasRopes => pieces != null;
         public Arena? Frame { get; private set; }
@@ -112,15 +121,17 @@ internal sealed unsafe class Housing(IActorSource actors)
         public void Begin()
         {
             candidate = nextModel = 0;
-            duplicate = auto = seen = false;
+            matched = recognized = duplicate = auto = seen = false;
         }
 
         public void Observe(BgObject* bg, ReadOnlySpan<byte> material)
         {
+            matched = true;
             bool live = slot != "0759" && Arena.FileMatches(material, "skyline_auto.mtrl"u8);
             if (!live && !Arena.Matches(material)) return;
+            recognized = true;
             if (current == (nint)bg && model == (nint)bg->ModelResourceHandle) seen = true;
-            if (!bg->IsVisible) return;
+            if (!bg->IsVisible || candidate == (nint)bg) return;
             if (candidate != 0) duplicate = true;
             candidate = (nint)bg;
             nextModel = (nint)bg->ModelResourceHandle;

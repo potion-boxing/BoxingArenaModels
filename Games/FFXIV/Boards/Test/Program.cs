@@ -6,6 +6,8 @@ using SkylineBoards;
 Lifecycle.Run();
 if (!Arena.Candidate(@"D:\mods\poses\FUN_B0_M0756.MDL"u8)
     || !Arena.Matches("files\\SKYLINE_00.MTRL\0"u8)
+    || !Arena.Candidate("|collection|fun_b0_m0756.mdl\0padding"u8)
+    || !Arena.Matches("|collection|skyline_00.mtrl"u8)
     || Arena.Matches("other_skyline_00.mtrl"u8)
     || Arena.Candidate("other_fun_b0_m0756.mdl"u8))
     throw new Exception("redirected model or material name");

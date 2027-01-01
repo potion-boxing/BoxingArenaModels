@@ -5,7 +5,7 @@ Skyline Boards is required for the supported Housing setup. This Dalamud API 15 
 1. Extract to a permanent folder. In Dalamud Settings → Experimental → Dev Plugin Locations, add SkylineBoards.dll. Keep SkylineBoards.json beside it. Enable Skyline Boards in the plugin installer. No Skyline Live is needed. Enable Brio for rope contact.
 2. Enable the Housing Arena PMP in Penumbra. Load one Level Checker Replica (0756) and enter GPose. No commands or F8 are needed for automatic operation. Use the settings gear to toggle Automatic GPose broadcast. It defaults to on and remembers the choice.
 3. Move the camera. Front-facing panels follow the view. The settings window shows the projected count. If it keeps waiting, check the collection, remove duplicate arenas, reload the furnishing, and check that the model is visible. The plugin looks for a loaded Skyline Housing model in the scene, including up to eight nested levels. With settings open, compare the Skyline feed preview with the boards. A static empty ring is a bundled still, not proof that the live overlay is running. For screenshots use a capture method that includes Dalamud.
-4. Removing the arena or leaving GPose stops automatic capture. Only the current game view is available. This is a screen overlay with no depth occlusion. In-game testing is pending.
+4. With automatic broadcast enabled, opening settings keeps a live preview even without a match. If placement fails, lock your camera, click Place live board and press F8 over each inside corner clockwise from top left. Repeat per panel. Resume automatic placement clears manual panels. Closing settings without an arena stops automatic capture. Only the current game view is available. This is a screen overlay with no depth occlusion. In-game testing is pending.
 
 ## GPose ropes and scale
 
@@ -23,9 +23,11 @@ This overlay draws over foreground objects. Keep the panels unobstructed. Use a 
 
 압축을 풀고 Dalamud API 15 설정 → Experimental → Dev Plugin Locations에 SkylineBoards.dll을 추가하세요. JSON은 옆에 두고 플러그인 목록에서 Skyline Boards를 켜세요.
 
-Penumbra에서 Housing Arena를 활성화하고 Level Checker Replica(0756)를 하나만 불러온 뒤 GPose에 진입하세요. 기본 자동 모드에서는 명령어나 F8 없이 카메라를 따라 최대 8면에 표시됩니다. Dalamud 플러그인 설정의 Automatic GPose broadcast로 켜고 끌 수 있습니다. 맵을 제거하거나 GPose에서 나오면 자동 캡처가 종료됩니다.
+Penumbra에서 Housing Arena를 활성화하고 Level Checker Replica(0756)를 하나만 불러온 뒤 GPose에 진입하세요. 기본 자동 모드에서는 명령어나 F8 없이 카메라를 따라 최대 8면에 표시됩니다. Dalamud 플러그인 설정의 Automatic GPose broadcast로 켜고 끌 수 있습니다. 설정이 열려 있으면 맵 감지 대기 중에도 미리보기가 유지됩니다. GPose 종료 시 캡처가 끝납니다.
 
 감지 대기가 계속되면 해당 컬렉션과 아레나 중복을 확인하고 가구를 다시 불러오세요. 실제 클라이언트에서 자동 감지는 검증 전입니다. 최대 8단계까지 중첩된 가구를 찾습니다. 설정창에서 Skyline feed preview와 전광판을 비교하세요. 빈 링이 고정되어 보이면 기본 정지 이미지일 수 있습니다. 스크린샷에는 Dalamud 오버레이가 포함되어야 합니다.
+
+명령어 없이 수동 배치하려면 설정의 Place live board를 누르고 아래 순서로 F8을 누르세요. Resume automatic placement로 자동 배치에 복귀합니다.
 
 수동 모드에서만 GPose에서 카메라를 고정하고 /skyboard setup 입력 후 전광판 안쪽 좌상단 → 우상단 → 우하단 → 좌하단 순서로 마우스를 올려 F8을 각각 누르세요. 여러 면은 setup을 반복하세요. /skyboard live는 현재 화면 중앙 16:9 영역을 비춥니다. 다른 각도 사진은 먼저 /skyboard still로 잡고 잠시 후 촬영 구도로 이동해 setup을 실행하세요. /skyboard hide는 화면만 끄고 /skyboard off는 위치까지 지웁니다. /skyboard auto로 자동 설정에 복귀합니다.
 

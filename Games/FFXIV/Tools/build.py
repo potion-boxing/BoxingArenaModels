@@ -25,7 +25,7 @@ HOUSING = {
     'Training': ('0758', 'Fat Cat Bank'),
     'WeighIn': ('0759', 'Tree Slice Tower'),
 }
-HOUSING_VERSION = '0.3.2'
+HOUSING_VERSION = '0.3.3'
 
 
 def encode(data):
@@ -137,6 +137,7 @@ def build(title, folder, info, *, probe=False):
             layout, sheet = venue.atlas(images)
         else:
             layout = show.atlas(images) if arena else {}
+        ink = None
         pending = []
         for _ in range(read('I')[0]):
             group = block().decode()
@@ -167,6 +168,10 @@ def build(title, folder, info, *, probe=False):
             if image >= 0:
                 v[:, 7] = 1 - v[:, 7]
                 if compact and image in layout:
+                    if image == 0 and group == 'Ring' and v[:, 6].max() < 2 / 3:
+                        assert ink is None
+                        ink = v
+                        continue
                     if image == 0:
                         # The original tint is baked into the atlas for both ink batches.
                         tint = np.ones(3)
@@ -193,6 +198,18 @@ def build(title, folder, info, *, probe=False):
             for_map.setdefault(key, set()).add(tuple(tint))
             pending.append((v, faces, key, tint, group))
         assert f.read() == b'END!'
+    if compact:
+        assert ink is not None
+        # Append to the solid-colour batches so rope ranges retain their offsets.
+        slot = len(swatches)
+        assert slot < side_len**2
+        y, x = divmod(slot, side_len)
+        palette[y, x] = dark_palette[y, x] = [16, 34, 57, 255]
+        uv = ((x + .5) / side_len, (y + .5) / side_len)
+        letters, strokes = venue.canvas_ink(ink, images[0][1], uv)
+        solid_key = next(key for key in for_map if key[0] < 0)
+        pending.append((letters, strokes, solid_key, np.ones(3), 'Ring'))
+        meta['canvasStrokes'] = len(strokes) // 2
     triangles = sum(len(f) for _, f, _, _, _ in pending)
     if compact:
         meta['originalTriangles'] = info['triangles']

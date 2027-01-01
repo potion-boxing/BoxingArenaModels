@@ -62,6 +62,8 @@ public sealed class Plugin : IDalamudPlugin
 
     void OpenSettings() => settingsOpen = true;
 
+    static readonly string[] CornerLabels = ["top left", "top right", "bottom right", "bottom left"];
+
     void DrawSettings()
     {
         if (!settingsOpen) return;
@@ -81,8 +83,26 @@ public sealed class Plugin : IDalamudPlugin
             ImGui.TextUnformatted(failed ? "Capture failed. Toggle to retry." :
                 manual ? (image == null && !setup ? "Paused until GPose exit" : "Manual session") : !settings.Automatic ? "Off" :
                 !client.IsGPosing ? "Waiting for GPose" :
-                !arena.HasValue ? "Waiting for one visible Housing Arena" :
+                !arena.HasValue ? housing.BoardStatus :
                 image == null ? "Starting capture" : $"Projected panels: {visible} / 8");
+            if (client.IsGPosing)
+            {
+                if (setup)
+                    ImGui.TextUnformatted($"F8 at {CornerLabels[corners.Count]} ({corners.Count + 1}/4)");
+                else if (boards.Count < 8 && ImGui.Button("Place live board"))
+                {
+                    Command("", "setup");
+                    Release();
+                    failed = false;
+                    live = start = true;
+                }
+                if ((manual || failed) && ImGui.Button("Resume automatic placement"))
+                {
+                    Stop();
+                    settings.Automatic = true;
+                    api.SavePluginConfig(settings);
+                }
+            }
         }
         ImGui.End();
     }
@@ -94,7 +114,7 @@ public sealed class Plugin : IDalamudPlugin
             if (!f.IsFrameworkUnloading && housing.Active) housing.Stop();
             housingFailed = false;
             scale = 1;
-            if (manual || arena.HasValue || failed) Stop();
+            if (manual || arena.HasValue || failed || start || pending != null || image != null) Stop();
             return;
         }
         if (housingFailed) return;
@@ -103,7 +123,7 @@ public sealed class Plugin : IDalamudPlugin
             housing.Update(scale, (float)f.UpdateDelta.TotalSeconds, Environment.TickCount64);
             if (!settings.Automatic || manual || failed) return;
             arena = housing.ArenaPose;
-            if (!arena.HasValue)
+            if (!arena.HasValue && !settingsOpen)
             {
                 if (image != null || pending != null || start) Release();
                 visible = 0;
@@ -113,8 +133,7 @@ public sealed class Plugin : IDalamudPlugin
         }
         catch (Exception e)
         {
-            Release();
-            failed = true;
+            if (!manual) Stop();
             housingFailed = true;
             housing.Stop();
             chat.Print("Housing detection stopped: " + e.Message);
@@ -175,7 +194,7 @@ public sealed class Plugin : IDalamudPlugin
                 {
                     boards.Add(corners.ToArray());
                     setup = false;
-                    chat.Print($"Board {boards.Count} set. Use /skyboard live or still.");
+                    chat.Print(live ? $"Board {boards.Count} set." : $"Board {boards.Count} set. Use /skyboard live or still.");
                 }
                 else chat.Print("Invalid corners. Start again at top left.");
                 corners.Clear();

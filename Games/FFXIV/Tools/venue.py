@@ -124,3 +124,45 @@ def prioritize(parts, spans, materials):
     assert len(parts) <= 9 and len(materials) <= 6
     assert sum(len(p[0]) for p in parts) < 320000
     assert sum(p[1].size for p in parts) < 1048576
+
+
+def canvas_ink(vertices, image, swatch):
+    """Turn the two canvas print quads into opaque, palette-coloured letter strokes."""
+    assert vertices.shape == (8, 8)
+    mask = Image.open(BytesIO(image)).getchannel('A')
+    quads = []
+    for word in vertices.reshape(2, 4, 8):
+        uv = word[:, 6:]
+        low, high = uv.min(0), uv.max(0)
+        assert high[0] <= 2 / 3
+        corners = word[np.argsort((uv[:, 1] > low[1]).astype(int) * 2 + (uv[:, 0] > low[0])), :3]
+        origin, right, bottom, _ = corners
+        box = tuple(np.r_[low, high] * np.tile(mask.size, 2))
+        pixels = np.array(mask.resize((512, 64), Image.Resampling.BOX, box=box)) >= 128
+        # Merge identical spans across rows to keep the geometry compact.
+        quads_word = []
+        runs = {}
+        for y, row in enumerate(pixels):
+            active = set()
+            for start, stop in np.flatnonzero(np.diff(np.r_[False, row, False])).reshape(-1, 2):
+                key = (start, stop)
+                active.add(key)
+                if key not in runs:
+                    runs[key] = [start, y, stop, y + 1]
+                    quads_word.append(runs[key])
+                else:
+                    runs[key][3] = y + 1
+            runs = {k: runs[k] for k in active}
+        assert len(quads_word) > 20
+        rect = np.asarray(quads_word)
+        s = rect[:, [0, 0, 2, 2]].reshape(-1, 1) / 512
+        t = rect[:, [1, 3, 3, 1]].reshape(-1, 1) / 64
+        quads.append(origin + (right - origin) * s + (bottom - origin) * t)
+    points = np.vstack(quads)
+    attrs = np.broadcast_to([0, 1, 0, *swatch], (len(points), 5))
+    mesh = np.column_stack((points, attrs)).astype('<f4')
+    indices = np.arange(len(points)).reshape(-1, 4)[:, [[0, 1, 2], [0, 2, 3]]].reshape(-1, 3)
+    a, b, c = points[indices[0]]
+    if np.cross(b - a, c - a)[1] < 0:
+        indices = indices[:, ::-1]
+    return mesh, indices.astype('<u2')

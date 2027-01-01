@@ -99,6 +99,16 @@ def check_show(archive):
             head = [unpack_from('<H2xIH', raw, base + 36 * k) for k in range(5)]
             assert [mid for _, _, mid in head] == [0, 2, 1, 5, 4]
             assert head[3][:2] == (32, 48) and head[4][:2] == ((512, 768) if lamps else (80, 120))
+            if info.get('canvasStrokes'):
+                n = 4 * info['canvasStrokes']
+                block = base + 36 * (count - 1)
+                nv, _, mid = unpack_from('<H2xIH', raw, block)
+                offset = unpack_from('<I', raw, block + 20)[0]
+                assert mid == 0 and nv >= n >= 400
+                ink = np.frombuffer(raw, 'u1', nv * 40, vo + offset).reshape(nv, 40)[-n:]
+                xyz = ink[:, :12].view('<f4')
+                assert np.allclose(xyz[:, 1], .0005, atol=.0001)
+                assert max(np.ptp(xyz[:, [0, 2]], axis=0)) > 2
             if lamps:
                 offset = unpack_from('<I', raw, base + 36 * 4 + 20)[0]
                 rows = np.frombuffer(raw, 'u1', 512 * 40, vo + offset).reshape(512, 40)
@@ -235,7 +245,7 @@ def check(archive, title):
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Assertions required')
-    bundle_path = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT / 'SkylineBoxing-FFXIV-Housing-0.3.2.zip'
+    bundle_path = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT / 'SkylineBoxing-FFXIV-Housing-0.3.3.zip'
     with ZipFile(bundle_path) as bundle:
         for title in ('Arena', 'Training', 'WeighIn'):
             with ZipFile(BytesIO(bundle.read(f'SkylineBoxing-FFXIV-Housing-{title}.pmp'))) as archive:

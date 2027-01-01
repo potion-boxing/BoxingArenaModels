@@ -7,8 +7,9 @@ internal readonly record struct Arena(Vector3 Origin, Quaternion Rotation, Vecto
 {
     public static bool FileMatches(ReadOnlySpan<byte> path, ReadOnlySpan<byte> file)
     {
-        path = path.TrimEnd((byte)0);
-        return System.Text.Ascii.EqualsIgnoreCase(path[(path.LastIndexOfAny((byte)'/', (byte)'\\') + 1)..], file);
+        int end = path.IndexOf((byte)0);
+        if (end >= 0) path = path[..end];
+        return System.Text.Ascii.EqualsIgnoreCase(path[(path.LastIndexOfAny((byte)'/', (byte)'\\', (byte)'|') + 1)..], file);
     }
 
     public static bool Candidate(ReadOnlySpan<byte> path) => FileMatches(path, "fun_b0_m0756.mdl"u8);
