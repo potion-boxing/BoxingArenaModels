@@ -24,6 +24,35 @@ namespace Studio { public sealed class CameraControl : MonoBehaviour { } }
 
 public static class VerifyContact
 {
+    public static void VerifyHeld(RopeRig rig)
+    {
+        var sim = new RopeContact(rig);
+        rig.Reset(-1);
+        rig.Hold();
+        Check(!rig.Held, "no empty hold");
+        var rest = rig.Node(3, 12);
+        sim.Begin();
+        sim.Sample(rig.Root.InverseTransformPoint(rest) - Vector3.right * .04f, .15f, Vector3.zero, false);
+        sim.Step(1f / 30);
+        var bent = rig.Node(3, 12);
+        rig.Hold();
+        Check(rig.Held && (bent - rest).magnitude > .01f, "hold live contact");
+        sim.Clear();
+        rig.Save();
+        rig.SetFree(true);
+        rig.Release();
+        rig.SetFree(false);
+        Check(rig.Held && (rig.Node(3, 12) - bent).magnitude < .0001f, "park held pose");
+        rig.Release();
+        rig.Load();
+        Check(rig.Held && (rig.Node(3, 12) - bent).magnitude < .0001f, "saved hold");
+        rig.Release();
+        sim.Begin();
+        sim.Step(1f / 30);
+        Check(!rig.Held && (rig.Node(3, 12) - rest).magnitude < .0001f, "release held pose");
+        Debug.Log("SKYLINE HOLD PASS " + rig.Root.name);
+    }
+
     const float Dt = 1f / 60f;
     static void Check(bool value, string name)
     {
@@ -267,6 +296,18 @@ public static class VerifyContact
         }
         Settle(panel);
         Check((rig.Node(3, 12) - held).magnitude < .0001f, "stable hold");
+        var selected = panel.SceneRig(Array.IndexOf(RopeRig.Rings, name));
+        selected.Hold();
+        actor.localPosition = Vector3.left;
+        Settle(panel);
+        Check(selected.Held && (rig.Node(3, 12) - held).magnitude < .0001f, "hold after actor moves");
+        panel.SetAutomatic(false);
+        Check((rig.Node(3, 12) - held).magnitude < .0001f, "hold while automatic off");
+        selected.Release();
+        Check((rig.Node(3, 12) - top).magnitude < .0001f, "manual after release");
+        actor.localPosition = Vector3.zero;
+        panel.SetAutomatic(true);
+        Settle(panel);
         actor.localPosition = Vector3.left;
         panel.Simulate(Dt);
         Check(rig.Node(3, 12).x < held.x && rig.Node(3, 12).x > top.x, "damped release");
@@ -380,6 +421,7 @@ public static class VerifyContact
         UnityEngine.Object.DestroyImmediate(standing.gameObject);
         Debug.Log("SKYLINE FOUR HEIGHTS PASS " + name);
 
+        VerifyHeld(rig);
         var sim = new RopeContact(rig);
         for (int line = 0; line < 16; ++line)
         {
@@ -397,12 +439,18 @@ public static class VerifyContact
                 sim.Step(1f / 30);
             }
             Check(Vector3.Dot(rig.Node(line, 12) - original, n) > .13f, "manual plus contact " + line);
+            var live = rig.Node(line, 12);
             rig.Save();
+            Check(!rig.Held, "saving does not pause contact");
             for (int i = 0; i < 60; ++i) { sim.Begin(); sim.Step(1f / 30); }
             Check((rig.Node(line, 12) - original).magnitude < .0001f, "returns to manual " + line);
             rig.Reset(-1);
             rig.Load();
-            Check((rig.Node(line, 12) - original).magnitude < .0001f, "contact excluded from preset");
+            sim.Begin();
+            sim.Step(1f / 30);
+            Check(rig.Held && (rig.Node(line, 12) - live).magnitude < .0001f, "live preset");
+            rig.Release();
+            Check((rig.Node(line, 12) - original).magnitude < .0001f, "release retains manual pose");
             rig.Reset(-1);
         }
 #if HS1

@@ -51,9 +51,11 @@ Close the game and move only these Skyline files or folders out of the game dire
 
 In the rope panel, turn on **Free mode** to drag farther up, down or sideways and extend the FK and offset ranges. The posts stay fixed. Each ring has separate normal and free pose slots. Turn it off to return to your normal pose.
 
+**Hold bend** freezes automatic contact on the selected ring. **Release bend** removes it and keeps manual edits. **Save ring pose** saves the visible bend even during live contact, one preset per ring and mode. **Load ring pose** restores saved contact as held.
+
 On any map, open **Ctrl + Shift + L → Photo**, turn on **Photo lights** and choose Default / Match / Entrance / Training / Cinematic. Moving a slider switches to Custom. Turn Photo lights off to restore the previous lighting. In Arena, use **Ring only** independently or switch to **Entrances** for the walkway lights.
 
-Open an empty scene. Hold **Ctrl + Shift** and press **1** for the arena, **2** for training or **3** for the weigh-in. With HSExtSave for HS1 installed in Plugins, use StudioNEO Save and Load normally. The scene stores the set, placement, visibility, lighting, broadcast camera, manual rope poses and automatic contact switch. Import keeps the current set. Without HSExtSave, select the set again by shortcut. The ring mat or scale sits at the origin. Existing characters stay where you placed them.
+Open an empty scene. Hold **Ctrl + Shift** and press **1** for the arena, **2** for training or **3** for the weigh-in. With HSExtSave for HS1 installed in Plugins, use StudioNEO Save and Load normally. The scene stores the set, placement, visibility, lighting, broadcast camera, manual rope poses, held bends and the automatic contact switch. Import keeps the current set. Without HSExtSave, select the set again by shortcut. The ring mat or scale sits at the origin. Existing characters stay where you placed them.
 
 With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **L** opens entrance lights and **B** opens the live feed in the arena.
 
@@ -88,9 +90,11 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 로프 패널에서 **Free mode**를 켜면 위아래와 안팎으로 더 멀리 당길 수 있고 FK 각도와 오프셋 범위도 넓어집니다. 양 끝은 기둥에 고정됩니다. 링마다 두 모드의 포즈를 따로 저장하며, 끄면 일반 모드의 포즈로 돌아갑니다.
 
+**Hold bend**로 선택한 링의 자동 휘어짐을 고정하면 캐릭터를 옮겨도 유지됩니다. **Release bend**로 풀어도 수동 편집은 남습니다. **Save ring pose**는 고정하지 않아도 현재 휘어짐을 링과 모드별로 한 개씩 저장합니다. **Load ring pose**로 불러오면 저장된 자동 휘어짐이 고정됩니다.
+
 세 맵에서 **Ctrl + Shift + L → Photo**를 열고 **Photo lights**를 켠 뒤 Default / Match / Entrance / Training / Cinematic 중 하나를 선택합니다. 슬라이더를 움직이면 Custom으로 전환됩니다. Photo lights를 끄면 이전 조명으로 돌아갑니다. 아레나의 **Ring only**는 따로 켤 수 있습니다. 입장로 조명은 **Entrances**에서 조절합니다.
 
-빈 장면에서 **Ctrl + Shift**를 누른 채 **1**은 아레나, **2**는 훈련실, **3**은 계체장을 선택합니다. Plugins에 HS1용 HSExtSave가 있으면 StudioNEO에서 평소처럼 저장하고 열면 됩니다. 맵 종류·크기·배치, 표시 상태, 조명·암전, 중계 카메라, 수동 로프 포즈와 자동 접촉 설정이 장면에 저장됩니다. 가져오기(Import)는 현재 맵을 유지합니다. HSExtSave가 없으면 단축키로 다시 불러오세요. 링 바닥이나 체중계 윗면이 원점에 맞춰지며 기존 캐릭터 위치는 유지됩니다.
+빈 장면에서 **Ctrl + Shift**를 누른 채 **1**은 아레나, **2**는 훈련실, **3**은 계체장을 선택합니다. Plugins에 HS1용 HSExtSave가 있으면 StudioNEO에서 평소처럼 저장하고 열면 됩니다. 맵 종류·크기·배치, 표시 상태, 조명·암전, 중계 카메라, 수동 로프 포즈, 고정한 휘어짐과 자동 접촉 설정이 장면에 저장됩니다. 가져오기(Import)는 현재 맵을 유지합니다. HSExtSave가 없으면 단축키로 다시 불러오세요. 링 바닥이나 체중계 윗면이 원점에 맞춰지며 기존 캐릭터 위치는 유지됩니다.
 
 같은 조합에서 **R**을 누르면 로프를 드래그하거나 FK로 조절할 수 있습니다. 아레나에서는 **L**로 입장 조명, **B**로 중계 화면을 설정합니다.
 
@@ -124,6 +128,8 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 ### 操作と設定
 
 ロープパネルの **Free mode** をオンにすると、上下や内外に大きく引っ張れます。FK とオフセットの調整範囲も広がります。両端は固定です。ポーズはリングごとに通常用と自由操作用に分けて保存され、オフにすると通常のポーズに戻ります。
+
+**Hold bend** で選択中のリングの接触変形を固定します。**Release bend** で解除しても手動調整は残ります。**Save ring pose** は固定前でも現在の変形をリングとモードごとに1件保存し、**Load ring pose** は接触変形を固定して復元します。
 
 どのマップでも **Ctrl + Shift + L → Photo** で **Photo lights** をオンにし、Default / Match / Entrance / Training / Cinematic から選びます。スライダーを動かすと Custom に切り替わります。オフにすると元の照明に戻ります。アリーナの **Ring only** は独立して使えます。入場照明は **Entrances** で調整します。
 
@@ -162,6 +168,8 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 在绳索面板中打开 **Free mode**，可向上、下、内、外拉得更远，FK 和偏移量的调节范围也会扩大。绳索两端保持固定。每个擂台的两种模式各自保存姿势，关闭后恢复普通模式的姿势。
 
+**Hold bend** 锁定当前拳台的接触变形。**Release bend** 解除锁定并保留手动调整。**Save ring pose** 可直接保存当前变形，每个拳台和模式各一组。**Load ring pose** 载入并锁定已保存的接触变形。
+
 在任意地图按 **Ctrl + Shift + L → Photo**，打开 **Photo lights** 并选择 Default / Match / Entrance / Training / Cinematic。拖动滑块会切换到 Custom。关闭后恢复原有灯光。主场馆的 **Ring only** 可单独开关。入场灯光在 **Entrances** 中调节。
 
 在空场景中按住 **Ctrl + Shift**，按 **1** 加载竞技场、**2** 加载训练室、**3** 加载称重区。将 HS1 版 HSExtSave 放入 Plugins 后，正常保存并加载场景即可恢复地图和设置。未安装时请用快捷键重新加载。拳台台面或体重秤表面会对齐原点，角色位置保持不变。
@@ -199,6 +207,8 @@ With the same modifiers, **R** opens rope controls. Drag a rope or choose FK. **
 
 在繩索面板開啟 **Free mode**，可往上、下、內、外拉得更遠，FK 和偏移量的調整範圍也會擴大。繩索兩端保持固定。每個擂台的兩種模式各自儲存姿勢，關閉後會還原一般模式的姿勢。
 
+**Hold bend** 鎖定目前拳台的接觸變形。**Release bend** 解除鎖定並保留手動調整。**Save ring pose** 可直接儲存目前變形，每個拳台和模式各一組。**Load ring pose** 載入並鎖定已儲存的接觸變形。
+
 在任一地圖按 **Ctrl + Shift + L → Photo**，開啟 **Photo lights** 並選擇 Default / Match / Entrance / Training / Cinematic。拖曳滑桿會切換到 Custom。關閉後恢復原有燈光。主場館的 **Ring only** 可單獨開關。入場燈光在 **Entrances** 中調整。
 
 在空白場景按住 **Ctrl + Shift**，按 **1** 載入競技場、**2** 載入訓練室、**3** 載入過磅區。將 HS1 版 HSExtSave 放入 Plugins 後，儲存並載入場景即可還原地圖和設定。未安裝時請用快速鍵重新載入。擂台墊或體重計表面會對齊原點，角色位置保持不變。
@@ -235,6 +245,8 @@ Beende das Spiel und verschiebe nur die folgenden Skyline-Dateien und Ordner aus
 ### Bedienung und Einstellungen
 
 Im Seilmenü erweitert **Free mode** den Spielraum beim Ziehen sowie für FK und Versatz. Die Enden bleiben an den Pfosten befestigt. Jeder Ring speichert beide Posen getrennt. Beim Ausschalten kehrst du zur normalen Pose zurück.
+
+**Hold bend** fixiert die Kontaktverformung am gewählten Ring. **Release bend** löst sie und behält manuelle Änderungen bei. **Save ring pose** speichert die sichtbare Form auch bei laufendem Kontakt pro Ring und Modus. **Load ring pose** stellt die Kontaktverformung fixiert wieder her.
 
 Öffne auf einer beliebigen Karte **Ctrl + Shift + L → Photo**, aktiviere **Photo lights** und wähle eine der Vorlagen Default / Match / Entrance / Training / Cinematic. Ein Reglerwechsel aktiviert Custom. Schalte Photo lights aus, um das vorige Licht wiederherzustellen. In der Arena funktioniert **Ring only** unabhängig davon. Die Einzugslichter findest du unter **Entrances**.
 

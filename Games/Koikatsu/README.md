@@ -103,7 +103,7 @@ Close CharaStudio. If Skyline Boxing is already installed, remove its old `.zipm
 
 **Auto contact** starts on. Move a character from inside the ring until the back or waist touches the ropes. A forearm or hand placed on top of a rope pushes it down. Move the character away and the ropes settle back to your hand-posed shape. This also works with the panel hidden.
 
-Press **Ctrl + Shift + R** to see the number of detected rigs and the number of loaded ropes on the selected ring. **Auto contact** switches the response on or off for all rings. If the panel shows **No rig detected**, wait a second for the character to load and check that the body is visible. The plug-in estimates contact from bone positions. Loose clothing, unusual proportions and custom skeletons may need a manual adjustment. Only the manual pose is stored in the preset.
+Press **Ctrl + Shift + R** to see the number of detected rigs and the number of loaded ropes on the selected ring. **Auto contact** switches the response on or off for all rings. If the panel shows **No rig detected**, wait a second for the character to load and check that the body is visible. The plug-in estimates contact from bone positions. Loose clothing, unusual proportions and custom skeletons may need a manual adjustment.
 
 The contact tests used a stand-in skeleton in a Unity 5.6.2 player.
 
@@ -123,7 +123,7 @@ Switch to **FK bones**. Choose a side and height. Select a bone in the panel or 
 - Start on **Center**. Try **FK Inward / Outward** at +5 degrees. The next joint follows the rotation. A drives Center and B, Center drives B, and B adjusts the last section. Both corners stay fixed.
 - Use **Offset** to move just one control. The vertical straps follow the ropes. Strong combined adjustments can make adjacent ropes cross.
 - **Reset bone** clears the selected joint and offset. **Reset side** clears all four ropes on that side.
-- **Save ring pose** replaces the one local preset for this ring. Press **Load ring pose** after reopening the map. Studio scene files do not store the preset.
+- **Hold bend** freezes automatic contact on the selected ring. **Release bend** removes it and keeps manual edits. **Save ring pose** saves the visible bend even during live contact, one preset per ring and mode. **Load ring pose** restores saved contact as held.
 - **Hide** or the same shortcut hides the panel and leaves the pose in place for shooting.
 
 The plug-in provides its own FK controls. It does not register Studio item FK handles. To uninstall, close Studio and remove the two files from step 2.
@@ -182,7 +182,7 @@ The plug-in provides its own FK controls. It does not register Studio item FK ha
 
 기본 설정에서는 **Auto contact**가 켜져 있습니다. 링 안에서 캐릭터의 등이나 허리가 로프에 닿으면 해당 로프가 바깥쪽으로 밀립니다. 팔이나 손을 올리면 아래로 눌립니다. 캐릭터가 로프에서 떨어지면 수동으로 잡아 둔 모양으로 돌아갑니다. 조작창을 숨겨도 접촉은 감지됩니다.
 
-**Ctrl + Shift + R**로 조작창을 열면 감지된 캐릭터 수와 선택한 링에서 눌린 로프 수를 확인할 수 있습니다. **Auto contact**를 끄면 모든 링에 수동 조절 결과만 남습니다.
+**Ctrl + Shift + R**로 조작창을 열면 감지된 캐릭터 수와 선택한 링에서 눌린 로프 수를 확인할 수 있습니다. **Auto contact**를 꺼도 고정한 모양은 유지됩니다.
 
 **No rig detected**가 계속 표시되면 캐릭터 로딩이 끝났는지, 몸이 화면에 보이는 상태인지 확인합니다. 접촉 지점은 본 위치를 기준으로 계산하므로 옷이 두껍거나 체형이 특이한 경우에는 직접 조정해야 할 수 있습니다.
 
@@ -206,7 +206,7 @@ Unity 5.6.2에서 테스트용 골격으로 로프의 접촉 반응을 확인했
 
 - **Reset bone**은 선택한 본만, **Reset side**는 선택한 면의 로프 네 줄을 초기화합니다.
 - **Hide**를 누르면 로프 모양을 유지한 채 조작창만 숨깁니다.
-- **Save ring pose**는 FK와 마우스로 잡은 모양을 링별로 한 개씩 저장합니다. 다시 저장하면 이전 프리셋을 덮어씁니다. 캐릭터 접촉으로 휜 부분은 저장되지 않습니다.
+- **Hold bend**로 선택한 링의 자동 휘어짐을 고정하면 캐릭터를 옮겨도 유지됩니다. **Release bend**로 풀어도 수동 편집은 남습니다. **Save ring pose**는 고정하지 않아도 현재 휘어짐을 링과 모드별로 한 개씩 저장합니다. **Load ring pose**로 불러오면 저장된 자동 휘어짐이 고정됩니다.
 - 프리셋은 스튜디오 씬과 별도로 저장됩니다. 맵을 다시 열었을 때는 **Load ring pose**로 불러옵니다.
 
 ## 日本語
@@ -271,9 +271,9 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 
 **Reset bone**は選択したボーン、**Reset side**はその面の4本すべてをリセットします。
 
-**Save ring pose**でリングごとに手動ポーズを1件上書き保存し、**Load ring pose**で呼び出します。
+**Hold bend** で選択中のリングの接触変形を固定します。**Release bend** で解除しても手動調整は残ります。**Save ring pose** は固定前でも現在の変形をリングとモードごとに1件保存し、**Load ring pose** は接触変形を固定して復元します。
 
-自動接触は保存されません。プリセットはStudioのシーンとは別に保存されます。
+プリセットはStudioのシーンとは別に保存されます。
 
 ## 简体中文
 
@@ -335,9 +335,9 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 
 **Reset bone** 重置选中的骨骼。**Reset side** 重置该侧的四根围绳。
 
-**Save ring pose** 为每个拳台覆盖保存一组手动姿势。用 **Load ring pose** 载入。
+**Hold bend** 锁定当前拳台的接触变形。**Release bend** 解除锁定并保留手动调整。**Save ring pose** 可直接保存当前变形，每个拳台和模式各一组。**Load ring pose** 载入并锁定已保存的接触变形。
 
-预设与 Studio 场景分开保存，不包含自动接触效果。
+预设与 Studio 场景分开保存。
 
 ## 繁體中文
 
@@ -399,9 +399,9 @@ Skyline BoxingのArenaかTraining Roomを開きます。練習場ではどちら
 
 **Reset bone** 重設選取的骨骼。**Reset side** 重設該側的四條圍繩。
 
-**Save ring pose** 為每個拳台覆寫儲存一組手動姿勢。用 **Load ring pose** 載入。
+**Hold bend** 鎖定目前拳台的接觸變形。**Release bend** 解除鎖定並保留手動調整。**Save ring pose** 可直接儲存目前變形，每個拳台和模式各一組。**Load ring pose** 載入並鎖定已儲存的接觸變形。
 
-預設姿勢與 Studio 場景分開儲存，不包含自動接觸效果。
+預設姿勢與 Studio 場景分開儲存。
 
 ## Deutsch
 
@@ -457,7 +457,7 @@ Schließe CharaStudio. Entferne bei einer früheren Installation nur die `.zipmo
 
 **Undo pull** macht den letzten Zug rückgängig. **Clear pulls on rope** entfernt die Züge am gewählten Seil und erhält die FK-Einstellungen. **Contact width** passt die Breite der Biegung an. Wähle in **FK bones** die Seite, die Höhe (1 unten, 4 oben) und A, Center oder B. **Reset bone** setzt den gewählten Knochen zurück, **Reset side** alle vier Seile auf dieser Seite.
 
-**Save ring pose** überschreibt eine lokale Pose pro Ring. **Load ring pose** lädt sie. Die Pose wird getrennt von der Studio-Szene und ohne Kontaktbewegungen gespeichert.
+**Hold bend** fixiert die Kontaktverformung am gewählten Ring. **Release bend** löst sie und behält manuelle Änderungen bei. **Save ring pose** speichert die sichtbare Form auch bei laufendem Kontakt pro Ring und Modus. **Load ring pose** stellt die Kontaktverformung fixiert wieder her.
 
 ---
 

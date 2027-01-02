@@ -12,18 +12,24 @@ namespace Potion.Boxing
         readonly Vector2[] target = new Vector2[16 * Count];
         // A fast pose edit can travel farther than the spring in one frame.
         // Constrain the joints bracketing the body, damp the free span/release.
-        const float MaxContact = .48f;
+        const float MaxContact = RopeRig.MaxContact;
         readonly float[] minimum = new float[16 * Count];
         readonly Vector2[] position = new Vector2[16 * Count];
         readonly Vector2[] velocity = new Vector2[16 * Count];
         readonly Bounds[] bounds = new Bounds[16];
-        int active, loaded;
+        int active, loaded, revision;
         public int Loaded { get; private set; }
 
         public RopeContact(RopeRig rig) { this.rig = rig; }
 
         public void Begin()
         {
+            // Discard spring momentum from the previous pose before sampling.
+            if (revision != rig.ContactRevision)
+            {
+                revision = rig.ContactRevision;
+                ResetMotion();
+            }
             Array.Clear(target, 0, target.Length);
             Array.Clear(minimum, 0, minimum.Length);
             loaded = Loaded = 0;
@@ -73,7 +79,7 @@ namespace Potion.Boxing
                 if (down)
                 {
                     float depth = Mathf.Sqrt(Mathf.Max(0, r * r - x * x)) - y;
-                    force = Mathf.Min(RopeDrag.UpLimit, depth);
+                    force = Mathf.Min(RopeRig.MaxUp, depth);
                 }
                 else
                 {
@@ -90,7 +96,7 @@ namespace Potion.Boxing
                 float right = hi == RopeRig.Spans ? 0 : RopeDrag.Tension(hi, grip, .85f * .85f);
                 float gain = Mathf.Lerp(left, right, f);
                 if (gain < .0001f) continue;
-                force = Mathf.Min(down ? RopeDrag.UpLimit : MaxContact, force / gain);
+                force = Mathf.Min(down ? RopeRig.MaxUp : MaxContact, force / gain);
                 for (int j = 1; j < RopeRig.Spans; ++j)
                 {
                     bool bracket = j == lo || j == hi;
@@ -111,6 +117,7 @@ namespace Potion.Boxing
 
         public void Step(float dt)
         {
+            if (rig.Held) return;
             dt = Mathf.Clamp(dt, 0, .067f);
             int steps = Mathf.Max(1, Mathf.CeilToInt(dt * 120));
             float h = dt / steps;
@@ -130,7 +137,7 @@ namespace Potion.Boxing
                         v.y = Mathf.Clamp(v.y, -2, 2);
                         p += v * h;
                         if (p.x < 0 || p.x > MaxContact) { p.x = Mathf.Clamp(p.x, 0, MaxContact); v.x = 0; }
-                        if (p.y > 0 || p.y < -RopeDrag.UpLimit) { p.y = Mathf.Clamp(p.y, -RopeDrag.UpLimit, 0); v.y = 0; }
+                        if (p.y > 0 || p.y < -RopeRig.MaxUp) { p.y = Mathf.Clamp(p.y, -RopeRig.MaxUp, 0); v.y = 0; }
                     }
                     if (p.x < minimum[id]) { p.x = minimum[id]; v.x = 0; }
                     if ((goal - p).sqrMagnitude < 1e-8f && v.sqrMagnitude < 1e-6f)
@@ -146,10 +153,15 @@ namespace Potion.Boxing
 
         public void Clear()
         {
-            if (rig.Root)
+            if (rig.Root && !rig.Held)
                 for (int line = 0; line < 16; ++line)
                     if ((active & (1 << line)) != 0)
                         for (int j = 1; j < RopeRig.Spans; ++j) rig.Contact(line, j, Vector2.zero);
+            ResetMotion();
+        }
+
+        void ResetMotion()
+        {
             Array.Clear(position, 0, position.Length);
             Array.Clear(velocity, 0, velocity.Length);
             active = loaded = Loaded = 0;

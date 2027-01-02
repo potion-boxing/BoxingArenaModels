@@ -19,6 +19,7 @@ namespace Potion.Boxing
         int ring, side, level = 3, handle = 1;
         bool visible;
         string message = "";
+        float presetNoticeUntil;
         float refresh;
         GUIStyle heading, label, button;
         Texture2D background;
@@ -30,9 +31,10 @@ namespace Potion.Boxing
             if (visible) Refresh();
         }
 
+        internal RopeRig SceneRig(int index) { return rigs[index]; }
+
 #if HS1
         internal bool Automatic { get { return automatic; } }
-        internal RopeRig SceneRig(int index) { return rigs[index]; }
         internal RopeDrag SceneDrag(int index) { return drags[index]; }
 
         internal bool BlocksMenu(Vector2 point)
@@ -160,7 +162,7 @@ namespace Potion.Boxing
             if (!automatic) return;
             for (int i = 0; i < rigs.Length; ++i)
             {
-                if (contacts[i] == null || !rigs[i].Root || !rigs[i].Root.gameObject.activeInHierarchy) continue;
+                if (contacts[i] == null || rigs[i].Held || !rigs[i].Root || !rigs[i].Root.gameObject.activeInHierarchy) continue;
                 contacts[i].Begin();
                 bodies.Sample(contacts[i], rigs[i].Root);
                 contacts[i].Step(dt);
@@ -441,12 +443,26 @@ namespace Potion.Boxing
                 DrawFK(rig);
                 bottom = 414;
             }
+            if (presetNoticeUntil > 0 && Time.unscaledTime >= presetNoticeUntil)
+            {
+                message = "";
+                presetNoticeUntil = 0;
+            }
             Presets(rig, bottom);
             if (GUI.Button(new Rect(14, bottom + 60, 152, 29), automatic ? "Auto contact   ON" : "Auto contact   OFF", button))
                 SetAutomatic(!automatic);
-            string status = !automatic ? "Manual pose" : !bodies.Available ? "Studio unavailable" :
+            bool previous = GUI.enabled;
+            GUI.enabled = previous && (rig.Held || rig.HasContact);
+            if (GUI.Button(new Rect(174, bottom + 60, 156, 29), rig.Held ? "Release bend" : "Hold bend", button))
+            {
+                if (rig.Held) rig.Release();
+                else rig.Hold();
+                message = "";
+            }
+            GUI.enabled = previous;
+            string status = rig.Held ? "Bend held on this ring" : !automatic ? "Manual pose" : !bodies.Available ? "Studio unavailable" :
                 bodies.Count == 0 ? "No rig detected" : bodies.Count + " rig(s)   /   " + contacts[ring].Loaded + " rope(s)";
-            GUI.Label(new Rect(174, bottom + 60, 160, 29), status, label);
+            GUI.Label(new Rect(14, bottom + 31, 320, 23), message != "" ? message : status, label);
             GUI.EndGroup();
         }
 
@@ -486,19 +502,26 @@ namespace Potion.Boxing
                 {
                     rig.Save();
                     message = "Stored locally for this ring.";
+                    presetNoticeUntil = Time.unscaledTime + 3;
                 }
                 bool enabledBefore = GUI.enabled;
                 GUI.enabled = enabledBefore && rig.HasPose;
                 bool load = GUI.Button(new Rect(174, y, 156, 28), "Load ring pose", button);
                 GUI.enabled = enabledBefore;
-                if (load) { rig.Load(); Current.Forget(); message = "Loaded the local ring pose."; }
+                if (load)
+                {
+                    rig.Load();
+                    Current.Forget();
+                    message = rig.Held ? "Loaded pose with bend held." : "Loaded manual pose.";
+                    presetNoticeUntil = Time.unscaledTime + 3;
+                }
             }
             catch (Exception ex)
             {
+                presetNoticeUntil = 0;
                 message = "Pose operation failed. Check the log.";
                 Debug.LogWarning("Skyline ropes: " + ex);
             }
-            GUI.Label(new Rect(14, y + 31, 320, 23), message != "" ? message : "Ctrl + Shift + R    /    Show or hide", label);
         }
     }
 }

@@ -124,6 +124,7 @@ static class Check25
                         var testRing = active.Root.transform.Find("SkylineRopes_" + ringName);
                         Require(testRing.Find(RopeRig.Section(0, 3) + "/IK_Center"), ringName);
                         var rig = new RopeRig(testRing);
+                        VerifyContact.VerifyHeld(rig);
                         var pose = new Vector4(1, -1, 40, 30);
                         rig.SetFree(true);
                         var camera = new GameObject("FreeDragCheck").AddComponent<Camera>();

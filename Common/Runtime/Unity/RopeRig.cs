@@ -14,10 +14,42 @@ namespace Potion.Boxing
         public const float Step = 1.47f;
         public const int Spans = 24;
         public const float Pitch = 4 * Step / Spans;
+        internal const float MaxContact = .48f;
         internal const float LegacyPullLimit = .85f;
         const int Count = Spans + 1;
         readonly Transform[] nodes = new Transform[16 * Count];
-        // Only manual poses are saved. Contact is an independent, transient layer.
+        // Keep contact separate so releasing never changes FK or manual pulls.
+        public bool Held { get; private set; }
+        internal int ContactRevision { get; private set; }
+        public bool HasContact
+        {
+            get
+            {
+                foreach (var v in automatic) if (v.sqrMagnitude > 0) return true;
+                return false;
+            }
+        }
+
+        public void Hold()
+        {
+            if (HasContact) Held = true;
+        }
+
+        public void Release()
+        {
+            if (!Held) return;
+            ReplaceContact(null);
+            for (int line = 0; line < 16; ++line) ApplyLine(line);
+        }
+
+        void ReplaceContact(Vector3[] bend)
+        {
+            ++ContactRevision;
+            Held = bend != null && bend.Length != 0;
+            if (Held) Array.Copy(bend, automatic, automatic.Length);
+            else Array.Clear(automatic, 0, automatic.Length);
+        }
+
         readonly Vector3[] baseline = new Vector3[16 * Count];
         readonly Vector3[] automatic = new Vector3[16 * Count];
         readonly Vector3[] pulls = new Vector3[16 * Count];
@@ -232,13 +264,22 @@ namespace Potion.Boxing
 
         public void Reset(int side)
         {
+            if (side == -1) ReplaceContact(null);
             Array.Clear(pulls, side < 0 ? 0 : side * 4 * Count, side < 0 ? pulls.Length : 4 * Count);
             for (int i = 0; i < bones.Length; ++i)
                 if (side == -1 || side == i / 12) Set(i / 12, i / 3 % 4, i % 3, Vector4.zero);
         }
 
         [Serializable]
-        class SavedPose { public Vector4[] offsets; public Vector3[] pulls; }
+        class SavedPose { public Vector4[] offsets; public Vector3[] pulls; public Vector3[] contact; }
+
+        SavedPose Capture(bool includeLive)
+        {
+            return new SavedPose {
+                offsets = (Vector4[])pose.Clone(), pulls = (Vector3[])pulls.Clone(),
+                contact = Held || (includeLive && HasContact) ? (Vector3[])automatic.Clone() : null
+            };
+        }
 
         SavedPose parked;
 
@@ -246,10 +287,11 @@ namespace Potion.Boxing
         {
             if (Free == enabled) return;
             var incoming = parked;
-            parked = new SavedPose { offsets = (Vector4[])pose.Clone(), pulls = (Vector3[])pulls.Clone() };
+            parked = Capture(false);
             Free = enabled;
-            if (incoming != null) ApplyPose(incoming.pulls, incoming.offsets);
+            if (incoming != null) ApplyPose(incoming.pulls, incoming.offsets, incoming.contact);
             else if (!Free) Reset(-1);
+            else Release();
             // First entry into Free mode starts from the current manual pose.
         }
 
@@ -258,7 +300,7 @@ namespace Potion.Boxing
 
         public void Save()
         {
-            PlayerPrefs.SetString(Key, JsonUtility.ToJson(new SavedPose { offsets = pose, pulls = pulls }));
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(Capture(true)));
             PlayerPrefs.Save();
         }
 
@@ -270,7 +312,7 @@ namespace Potion.Boxing
 
         internal string ScenePose(bool free)
         {
-            var value = free == Free ? new SavedPose { offsets = pose, pulls = pulls } : parked;
+            var value = free == Free ? Capture(false) : parked;
             return value == null ? "" : JsonUtility.ToJson(value);
         }
 
@@ -295,11 +337,28 @@ namespace Potion.Boxing
                 float limit = i % Count == 0 || i % Count == Spans ? 0 : (Free ? FreeLimit : LegacyPullLimit) + .0001f;
                 if (!(restored[i].magnitude <= limit)) throw new FormatException("Invalid pull");
             }
-            ApplyPose(restored, saved.offsets);
+            var bend = saved.contact;
+            if (bend != null && bend.Length != 0)
+            {
+                if (bend.Length != automatic.Length) throw new FormatException("Invalid contact count");
+                for (int i = 0; i < bend.Length; ++i)
+                {
+                    var v = bend[i];
+                    var normal = Normal[i / (4 * Count)];
+                    float outward = Vector3.Dot(v, normal);
+                    if (!(outward >= 0 && outward <= MaxContact + .0001f &&
+                          v.y <= 0 && v.y >= -MaxUp - .0001f &&
+                          v.x == normal.x * outward && v.z == normal.z * outward) ||
+                        ((i % Count == 0 || i % Count == Spans) && v.sqrMagnitude != 0))
+                        throw new FormatException("Invalid contact");
+                }
+            }
+            ApplyPose(restored, saved.offsets, bend);
         }
 
-        void ApplyPose(Vector3[] restored, Vector4[] offsets)
+        void ApplyPose(Vector3[] restored, Vector4[] offsets, Vector3[] bend)
         {
+            ReplaceContact(bend);
             Array.Copy(restored, pulls, pulls.Length);
             for (int i = 0; i < pose.Length; ++i)
                 Set(i / 12, i / 3 % 4, i % 3, offsets[i]);

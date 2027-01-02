@@ -12,6 +12,10 @@ Install only in the Sunshine directory containing CharaStudio.exe. Use BepInEx 5
 
 Select Skyline Boxing in the Studio map list. Hold Ctrl + Shift and press R for ropes, L for lighting, B for broadcast, minus/equal to resize or 9 to reset scale. The ZIP includes the full multilingual control guide.
 
+**Hold bend** freezes automatic contact on the selected ring. **Release bend** removes it and keeps manual edits. **Save ring pose** saves the visible bend even during live contact, one preset per ring and mode. **Load ring pose** restores saved contact as held.
+
+**Hold bend**로 선택한 링의 자동 휘어짐을 고정하면 캐릭터를 옮겨도 유지됩니다. **Release bend**로 풀어도 수동 편집은 남습니다. **Save ring pose**는 고정하지 않아도 현재 휘어짐을 링과 모드별로 한 개씩 저장합니다. **Load ring pose**로 불러오면 저장된 자동 휘어짐이 고정됩니다.
+
 ## Build and check
 
 Run PowerShell 7 at the repository root with Python 3, NumPy, a checkout of [Sunshine Modding Tools](https://github.com/IllusionMods/KoikatsuSunshineModdingTools) and BepInEx 5. Use the Unity 2019.4.9f1 executable for both editor arguments for a native build. To build the compatibility edition set only `-UnityExe` to Unity 5.6.2f1. Both paths compile all four modules against 2019.4.9 and preserve the KK control scheme.
