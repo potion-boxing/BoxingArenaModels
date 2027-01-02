@@ -19,14 +19,14 @@ PLATFORM = 'Koikatsu Sunshine' if SUNSHINE else 'Koikatsu'
 WORK = ROOT / ('.work/kks' if SUNSHINE else '.work/kk')
 BUNDLES = WORK / ('Bundles2019' if '--unity2019' in sys.argv else 'Bundles562')
 PREFIX = 'KKS' if SUNSHINE else 'KK'
-OUTPUT = GAME / f'Builds/SkylineBoxing-{PREFIX}-Studio-1.6.2.zipmod'
+OUTPUT = GAME / f'Builds/SkylineBoxing-{PREFIX}-Studio-1.6.3.zipmod'
 STAGE = WORK / 'RigStage'
 LIST = 'abdata/studio/info/potion_boxing_skyline/Skyline/Map_Skyline.csv'
 MANIFEST = f"""<?xml version="1.0" encoding="utf-8"?>
 <manifest schema-ver="1">
   <guid>potion.boxing.skyline</guid>
   <name>Skyline Boxing Studio Maps</name>
-  <version>1.6.2</version>
+  <version>1.6.3</version>
   <author>potion-boxing</author>
   <description>Arena, training room and weigh-in stage for Studio.</description>
   <website>https://github.com/potion-boxing/BoxingArenaModels</website>

@@ -1,51 +1,51 @@
 {
   "kk": {
     "game": "Koikatsu",
-    "tag": "koikatsu-v1.6.2",
+    "tag": "koikatsu-v1.6.3",
     "assets": {
-      "SkylineBoxing-KK-Studio-1.6.2.zip": "e79645f929ce9fc2f8ea7f94afd866861797272bbc13bfe0f2a4462c9c54d2ec"
+      "SkylineBoxing-KK-Studio-1.6.3.zip": "8c4580eef434d2a4b7a25237651088cd3d3d6b99af329fff8b87782c11ee22aa"
     }
   },
   "kks": {
     "game": "KoikatsuSunshine",
-    "tag": "kks-v1.6.2",
+    "tag": "kks-v1.6.3",
     "assets": {
-      "SkylineBoxing-KKS-Studio-1.6.2.zip": "76cd355f212d4a56923c086c9c20405fe842b29db7905b9b55e505a740ecdcbb"
+      "SkylineBoxing-KKS-Studio-1.6.3.zip": "d0bebc6e40dbc41c52092bd05bdff3c698145ab494eed810367813d2b86bb5cb"
     }
   },
   "hs1": {
     "game": "HoneySelect",
-    "tag": "hs1-v1.2.1",
+    "tag": "hs1-v1.2.2",
     "assets": {
-      "SkylineBoxing-HS1-StudioNEO-IPA-1.2.1.zip": "99e2bf2f616a49ec6d101e267eec2025ae656a7f4580e16a7bd7050e4465ee16"
+      "SkylineBoxing-HS1-StudioNEO-IPA-1.2.2.zip": "6bf6c9886bac5bb077657c031d52678ed3e53ea5ed395f300a3bf63aac9574bd"
     }
   },
   "hs2": {
     "game": "HoneySelect2",
-    "tag": "hs2-v1.5.2",
+    "tag": "hs2-v1.5.3",
     "assets": {
-      "SkylineBoxing-HS2-Studio-1.5.2.zip": "726e2a70512ddcd046501ffb180ab8649c322ea39ad0b9695ebdd9184176b168"
+      "SkylineBoxing-HS2-Studio-1.5.3.zip": "81b138ee3e585c4b5552bb427afd4ac487aa7704c5a6ea4f100c0af37b090116"
     }
   },
   "cm3d2": {
     "game": "CM3D2",
-    "tag": "cm3d2-v1.0.2",
+    "tag": "cm3d2-v1.0.3",
     "assets": {
-      "SkylineBoxing-CM3D2-1.0.2.zip": "98def2cda9165ae7eb4744d7506ecabfe08ebea96486bf06f65c429bda01ad38"
+      "SkylineBoxing-CM3D2-1.0.3.zip": "4dfce37fa1b88a4e87ebbb3ed059e90b8bc296c9ac5f1edbb4f89ebccac7a124"
     }
   },
   "com3d2": {
     "game": "COM3D2",
-    "tag": "com3d2-v1.3.2",
+    "tag": "com3d2-v1.3.3",
     "assets": {
-      "SkylineBoxing-COM3D2-1.3.2.zip": "1fccb0b5d4b24845d5c22cf32be84ba0a6a3bb41570b018ff65cb9b8f185f0ef"
+      "SkylineBoxing-COM3D2-1.3.3.zip": "4ae9f57b5c14866b6cac923c8abd76a660a86599db36da461c13461f0af324bf"
     }
   },
   "com3d25": {
     "game": "COM3D25",
-    "tag": "com3d25-v1.3.2",
+    "tag": "com3d25-v1.3.3",
     "assets": {
-      "SkylineBoxing-COM3D25-1.3.2.zip": "a5538b1ac86ef1d74c7344d4325d44a6a1eb2cdb1445b4a9943d3f22c0d0769f"
+      "SkylineBoxing-COM3D25-1.3.3.zip": "4c870a33ff2aecf70dd621470eaecce4c75fb2ee0d5595fa51d82fa3de8a20b0"
     }
   },
   "mmd": {

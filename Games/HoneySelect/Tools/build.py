@@ -12,7 +12,7 @@ from Unity import studio  # noqa: E402 - shared tools path is configured above
 work = root / '.work/hs1'
 stage = work / 'stage'
 plugin = 'SkylineBoxingHS1'
-filename = 'SkylineBoxing-HS1-StudioNEO-IPA-1.2.1.zip'
+filename = 'SkylineBoxing-HS1-StudioNEO-IPA-1.2.2.zip'
 counts = {'Arena': (1118, 619598), 'Training': (71, 289723), 'WeighIn': (25, 34616)}
 
 

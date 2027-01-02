@@ -12,7 +12,7 @@ from Unity.items import generate  # noqa: E402
 
 stage = root / '.work/cm3d2/stage'
 plugin = 'SkylineBoxingCM3D2'
-filename = 'SkylineBoxing-CM3D2-1.0.2.zip'
+filename = 'SkylineBoxing-CM3D2-1.0.3.zip'
 
 
 def modules():

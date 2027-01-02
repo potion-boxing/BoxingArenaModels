@@ -1,4 +1,4 @@
-# Skyline Boxing for Custom Maid 3D 2 · 1.0.2
+# Skyline Boxing for Custom Maid 3D 2 · 1.0.3
 
 **Live feed · Ctrl + Shift** — Enable Live feed in Arena with the B panel. Hold W/A/S/D to pan, arrows to orbit and tilt, Page Up/Down to zoom in/out. Home restores the Side shot. Manual movement switches Auto to Custom. Choose Auto to resume automatic cuts. The panel can be hidden.
 
@@ -9,7 +9,7 @@
 [BepInEx 5 · Windows x64 / x86](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) · [Installation](https://docs.bepinex.dev/articles/user_guide/installation/index.html)
 
 ```text
-SkylineBoxing-CM3D2-1.0.2.zip
+SkylineBoxing-CM3D2-1.0.3.zip
 ├── BepInEx/plugins/SkylineBoxingCM3D2/
 │   ├── SkylineCore.dll
 │   ├── SkylineRopes.dll
@@ -51,7 +51,7 @@ SkylineBoxing-CM3D2-1.0.2.zip
 
 ### First installation
 
-1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.2), download `SkylineBoxing-CM3D2-1.0.2.zip`. Skip the source archives.
+1. Under [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.3), download `SkylineBoxing-CM3D2-1.0.3.zip`. Skip the source archives.
 2. Close CM3D2. Back up saves, settings and any older Skyline files outside the installation folder.
 3. Use the folder containing `CM3D2x64.exe / CM3D2x86.exe`. If BepInEx 5 works, keep it. Otherwise extract the matching Windows x64 / x86 ZIP from [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) here. Launch once and exit. Check for `BepInEx/config/BepInEx.cfg` before continuing. If another loader owns winhttp.dll, check compatibility first.
 4. ReShade is unnecessary. For shortcuts copy only the BepInEx folder. Back accessories additionally require a compatible CM3D2 item loader.
@@ -93,7 +93,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ### 처음 설치하기
 
-1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.2)에서 `SkylineBoxing-CM3D2-1.0.2.zip` 파일을 받습니다. Source code는 필요 없습니다.
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.3)에서 `SkylineBoxing-CM3D2-1.0.3.zip` 파일을 받습니다. Source code는 필요 없습니다.
 2. CM3D2 실행을 종료하고 세이브, 설정, 기존 Skyline 파일을 설치 폴더 밖에 복사해 둡니다.
 3. `CM3D2x64.exe / CM3D2x86.exe` 파일이 있는 폴더가 기준입니다. BepInEx 5가 이미 작동하면 그대로 사용합니다. 처음이라면 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)에서 Windows x64 / x86 ZIP을 받아 이 폴더에 풉니다. 게임을 한 번 실행하고 종료한 뒤 `BepInEx/config/BepInEx.cfg` 파일을 확인합니다. 다른 로더의 winhttp.dll은 덮어쓰지 마십시오.
 4. ReShade는 필요 없습니다. 단축키로만 쓰면 ZIP의 BepInEx 폴더만 복사합니다. 등 액세서리는 CM3D2용 아이템 로더가 별도로 필요합니다.
@@ -137,7 +137,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ### 初めての導入
 
-1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.2) から `SkylineBoxing-CM3D2-1.0.2.zip` をダウンロードします。ソースコードは不要です。
+1. [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.3) から `SkylineBoxing-CM3D2-1.0.3.zip` をダウンロードします。ソースコードは不要です。
 2. CM3D2 を終了し、セーブデータ、設定、旧版の Skyline ファイルを別の場所にバックアップします。
 3. `CM3D2x64.exe / CM3D2x86.exe` のあるフォルダーを使います。BepInEx 5 が動いていれば再導入は不要です。初回は [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) の Windows x64 / x86 版をここに展開します。一度起動して終了し、`BepInEx/config/BepInEx.cfg` ができたか確認します。別のローダーの winhttp.dll は上書きしないでください。
 4. ReShade は不要です。ショートカットだけなら BepInEx フォルダーのみコピーします。背中アクセサリーには CM3D2 用のアイテムローダーが必要です。
@@ -179,7 +179,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ### 首次安装
 
-1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.2) 下载 `SkylineBoxing-CM3D2-1.0.2.zip`，无需下载源码。
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.3) 下载 `SkylineBoxing-CM3D2-1.0.3.zip`，无需下载源码。
 2. 关闭 CM3D2，将存档、设置和旧版 Skyline 文件备份到安装目录外。
 3. 找到 `CM3D2x64.exe / CM3D2x86.exe` 所在目录。已有可用的 BepInEx 5 可直接沿用。首次安装请将 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) 的 Windows x64 / x86 版解压至此。启动并退出游戏，确认已生成 `BepInEx/config/BepInEx.cfg`。请勿覆盖其他加载器的 winhttp.dll。
 4. 无需 ReShade。只用快捷键时仅复制 BepInEx 文件夹。背部饰品还需要 CM3D2 物品加载器。
@@ -221,7 +221,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ### 首次安裝
 
-1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.2) 下載 `SkylineBoxing-CM3D2-1.0.2.zip`，無須下載原始碼。
+1. 在 [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.3) 下載 `SkylineBoxing-CM3D2-1.0.3.zip`，無須下載原始碼。
 2. 關閉 CM3D2，將存檔、設定和舊版 Skyline 檔案備份到安裝目錄外。
 3. 找到 `CM3D2x64.exe / CM3D2x86.exe` 所在資料夾。已有可用的 BepInEx 5 可直接沿用。首次安裝請將 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) 的 Windows x64 / x86 版解壓縮至此。啟動並結束遊戲，確認已產生 `BepInEx/config/BepInEx.cfg`。請勿覆寫其他載入器的 winhttp.dll。
 4. 無須 ReShade。僅用快捷鍵時只複製 BepInEx 資料夾。背部飾品另需 CM3D2 物品載入器。
@@ -263,7 +263,7 @@ In Arena, **Ctrl + Shift + L** controls the blue and red entrance lights. Choose
 
 ### Erste Installation
 
-1. Lade unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.2) `SkylineBoxing-CM3D2-1.0.2.zip` herunter. Den Quellcode brauchst du nicht.
+1. Lade unter [Assets](https://github.com/potion-boxing/BoxingArenaModels/releases/tag/cm3d2-v1.0.3) `SkylineBoxing-CM3D2-1.0.3.zip` herunter. Den Quellcode brauchst du nicht.
 2. Schließe CM3D2. Sichere Spielstände, Einstellungen und vorhandene Skyline-Dateien außerhalb des Installationsordners.
 3. Öffne den Ordner mit `CM3D2x64.exe / CM3D2x86.exe`. Falls BepInEx 5 noch fehlt, entpacke dort die Windows-Version x64 / x86 von [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2). Starte und beende das Spiel einmal und prüfe, ob `BepInEx/config/BepInEx.cfg` existiert. Überschreibe keine winhttp.dll eines anderen Loaders.
 4. ReShade ist nicht nötig. Für Tastenkürzel reicht der Ordner BepInEx. Rückenaccessoires benötigen zusätzlich einen kompatiblen CM3D2-Item-Loader.

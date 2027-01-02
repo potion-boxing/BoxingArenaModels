@@ -10,11 +10,11 @@ namespace Potion.Boxing
 #if HS1 || HS2 || COM3D2
 #if HS1
         public const string Id = "potion.boxing.skyline.hs1";
-        public const string Version = "1.2.1";
+        public const string Version = "1.2.2";
         static readonly Type actorType = typeof(Animator);
 #elif HS2
         public const string Id = "potion.boxing.skyline.hs2";
-        public const string Version = "1.5.1";
+        public const string Version = "1.5.3";
         static readonly Type actorType = ResolveActor();
 
         static Type ResolveActor()
@@ -58,7 +58,7 @@ namespace Potion.Boxing
         }
 #else
         public const string Id = "potion.boxing.skyline.core";
-        public const string Version = "1.6.1";
+        public const string Version = "1.6.3";
         static readonly GameObject[] roots = new GameObject[3];
         static readonly string[] markers = { "SkylineRopes_Main", "SkylineRopes_West", "SkylineRopes_East" };
         static readonly Type actorType = Type.GetType("ChaControl, Assembly-CSharp");
