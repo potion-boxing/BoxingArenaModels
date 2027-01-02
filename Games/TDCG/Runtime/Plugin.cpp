@@ -171,14 +171,25 @@ bool process(skyline::Device *d, skyline::Draw call) {
         r.uniforms(values, frame.solver.scene == type ? frame.target : skyline::Point{});
         // c194.w is reserved by the replacement shader. Four D24 steps
         // separate the support from the mat even at a tiny near plane.
-        if (replacement.device && type <= 3 && probe.surface == 1)
+        bool coarse = false;
+        if (replacement.device && type <= 3 && probe.surface == 1) {
             values[395] = 4.f / 16777216.f;
+#ifdef SKYLINE_NATIVE
+            skyline::Ref<IDirect3DSurface9> z;
+            D3DSURFACE_DESC desc{};
+            coarse = SUCCEEDED(d->GetDepthStencilSurface(&z.p)) && z.p && SUCCEEDED(z.p->GetDesc(&desc)) &&
+                     (desc.Format == D3DFMT_D16 || desc.Format == D3DFMT_D16_LOCKABLE);
+            // The support is in the same strip. Move it back one D16 step
+            // so it cannot win an equal-depth test against the canvas.
+            if (coarse) values[395] = 1.f / 65535.f;
+#endif
+        }
         if (SUCCEEDED(d->GetVertexShaderConstantF(96, old, 99)) &&
             SUCCEEDED(d->SetVertexShaderConstantF(96, values, 99))) {
             if (!enabled)
                 std::memset(frame.solver.motion, 0, sizeof(frame.solver.motion));
             bool projected = false;
-            const auto *held = r.holding ? r.held.data() : nullptr;
+            auto held = r.holding ? r.held.data() : nullptr;
             if (broadcast && type <= 3) {
                 feed.camera(r.scale);
                 feed.arena(d, call, type, frame.solver, !replacement.device, held);
@@ -193,6 +204,8 @@ bool process(skyline::Device *d, skyline::Draw call) {
                     ++probe.depthRepairs;
                 if (type <= 3 && replacement.device && probe.surface == 2 && depth.protectForeground(d))
                     ++detection.strict;
+                // On D16 a previously drawn shoe and the canvas can quantize to the same Z.
+                if (coarse) depth.protectForeground(d);
                 skip = frame.background(d, call, type, held);
                 feed.shown |= projected && skip;
                 if (skip && replacement.device && type <= 3) {

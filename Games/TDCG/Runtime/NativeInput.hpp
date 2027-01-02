@@ -43,6 +43,9 @@ struct effect_runtime {
         }
     }
     bool is_key_down(int key) {
+#ifdef SKYLINE_TEST
+        if (!focused) return down[key];
+#endif
         down[key] = focused && (GetAsyncKeyState(key) & 0x8000);
         return down[key];
     }

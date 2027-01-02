@@ -1,4 +1,4 @@
-# Skyline Boxing XP5 1.2.2 - Native DX9 Live Studio
+# Skyline Boxing XP5 1.2.3 - Native DX9 Live Studio
 
 Choose one ZIP. Standard has a 130 cm top rope and Tall has a 160 cm top rope. Native DX9 includes the maps and a dedicated d3d9.dll. CustomCamera is optional and supplied separately. No ReShade, effect packs or SkylineContact.addon32 are needed.
 
@@ -18,9 +18,17 @@ Choose one ZIP. Standard has a 130 cm top rope and Tall has a 160 cm top rope. N
 
 ## Controls
 
+Hold **Ctrl + Shift** for these keys in the live Arena or Training room.
+
+- **H** holds the current automatic rope deflection. Move the character away. Press H again to release. If the ropes are straight there is no contact to hold.
+- **1 / 2 / 3** selects a slot. **F5** saves the visible automatic deflection and manual edits without changing live mode. **O** restores a saved bend and holds it. H releases only the automatic bend. Backspace clears both. Z undoes the last edit.
+- Use a spare slot. Old poses still load. Slots saved with held contact require 1.2.3 or later. To revert, restore the backed-up DLL and INI.
+
+라이브 아레나와 훈련장에서 Ctrl + Shift를 누른 채 H로 자동 접촉 모양을 고정하거나 해제합니다. 1/2/3으로 빈 슬롯을 선택하고 F5로 현재 모양을 저장하세요. O로 불러오면 저장한 자동 변형이 고정됩니다. Backspace는 수동 변형까지 지웁니다. 이전 버전으로 돌아갈 때 DLL과 INI를 모두 복원하세요.
+
 Ctrl + F10 toggles automatic contact (starts on). Ctrl + F11 toggles the arena screens (starts off). Static pose variants are fixed. Hold Ctrl + Shift for the following keys.
 
-- Left drag or Space + mouse over a rope. F toggles Free. Z undoes or redoes. Backspace clears manual poses.
+- Left drag or Space + mouse over a rope. F toggles Free. Z undoes or redoes. Backspace clears manual and held bends.
 - 1/2/3 select a slot. F5 saves and O loads. Minus/equals change scale, 8 switches 1x/10x, 9 resets scale.
 - L cycles lighting. T cycles spotlight mode. J/K adjust radius and U/I strength. B cycles blackout, E entrance lights. 0 resets manual edits, scale and lights.
 - WASD pans the feed, arrows rotate, Page Up/Down zoom. Home resets. G wide, C corner, R orbit, V freeze viewpoint, Q resolution, P frame rate.
