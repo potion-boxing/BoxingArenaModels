@@ -171,16 +171,28 @@ bool process(skyline::Device *d, skyline::Draw call) {
         r.uniforms(values, frame.solver.scene == type ? frame.target : skyline::Point{});
         // c194.w is reserved by the replacement shader. Four D24 steps
         // separate the support from the mat even at a tiny near plane.
-        if (replacement.device && type <= 3 && probe.surface == 1)
+        bool coarse = false;
+        if (replacement.device && type <= 3 && probe.surface == 1) {
             values[395] = 4.f / 16777216.f;
+#ifdef SKYLINE_NATIVE
+            skyline::Ref<IDirect3DSurface9> z;
+            D3DSURFACE_DESC desc{};
+            coarse = SUCCEEDED(d->GetDepthStencilSurface(&z.p)) && z.p && SUCCEEDED(z.p->GetDesc(&desc)) &&
+                     (desc.Format == D3DFMT_D16 || desc.Format == D3DFMT_D16_LOCKABLE);
+            // The support is in the same strip. Move it back one D16 step
+            // so it cannot win an equal-depth test against the canvas.
+            if (coarse) values[395] = 1.f / 65535.f;
+#endif
+        }
         if (SUCCEEDED(d->GetVertexShaderConstantF(96, old, 99)) &&
             SUCCEEDED(d->SetVertexShaderConstantF(96, values, 99))) {
             if (!enabled)
                 std::memset(frame.solver.motion, 0, sizeof(frame.solver.motion));
             bool projected = false;
+            auto held = r.holding ? r.held.data() : nullptr;
             if (broadcast && type <= 3) {
                 feed.camera(r.scale);
-                feed.arena(d, call, type, frame.solver, !replacement.device);
+                feed.arena(d, call, type, frame.solver, !replacement.device, held);
                 if (replacement.device && probe.panelDraw && feed.live == type) {
                     ++feed.panelAttempts;
                     projected = replacement.showPanel(probe, feed.picture[1 - feed.back].p);
@@ -192,7 +204,9 @@ bool process(skyline::Device *d, skyline::Draw call) {
                     ++probe.depthRepairs;
                 if (type <= 3 && replacement.device && probe.surface == 2 && depth.protectForeground(d))
                     ++detection.strict;
-                skip = frame.background(d, call, type);
+                // On D16 a previously drawn shoe and the canvas can quantize to the same Z.
+                if (coarse) depth.protectForeground(d);
+                skip = frame.background(d, call, type, held);
                 feed.shown |= projected && skip;
                 if (skip && replacement.device && type <= 3) {
                     if (probe.surface == 1) detection.observe(d, frame.rows, r.scale);
@@ -260,6 +274,7 @@ void controls(effect_runtime *rt, int map, float dt) {
         studio.checkpoint();
         studio.active = -1;
         r.handles = {};
+        r.holding = false;
     }
     if (hit('0')) {
         studio.checkpoint();
@@ -292,6 +307,18 @@ void controls(effect_runtime *rt, int map, float dt) {
         r.scale = std::max(.1f, r.scale - (r.scale > 2 ? .5f : .05f));
     if (hit('1') || hit('2') || hit('3'))
         studio.slot = hit('1') ? 1 : hit('2') ? 2 : 3;
+#ifdef SKYLINE_NATIVE
+    if (hit('H') && map < 6) {
+        studio.active = -1;
+        auto pose = r;
+        if (pose.holding || (enabled && pose.hold(frame.solver, map))) {
+            studio.checkpoint();
+            pose.holding = !r.holding;
+            r = pose;
+            info(r.holding ? "Skyline: contact held" : "Skyline: contact released");
+        } else info("Skyline: no contact to hold");
+    }
+#endif
     if (hit(VK_F5) || hit('O')) {
         studio.active = -1;
         bool save = hit(VK_F5);
@@ -299,7 +326,11 @@ void controls(effect_runtime *rt, int map, float dt) {
         std::snprintf(section, sizeof(section), "Skyline Studio %d slot %d", map, studio.slot);
         if (!save)
             studio.checkpoint();
-        bool ok = r.transfer(save, [&](const char *key, char *text, size_t length) {
+        auto snapshot = r;
+#ifdef SKYLINE_NATIVE
+        if (save && enabled && !snapshot.holding) snapshot.hold(frame.solver, map);
+#endif
+        bool ok = (save ? snapshot : r).transfer(save, [&](const char *key, char *text, size_t length) {
 #ifdef SKYLINE_NATIVE
             return rt->transfer(save, section, key, text, length);
 #else

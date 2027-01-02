@@ -33,6 +33,41 @@ int main(int argc, char **argv) {
                 rig = {};
         }
         CHECK(rig.dim == 3 && rig.handles[95].push == 1.25f);
+        for (int code : {2,3,4,5}) {
+            auto &pose = studio.select(code);
+            pose = {};
+            auto press = [&](int key) {
+                input.down.fill(false);
+                input.down[VK_SHIFT] = input.down[VK_CONTROL] = input.down[key] = true;
+                controls(&input, code, .016f);
+            };
+            press('3');
+            pose.handles[95].push = 1.25f;
+            frame.solver.begin(code);
+            frame.solver.sample({34.f, (code & 1) ? 4.f*1.6f/1.3f : 4.f, 7.f});
+            frame.solver.advance(.033f);
+            auto expected = frame.solver.motion[0];
+            CHECK(expected.push > 2);
+            press(VK_F5);
+            CHECK(!pose.holding);
+            press('H');
+            CHECK(pose.holding);
+            for (int i=0; i<60; ++i) { frame.solver.begin(code); frame.solver.advance(.016f); }
+            CHECK(frame.solver.motion[0].push == 0 && pose.held[0].push == expected.push);
+            press('H');
+            CHECK(!pose.holding);
+            press('0');
+            press('O');
+            CHECK(pose.holding && pose.held[0].s == expected.s && pose.held[0].push == expected.push &&
+                  pose.handles[95].push == 1.25f);
+            press(VK_BACK);
+            CHECK(!pose.holding && pose.handles[95].push == 0);
+            press('Z');
+            CHECK(pose.holding && pose.held[0].push == expected.push);
+        }
+        studio = {};
+        frame.solver = {};
+        puts("Native hold/release, F5 snapshot, slot 3 reload, clear and undo PASS");
     }
 #endif
     for (int code : {2, 3, 4, 5})
@@ -912,10 +947,17 @@ int main(int argc, char **argv) {
                 // in export order, including the venue floor below the canvas.
                 const float overhead[] = {1.f/48,0,0,0, 0,0,1.f/36,0, 0,-.02f,0,.5f, 0,0,0,1};
                 int referenceInk = 0;
-                for (int pass = 0; pass < 20; ++pass) {
-                    broadcast = !(pass & 2);
-                    studio.select(code).dim = (pass & 4) ? 3 : 0;
-                    DWORD write = !(pass & 1);
+                const int passes =
+#ifdef SKYLINE_NATIVE
+                    22;
+#else
+                    20;
+#endif
+                int footPixels = 0;
+                for (int pass = 0; pass < passes; ++pass) {
+                    broadcast = pass < 20 && !(pass & 2);
+                    studio.select(code).dim = pass < 20 && (pass & 4) ? 3 : 0;
+                    DWORD write = pass >= 20 || !(pass & 1);
                     DWORD depth = (pass & 8) ? D3DZB_FALSE : D3DZB_TRUE;
                     probe.finish(code);
                     CHECK(SUCCEEDED(d->BeginScene()));
@@ -929,9 +971,29 @@ int main(int argc, char **argv) {
                     d->SetVertexShaderConstantF(0, pass >= 16 ? perspective : overhead, 4);
                     d->SetPixelShader(nullptr);
                     d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+                    // Draw a fixed 2-unit shoe proxy before the mat. Pass 20 is
+                    // the unobstructed reference, pass 21 must retain both.
+                    if (pass >= 20) {
+                        Ref<IDirect3DStateBlock9> state;
+                        CHECK(SUCCEEDED(d->CreateStateBlock(D3DSBT_ALL, &state.p)));
+                        Vertex shoe[] = {{13,0,0}, {18,0,0}, {13,2,0}, {18,2,0}};
+                        const float identity[] = {1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1};
+                        const float zero[4]{}, pink[] = {1,0,1,1};
+                        d->SetVertexShader(outlineVS.p);
+                        d->SetVertexShaderConstantF(8, identity, 4);
+                        d->SetVertexShaderConstantF(12, identity, 4);
+                        d->SetVertexShaderConstantF(24, perspective, 4);
+                        d->SetVertexShaderConstantF(28, zero, 1);
+                        d->SetPixelShader(outlinePS.p);
+                        d->SetPixelShaderConstantF(0, pink, 1);
+                        d->SetRenderState(D3DRS_ZENABLE, TRUE);
+                        d->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+                        CHECK(SUCCEEDED(d->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, shoe, sizeof(Vertex))));
+                        CHECK(SUCCEEDED(state.p->Apply()));
+                    }
                     d->SetRenderState(D3DRS_ZENABLE, depth);
                     d->SetRenderState(D3DRS_ZWRITEENABLE, write);
-                    for (UINT k = 0; k < count; ++k) {
+                    for (UINT k = 0; pass != 20 && k < count; ++k) {
                         auto &part = parts[k];
                         d->SetStreamSource(0, part.vertices.p, 0, sizeof(Vertex));
                         d->SetTexture(0, part.texture.p);
@@ -943,16 +1005,19 @@ int main(int argc, char **argv) {
                     CHECK(SUCCEEDED(d->EndScene()));
                     CHECK(SUCCEEDED(d->GetRenderTargetData(rt, read)));
                     CHECK(SUCCEEDED(read->LockRect(&l, nullptr, D3DLOCK_READONLY)));
-                    int ink = 0, mat = 0;
+                    int ink = 0, mat = 0, shoes = 0;
                     for (int y = 50; y < 190; ++y)
                         for (int x = 90; x < 230; ++x)
                         {
                             DWORD color = ((DWORD *)((BYTE *)l.pBits + y * l.Pitch))[x] & 0xffffff;
                             ink += color == 0x4d331c;
                             mat += color == 0xc5b7a2;
+                            shoes += color == 0xff00ff;
                         }
                     read->UnlockRect();
                     printf("Main arena %d pass %d ink %d bound %u mat %d\n", code, pass, ink, probe.bound, mat);
+                    if (pass == 20) { CHECK(shoes > 0); footPixels = shoes; continue; }
+                    if (pass == 21) CHECK(shoes == footPixels);
                     if (!pass) referenceInk = ink;
                     if (pass < 16) CHECK(ink > 500 && ink == referenceInk);
                     else {

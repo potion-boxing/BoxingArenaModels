@@ -76,7 +76,7 @@ struct Frame {
         capture = Capture::Complete;
         ++draws;
     }
-    bool background(Device *d, Draw call, int map) {
+    bool background(Device *d, Draw call, int map, const Load *held = nullptr) {
         if (FAILED(d->GetVertexShaderConstantF(0, rows, 4)))
             return false;
         if (FAILED(d->GetViewport(&viewport)))
@@ -93,7 +93,7 @@ struct Frame {
             return false;
         float offsets[128];
         static_assert(sizeof(offsets) == sizeof(solver.motion));
-        std::memcpy(offsets, solver.motion, sizeof(offsets));
+        std::memcpy(offsets, held ? held : solver.motion, sizeof(offsets));
         if (FAILED(d->SetVertexShaderConstantF(200, offsets, 32)))
             return false;
         bool ok = call.replay(d);

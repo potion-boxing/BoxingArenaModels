@@ -1,4 +1,18 @@
-# Skyline Boxing XP5 1.2.2 - Native DX9 Live Studio
+# XP5 Native DX9 test patch for Live Studio 1.2.2
+
+**Patch only.** Close XP5. Back up the existing Skyline Native d3d9.dll and SkylineContact.ini outside the game folder. Replace only d3d9.dll beside ObsDX9.exe. Keep the existing Standard or Tall maps and CustomCamera files. Do not install this patch over ReShade. The full installation notes below describe the base release.
+
+Hold **Ctrl + Shift** for these keys in the live Arena or Training room.
+
+- **H** holds the current automatic rope deflection. Move the character away. Press H again to release. If the ropes are straight there is no contact to hold.
+- **1 / 2 / 3** selects a slot. **F5** saves the visible automatic deflection and manual edits without changing live mode. **O** restores a saved bend and holds it. H releases only the automatic bend. Backspace clears both. Z undoes the last edit.
+- Use a spare slot. Old poses still load. Slots saved with held contact require this build. To revert, restore the backed-up DLL and INI.
+
+**한국어** 게임을 끄고 기존 자체 DX9판의 d3d9.dll과 SkylineContact.ini를 게임 폴더 밖에 백업하세요. ObsDX9.exe 옆 d3d9.dll만 교체합니다. 단신·장신 공용이며 기존 TAH와 CustomCamera 파일은 유지합니다. ReShade판에는 설치하지 마세요.
+
+라이브 아레나와 훈련장에서 Ctrl + Shift를 누른 채 H로 자동 접촉 모양을 고정하거나 해제합니다. 1/2/3으로 빈 슬롯을 선택하고 F5로 현재 모양을 저장하세요. O로 불러오면 저장한 자동 변형이 고정됩니다. Backspace는 수동 변형까지 지웁니다. 이전 버전으로 돌아갈 때 DLL과 INI를 모두 복원하세요.
+
+## Base release reference
 
 Choose one ZIP. Standard has a 130 cm top rope and Tall has a 160 cm top rope. Native DX9 includes the maps and a dedicated d3d9.dll. CustomCamera is optional and supplied separately. No ReShade, effect packs or SkylineContact.addon32 are needed.
 

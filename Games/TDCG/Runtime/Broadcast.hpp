@@ -340,7 +340,7 @@ struct Broadcast {
         }
         return SUCCEEDED(state.p->Apply()) && ok;
     }
-    void arena(Device *d, Draw call, int code, const Solver &solver, bool overlay) {
+    void arena(Device *d, Draw call, int code, const Solver &solver, bool overlay, const Load *held = nullptr) {
         if (map != code) {
             clear();
             map = code;
@@ -362,7 +362,9 @@ struct Broadcast {
             return;
         }
         float motion[128]{};
-        if (solver.scene == map)
+        if (held)
+            std::memcpy(motion, held, sizeof(motion));
+        else if (solver.scene == map)
             std::memcpy(motion, solver.motion, sizeof(motion));
         if (replay(d, call, 0, motion)) {
             ++sceneDraws;
