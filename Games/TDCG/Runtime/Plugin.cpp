@@ -178,9 +178,10 @@ bool process(skyline::Device *d, skyline::Draw call) {
             if (!enabled)
                 std::memset(frame.solver.motion, 0, sizeof(frame.solver.motion));
             bool projected = false;
+            const auto *held = r.holding ? r.held.data() : nullptr;
             if (broadcast && type <= 3) {
                 feed.camera(r.scale);
-                feed.arena(d, call, type, frame.solver, !replacement.device);
+                feed.arena(d, call, type, frame.solver, !replacement.device, held);
                 if (replacement.device && probe.panelDraw && feed.live == type) {
                     ++feed.panelAttempts;
                     projected = replacement.showPanel(probe, feed.picture[1 - feed.back].p);
@@ -192,7 +193,7 @@ bool process(skyline::Device *d, skyline::Draw call) {
                     ++probe.depthRepairs;
                 if (type <= 3 && replacement.device && probe.surface == 2 && depth.protectForeground(d))
                     ++detection.strict;
-                skip = frame.background(d, call, type);
+                skip = frame.background(d, call, type, held);
                 feed.shown |= projected && skip;
                 if (skip && replacement.device && type <= 3) {
                     if (probe.surface == 1) detection.observe(d, frame.rows, r.scale);
@@ -239,7 +240,8 @@ bool indexed(command_list *cmd, uint32_t n, uint32_t, uint32_t start, int32_t ba
     return current(cmd) && process(owner, {primitive, n, start, base, true});
 }
 #endif
-void controls(effect_runtime *rt, int map, float dt) {
+template <class Input, class Access, class Report>
+void studioControls(Input *rt, int map, float dt, Access access, Report report) {
     if (!map) {
         studio.active = -1;
         return;
@@ -260,6 +262,7 @@ void controls(effect_runtime *rt, int map, float dt) {
         studio.checkpoint();
         studio.active = -1;
         r.handles = {};
+        r.holding = false;
     }
     if (hit('0')) {
         studio.checkpoint();
@@ -292,6 +295,16 @@ void controls(effect_runtime *rt, int map, float dt) {
         r.scale = std::max(.1f, r.scale - (r.scale > 2 ? .5f : .05f));
     if (hit('1') || hit('2') || hit('3'))
         studio.slot = hit('1') ? 1 : hit('2') ? 2 : 3;
+    if (hit('H') && map < 6) {
+        studio.active = -1;
+        auto pose = r;
+        if (pose.holding || (enabled && pose.hold(frame.solver, map))) {
+            studio.checkpoint();
+            pose.holding = !r.holding;
+            r = pose;
+            report(r.holding ? "Skyline: contact held" : "Skyline: contact released");
+        } else report("Skyline: no contact to hold");
+    }
     if (hit(VK_F5) || hit('O')) {
         studio.active = -1;
         bool save = hit(VK_F5);
@@ -299,18 +312,12 @@ void controls(effect_runtime *rt, int map, float dt) {
         std::snprintf(section, sizeof(section), "Skyline Studio %d slot %d", map, studio.slot);
         if (!save)
             studio.checkpoint();
-        bool ok = r.transfer(save, [&](const char *key, char *text, size_t length) {
-#ifdef SKYLINE_NATIVE
-            return rt->transfer(save, section, key, text, length);
-#else
-            if (save) {
-                reshade::set_config_value(rt, section, key, static_cast<const char *>(text));
-                return true;
-            }
-            return reshade::get_config_value(rt, section, key, text, &length);
-#endif
+        auto snapshot = r;
+        if (save && enabled && !snapshot.holding) snapshot.hold(frame.solver, map);
+        bool ok = (save ? snapshot : r).transfer(save, [&](const char *key, char *text, size_t length) {
+            return access(save, section, key, text, length);
         });
-        info(ok ? (save ? "Skyline: saved" : "Skyline: loaded")
+        report(ok ? (save ? "Skyline: saved" : "Skyline: loaded")
                 : "Skyline: missing or invalid pose");
     }
     uint32_t x = 0, y = 0;
@@ -352,6 +359,19 @@ void controls(effect_runtime *rt, int map, float dt) {
         feed.pitch = std::clamp(feed.pitch + pitch * dt, -.2f, 1.54f);
         feed.zoom = std::clamp(feed.zoom + zoom * dt, .4f, 4.f);
     }
+}
+void controls(effect_runtime *rt, int map, float dt) {
+    studioControls(rt, map, dt, [rt](bool save, const char *section, const char *key, char *text, size_t length) {
+#ifdef SKYLINE_NATIVE
+        return rt->transfer(save, section, key, text, length);
+#else
+        if (save) {
+            reshade::set_config_value(rt, section, key, static_cast<const char *>(text));
+            return true;
+        }
+        return reshade::get_config_value(rt, section, key, text, &length);
+#endif
+    }, info);
 }
 void end(effect_runtime *rt) {
 #ifdef SKYLINE_NATIVE

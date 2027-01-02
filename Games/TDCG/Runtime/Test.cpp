@@ -19,6 +19,74 @@ int main(int argc, char **argv) {
     const bool d24 = argc == 2 && std::string_view(argv[1]) == "--d24s8";
     CHECK(argc == 1 || d24);
     using namespace skyline;
+    {
+        struct Keys {
+            int key = 0;
+            bool is_key_down(int k) { return k == VK_CONTROL || k == VK_SHIFT || k == key; }
+            bool is_key_pressed(int k) { return k == key; }
+            bool is_mouse_button_pressed(int) { return false; }
+            bool is_mouse_button_down(int) { return false; }
+            void get_mouse_cursor_position(uint32_t *, uint32_t *) {}
+        } input;
+        std::unordered_map<std::string, std::string> config;
+        auto access = [&](bool save, const char *section, const char *key, char *text, size_t length) {
+            auto id = std::string(section) + "/" + key;
+            if (save) { config[id] = text; return true; }
+            if (!config.count(id) || config[id].size() >= length) return false;
+            std::snprintf(text, length, "%s", config[id].c_str());
+            return true;
+        };
+        std::string status;
+        for (int code : {2,3,4,5}) {
+            auto &pose = studio.select(code);
+            auto press = [&](int key) {
+                input.key = key;
+                studioControls(&input, code, .016f, access, [&](const char *s) { status = s; });
+            };
+            press('H');
+            CHECK(!pose.holding);
+            press('1');
+            pose.handles[95].push = 1.25f;
+            press(VK_F5);
+            frame.solver.begin(code);
+            frame.solver.sample({34.f, (code & 1) ? 4.f*1.6f/1.3f : 4.f, 7.f});
+            if (code >= 4) frame.solver.sample({147.f, (code & 1) ? 4.f*1.6f/1.3f : 4.f, -5.f});
+            frame.solver.advance(.033f);
+            const auto expected = frame.solver;
+            CHECK(expected.motion[0].push > 2 && (code < 4 || expected.motion[16].push > 2));
+            press('2');
+            press(VK_F5);
+            CHECK(!pose.holding);
+            press('H');
+            CHECK(pose.holding);
+            for (int i=0; i<60; ++i) { frame.solver.begin(code); frame.solver.advance(.016f); }
+            CHECK(frame.solver.motion[0].push == 0 && pose.held[0].push == expected.motion[0].push);
+            press('3');
+            press(VK_F5);
+            press('H');
+            CHECK(!pose.holding);
+            for (int slot : {'2','3'}) {
+                press('0');
+                press(slot);
+                press('O');
+                CHECK(pose.holding && !std::memcmp(pose.held.data(), expected.motion, sizeof(expected.motion)) &&
+                      pose.handles[95].push == 1.25f);
+                press(VK_BACK);
+                CHECK(!pose.holding && pose.handles[95].push == 0);
+                press('Z');
+                CHECK(pose.holding && pose.held[0].push == expected.motion[0].push);
+            }
+            config["Skyline Studio " + std::to_string(code) + " slot 3/Control1"] = "0 0 0 0 99";
+            press('O');
+            CHECK(status == "Skyline: missing or invalid pose" && pose.holding);
+            press('1');
+            press('O');
+            CHECK(!pose.holding && pose.handles[95].push == 1.25f);
+        }
+        studio = {};
+        frame.solver = {};
+        puts("Hold, live and held snapshots, both rings, legacy and corrupt slots, clear/undo PASS");
+    }
 #ifdef SKYLINE_NATIVE
     {
         effect_runtime input;
